@@ -32,8 +32,10 @@ for(let s of [-1,1]){part(p,c,s*.24,1.29,.51,.24,.43,.23,cone);glow(p,0xff8822,s
 let pet=wolf(0xf5bd63);pet.scale.setScalar(.65);pet.position.set(1.2,0,1)
 let P=hero.position,en=[],loot=[],fx=[],data={lv:1,k:0,g:0,h:100,atk:4,up:0,items:[],boss:false}
 try{Object.assign(data,JSON.parse(localStorage.kul1||'{}'))}catch{}
-let D=data,max=()=>90+D.lv*10,power=()=>9+D.lv*2+D.atk+D.up*3,save=()=>{try{localStorage.kul1=JSON.stringify(D)}catch{}}
-function spawn(b=false,r=10){let w=wolf(b?0x842b34:0x454453),a=rand()*6.28;w.position.set(P.x+r*sin(a),0,P.z+r*cos(a));if(w.position.length()>17)w.position.setLength(15);w.hp=w.max=(36+D.lv*5)*(b?5:1);w.b=b;w.cd=1;w.bar=glow(w,red,0,1.7,0,1,.085,.08);if(b)w.scale.setScalar(1.55);en.push(w)}
+let D=data,max=()=>90+D.lv*10,power=()=>9+D.lv*2+D.atk+D.up*3,gm=false,save=()=>{if(gm)return;try{localStorage.kul1=JSON.stringify(D)}catch{}}
+const MAXLV=60,need=()=>5+D.lv*2
+D.xp??=0;D.lv=Math.min(D.lv,MAXLV)
+function spawn(b=false,r=10){let w=wolf(b?0x842b34:0x454453),a=rand()*6.28;w.position.set(P.x+r*sin(a),0,P.z+r*cos(a));if(w.position.length()>17)w.position.setLength(15);w.hp=w.max=41*(b?5:1);w.b=b;w.cd=1;w.bar=glow(w,red,0,1.7,0,1,.085,.08);if(b)w.scale.setScalar(1.55);en.push(w)}
 for(let i=0;i<7;i++)spawn(i==0&&D.boss,4+i)
 let afk=false,keys={},joy=[0,0],dest=null,target=null,t=0,cd=[0,0,0],dash=0,spin=0,hit=0,regen=0,started=false,hold=false,buttons=[...document.querySelectorAll('footer button')],timer
 function toast(s){msg.textContent=s;clearTimeout(timer);timer=setTimeout(()=>msg.textContent='',1800)}
@@ -50,7 +52,7 @@ function attack(i){if(cd[i]>0||!panel.hidden)return;let w=target||nearest();if(w
 cd[i]=[.46,2.4,4][i];if(i==1)dash=.19;if(i==2)spin=.48;hit=.27
 let radius=[2.65,2,3.65][i],o=glow(hero,i==2?0x66eeff:0xffdfa1,0,.82,0,1,1,1,new T.RingGeometry(radius-.22,radius,48,1,i?0:pi*.18,i?2*pi:pi*.64));o.rotation.x=pi/2;o.material.side=T.DoubleSide;o.material.transparent=true;fx.push(o)
 for(let e of en.slice())if(dist(e)<radius){let crit=rand()<.2,n=Math.round(power()*(crit?2:1)*[1,1.3,2.4][i]);e.hp-=n;float(e.position,n,crit?'#ffcd47':'white');e.position.addScaledVector(e.position.clone().sub(P).normalize(),.23)
-if(e.hp<=0){S.remove(e);en.splice(en.indexOf(e),1);if(target==e)target=null;D.k++;if(e.b){D.boss=false;toast('Alfa düştü · Nadir kılıç!')}if(D.k%5==0){D.lv++;D.h=max();toast('Seviye '+D.lv+' · Can yenilendi')}if(D.k%10==0&&!D.boss){D.boss=true;spawn(true,6);toast('Kızıl Alfa geldi!')}
+if(e.hp<=0){S.remove(e);en.splice(en.indexOf(e),1);if(target==e)target=null;D.k++;if(e.b){D.boss=false;toast('Alfa düştü · Nadir kılıç!')}if(D.lv<MAXLV&&++D.xp>=need()){D.xp=0;D.lv++;D.h=max();toast(D.lv==MAXLV?'Seviye 60 · En üst seviye':'Seviye '+D.lv+' · Can yenilendi')}if(D.k%10==0&&!D.boss){D.boss=true;spawn(true,6);toast('Kızıl Alfa geldi!')}
 let item=e.b||rand()<.32,a=glow(S,item?0x9c65ff:0xffc032,e.position.x,.36,e.position.z,.31,item?.8:.31,.31,rock);a.item=item?(e.b?12:3)+D.lv+Math.floor(rand()*6):0;loot.push(a);save()}}}
 buttons.forEach((b,i)=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);manual();hold=i==0;attack(i)};b.onlostpointercapture=()=>hold=false})
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);manual();pad.onpointermove(e)}
@@ -76,7 +78,7 @@ feet.forEach((o,i)=>o.rotation.x=old.distanceTo(P)>.01?sin(t*14+i*pi)*.7:0)
 for(let a of fx.slice()){a.material.opacity-=dt*4;a.scale.multiplyScalar(1+dt);if(a.material.opacity<=0){hero.remove(a);a.material.dispose();a.geometry.dispose();fx.splice(fx.indexOf(a),1)}}
 if(en.length<7)spawn()
 for(let e of en){let l=dist(e);e.bar.rotation.y=-e.rotation.y;e.bar.scale.x=e.hp/e.max;e.cd-=d
-if(l<6||e.b||l>16){if(l>1.25)walk(e,P,d*(e.b?2:1.65));else if(e.cd<=0&&dash<=0){let n=e.b?13:4;D.h-=n;regen=2;e.cd=1.5;float(P,'−'+n,'#ff7052')}}
+if(l<6||e.b||l>16){if(l>1.25)walk(e,P,d*(e.b?2:1.65));else if(e.cd<=0&&dash<=0){let n=e.b?13:4;if(gm&&god)n=0;D.h-=n;regen=2;e.cd=1.5;float(P,'−'+n,'#ff7052')}}
 for(let b of en)if(b!=e&&b.position.distanceTo(e.position)<1)e.position.addScaledVector(e.position.clone().sub(b.position).normalize(),d*1.6)
 e.legs.forEach((o,i)=>o.rotation.x=started&&l<6&&l>1.25?sin(t*12+i*3)*.6:0)}
 if(D.h<=0){D.h=max();P.set(0,0,0);for(let e of en)e.position.set(7*sin(e.id),0,7*cos(e.id));toast('Kampa döndün · Can yenilendi')}
@@ -85,6 +87,32 @@ for(let a of loot){a.rotation.y=t*4;a.position.y=.42+.13*sin(t*4)}
 let a=loot[0];walk(pet,a?a.position:P.clone().add(new V(1,0,1)),d*8);pet.legs.forEach((o,i)=>o.rotation.x=sin(t*14+i*3)*.32)
 if(a&&a.position.distanceTo(pet.position)<.85){let n=6+D.lv;D.g+=n;if(a.item){if(D.items.length<16)D.items.push(a.item);else D.g+=a.item}float(pet.position,'+'+n+(a.item?' ⚔':''),'#ffcf54');S.remove(a);a.material.dispose();loot.shift();save()}
 C.position.copy(P).add(new V(0,24,24));C.lookAt(P)
-if(last!=Math.floor(t*10)){last=Math.floor(t*10);hud.innerHTML='<b>KÜL NÖBETİ　·　Sv. '+D.lv+'</b><em><i style="width:'+D.h/max()*100+'%"></i></em>♥ '+Math.ceil(D.h)+'　 ◆ '+D.g+' altın　 ⚔ '+power()+'<small>'+(D.boss?'Kızıl Alfa avı':'Alfa için '+(10-D.k%10)+' av')+'　·　Çanta '+D.items.length+'/16</small>';buttons.forEach((b,i)=>b.innerHTML=['Vur','Atıl','Kasırga'][i]+'<small>'+(cd[i]?cd[i].toFixed(1):['␣','Q','E'][i])+'</small>')}
+if(last!=Math.floor(t*10)){last=Math.floor(t*10);hud.innerHTML='<b>KÜL NÖBETİ　·　Sv. '+D.lv+'</b><em><i style="width:'+D.h/max()*100+'%"></i></em>♥ '+Math.ceil(D.h)+'　 ◆ '+D.g+' altın　 ⚔ '+power()+'<small>'+(gm?'GM MODU · ':'')+(D.lv<MAXLV?'Sv. için '+(need()-D.xp)+' av　·　':'')+(D.boss?'Kızıl Alfa avı':'Alfa için '+(10-D.k%10)+' av')+'　·　Çanta '+D.items.length+'/16</small>';buttons.forEach((b,i)=>b.innerHTML=['Vur','Atıl','Kasırga'][i]+'<small>'+(cd[i]?cd[i].toFixed(1):['␣','Q','E'][i])+'</small>')}
 R.render(S,C)}
+// GM (test) modu: açıkken kayıt yapılmaz, kapatınca normal kayda dönülür
+let god=false,gmBtn=document.createElement('button')
+gmBtn.textContent='GM';document.querySelector('nav').append(' ',gmBtn)
+function gmPanel(){panel.hidden=false;const b=(a,t)=>'<button data-gm="'+a+'">'+t+'</button>'
+panel.innerHTML='<button style="float:right" data-gm="x">Kapat</button><h2>GM modu</h2><small>Burada yaptıkların normal kaydını değiştirmez.</small><hr>'
++'Seviye: '+D.lv+'<br>'+b('lv1','1')+b('lv10','10')+b('lv20','20')+b('lv40','40')+b('lv60','60')
++'<br><input id=gmlv type=number min=1 max=60 value='+D.lv+' style="width:70px;min-height:40px;user-select:text;touch-action:auto">'+b('go','Seviyeye git')
++'<hr>Kılıç +'+D.up+' · '+D.atk+' · '+D.g+' altın<br>'+b('up-','Kılıç −1')+b('up+','Kılıç +1')+b('atk','Taban hasar +10')+b('gold','+1000 altın')
++'<hr>'+b('boss','Kızıl Alfa çağır')+b('god',god?'Ölümsüzlük: açık':'Ölümsüzlük: kapalı')
++'<hr>'+b('reset','Sıfırla')+b('off','GM modunu kapat')}
+function setLv(n){D.lv=Math.max(1,Math.min(MAXLV,Math.round(n)||1));D.xp=0;D.h=max()}
+panel.addEventListener('click',e=>{let a=e.target.dataset&&e.target.dataset.gm;if(!a)return
+if(a=='x'){panel.hidden=true;return}
+if(a=='off'){location.reload();return}
+if(a.startsWith('lv'))setLv(+a.slice(2))
+if(a=='go')setLv(+document.getElementById('gmlv').value)
+if(a=='up+')D.up=Math.min(10,D.up+1)
+if(a=='up-')D.up=Math.max(0,D.up-1)
+if(a=='atk')D.atk+=10
+if(a=='gold')D.g+=1000
+if(a=='god')god=!god
+if(a=='boss'&&!en.some(w=>w.b)){D.boss=true;spawn(true,6);toast('Kızıl Alfa geldi!')}
+if(a=='reset'){Object.assign(D,{lv:1,xp:0,k:0,g:0,atk:4,up:0,items:[],boss:false});D.h=max()
+for(let w of en.filter(w=>w.b)){S.remove(w);en.splice(en.indexOf(w),1)}}
+last=-1;gmPanel()})
+gmBtn.onclick=()=>{if(!gm){save();gm=true;gmBtn.classList.add('on')}manual();gmPanel()}
 frame()
