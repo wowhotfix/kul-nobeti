@@ -187,3 +187,5 @@ h2.split{display:flex;justify-content:space-between;align-items:baseline}
 .statGrid{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.statGrid .talent{padding:8px 7px;gap:6px}.statGrid .talent>i{width:20px;font-size:20px}
 @media(max-width:460px){.statGrid{grid-template-columns:1fr}}
 @media(max-height:530px){#feed>div:nth-last-child(n+3){display:none}#feed{bottom:calc(var(--bottom) + 8px);width:170px}}
+
+.paths{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.paths button{padding:9px 5px;text-align:center}.paths i{display:block;font:normal 22px Georgia}.paths b{display:block;font-size:13px}.paths small{font-size:11px;font-weight:400;line-height:1.35}

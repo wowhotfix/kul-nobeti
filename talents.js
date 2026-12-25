@@ -53,8 +53,14 @@ return '<div class="talent" style="--t:'+x.c+'"><i>'+x.i+'</i><div><b>'+x.n+' <s
 +'<small>Her seviyede 1 stat, 1 yetenek puanı gelir. 60. seviyede hepsi dolar. Düğmeye basılı tutunca seri verir.</small> '+btn('Statları geri al (ücretsiz)','resetStats()',left<D.lv)}
 // pet eğitimi: bedel her 10 seviyede artar (3 pet x 10 seviye = yaklaşık 3-4 saat AFK altını)
 const PETCOST=[1200,9000,16000,25000,36000,50000]
-const petCost=lv=>PETCOST[Math.min(5,Math.floor(lv/10))],petCap=()=>Math.min(60,D.lv)
-function trainBtn(i,lv){return lv>=60?btn('En üst seviye','',false):lv>=petCap()?btn('Önce sen seviye atla','',false):holdBtn('Eğit · '+petCost(lv).toLocaleString('tr')+' ◆','train('+i+')',D.g>=petCost(lv))}
+const petCost=lv=>lv<60?PETCOST[Math.floor(lv/10)]:1e6*2**Math.floor((lv-60)/10) // 60 sonrası lüks: 1 milyon, her 10 seviyede iki katı
+const gShort=n=>n>=1e6?String(n/1e6).replace('.',',')+' milyon':n.toLocaleString('tr')
+function trainBtn(i,lv){return holdBtn('Eğit · '+gShort(petCost(lv))+' ◆','train('+i+')',D.g>=petCost(lv))}
+// savaş tarzı: karakteri mi, petleri mi kasıyorsun
+const PATHS=[{n:'Denge',i:'⚖',me:1,pet:1,d:'Sen ve petlerin normal güçte'},{n:'Kahraman',i:'⚔',me:1.25,pet:.4,d:'Sen +%25 hasar, petler −%60'},{n:'Sürü Lideri',i:'🐾',me:.65,pet:1.8,d:'Petler +%80 hasar ve can, sen −%35 hasar'}]
+const path=()=>PATHS[D.path||0]
+function setPath(j){if(dg){toast('Zindanda değiştirilemez');return}D.path=j;rally();save();menu(2)}
+function pathPage(){return '<h2>Savaş tarzı</h2><div class="paths">'+PATHS.map((x,j)=>'<button class="'+((D.path||0)==j?'on':'')+'" onclick="setPath('+j+')"><i>'+x.i+'</i><b>'+x.n+'</b><small>'+x.d+'</small></button>').join('')+'</div>'}
 // basılı tutunca hızlanarak tekrarlanan düğme (dokunuş/tık bir kez çalışır)
 function holdBtn(txt,code,ok=true){return '<button '+(ok?'':'disabled')+' data-hold="'+code+'" onclick="'+code+'">'+txt+'</button>'}
 let holdTimer=0,held=false

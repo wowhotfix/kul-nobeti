@@ -29,12 +29,12 @@ void el.offsetWidth;el.className='go';burst(P,0xffd76a,1.9)}
 let pressing=false,menuSig='',menuTick=0
 addEventListener('pointerdown',()=>pressing=true,true);for(let n of ['pointerup','pointercancel'])addEventListener(n,()=>setTimeout(()=>pressing=false,60),true)
 function liveMenu(){if(panel.hidden||!afk||pressing)return
-if(tab>=0)$('wealth').textContent='◆ '+D.g
+if(tab>=0)$('wealth').textContent='◆ '+D.g.toLocaleString('tr')
 if(++menuTick%5)return
 let sig=[tab,talPoints()+statPoints(),D.lv,tab===0&&!bagPage?D.stash.map(a=>a.qty||a.v).join():'',tab===3?D.qp[D.z]+'/'+D.count+'/'+D.boss:''].join('|')
 if(sig!==menuSig){let same=menuSig.split('|')[0]===String(tab);menuSig=sig;if(same&&tab>=0&&tab<4)menu(tab)}}
 function lootCard(a){let old=D.gear[a.s],diff=worth(a)-worth(old)
-if(!started||!panel.hidden||a.r<2&&diff<=0||!D.stash.includes(a))return
+if(!started||!panel.hidden||!a.title&&diff<=0||!D.stash.includes(a))return
 let el=$('drop');if(!el.hidden&&el.item&&el.item.r>a.r&&D.stash.includes(el.item))return // daha iyi kart açıkken ezme
 el.item=a;el.hidden=true;void el.offsetWidth;el.style.setProperty('--t',colors[a.r])
 el.innerHTML='<i>'+symbols[a.s]+'</i><div><b>'+rarity[a.r]+' '+slots[a.s]+'</b><small>'+statText(a)+'<br>'+diffText(a)+'</small></div>'+(diff>0?'<button onclick="quickWear()">Kuşan</button>':'')

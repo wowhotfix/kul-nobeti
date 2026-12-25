@@ -130,7 +130,7 @@ ruby:['Yakut','♦','#ff5f76','+5 hasar'],sapphire:['Safir','♦','#56beff','+18
 let bagPage=0,selected=-1,bagNotice=''
 D.pending??={};D.incoming??={}
 D.fang??=(D.stash.find(a=>a.kind==='fang')?.qty||0)+(D.pending.fang||0);D.stash=D.stash.filter(a=>a.kind!=='fang');delete D.pending.fang
-if(!D.qp){D.qp=[0,0,0,0,0,0];D.qp[0]=Math.min(5,D.fang)}D.tasks??={};D.tal??=[0,0,0,0,0];D.pick??=[true,true,true];D.bar??=[1,2,4,5,6];D.st??=[0,0,0,0];D.pack=D.pack.map(v=>Math.min(60,v));syncPets();D.dg??={day:'',n:0,run:null,done:0}
+if(!D.qp){D.qp=[0,0,0,0,0,0];D.qp[0]=Math.min(5,D.fang)}D.tasks??={};D.tal??=[0,0,0,0,0];D.pick??=[true,true,true];D.bar??=[1,2,4,5,6];D.st??=[0,0,0,0];syncPets();D.dg??={day:'',n:0,run:null,done:0}
 D.mode=0
 for(let a of [...D.gear,...D.stash,...Object.values(D.incoming)])if(!a.kind)a.tier=Math.min(6,a.tier||1)
 function stack(k){return D.stash.find(a=>a.kind===k)}
@@ -520,12 +520,12 @@ const pets=[pet,wolf(petColors[1]),wolf(petColors[2])]
 const petRoles=['Altın','Saldırı','Şifa']
 let team=[],undoSale=null
 function roster(){return [D.petType,...[0,1,2].filter(i=>i!=D.petType&&D.pack[i]>0)].slice(0,1+D.ps[0])}
-function strike(i){return Math.round((D.pack[i]*(i==1?3.2:1.8)+D.ps[1]*3+3)*(1+.16*D.ps[1])*(1+gearSum('pet')/100))}
+function strike(i){return Math.round((D.pack[i]*(i==1?3.2:1.8)+D.ps[1]*3+3)*(1+.16*D.ps[1])*(1+gearSum('pet')/100)*path().pet)}
 function petDamage(){return roster().reduce((a,i)=>a+strike(i),0)}
 function petBonus(){return (roster().includes(0)?1+Math.min(.35,.05+D.pack[0]*.02):1)*lootMul()}
-function petMax(i){return Math.round((36+D.pack[i]*15+D.ps[2]*24)*(1+D.lv/30))}
+function petMax(i){return Math.round((36+D.pack[i]*15+D.ps[2]*24)*(1+D.lv/30)*path().pet)}
 function rally(){
-team=roster();pets.forEach((o,i)=>{
+team=roster();pets.forEach((o,i)=>{if(o.hp>petMax(i))o.hp=petMax(i)
 o.visible=team.includes(i)&&(!o.bar||o.hp>0)
 o.scale.setScalar(.49+Math.min(10,D.pack[i])*.025)
 if(!o.bar){o.position.set(i-1,0,1);o.hp=petMax(i);o.cd=0;o.rest=0;o.bar=glow(o,0x62efc1,0,1.66,0,1,.075,.09);o.position.copy(P).add(new V(i-1,0,1))
@@ -537,7 +537,7 @@ o.previous=petMax(i)
 })
 }
 function changePet(j){let n=D.pack[j]?0:[0,260,720][j];pay(n,()=>{D.petType=j;D.pet=D.pack[j]||1;D.pack[j]=D.pet;rally()})}
-function train(i){if(D.pack[i]&&D.pack[i]<petCap())pay(petCost(D.pack[i]),()=>{D.pack[i]++;D.pet=D.pack[D.petType];rally()})}
+function train(i){if(D.pack[i])pay(petCost(D.pack[i]),()=>{D.pack[i]++;D.pet=D.pack[D.petType];rally()})}
 function protect(v){
 if(!D.ps[2])return v
 let i=team.filter(i=>pets[i].hp>0&&pets[i].position.distanceTo(P)<5).sort((a,b)=>pets[b].hp-pets[a].hp)[0]
@@ -561,7 +561,7 @@ o.legs.forEach((l,k)=>l.rotation.x=moving?sin(t*14+k*3)*.36:0)
 if(a&&a.age>.32&&a.position.distanceTo(o.position)<1){pickup(a,o);loot.shift();save()}
 else if(hunt&&o.position.distanceTo(enemy.position)<1.5&&o.cd<=0){
 o.cd=1.35-D.ps[1]*.07;walk(o,enemy.position,0)
-if(i==2)D.h=Math.min(max(),D.h+(3+D.pack[i])*(1+D.lv/30))
+if(i==2)D.h=Math.min(max(),D.h+max()*.008+D.pack[i]*.6)
 hurt(enemy,strike(i),true);enemy=nearest()
 }
 o.rotation.x=o.cd>1.17-D.ps[1]*.07?-.42:0
@@ -697,9 +697,9 @@ function item(b,prize=false){
 let x=rand(),r=prize?2:b?(x<.01?2:x<.2?1:0):x<.002?2:x<.05?1:0,open=openSlots()
 return mkItem(r,prize?weakSlot():open[Math.floor(rand()*open.length)])}
 
-function kennel(){return '<h2>Aktif petler　'+team.length+'/'+(1+D.ps[0])+'</h2><div class="supplies"><span>⚔ '+petDamage()+' hasar</span><span>◆ +%'+Math.round((petBonus()-1)*100)+'</span></div>'+petNames.map((name,i)=>{
+function kennel(){return pathPage()+'<h2>Aktif petler　'+team.length+'/'+(1+D.ps[0])+'</h2><div class="supplies"><span>⚔ '+petDamage()+' hasar</span><span>◆ +%'+Math.round((petBonus()-1)*100)+'</span></div>'+petNames.map((name,i)=>{
 let lv=D.pack[i],price=[0,260,720][i]
-return '<div class="petcard" style="--c:#'+petColors[i].toString(16)+'"><b>'+name+'</b>　'+(lv?'Sv. '+lv:'')+'<small>'+petRoles[i]+(lv?'　⚔ '+strike(i)+'　♥ '+Math.ceil(pets[i].hp)+'/'+petMax(i):'')+'</small><div class="toolrow">'+btn(team.includes(i)?'Aktif':lv?'Öne al':'Al · '+price+' ◆','changePet('+i+')',!team.includes(i)&&(lv||D.g>=price))+(lv?trainBtn(i,lv):'')+'</div></div>'}).join('')+'<small>Petlerin tavanı 60, senin seviyeni geçemezler. Eğitim her 10 seviyede pahalılaşır; düğmeye basılı tutunca seri eğitir.<br>Petler puan istemez, seninle gelişir: 2. pet yuvası 15, 3. yuva 35. seviyede açılır. Her 10 seviyede hasarları artar; 12. seviyeden sonra seni korurlar ve düşerlerse 10 sn sonra dönerler.</small>'}
+return '<div class="petcard" style="--c:#'+petColors[i].toString(16)+'"><b>'+name+'</b>　'+(lv?'Sv. '+lv:'')+'<small>'+petRoles[i]+(lv?'　⚔ '+strike(i)+'　♥ '+Math.ceil(pets[i].hp)+'/'+petMax(i):'')+'</small><div class="toolrow">'+btn(team.includes(i)?'Aktif':lv?'Öne al':'Al · '+price+' ◆','changePet('+i+')',!team.includes(i)&&(lv||D.g>=price))+(lv?trainBtn(i,lv):'')+'</div></div>'}).join('')+'<small>Eğitim her 10 seviyede pahalılaşır; düğmeye basılı tutunca seri eğitir. Petlerin sınırı yok ama 60’tan sonrası çok pahalı.<br>Petler puan istemez, seninle gelişir: 2. pet yuvası 15, 3. yuva 35. seviyede açılır. Her 10 seviyede hasarları artar; 12. seviyeden sonra seni korurlar ve düşerlerse 10 sn sonra dönerler.</small>'}
 
 const modes=['Av'],income=[1],drop=[.1]
 function off(){undoSale=null;let sec=Math.min(28800,Math.floor((Date.now()-D.stamp)/1000));if(sec<60)return;asking=false;let n=Math.floor(sec/80*Math.min(2,(power()+(D.hunt?petDamage()*.65:0))/(18+18*D.z))),g=Math.floor(n*(6+5*D.z)*income[D.mode]*petBonus()),w=Math.floor(rate()*sec/60);let bottles=Math.floor(n*.08);deposit('flask',bottles);D.g+=g;D.bank+=w;exp(Math.round(n*xpHere()*.5));let drops=Math.min(14,Math.floor(n*drop[D.mode]*.38));for(let j=0;j<drops;j++)takeLoot(item(false));save();panel.hidden=false;document.querySelector('nav').innerHTML='';$('wealth').textContent='◆ '+D.g;document.querySelector('article').innerHTML='<h2>Nöbet raporu</h2><p>Seçimin · '+modes[D.mode]+'<br>Sen yokken '+Math.floor(sec/60)+' dakika devriye gezdin. En fazla 8 saat hesaplanır.</p><h2>+'+g+' altın</h2>+'+Math.round(n*xpHere()*.5)+' deneyim · '+drops+' eşya · '+bottles+' iksir<p>'+(w?'İşçilerin kasaya '+w+' altın bıraktı.':'')+'</p><button onclick="closeMenu()">Geçide dön</button>'}
@@ -721,7 +721,7 @@ hidden.forEach(o=>o.visible=true);pets.forEach((o,i)=>o.visible=team.includes(i)
 cameraPose();R.render(S,C)}
 function menu(i){asking=false;if(tab!=i||panel.hidden)document.querySelector('article').scrollTop=0;tab=i;panel.hidden=false;hold=false;joy=[0,0];keys={};$('wealth').textContent='◆ '+D.g+'  ⬡ '+D.ore
 document.querySelector('nav').innerHTML='';document.querySelector('.title strong').textContent=['Çanta','Yetenek','Petler','Görevler','60 Yolu','Zindan'][i]
-$('wealth').textContent='◆ '+D.g
+$('wealth').textContent='◆ '+D.g.toLocaleString('tr')
 if(i!=0)undoSale=null
 let s=i==0?inventory():i==1?skills():i==2?kennel():i==3?journal():''
 
@@ -776,7 +776,7 @@ give(a.money);deposit('flask',a.flask)
 if(a.extra==='fang')D.qp[D.z]++;else if(a.extra)deposit(a.extra)
 return a.i?takeLoot(a.i):false}
 function pickup(a,o=pet){let kept=storeLoot(a);float(o.position,'+'+a.money+' ◆','#ffd15f');feedLoot(a,kept);if(kept)lootCard(a.i);remove(a)}
-function hurt(e,n,petHit=false){if(!en.includes(e)||!clearShot(P,e.position))return;if(!petHit){if(!afk)combatTime=t;if(storm<=0)focus=Math.min(100,focus+(afk?3:11))}let big=rand()<crit();n=Math.round(n*(big?1.8:1)*(afk?.75:1)*foeMul(e)*(!petHit&&rage>0?1.3:1));float(e.position,n,petHit?'#6ff0d2':big?'#ffd23f':hitKind=='skill'?'#ff9f45':'#ffffff',petHit?'pet':big?'crit':hitKind);e.hp-=n;e.flash=.13
+function hurt(e,n,petHit=false){if(!en.includes(e)||!clearShot(P,e.position))return;if(!petHit){if(!afk)combatTime=t;if(storm<=0)focus=Math.min(100,focus+(afk?3:11))}let big=rand()<crit();n=Math.round(n*(petHit?1:path().me)*(big?1.8:1)*(afk?.75:1)*foeMul(e)*(!petHit&&rage>0?1.3:1));float(e.position,n,petHit?'#6ff0d2':big?'#ffd23f':hitKind=='skill'?'#ff9f45':'#ffffff',petHit?'pet':big?'crit':hitKind);e.hp-=n;e.flash=.13
 if(e.hp>0)return
 let a=group();a.position.copy(e.position);let prize=e.b&&(D.won[D.z]+1)%PRIZE===0
 a.i=dg?dgLoot(e):prize||rand()<(e.b?.42:drop[0])*dropMul()?item(e.b,prize):null;a.money=(7+D.z*6+Math.floor(rand()*6))*(e.b?6:1);a.money=Math.round(a.money*(!afk&&t-combatTime<3?1.3:1)*income[D.mode]*petBonus());a.extra=e.camp===0&&!dg?'fang':rand()<.18?'food':null;a.age=0;a.flask=e.b?2:rand()<.14?1:0;if(a.flask){glow(a,0xeb3546,.32,.24,0,.34,.38,.34,rock);glow(a,gold,.32,.49,0,.16,.18,.16)}
@@ -871,7 +871,7 @@ companions(d)
 
 
 }
-function hud(){routeHUD();$('bag').dataset.full=D.stash.length===32?'yes':'no';let b=en.find(e=>e.b);$('portrait').textContent=D.lv;$('info').innerHTML='♥ '+Math.ceil(D.h)+' / '+max()+'　◆ '+D.g+'<em><i style="width:'+D.h/max()*100+'%"></i></em><small>Güç '+score()+'</small>';nextHud()
+function hud(){routeHUD();$('bag').dataset.full=D.stash.length===32?'yes':'no';let b=en.find(e=>e.b);$('portrait').textContent=D.lv;$('info').innerHTML='♥ '+Math.ceil(D.h)+' / '+max()+'　◆ '+D.g.toLocaleString('tr')+'<em><i style="width:'+D.h/max()*100+'%"></i></em><small>Güç '+score()+'</small>';nextHud()
 goal.innerHTML=b?bosses[D.z]+'<em><i style="width:'+b.hp/b.max*100+'%"></i></em><small>'+(b.warn?'Kırmızı alandan kaç!':'Bölge lideri')+'</small>':'<span style="color:'+tones[danger(D.z)]+'">●</span> '+area[D.z]+(dg?'':' · '+levelText(D.z))+' ▾<small>'+(started?campNames[stage()]+' · '+(campEnds[stage()]-D.count)+' kaldı':'Sürükle · Kamera　 Dokun · Yürü')+'</small>'
 barHud()}
 let clock=new T.Clock(),last=-1

@@ -38,7 +38,7 @@ return '<div class="skillRow'+(open_(id)?'':' shut')+'"><i>'+x.i+'</i><div><b>'+
 
 // hasar sayıları: benim vuruşum sağda, petinki solda, yediğim hasar tam üstümde kırmızı
 let lane=0
-const KIND={me:[34,0],crit:[40,-14],skill:[30,-26],pet:[-44,6],hurt:[0,-34],block:[-6,18],heal:[0,-12],info:[0,44]}
+const KIND={me:[26,8],crit:[62,-34],skill:[74,-6],pet:[-44,6],hurt:[0,-34],block:[-6,18],heal:[0,-12],info:[0,44]}
 function popNumber(p,s,c,kind='info'){if(!panel.hidden)return;let v=p.clone();v.y+=1.6;v.project(C);let [x,y]=KIND[kind];lane=(lane+1)%5
 let e=document.createElement('div');e.className='num '+kind;e.style.cssText='left:'+((v.x+1)*50)+'%;top:'+((1-v.y)*50)+'%;color:'+c+';margin:'+(y-(kind=='info'?0:lane*17))+'px 0 0 '+(x+(kind=='info'||kind=='hurt'?0:lane%2*12))+'px'
 e.textContent=typeof s=='number'?s.toLocaleString('tr'):s;document.body.append(e);setTimeout(()=>e.remove(),1900)}
