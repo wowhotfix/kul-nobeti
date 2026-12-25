@@ -44,7 +44,7 @@ let e=document.createElement('div');e.className='num '+kind;e.style.cssText='lef
 e.textContent=typeof s=='number'?s.toLocaleString('tr'):s;document.body.append(e);setTimeout(()=>e.remove(),1900)}
 
 // en iyileri tek tuşla kuşan
-function upgrades(){let best={};for(let a of D.stash)if(!a.kind&&worth(a)>worth(best[a.s]||D.gear[a.s]))best[a.s]=a;return Object.values(best)}
+function upgrades(){let best={};for(let a of D.stash)if(!a.kind&&canWear(a)&&worth(a)>worth(best[a.s]||D.gear[a.s]))best[a.s]=a;return Object.values(best)}
 function wearAll(){let list=upgrades();if(!list.length)return;let prev=score()
 for(let a of list){let j=D.stash.indexOf(a),old=D.gear[a.s];D.gear[a.s]=a;if(old.v)D.stash[j]=old;else D.stash.splice(j,1)}
 $('drop').hidden=true;selected=-1;finishGear(prev);bagNotice=list.length+' eşya kuşanıldı · Güç '+prev+' → '+score();menu(0)}

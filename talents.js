@@ -25,7 +25,7 @@ const TAL=[
 {n:'Boss Avcısı',i:'♛',c:'#ff7b86',t:r=>'Boss ve minibosslara +%'+r*4+' hasar'},
 {n:'Kıyım',i:'⚔',c:'#8fd0ff',t:r=>'Normal yaratıklara +%'+r*3+' hasar'},
 {n:'Yağmacı',i:'◆',c:'#8ff0c4',t:r=>'+%'+r*3+' altın · eşya düşme şansı +%'+r*3}],TMAX=12
-const skillMul=()=>1+D.tal[0]*.05,xpMul=()=>1+D.tal[1]*.02,foeMul=e=>1+(e.b||e.mini?D.tal[2]*.04:D.tal[3]*.03),lootMul=()=>1+D.tal[4]*.03,dropMul=()=>lootMul()+(D.lv>=60?D.tal[1]*.02:0)
+const skillMul=()=>1+D.tal[0]*.05,xpMul=()=>1+D.tal[1]*.02,foeMul=e=>1+(e.b||e.mini?D.tal[2]*.04:D.tal[3]*.03),lootMul=()=>1+D.tal[4]*.03,dropMul=()=>lootMul()+setDrop()+(D.lv>=60?D.tal[1]*.02:0)
 function talPoints(){return D.lv-D.tal.reduce((a,b)=>a+b,0)}
 function addTalent(j,n){n=Math.min(n,talPoints(),TMAX-D.tal[j]);if(n<=0)return;D.tal[j]+=n;save();menu(1)}
 function resetTalents(){D.tal=[0,0,0,0,0];save();menu(1)}

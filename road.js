@@ -1,12 +1,12 @@
 // Seviye yolu: ödüller, sıradaki ödül çubuğu, seviye atlama ve eşya düşme anı
 // soon: sistemi henüz yapılmadı, ekranda "yakında" yazar
 const MILES=[
-{lv:4,n:'Kılıç Dalgası',i:'❱❱',d:'Yeni beceri'},{lv:5,n:'Rare sandık',i:'🎁',gift:1},{lv:10,n:'Yüzükler',i:'◉',d:'Artık yüzük düşebilir'},
+{lv:4,n:'Kılıç Dalgası',i:'❱❱',d:'Yeni beceri'},{lv:5,n:'Rare sandık',i:'🎁',gift:1},{lv:10,n:'Zindan ve yüzükler',i:'🚪',d:'Kül Mahzeni açıldı · Artık yüzük düşebilir'},
 {lv:12,n:'Savaş Narası',i:'📯',d:'Yeni beceri'},{lv:15,n:'Rare sandık',i:'🎁',gift:1},{lv:20,n:'Maden mesleği',i:'⛏',soon:1},
-{lv:22,n:'Kan Darbesi',i:'🩸',d:'Yeni beceri'},{lv:25,n:'Rare sandık',i:'🎁',gift:1},{lv:30,n:'Zindan ve Fırtına',i:'🚪',d:'Kül Mahzeni açıldı · Yeni skill: Fırtına (X)'},
+{lv:22,n:'Kan Darbesi',i:'🩸',d:'Yeni beceri'},{lv:25,n:'Rare sandık',i:'🎁',gift:1},{lv:30,n:'Fırtına',i:'🌪',d:'Yeni skill · X'},
 {lv:35,n:'Epic sandık',i:'🎁',gift:2},{lv:40,n:'Epic sandık',i:'🎁',gift:2},
 {lv:45,n:'Epic sandık',i:'🎁',gift:2},{lv:50,n:'Ulti: Fırtına II',i:'⚡',d:'Fırtına 2 kat vurur'},
-{lv:55,n:'Epic sandık',i:'🎁',gift:2},{lv:60,n:'Yanma ve ilk nöbetçi',i:'🔥',soon:1}]
+{lv:55,n:'Epic sandık',i:'🎁',gift:2},{lv:60,n:'Küllerinden doğuş ve Tier 0',i:'🔥',d:'Nöbetçiler ve Kül Tahtı açıldı'}]
 let gifts=[],dropTimer
 function reward(lv){let m=MILES.find(m=>m.lv==lv);if(m?.gift){let a=mkItem(m.gift,weakSlot(),lv,1);takeLoot(a);gifts.push(a)}}
 function levelUp(from){
@@ -18,7 +18,7 @@ void el.offsetWidth;el.className=miles.length?'big':'go'
 burst(P,0xffd76a,2.6);burst(P,0xfff2c0,1.3)
 let ray=glow(S,0xffe08a,P.x,2.2,P.z,.5,4.4,.5);ray.material.transparent=true;ray.life=.5;fx.push(ray)
 for(let a of got)lootCard(a)}
-function nextHud(){let pt=talPoints()+statPoints();$('skillBtn').dataset.n=pt>0?Math.min(99,pt):'';document.body.classList.toggle('deep',D.lv>=30);let el=$('next'),m=MILES.find(m=>m.lv>D.lv),done=D.lv>=60,p=done?100:Math.min(100,D.xp/need()*100)
+function nextHud(){let pt=talPoints()+statPoints();$('skillBtn').dataset.n=pt>0?Math.min(99,pt):'';document.body.classList.toggle('deep',D.lv>=DG.lv||D.births>0);document.body.classList.toggle('ghosts',D.lv>=60||D.births>0);let el=$('next'),m=MILES.find(m=>m.lv>D.lv),done=D.lv>=60,p=done?100:Math.min(100,D.xp/need()*100)
 $('xpbar').innerHTML='<i style="width:'+p+'%"></i><span>'+(done?'Seviye 60 · En üst seviye':'Sv. '+D.lv+'　'+D.xp.toLocaleString('tr')+' / '+need().toLocaleString('tr')+' XP　%'+Math.floor(p))+'</span>'
 el.hidden=!m;if(!m)return
 el.classList.toggle('near',m.lv-D.lv==1);el.innerHTML='<i>'+m.i+'</i><b>'+m.n+'</b><small>Seviye '+m.lv+(m.soon?' (yakında)':'')+'</small>'}
@@ -34,7 +34,7 @@ if(++menuTick%5)return
 let sig=[tab,talPoints()+statPoints(),D.lv,tab===0&&!bagPage?D.stash.map(a=>a.qty||a.v).join():'',tab===3?D.qp[D.z]+'/'+D.count+'/'+D.boss:''].join('|')
 if(sig!==menuSig){let same=menuSig.split('|')[0]===String(tab);menuSig=sig;if(same&&tab>=0&&tab<4)menu(tab)}}
 function lootCard(a){let old=D.gear[a.s],diff=worth(a)-worth(old)
-if(!started||!panel.hidden||!a.title&&diff<=0||!D.stash.includes(a))return
+if(!started||!panel.hidden||!canWear(a)||!a.title&&diff<=0||!D.stash.includes(a))return
 let el=$('drop');if(!el.hidden&&el.item&&el.item.r>a.r&&D.stash.includes(el.item))return // daha iyi kart açıkken ezme
 el.item=a;el.hidden=true;void el.offsetWidth;el.style.setProperty('--t',colors[a.r])
 el.innerHTML='<i>'+symbols[a.s]+'</i><div><b>'+rarity[a.r]+' '+slots[a.s]+'</b><small>'+statText(a)+'<br>'+diffText(a)+'</small></div>'+(diff>0?'<button onclick="quickWear()">Kuşan</button>':'')
@@ -44,9 +44,9 @@ let old=D.gear[a.s];D.gear[a.s]=a;if(old.v)D.stash[j]=old;else D.stash.splice(j,
 undoSale=null;refill();D.h=Math.min(D.h,max());styleHero();save();hud();toast(slots[a.s]+' kuşanıldı')}
 function road(){let total=(D.lv-1+(D.lv<60?D.xp/need():0))/59*100,nx=MILES.find(m=>m.lv>D.lv)
 return '<div class="roadHead"><h2><span>Seviye '+D.lv+'</span><span>60</span></h2><em><i style="width:'+total+'%"></i></em><small>Güç '+score()+' · Yolun %'+Math.floor(total)+' kadarı tamam</small></div>'
-+'<div class="guard"><i>🔒</i><div><b>1. nöbetçi yuvası</b><small>60. seviyede savaşçın yanıp küle döner ve bu yuvada nöbete geçer. (Yakında)</small></div></div>'
++'<div class="guard"><i>🔥</i><div><b>Küllerinden doğuş</b><small>60. seviyede savaşçın yanıp küle döner ve nöbetçin olarak yanında savaşır.</small></div></div>'
 +area.slice(0,ZONES).map((a,j)=>{let shut=j>D.open,here=j==D.z,d=danger(j)
 return '<div class="zone'+(shut?' shut':'')+'" style="--ink:'+zoneInk[j]+'"><div class="top"><div><strong>'+a+'</strong>　'+levelText(j)+'<small>'+(shut?'🔒 Önce '+bosses[j-1]+' yenilmeli':pill(j)+' · Önerilen güç '+ratings[j])+'</small><small>'+forecast(j)+' / av</small><small>⚔ '+bosses[j]+(D.won[j]?' · '+D.won[j]+' zafer · Epic ödüle '+(PRIZE-D.won[j]%PRIZE)+' kaldı':' · Henüz yenilmedi')+'</small></div>'
 +btn(here?'Buradasın':shut?'Kilitli':d==3?'Güç yetmiyor':'Geç','travel('+j+')',!here&&!shut&&d<3)+'</div><div class="miles">'
 +MILES.filter(m=>Math.ceil(m.lv/10)==j+1).map(m=>'<span class="'+(m.soon?'soon':m.lv<=D.lv?'got':m==nx?'aim':'')+'">'+(m.soon?'':m.lv<=D.lv?'✓ ':'')+'Sv. '+m.lv+' · '+m.i+' '+m.n+(m.soon?' (yakında)':'')+'</span>').join('')+'</div></div>'}).join('')
-+'<h2>60’tan sonra</h2><div class="after">'+[['Epic · Rare · Görev eşyaları','Tier 0’a hazırlık. Görev eşyaları yakında.','#5fdc7a'],['Tier 0 set','1. boss parasıyla alınır. Boss düşük ihtimalle parça da düşürür.','#ffd54a'],['Tier 1 set','Tam Tier 0 set + 2. boss parası. Heroic zindanların anahtarı.','#ffb52e'],['Tier 2 set','Heroic zindan bosslarından rastgele düşer. Oyunun en güçlü seti.','#ff8a2a']].map((x,i)=>'<div style="--t:'+x[2]+'"><i>'+(i+1)+'</i><div><b>'+x[0]+'</b><small>'+x[1]+(i?' (Yakında)':'')+'</small></div></div>').join('')+'</div>'+'<p>Seviyesini geçtiğin bölgede tecrübe hızla azalır. Aynı bölgede her '+PRIZE+' lider zaferinde bir en zayıf yuvana epic eşya düşer. Bölge değiştirince av sayacı sıfırlanır.</p>'}
++'<h2>60’tan sonra</h2><div class="after">'+[['Epic · Rare · Görev eşyaları','Tier 0’a hazırlık. Görev eşyaları yakında.','#5fdc7a'],['Tier 0 set','1. boss parasıyla alınır. Kül Tahtı bossundan amblem kas, satıcı Külbaz’dan al.','#ffd54a'],['Tier 1 set','Tam Tier 0 set + 2. boss parası. Heroic zindanların anahtarı.','#ffb52e'],['Tier 2 set','Heroic zindan bosslarından rastgele düşer. Oyunun en güçlü seti.','#ff8a2a']].map((x,i)=>'<div style="--t:'+x[2]+'"><i>'+(i+1)+'</i><div><b>'+x[0]+'</b><small>'+x[1]+(i>1?' (Yakında)':'')+'</small></div></div>').join('')+'</div>'+'<p>Seviyesini geçtiğin bölgede tecrübe hızla azalır. Aynı bölgede her '+PRIZE+' lider zaferinde bir en zayıf yuvana epic eşya düşer. Bölge değiştirince av sayacı sıfırlanır.</p>'}
