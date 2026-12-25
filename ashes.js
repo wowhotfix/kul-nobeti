@@ -88,3 +88,9 @@ return '<div class="dgHead ghost"><strong>Nöbetçiler</strong><h2 style="justif
 +(D.lv>=60?'<div class="dgHead burn"><strong>🔥 Küllerinden doğ</strong><p>60. seviyedesin: yanıp nöbetçi bırakabilirsin. İstersen önce Tier 0 setini kas, zorunlu değil.</p>'+btn('Yanmaya hazırım','burnAsk()')+'</div>':'<p>60. seviyede savaşçın yanıp nöbetçi olabilir.</p>')
 +D.spirits.map((x,i)=>'<div class="talent" style="--t:#c7a8ff"><i>👻</i><div><b>'+x.n+' <span>'+(i<D.slots?'Yanında':'Yedekte')+'</span></b><small>⚔ '+ghostHit(x)+' vuruş · Set '+setCount(x.gear)+'/5</small><small>'+x.gear.map((a,s)=>a.v?'<span style="color:'+colors[a.r]+'">'+symbols[s]+'</span>':'<span style="opacity:.3">'+symbols[s]+'</span>').join(' ')+'</small></div>'+btn('Donat','ghostDress('+i+')')+(i?btn('Öne al','ghostFirst('+i+')'):'')+'</div>').join('')
 +(D.spirits.length?'<small>“Donat” çantandaki en iyi parçaları nöbetçiye takar. Nöbetçilerin gücü sen seviye atladıkça açılır'+(on?' (şu an %'+Math.round(ghostScale()*100)+')':'')+'.</small>':'')}
+
+// paralar: üst solda kısa, çantada adıyla
+const PURSE=[['em','❖','#ffd54a',()=>EM[0],'Tier 0'],['em1','❖','#ff8a4a',()=>EM[1],'Tier 1'],['ess','✧','#c7a8ff',()=>'Ruh özü','Nöbetçi yuvası']]
+const purseOpen=()=>D.lv>=60||D.births>0||D.em>0||D.em1>0||D.ess>0
+function purseHud(){return purseOpen()?PURSE.map(x=>'<span class="coin" style="color:'+x[2]+'" title="'+x[3]()+'">'+x[1]+' '+D[x[0]].toLocaleString('tr')+'</span>').join(''):''}
+function purse(){return '<div class="purse"><div style="--t:#ffda91"><b>◆ '+D.g.toLocaleString('tr')+'</b><small>Altın</small></div>'+PURSE.map(x=>'<div style="--t:'+x[2]+'"><b>'+x[1]+' '+D[x[0]].toLocaleString('tr')+'</b><small>'+x[3]()+'</small></div>').join('')+'</div>'}

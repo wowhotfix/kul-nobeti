@@ -204,3 +204,6 @@ header{left:max(10px,env(safe-area-inset-left));transform:none;width:min(290px,7
 @media(hover:hover) and (pointer:fine){#pad{display:none}#extra{bottom:calc(var(--bottom) + 6px)}}
 @media(hover:hover) and (pointer:fine) and (max-width:700px){#extra{bottom:calc(var(--bottom) + 66px)}}
 .dgHead.t1{border-color:#ff7a3a;background:radial-gradient(ellipse at top,#7a3014,#1f0c08 75%)}.dgHead.t1 strong{color:#ffbf8a}
+
+.coin{margin-left:9px;font-weight:700;white-space:nowrap}
+.purse{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}.purse div{text-align:center;padding:6px 2px;border:1px solid color-mix(in srgb,var(--t) 50%,transparent);border-radius:9px;background:#0b1722}.purse b{color:var(--t);font-size:13px;white-space:nowrap}.purse small{font-size:10.5px}
