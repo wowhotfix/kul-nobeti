@@ -1,6 +1,7 @@
-const T=THREE,R=new T.WebGLRenderer({antialias:true}),S=new T.Scene,C=new T.OrthographicCamera(),V=T.Vector3,rand=Math.random,pi=Math.PI,sin=Math.sin,cos=Math.cos
+const T=THREE,R=new T.WebGLRenderer({antialias:true}),S=new T.Scene,C=new T.PerspectiveCamera(35),V=T.Vector3,rand=Math.random,pi=Math.PI,sin=Math.sin,cos=Math.cos
 document.body.append(R.domElement)
-function resize(){let a=innerWidth/innerHeight,y=Math.max(8,5.8/a);Object.assign(C,{left:-a*y,right:a*y,top:y,bottom:-y,near:.1,far:85});C.updateProjectionMatrix();R.setPixelRatio(Math.min(devicePixelRatio,1.6));R.setSize(innerWidth,innerHeight)}
+let yaw=0,pitch=.65,zoom=1,camY=8
+function resize(){let a=innerWidth/innerHeight,y=Math.max(8,5.8/a);camY=y;Object.assign(C,{aspect:a,near:.1,far:160});C.updateProjectionMatrix();R.setPixelRatio(Math.min(devicePixelRatio,1.6));R.setSize(innerWidth,innerHeight)}
 onresize=resize;resize()
 S.background=new T.Color(0x213945);S.fog=new T.Fog(0x213945,37,54)
 S.add(new T.HemisphereLight(0xd6edff,0x898078,1.6))
@@ -60,12 +61,18 @@ pad.onpointermove=e=>{if(!pad.hasPointerCapture(e.pointerId))return;let r=pad.ge
 pad.onlostpointercapture=()=>{joy=[0,0];pad.firstChild.style.transform=''}
 onkeydown=e=>{if(e.repeat)return;let k=e.code;if(k=='KeyI')bag.click();if(k=='KeyF')auto.click();if(k=='Escape')panel.hidden=true;if(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','Space'].includes(k)){e.preventDefault();manual();keys[k]=1;if(k=='KeyQ')attack(1);if(k=='KeyE')attack(2)}}
 onkeyup=e=>keys[e.code]=0;onblur=()=>{keys={};hold=false}
-R.domElement.onpointerdown=e=>{manual();let ray=new T.Raycaster;ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},C);dest=ray.ray.intersectPlane(new T.Plane(new V(0,1,0),0),new V);target=en.find(w=>w.position.distanceTo(dest)<1.5)}
+const ptr=new Map,turn=(dx,dy)=>{yaw-=dx*.008;pitch=Math.max(.4,Math.min(1.15,pitch+dy*.005))}
+const cv=R.domElement
+cv.oncontextmenu=e=>e.preventDefault()
+cv.addEventListener('pointermove',e=>{let q=ptr.get(e.pointerId);if(!q)return;let dx=e.clientX-q.x,dy=e.clientY-q.y;q.x=e.clientX;q.y=e.clientY;if(q.r)turn(dx,dy);else if(ptr.size>1)turn(dx/2,dy/2)})
+for(let n of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,e=>ptr.delete(e.pointerId))
+onwheel=e=>{if(panel.hidden)zoom=Math.max(.6,Math.min(1.5,zoom+Math.sign(e.deltaY)*.08))}
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,r:e.button==2});if(e.button==2)return;if(e.pointerType=='touch'&&ptr.size>1){dest=target=null;return}manual();let ray=new T.Raycaster;ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},C);dest=ray.ray.intersectPlane(new T.Plane(new V(0,1,0),0),new V);target=en.find(w=>w.position.distanceTo(dest)<1.5)}
 let clock=new T.Clock(),last=-1
 function frame(){requestAnimationFrame(frame);let dt=Math.min(.08,clock.getDelta());if(!panel.hidden)return;t+=dt;let d=started?dt:0
 if(started&&msg.textContent.startsWith('KÜL'))toast('10 avda Kızıl Alfa ortaya çıkar')
 cd=cd.map(x=>Math.max(0,x-d));spin-=d;dash-=d;hit-=d;regen-=d
-let v=new V(joy[0]+(keys.KeyD||0)-(keys.KeyA||0),0,joy[1]+(keys.KeyS||0)-(keys.KeyW||0)),w=afk?nearest():target,q=w?w.position:dest,old=P.clone()
+let v=new V(joy[0]+(keys.KeyD||0)-(keys.KeyA||0),0,joy[1]+(keys.KeyS||0)-(keys.KeyW||0)).applyAxisAngle(new V(0,1,0),yaw),w=afk?nearest():target,q=w?w.position:dest,old=P.clone()
 if(dash>0){P.x+=sin(hero.rotation.y)*d*19;P.z+=cos(hero.rotation.y)*d*19}
 else if(v.length())walk(hero,P.clone().add(v),d*5)
 else if(q&&P.distanceTo(q)>(w?1.6:.15))walk(hero,q,d*5)
@@ -77,7 +84,7 @@ body.rotation.y=spin>0?spin*19:hit>0?hit*6-.8:0;sword.rotation.x=hit>0?1.7:.85;b
 feet.forEach((o,i)=>o.rotation.x=old.distanceTo(P)>.01?sin(t*14+i*pi)*.7:0)
 for(let a of fx.slice()){a.material.opacity-=dt*4;a.scale.multiplyScalar(1+dt);if(a.material.opacity<=0){hero.remove(a);a.material.dispose();a.geometry.dispose();fx.splice(fx.indexOf(a),1)}}
 if(en.length<7)spawn()
-for(let e of en){let l=dist(e);e.bar.rotation.y=-e.rotation.y;e.bar.scale.x=e.hp/e.max;e.cd-=d
+for(let e of en){let l=dist(e);e.bar.rotation.y=yaw-e.rotation.y;e.bar.scale.x=e.hp/e.max;e.cd-=d
 if(l<6||e.b||l>16){if(l>1.25)walk(e,P,d*(e.b?2:1.65));else if(e.cd<=0&&dash<=0){let n=e.b?13:4;if(gm&&god)n=0;D.h-=n;regen=2;e.cd=1.5;float(P,'−'+n,'#ff7052')}}
 for(let b of en)if(b!=e&&b.position.distanceTo(e.position)<1)e.position.addScaledVector(e.position.clone().sub(b.position).normalize(),d*1.6)
 e.legs.forEach((o,i)=>o.rotation.x=started&&l<6&&l>1.25?sin(t*12+i*3)*.6:0)}
@@ -86,7 +93,7 @@ if(regen<=0)D.h=Math.min(max(),D.h+d*5)
 for(let a of loot){a.rotation.y=t*4;a.position.y=.42+.13*sin(t*4)}
 let a=loot[0];walk(pet,a?a.position:P.clone().add(new V(1,0,1)),d*8);pet.legs.forEach((o,i)=>o.rotation.x=sin(t*14+i*3)*.32)
 if(a&&a.position.distanceTo(pet.position)<.85){let n=6+D.lv;D.g+=n;if(a.item){if(D.items.length<16)D.items.push(a.item);else D.g+=a.item}float(pet.position,'+'+n+(a.item?' ⚔':''),'#ffcf54');S.remove(a);a.material.dispose();loot.shift();save()}
-C.position.copy(P).add(new V(0,24,24));C.lookAt(P)
+{let r=camY*3.1*zoom;C.position.set(P.x+sin(yaw)*cos(pitch)*r,P.y+sin(pitch)*r,P.z+cos(yaw)*cos(pitch)*r);C.lookAt(P)}
 if(last!=Math.floor(t*10)){last=Math.floor(t*10);hud.innerHTML='<b>KÜL NÖBETİ　·　Sv. '+D.lv+'</b><em><i style="width:'+D.h/max()*100+'%"></i></em>♥ '+Math.ceil(D.h)+'　 ◆ '+D.g+' altın　 ⚔ '+power()+'<small>'+(gm?'GM MODU · ':'')+(D.lv<MAXLV?'Sv. için '+(need()-D.xp)+' av　·　':'')+(D.boss?'Kızıl Alfa avı':'Alfa için '+(10-D.k%10)+' av')+'　·　Çanta '+D.items.length+'/16</small>';buttons.forEach((b,i)=>b.innerHTML=['Vur','Atıl','Kasırga'][i]+'<small>'+(cd[i]?cd[i].toFixed(1):['␣','Q','E'][i])+'</small>')}
 R.render(S,C)}
 // GM (test) modu: açıkken kayıt yapılmaz, kapatınca normal kayda dönülür
