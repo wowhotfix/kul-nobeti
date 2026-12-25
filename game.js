@@ -64,10 +64,10 @@ onkeyup=e=>keys[e.code]=0;onblur=()=>{keys={};hold=false}
 const ptr=new Map,turn=(dx,dy)=>{yaw-=dx*.008;pitch=Math.max(.4,Math.min(1.15,pitch+dy*.005))}
 const cv=R.domElement
 cv.oncontextmenu=e=>e.preventDefault()
-cv.addEventListener('pointermove',e=>{let q=ptr.get(e.pointerId);if(!q)return;let dx=e.clientX-q.x,dy=e.clientY-q.y;q.x=e.clientX;q.y=e.clientY;if(q.r)turn(dx,dy);else if(ptr.size>1)turn(dx/2,dy/2)})
+cv.addEventListener('pointermove',e=>{let q=ptr.get(e.pointerId);if(!q)return;let dx=e.clientX-q.x,dy=e.clientY-q.y;q.x=e.clientX;q.y=e.clientY;if(!q.drag&&Math.hypot(e.clientX-q.sx,e.clientY-q.sy)>8){q.drag=true;dest=target=null}if(q.drag||q.r)turn(dx/ptr.size,dy/ptr.size)})
 for(let n of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,e=>ptr.delete(e.pointerId))
-onwheel=e=>{if(panel.hidden)zoom=Math.max(.6,Math.min(1.5,zoom+Math.sign(e.deltaY)*.08))}
-cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,r:e.button==2});if(e.button==2)return;if(e.pointerType=='touch'&&ptr.size>1){dest=target=null;return}manual();let ray=new T.Raycaster;ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},C);dest=ray.ray.intersectPlane(new T.Plane(new V(0,1,0),0),new V);target=en.find(w=>w.position.distanceTo(dest)<1.5)}
+addEventListener('wheel',e=>{if(!panel.hidden)return;e.preventDefault();if(Math.abs(e.deltaX)>Math.abs(e.deltaY))turn(e.deltaX*.6,0);else zoom=Math.max(.6,Math.min(1.5,zoom+Math.sign(e.deltaY)*.05))},{passive:false})
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,r:e.button==2,sx:e.clientX,sy:e.clientY});if(e.button==2)return;if(e.pointerType=='touch'&&ptr.size>1){dest=target=null;return}manual();let ray=new T.Raycaster;ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},C);dest=ray.ray.intersectPlane(new T.Plane(new V(0,1,0),0),new V);target=en.find(w=>w.position.distanceTo(dest)<1.5)}
 let clock=new T.Clock(),last=-1
 function frame(){requestAnimationFrame(frame);let dt=Math.min(.08,clock.getDelta());if(!panel.hidden)return;t+=dt;let d=started?dt:0
 if(started&&msg.textContent.startsWith('KÜL'))toast('10 avda Kızıl Alfa ortaya çıkar')
