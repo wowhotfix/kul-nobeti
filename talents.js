@@ -57,7 +57,7 @@ const petCost=lv=>lv<60?PETCOST[Math.floor(lv/10)]:1e6*2**Math.floor((lv-60)/10)
 const gShort=n=>n>=1e6?String(n/1e6).replace('.',',')+' milyon':n.toLocaleString('tr')
 function trainBtn(i,lv){return holdBtn('Eğit · '+gShort(petCost(lv))+' ◆','train('+i+')',D.g>=petCost(lv))}
 // savaş tarzı: karakteri mi, petleri mi kasıyorsun
-const PATHS=[{n:'Denge',i:'⚖',me:1,pet:1,d:'Sen ve petlerin normal güçte'},{n:'Kahraman',i:'⚔',me:1.25,pet:.4,d:'Sen +%25 hasar, petler −%60'},{n:'Sürü Lideri',i:'🐾',me:.65,pet:1.8,d:'Petler +%80 hasar ve can, sen −%35 hasar'}]
+const PATHS=[{n:'Denge',i:'⚖',me:1,pet:1,hp:1,heal:1,d:'Sen ve petlerin normal güçte'},{n:'Kahraman',i:'⚔',me:1.6,pet:.8,hp:1,heal:1.2,d:'Sen +%60 hasar, petler −%20 hasar, +%20 şifa'},{n:'Sürü Lideri',i:'🐾',me:.65,pet:1.8,hp:1.8,heal:1,d:'Petler +%80 hasar ve can, sen −%35 hasar'}]
 const path=()=>PATHS[D.path||0]
 function setPath(j){if(dg){toast('Zindanda değiştirilemez');return}D.path=j;rally();save();menu(2)}
 function pathPage(){return '<h2>Savaş tarzı</h2><div class="paths">'+PATHS.map((x,j)=>'<button class="'+((D.path||0)==j?'on':'')+'" onclick="setPath('+j+')"><i>'+x.i+'</i><b>'+x.n+'</b><small>'+x.d+'</small></button>').join('')+'</div>'}

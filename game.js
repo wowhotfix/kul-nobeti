@@ -523,7 +523,7 @@ function roster(){return [D.petType,...[0,1,2].filter(i=>i!=D.petType&&D.pack[i]
 function strike(i){return Math.round((D.pack[i]*(i==1?3.2:1.8)+D.ps[1]*3+3)*(1+.16*D.ps[1])*(1+gearSum('pet')/100)*path().pet)}
 function petDamage(){return roster().reduce((a,i)=>a+strike(i),0)}
 function petBonus(){return (roster().includes(0)?1+Math.min(.35,.05+D.pack[0]*.02):1)*lootMul()}
-function petMax(i){return Math.round((36+D.pack[i]*15+D.ps[2]*24)*(1+D.lv/30)*path().pet)}
+function petMax(i){return Math.round((36+D.pack[i]*15+D.ps[2]*24)*(1+D.lv/30)*path().hp)}
 function rally(){
 team=roster();pets.forEach((o,i)=>{if(o.hp>petMax(i))o.hp=petMax(i)
 o.visible=team.includes(i)&&(!o.bar||o.hp>0)
@@ -561,7 +561,7 @@ o.legs.forEach((l,k)=>l.rotation.x=moving?sin(t*14+k*3)*.36:0)
 if(a&&a.age>.32&&a.position.distanceTo(o.position)<1){pickup(a,o);loot.shift();save()}
 else if(hunt&&o.position.distanceTo(enemy.position)<1.5&&o.cd<=0){
 o.cd=1.35-D.ps[1]*.07;walk(o,enemy.position,0)
-if(i==2)D.h=Math.min(max(),D.h+max()*.008+D.pack[i]*.6)
+if(i==2)D.h=Math.min(max(),D.h+(max()*.008+D.pack[i]*.6)*path().heal)
 hurt(enemy,strike(i),true);enemy=nearest()
 }
 o.rotation.x=o.cd>1.17-D.ps[1]*.07?-.42:0
