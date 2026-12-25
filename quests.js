@@ -9,7 +9,7 @@ const CHIEF=5,FINISH=50
 const RELIC=[['Alfa Dişi',0],['Karakol Siperi',3],['Köz Göğüslüğü',1],['Ayaz Tacı',2],['Kül Yürüyüşü',7],['Gelgit Pençeleri',6]]
 let taskAt=0
 function questXP(){return Math.round(xpHere()*HUNT[D.z].xp)}
-function questGold(){return Math.round((7+D.z*6)*HUNT[D.z].xp*.4)}
+function questGold(){return Math.round((7+D.z*6)*HUNT[D.z].xp*.4*petBonus())}
 function autoQuest(){if(!started||dg)return
 let h=HUNT[D.z];if(D.qp[D.z]<h.need)return
 let xp=questXP(),g=questGold();D.qp[D.z]-=h.need;D.hunts=(D.hunts||0)+1;D.g+=g;exp(xp);celebrate(h.name+' tamamlandı','+'+xp.toLocaleString('tr')+' XP · +'+g+' ◆');save()}
@@ -36,13 +36,13 @@ function today(){let d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-
 function dgLeft(){if(D.dg.day!==today()){D.dg.day=today();D.dg.n=0}return DG.daily-D.dg.n}
 function dgSave(){return dg?{...D,...dg.back}:D}
 // zorluk seviyeye göre: iyi eşya zindanı gerçekten kolaylaştırır
-const dgPower=()=>40+2*D.lv+itemBase(D.lv)*1.4,dgLife=()=>90+10*D.lv+itemBase(D.lv)*6.5
+const dgPower=()=>(40+2*D.lv+itemBase(D.lv)*1.4)*(1+(D.lv-30)/30),dgLife=()=>(90+10*D.lv+itemBase(D.lv)*6.5)*(1+(D.lv-30)/120)
 function dgMini(b,camp){return !!dg&&!b&&camp==3&&D.count==8&&!en.length}
 function dgHp(w){return Math.round(dgPower()*(w.b?DGHP[2]:w.mini?DGHP[1]:DGHP[0]))}
 const DGHP=[45,210,470]
 function dgHit(k){return Math.round(dgLife()*k)+blockValue()*.5|0}
-function dgXp(e){return Math.round(D.dg.run.budget*(e.b?.2:e.mini?.1:.3/9))}
-function dgLoot(e){return e.b?mkItem(rand()<.25?2:1,weakSlot()):e.mini?mkItem(rand()<.4?1:0,weakSlot()):null}
+function dgXp(e){return Math.round(D.dg.run.budget*xpMul()*(e.b?.2:e.mini?.1:.3/9))}
+function dgLoot(e){let a=e.b?mkItem(rand()<.25?2:1,weakSlot()):e.mini?mkItem(rand()<.4?1:0,weakSlot()):null;if(a&&e.b)a.keep=true;return a}
 function dgEnter(){if(dg||D.lv<DG.lv)return
 let left=dgLeft();if(!D.dg.run){if(left<=0)return;D.dg.n++;D.dg.run={count:0,boss:false,budget:need()+(D.lv<59?NEED(D.lv+1):0)}}
 if(D.lv>=60)D.dg.run.budget=0
@@ -50,12 +50,12 @@ let run=D.dg.run;started=true;afk=false;auto.classList.remove('on')
 for(let a of loot)pickup(a);loot=[]
 dg={back:{z:D.z,count:D.count,boss:D.boss},from:D.lv};D.h=max();go(9,run.count,run.boss);save()}
 function dgLeave(){let b=dg.back;for(let a of loot)pickup(a);loot=[];dg=null;D.dg.run=null;go(b.z,b.count,b.boss);save()}
-function dgWin(){let bonus=Math.round(D.dg.run.budget*.4),from=dg.from;dg.done=true;D.boss=false;D.count=0;D.dg.done++;exp(bonus)
+function dgWin(){let bonus=Math.round(D.dg.run.budget*.4*xpMul()),from=dg.from;dg.done=true;D.boss=false;D.count=0;D.dg.done++;exp(bonus)
 celebrate(DG.boss+' yenildi','Zindan görevi · +'+bonus.toLocaleString('tr')+' XP')
 let mine=dg;setTimeout(()=>{if(dg!==mine)return;dgLeave();menu(5);let a=document.querySelector('article');a.innerHTML='<div class="dgHead"><strong>Zindan tamamlandı</strong><h2 style="justify-content:center">Sv. '+from+' → '+D.lv+'</h2><small>Boss ödülün çantana eklendi. Bugün kalan giriş: '+dgLeft()+'</small>'+btn('Devam et','closeMenu()')+'</div>'},2800)}
 function dgPage(){let left=dgLeft(),run=D.dg.run
 let steps=[['3 kamp','8 yaratık'],[DG.mini,'Miniboss ve bir muhafız'],[DG.boss,'Boss · Rare ya da Epic eşya kesin'],['Zindan görevi','Boss ölünce tamamlanır, tecrübenin en büyük parçası']]
 return '<div class="dgHead"><strong>'+DG.name+'</strong><div class="keys">'+'🗝'.repeat(left)+'<span style="opacity:.25">'+'🗝'.repeat(DG.daily-left)+'</span></div><small>Bugün kalan giriş: '+left+' / '+DG.daily+' · Gece yarısı yenilenir</small>'
 +(dg?'<p>Şu an içeridesin. Çıkarsan bu giriş yanar.</p>'+btn('Devam et','closeMenu()')+' '+btn('Zindandan çık','dgLeave()'):D.lv<DG.lv?btn('30. seviyede açılır','',false):run?'<p>Yarım kalan girişin var.</p>'+btn('Kaldığın yerden devam et','dgEnter()'):btn(left?'Zindana gir':'Bugünlük bitti','dgEnter()',left>0))+'</div>'
-+'<p>'+(D.lv>=60?'60. seviyedesin: zindan artık tecrübe vermez, eşya için girilir.':'Bir giriş toplam yaklaşık 2 seviye kazandırır.')+' Yalnız elle oynanır, AFK çalışmaz. Ölürsen başa dönersin ama öldürdüklerin geri gelmez.</p>'
++'<p>'+(D.lv>=60?'60. seviyedesin: zindan artık tecrübe vermez, eşya için girilir.':'Bir giriş toplam yaklaşık 2 seviye kazandırır.')+' Yalnız elle oynanır, AFK çalışmaz. Ölürsen başa dönersin ama öldürdüklerin geri gelmez, bossun canı da kaldığı yerde kalır.</p>'
 +steps.map((x,i)=>row((i+1)+' · '+x[0],x[1])).join('')+(D.dg.done?'<small>Toplam '+D.dg.done+' kez bitirdin.</small>':'')}
