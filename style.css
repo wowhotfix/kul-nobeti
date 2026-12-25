@@ -200,3 +200,7 @@ header{left:max(10px,env(safe-area-inset-left));transform:none;width:min(290px,7
 .setb{margin-top:9px;padding:9px 11px;border:1px solid #ffd54a55;border-radius:10px;font-size:12px;background:#1a1409cc;color:#8f8a7c}.setb b{color:#ffd54a;display:block;margin-bottom:3px}.setb .on{color:#cfe8d4}.setb .on .me{color:#8ff0c4;font-weight:700}.setb .me{text-decoration:underline;text-underline-offset:3px}
 #tip{position:fixed;z-index:9;pointer-events:none;width:260px;padding:10px 12px;border:1px solid #cba36c;border-radius:10px;background:#0a121bf7;box-shadow:0 8px 26px #000b;font-size:13px}#tip p{margin:6px 0;color:#eaf2f2}#tip small{font-size:11.5px}
 .slotRow{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:10px 0}.slotRow div{border:1px dashed #6b628f;border-radius:10px;text-align:center;padding:7px 2px;font-size:19px;opacity:.65}.slotRow .open{border:1px solid #a996e6;background:#2a244d;opacity:1}.slotRow small{font-size:10px}
+
+@media(hover:hover) and (pointer:fine){#pad{display:none}#extra{bottom:calc(var(--bottom) + 6px)}}
+@media(hover:hover) and (pointer:fine) and (max-width:700px){#extra{bottom:calc(var(--bottom) + 66px)}}
+.dgHead.t1{border-color:#ff7a3a;background:radial-gradient(ellipse at top,#7a3014,#1f0c08 75%)}.dgHead.t1 strong{color:#ffbf8a}

@@ -130,7 +130,7 @@ ruby:['Yakut','♦','#ff5f76','+5 hasar'],sapphire:['Safir','♦','#56beff','+18
 let bagPage=0,selected=-1,bagNotice=''
 D.pending??={};D.incoming??={}
 D.fang??=(D.stash.find(a=>a.kind==='fang')?.qty||0)+(D.pending.fang||0);D.stash=D.stash.filter(a=>a.kind!=='fang');delete D.pending.fang
-if(!D.qp){D.qp=[0,0,0,0,0,0];D.qp[0]=Math.min(5,D.fang)}D.tasks??={};D.tal??=[0,0,0,0,0];D.pick??=[true,true,true];D.bar??=[1,2,4,5,6];D.st??=[0,0,0,0];syncPets();D.dg??={day:'',n:0,run:null,done:0};D.em??=0;D.ess??=0;D.t0??=0;D.spirits??=[];D.slots??=1;D.births??=0
+if(!D.qp){D.qp=[0,0,0,0,0,0];D.qp[0]=Math.min(5,D.fang)}D.tasks??={};D.tal??=[0,0,0,0,0];D.pick??=[true,true,true];D.bar??=[1,2,4,5,6];D.st??=[0,0,0,0];syncPets();D.dg??={day:'',n:0,run:null,done:0};D.em??=0;D.ess??=0;D.t0??=0;D.t1??=0;D.em1??=0;D.spirits??=[];D.slots??=1;D.births??=0
 D.mode=0
 for(let a of [...D.gear,...D.stash,...Object.values(D.incoming)])if(!a.kind)a.tier=Math.min(6,a.tier||1)
 function stack(k){return D.stash.find(a=>a.kind===k)}
@@ -214,7 +214,7 @@ let a=D.stash[j]
 if(!a)return '<small>Bir eşya seç. Yeşil ok, takılı parçadan yüksek temel özellik gösterir.</small>'
 if(a.kind){let k=a.kind,m=goods[k],gem=gems.includes(k)
 return row(m[0]+' ×'+a.qty,m[3]+(gem?' · 50. seviyede kıyafete takılır.':''),gem?btn('Kıyafet','bagView(1)',D.lv>=50):btn(k=='food'?'Ye':cd[3]>0?'Bekle':'İç',"consume('"+k+"')",D.h<max()&&(k=='food'||cd[3]<=0)))}
-return row(nameOf(a),statText(a)+'<br>'+diffText(a)+(a.set?setBonusText():''),btn(canWear(a)?'Kuşan':'Sv. '+ilv(a),'wear('+j+')',canWear(a)))+
+return row(nameOf(a),statText(a)+'<br>'+diffText(a)+(a.set?setBonusText(a.set):''),btn(canWear(a)?'Kuşan':'Sv. '+ilv(a),'wear('+j+')',canWear(a)))+
 (a.title||a.gem||a.ench?'<small>Satışa karşı korumalı</small>':'<div class="packActions">'+btn(a.lock?'Kilidi aç':'Kilitle','lockItem('+j+')')+btn('Sat · '+price(a)+' ◆','sell('+j+')',!a.lock)+'</div>')}
 function inventory(){
 let n=D.stash.length,weak=D.stash.filter(weaker).length
@@ -224,7 +224,7 @@ if(bagPage){
 let a=D.gear[chosenSlot],j=chosenSlot
 let head='<div class="sheet"><canvas id="look" width="448" height="448"></canvas><div><h2>Güç '+score()+'</h2>'+classes[D.role]+' · Sv. '+D.lv+'<small>⚔ '+power()+'　♥ '+max()+'<br>Blok '+blockValue()+' · Kritik %'+Math.round(crit()*100)+'<br>Pet '+petDamage()+'</small></div></div>'
 let worn='<div class="slots">'+D.gear.map((o,i)=>'<div role="button" data-tip="g:'+i+'" onclick="bagView(1,'+i+')" class="'+(j===i?'selected':'')+'" style="--c:'+(o.v?colors[o.r]:'#758d9c')+'">'+symbols[i]+'<small>'+slots[i]+'</small><b>'+(o.v?'+'+mainVal(o):'—')+'</b></div>').join('')+'</div>'
-let line=a.v?row(nameOf(a),statText(a)+(a.set?setBonusText():''),btn(n===32?'Çanta dolu':'Çıkar','unwear('+j+')',n<32)):row(slots[j],'Yuva boş')
+let line=a.v?row(nameOf(a),statText(a)+(a.set?setBonusText(a.set):''),btn(n===32?'Çanta dolu':'Çıkar','unwear('+j+')',n<32)):row(slots[j],'Yuva boş')
 if(a.gem&&a.v)line+=row('◇ '+(a.gem?goods[gems[a.gem]][0]:'Boş taş yuvası'),'Taşlar bosslardan düşer.',a.gem?btn('Taşı çıkar','socket('+j+',0)',n<32||amount(gems[a.gem])):'')+gems.map((k,i)=>i&&amount(k)?row(goods[k][0]+' ×'+amount(k),goods[k][3],btn('Tak','socket('+j+','+i+')',!a.gem)):'').join('')
 let choices=D.stash.map((b,i)=>b.s===j?row(nameOf(b),statText(b)+'<br>'+diffText(b),btn(canWear(b)?'Kuşan':'Sv. '+ilv(b),'wear('+i+')',canWear(b))):'').join('')
 return header+head+wearBar()+worn+notice+line+'<small>Çantadaki seçenekler</small>'+(choices||'<p>Bu yuvaya uygun eşya yok.</p>')}
@@ -770,7 +770,7 @@ w.b=b;w.mini=dgMini(b,camp);w.hp=w.max=dg?dgHp(w):HPZ[D.z]*(b?7:1);w.cd=b?1.3:1;
 if(w.mini){w.scale.setScalar(1.3);ring(w,0xff4fd0,.94)}
 en.push(w)}
 function travel(j){if(dg||j==D.z||j>D.open||danger(j)==3)return;go(j)}
-function go(j,count=0,boss=false){lastAsked=-1;arriving=t+1.6;for(let e of en){remove(e.warn);remove(e)}en=[];for(let a of loot)pickup(a);loot=[];P.set(0,0,0);pets.forEach((o,i)=>o.position.set(i-1,0,1));D.z=j;for(let b of shots)remove(b.o);shots=[];aimRing.visible=false;D.boss=boss;D.count=count;target=dest=null;dash=spin=hit=0;for(let o of fx)remove(o);fx=[];biome();scenery();wave();closeMenu();msg.textContent='';let el=$('entry');el.innerHTML='<small>BÖLGE '+String(j+1).padStart(2,'0')+'　·　'+levelText(j)+'</small>'+area[j]+'<small>'+forecast(j)+'</small>';el.style.color=zoneInk[j];el.getAnimations().forEach(a=>a.cancel());el.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,offset:.17},{opacity:1,offset:.76},{opacity:0}],{duration:1750})}
+function go(j,count=0,boss=false){lastAsked=-1;arriving=t+1.6;for(let e of en){remove(e.warn);remove(e)}en=[];for(let a of loot)pickup(a);loot=[];P.set(0,0,0);pets.forEach((o,i)=>o.position.set(i-1,0,1));D.z=j;for(let b of shots)remove(b.o);shots=[];aimRing.visible=false;D.boss=boss;D.count=count;target=dest=null;dash=spin=hit=0;for(let o of fx)remove(o);fx=[];biome();scenery();wave();closeMenu();msg.textContent='';let el=$('entry');el.innerHTML='<small>'+(dg?'ZİNDAN':'BÖLGE '+String(j+1).padStart(2,'0'))+'　·　'+levelText(j)+'</small>'+area[j]+'<small>'+(dg?bosses[j]:forecast(j))+'</small>';el.style.color=zoneInk[j];el.getAnimations().forEach(a=>a.cancel());el.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,offset:.17},{opacity:1,offset:.76},{opacity:0}],{duration:1750})}
 let dist=e=>P.distanceTo(e.position),nearest=()=>en.slice().sort((a,b)=>dist(a)-dist(b))[0]
 function burst(p,c,r=1,arc=false){let g=new T.RingGeometry(.84,1,44,1,arc?.2:0,arc?pi-.4:pi*2),o=glow(S,c,p.x,arc?.8:.15,p.z,r,r,1,g);o.rotation.order='YXZ';o.rotation.x=pi/2;o.rotation.y=hero.rotation.y;o.material.side=T.DoubleSide;o.material.transparent=true;o.life=.28;fx.push(o)
 for(let j=0;j<7;j++){let a=glow(S,c,p.x,.6,p.z,.08,.16,.08,rock);a.vel=new V(rand()*6-3,rand()*5,rand()*6-3);a.life=.36;fx.push(a)}}
@@ -792,7 +792,7 @@ if(dg&&!dg.done)Object.assign(dg.run,{count:D.count,boss:D.boss})
 if(!en.length){wave();if(!D.boss&&D.count)toast('Kamp temizlendi · '+campNames[stage()]+' kampına ilerle')}
 save()}
 function damage(n){if(dash>0||spin>.19)return;let v=Math.max(1,Math.round((n-blockValue())*(1-D.st[3]*.015)));v=protect(v);if(!v)return;D.h-=v;regen=2;shake=.08;float(P,'−'+v.toLocaleString('tr'),'#ff2d2d','hurt')
-if(D.h<=0){D.h=max();P.set(0,0,0);for(let e of en){remove(e.warn);e.warn=null;e.position.copy(e.home);if(!dg)e.hp=e.max}dest=target=null;toast(dg?'Girişe döndün · Kaldığın yerden sürdür':'Kampa döndün · Düşmanlar iyileşti')}}
+if(D.h<=0){D.h=max();P.set(0,0,0);for(let e of en){remove(e.warn);e.warn=null;e.position.copy(e.home);if(!dg)e.hp=e.max}dest=target=null;toast(dgDeath())}}
 function vector(){return new V(joy[0]+(keys.KeyD||0)-(keys.KeyA||0),0,joy[1]+(keys.KeyS||0)-(keys.KeyW||0)).applyAxisAngle(new V(0,1,0),yaw)}
 function attack(i){if(cd[i]>0||!panel.hidden&&!afk||spin>0||dash>0)return
 if(i==3){if(!amount('flask')){if(!afk)toast("İksir kalmadı");return}if(D.h<max()){take('flask');refill();D.h=Math.min(max(),D.h+max()*.45);cd[3]=16;save();burst(P,0x64ffab,1.2);float(P,'+ Can','#66ff98','heal')}return}
@@ -807,7 +807,7 @@ if(i==2){spin=.62;skillHit=false;return}
 hit=.28;streak=combo>0?(streak+1)%3:0;combo=1.25;burst(P,streak==2?0xff9735:roleColor(),2.55,streak!=2)
 for(let e of en.slice())if(dist(e)<2.65&&(streak==2||e.position.clone().sub(P).dot(new V(sin(hero.rotation.y),0,cos(hero.rotation.y)))>=-.2))hurt(e,power()*(D.role==3?(streak==2?1.45:.84):(streak==2?1.65:1)))}
 function manual(){started=true;afk=false;auto.classList.remove('on');dest=target=null}
-auto.onclick=()=>{if(dg&&(dg.kind=='lv'||!D.t0)){toast(dg.kind=='lv'?'Zindanda AFK yok':'İlk zafer elle olmalı');return}started=true;afk=!afk;auto.classList.toggle('on',afk);dest=target=null;toast(afk?'Otomatik av başladı':'Manuel kontrol')}
+auto.onclick=()=>{if(dg&&(dg.kind=='lv'||!D[dg.kind])){toast(dg.kind=='lv'?'Zindanda AFK yok':'İlk zafer elle olmalı');return}started=true;afk=!afk;auto.classList.toggle('on',afk);dest=target=null;toast(afk?'Otomatik av başladı':'Manuel kontrol')}
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);manual();pad.onpointermove(e)}
 pad.onpointermove=e=>{if(!pad.hasPointerCapture(e.pointerId))return;let r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,z=e.clientY-r.top-r.height/2,l=Math.max(32,Math.hypot(x,z));joy=[x/l,z/l];pad.firstChild.style.transform='translate('+joy[0]*30+'px,'+joy[1]*30+'px)'}
 pad.onlostpointercapture=()=>{joy=[0,0];pad.firstChild.style.transform=''}
@@ -870,7 +870,7 @@ body.rotation.y=spin>0?spin*10:hit>0&&(D.role==0||D.role==3)?(hit*8-1.1)*(streak
 flutter(moving);boots.forEach((o,i)=>o.rotation.x=moving?sin(t*14+i*pi)*.57:0);cape.rotation.z=.06*sin(t*5);atelier.rotation.z=moving?.035*sin(t*14):0
 mobs(d);if(regen<=0)D.h=Math.min(max(),D.h+d*max()*.045)
 for(let a of loot){a.age+=d;a.position.y=Math.max(0,sin(Math.min(1,a.age*2)*pi))*.77;a.rotation.y=t*4}
-companions(d);ghostUpdate(d);if(shopWalk&&P.distanceTo(npc.position)<2.2){shopWalk=false;dest=null;menu(7)}
+companions(d);ghostUpdate(d);dgTick(d);if(shopWalk&&P.distanceTo(npc.position)<2.2){shopWalk=false;dest=null;menu(7)}
 
 
 }
