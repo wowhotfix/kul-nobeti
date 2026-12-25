@@ -3,7 +3,7 @@ let gm=false,god=false
 openMine=()=>{}
 const gmBtn=document.createElement('button');gmBtn.id='gmBtn';gmBtn.textContent='GM';document.body.append(gmBtn)
 const realDamage=damage;damage=n=>{if(!god)realDamage(n)}
-function gmMenu(){panel.hidden=false;hold=false;joy=[0,0];keys={}
+function gmMenu(){tab=-1;asking=false;panel.hidden=false;hold=false;joy=[0,0];keys={}
 document.querySelector('.title strong').textContent='GM modu';document.querySelector('nav').innerHTML=''
 const b=(t,c)=>'<button onclick="'+c+'">'+t+'</button> '
 document.querySelector('article').innerHTML='<small>Burada yaptıkların normal kaydını değiştirmez.</small>'
@@ -21,4 +21,4 @@ function gmGo(z){D.open=Math.max(D.open,z);const d=danger;danger=()=>0;if(z!=D.z
 function gmBoss(){if(en.some(e=>e.b))return;for(let e of en){remove(e.warn);remove(e)}en=[];D.boss=true;D.count=10;wave();closeMenu()}
 function gmReset(){Object.assign(D,{lv:1,xp:0,g:0,up:0,stash:[],skill:[0,0,0],ps:[0,0,0,0],won:area.map(()=>0),incoming:{}});D.boss=false;D.count=0
 D.gear=[4,0,0,0,0,0,0,0].map((v,s)=>({s,v,r:0,tier:1}));gmGo(0);D.open=0;gmDone()}
-gmBtn.onclick=()=>{if(!gm){save();gm=true;save=()=>{};gmBtn.classList.add('on')}manual();gmMenu()}
+gmBtn.onclick=()=>{if(!gm){save();gm=true;save=()=>{};gmBtn.classList.add('on')}started=true;gmMenu()}

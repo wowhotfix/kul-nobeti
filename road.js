@@ -13,15 +13,27 @@ a.v=Math.ceil([0,5,11,20,31,44,61][a.tier]*(1+a.r*.39)*WT[a.s]);collect(a);gifts
 function levelUp(from){
 let miles=MILES.filter(m=>m.lv>from&&m.lv<=D.lv&&!m.soon),n=D.lv-from,got=gifts;gifts=[]
 if(!started){return}
+if(!panel.hidden){celebrate('Seviye '+D.lv,'+'+n+' yetenek puanı'+miles.map(m=>' · '+m.n+(m.gift?'':' açıldı')).join(''));return}
 let el=$('lvup');el.className='';el.innerHTML='<small>SEVİYE</small><strong>'+D.lv+'</strong><div>+'+n*10+' can　+'+n*2+' hasar　+'+n+' yetenek puanı</div>'+miles.map(m=>'<div class="gift">'+m.i+' '+m.n+(m.gift?'':' açıldı')+(m.d?'<small style="letter-spacing:0">'+m.d+'</small>':'')+'</div>').join('')
 void el.offsetWidth;el.className=miles.length?'big':'go'
 burst(P,0xffd76a,2.6);burst(P,0xfff2c0,1.3)
 let ray=glow(S,0xffe08a,P.x,2.2,P.z,.5,4.4,.5);ray.material.transparent=true;ray.life=.5;fx.push(ray)
 for(let a of got)lootCard(a)}
-function nextHud(){let el=$('next'),m=MILES.find(m=>m.lv>D.lv)
-if(!m){el.innerHTML='<span><b>60 · Yolun sonu</b></span><em><i style="width:100%"></i></em>';return}
-let left=m.lv-D.lv;el.classList.toggle('near',left==1)
-el.innerHTML='<span><b>'+m.i+' '+m.n+'</b><small>'+(left==1?'Bir seviye kaldı':left+' seviye')+'</small></span><em><i style="width:'+Math.min(100,D.xp/need()*100)+'%"></i></em>'}
+function nextHud(){let el=$('next'),m=MILES.find(m=>m.lv>D.lv),done=D.lv>=60,p=done?100:Math.min(100,D.xp/need()*100)
+$('xpbar').innerHTML='<i style="width:'+p+'%"></i><span>'+(done?'Seviye 60 · En üst seviye':'Sv. '+D.lv+'　'+D.xp.toLocaleString('tr')+' / '+need().toLocaleString('tr')+' XP　%'+Math.floor(p))+'</span>'
+el.hidden=!m;if(!m)return
+el.classList.toggle('near',m.lv-D.lv==1);el.innerHTML='<i>'+m.i+'</i><b>'+m.n+'</b><small>Seviye '+m.lv+(m.soon?' (yakında)':'')+'</small>'}
+// küçük kutlama: yukarıdan inen şerit ve saçılan parıltılar (menü açıkken de görünür)
+function celebrate(title,text){let el=$('ribbon');el.className='';el.innerHTML='<b>✦ '+title+' ✦</b><small>'+text+'</small>'+Array.from({length:16},(_,i)=>{let a=i/16*6.28,d=50+Math.random()*55;return '<i style="--x:'+Math.round(Math.cos(a)*d*1.7)+'px;--y:'+Math.round(Math.sin(a)*d*.8)+'px;background:'+['#ffd76a','#fff2c0','#8ff0c4','#ff9d5c'][i%4]+'"></i>'}).join('')
+void el.offsetWidth;el.className='go';burst(P,0xffd76a,1.9)}
+// menü açıkken av sürüyorsa ekranı güncel tut; düğmeye basılırken dokunma
+let pressing=false,menuSig='',menuTick=0
+addEventListener('pointerdown',()=>pressing=true,true);for(let n of ['pointerup','pointercancel'])addEventListener(n,()=>setTimeout(()=>pressing=false,60),true)
+function liveMenu(){if(panel.hidden||!afk||pressing)return
+if(tab>=0)$('wealth').textContent='◆ '+D.g
+if(++menuTick%5)return
+let sig=[tab,D.lv,tab===0&&!bagPage?D.stash.map(a=>a.qty||a.v).join():'',tab===3?D.fang+'/'+D.count+'/'+D.boss:''].join('|')
+if(sig!==menuSig){let same=menuSig.split('|')[0]===String(tab);menuSig=sig;if(same&&tab>=0&&tab<4)menu(tab)}}
 function lootCard(a){let old=D.gear[a.s],diff=a.v-old.v
 if(!started||!panel.hidden||a.r<2&&diff<=0||!D.stash.includes(a))return
 let el=$('drop');if(!el.hidden&&el.item&&el.item.r>a.r&&D.stash.includes(el.item))return // daha iyi kart açıkken ezme
