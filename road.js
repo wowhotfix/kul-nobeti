@@ -29,7 +29,7 @@ void el.offsetWidth;el.className='go';burst(P,0xffd76a,1.9)}
 let pressing=false,menuSig='',menuTick=0
 addEventListener('pointerdown',()=>pressing=true,true);for(let n of ['pointerup','pointercancel'])addEventListener(n,()=>setTimeout(()=>pressing=false,60),true)
 function liveMenu(){if(panel.hidden||!afk||pressing)return
-if(tab>=0)$('wealth').textContent='◆ '+D.g.toLocaleString('tr')
+if(tab>=0)$('wealth').innerHTML=money()
 if(++menuTick%5)return
 let sig=[tab,talPoints()+statPoints(),D.lv,tab===0&&!bagPage?D.stash.map(a=>a.qty||a.v).join():'',tab===3?D.qp[D.z]+'/'+D.count+'/'+D.boss:''].join('|')
 if(sig!==menuSig){let same=menuSig.split('|')[0]===String(tab);menuSig=sig;if(same&&tab>=0&&tab<4)menu(tab)}}

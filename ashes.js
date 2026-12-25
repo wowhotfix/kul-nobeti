@@ -31,9 +31,9 @@ function buyT1(s){let g=D.gear[s].set=='T0',j=D.stash.findIndex(a=>a.set=='T0'&&
 D.em1-=T1P[s];let a=setItem('T1',s);if(g)D.gear[s]=a;else D.stash[j]=a;styleHero();save();menu(7);celebrate(a.title,g?'Yükseltildi ve üstünde':'Çantanda yükseltildi')}
 function swapEm(){if(D.em<10)return;D.em-=10;D.em1++;save();menu(7)}
 function shopPage(){let up=shopTab==1
-return '<div class="bagTabs">'+btn('Tier 0 · '+D.em+' ❖','shopTab=0;menu(7)',up)+btn('Tier 1 · '+D.em1+' ❖','shopTab=1;menu(7)',!up)+'</div><div class="dgHead t0 '+(up?'t1':'')+'"><strong>Külbaz</strong><h2 style="justify-content:center">❖ '+(up?D.em1:D.em)+' '+EM[shopTab]+'</h2><small>'+(up?ROOM.t1.name+' bossundan (1-3) kazanılır. Her parça, aynı parçanın Tier 0’ını yükseltir. Önce tam Tier 0 gerekir ('+haveT0()+'/5).':ROOM.t0.name+' bossundan (1-3) ve Sv. 60 zindanından (5) kazanılır.')+'</small>'+(up?'<br>'+holdBtn('10 '+EM[0]+' → 1 '+EM[1],'swapEm()',D.em>=10):'')+'</div>'
+return '<div class="bagTabs">'+btn('Tier 0 · '+D.em+' '+logo('em'),'shopTab=0;menu(7)',up)+btn('Tier 1 · '+D.em1+' '+logo('em1'),'shopTab=1;menu(7)',!up)+'</div><div class="dgHead t0 '+(up?'t1':'')+'"><strong>Külbaz</strong><h2 style="justify-content:center">'+logo(up?'em1':'em')+'&nbsp;'+(up?D.em1:D.em)+' '+EM[shopTab]+'</h2><small>'+(up?ROOM.t1.name+' bossundan (1-3) kazanılır. Her parça, aynı parçanın Tier 0’ını yükseltir. Önce tam Tier 0 gerekir ('+haveT0()+'/5).':ROOM.t0.name+' bossundan (1-3) ve Sv. 60 zindanından (5) kazanılır.')+'</small>'+(up?'<br>'+holdBtn('10 '+logo('em')+' → 1 '+logo('em1'),'swapEm()',D.em>=10):'')+'</div>'
 +T0SET.map(x=>{let a=setItem(up?'T1':'T0',x.s),own=D.gear.concat(D.stash).some(b=>b.s==x.s&&(b.set==a.set||b.set=='T1')),base=D.gear.concat(D.stash).some(b=>b.s==x.s&&b.set=='T0'),p=up?T1P[x.s]:x.p
-return '<div class="shopRow" data-tip="'+(up?'w:':'v:')+x.s+'"><i>'+symbols[x.s]+'</i><div><b>'+a.title+'</b>'+(own?' <small style="display:inline;color:#8ff0c4">✓ sende var</small>':'')+'<small>'+statText(a)+(up&&!base&&!own?'<br>Tier 0 parçası gerekli':'')+'</small></div>'+btn(p+' ❖',(up?'buyT1(':'buySet(')+x.s+')',up?D.em1>=p&&base&&haveT0()>=5:D.em>=p&&D.stash.length<32)+'</div>'}).join('')+setBonusText(up?'T1':'T0')}
+return '<div class="shopRow" data-tip="'+(up?'w:':'v:')+x.s+'"><i>'+symbols[x.s]+'</i><div><b>'+a.title+'</b>'+(own?' <small style="display:inline;color:#8ff0c4">✓ sende var</small>':'')+'<small>'+statText(a)+(up&&!base&&!own?'<br>Tier 0 parçası gerekli':'')+'</small></div>'+btn(p+' '+logo(up?'em1':'em'),(up?'buyT1(':'buySet(')+x.s+')',up?D.em1>=p&&base&&haveT0()>=5:D.em>=p&&D.stash.length<32)+'</div>'}).join('')+setBonusText(up?'T1':'T0')}
 let npc=null
 function buildNpc(){npc=group(S,2,0,-2.3);npc.rotation.y=-.25
 part(npc,0x2c2438,0,.62,0,.92,1.25,.8,cone);part(npc,0x3b2f4d,0,1.12,0,.72,.5,.56,soft);part(npc,0x201a2b,0,1.58,0,.6,.66,.62,cone);part(npc,0x0b0910,0,1.44,.17,.34,.28,.24,soft)
@@ -82,15 +82,21 @@ undoSale=null;syncPets();rally();syncGhosts();styleHero();go(0);D.h=max();save()
 let el=$('lvup');el.className='';el.innerHTML='<small>KÜLLERİNDEN DOĞDUN</small><strong>🔥</strong><div>'+D.spirits.at(-1).n+' artık yanında savaşıyor</div>';void el.offsetWidth;el.className='big'
 for(let k=0;k<5;k++)burst(P,[0xff5a1a,0xffb03a,0xfff0b0,0xc7a8ff,0xff7a2a][k],1.4+k*1.1)}
 function ghostPage(){let p=SLOTP[D.slots],on=ghostOn().length
-return '<div class="dgHead ghost"><strong>Nöbetçiler</strong><h2 style="justify-content:center">✧ '+D.ess+' ruh özü</h2><small>Sv. 60 zindanı günde 3 öz verir; Kül ve Kor Tahtı bossları da düşürür.</small></div>'
-+'<div class="slotRow">'+[0,1,2,3,4,5].map(i=>'<div class="'+(i<D.slots?'open':'')+'">'+(i<D.slots?(D.spirits[i]?'👻':'○'):'🔒')+'<small>'+(i<D.slots?(D.spirits[i]?D.spirits[i].n.replace('Nöbetçi','N.'):'Boş'):SLOTP[i]+' ✧')+'</small></div>').join('')+'</div>'
-+(D.slots<6?row((D.slots+1)+'. yuva',p+' ruh özü'+(D.slots==5?' ve 12/12 Bilge yeteneği':''),btn('Aç · '+p+' ✧','buySlot()',D.ess>=p&&slotOk())):'<p>Altı yuva da açık.</p>')
+return '<div class="dgHead ghost"><strong>Nöbetçiler</strong><h2 style="justify-content:center">'+logo('ess')+'&nbsp;'+D.ess+' ruh özü</h2><small>Sv. 60 zindanı günde 3 öz verir; Kül ve Kor Tahtı bossları da düşürür.</small></div>'
++'<div class="slotRow">'+[0,1,2,3,4,5].map(i=>'<div class="'+(i<D.slots?'open':'')+'">'+(i<D.slots?(D.spirits[i]?'👻':'○'):'🔒')+'<small>'+(i<D.slots?(D.spirits[i]?D.spirits[i].n.replace('Nöbetçi','N.'):'Boş'):SLOTP[i]+' '+logo('ess'))+'</small></div>').join('')+'</div>'
++(D.slots<6?row((D.slots+1)+'. yuva',p+' ruh özü'+(D.slots==5?' ve 12/12 Bilge yeteneği':''),btn('Aç · '+p+' '+logo('ess'),'buySlot()',D.ess>=p&&slotOk())):'<p>Altı yuva da açık.</p>')
 +(D.lv>=60?'<div class="dgHead burn"><strong>🔥 Küllerinden doğ</strong><p>60. seviyedesin: yanıp nöbetçi bırakabilirsin. İstersen önce Tier 0 setini kas, zorunlu değil.</p>'+btn('Yanmaya hazırım','burnAsk()')+'</div>':'<p>60. seviyede savaşçın yanıp nöbetçi olabilir.</p>')
 +D.spirits.map((x,i)=>'<div class="talent" style="--t:#c7a8ff"><i>👻</i><div><b>'+x.n+' <span>'+(i<D.slots?'Yanında':'Yedekte')+'</span></b><small>⚔ '+ghostHit(x)+' vuruş · Set '+setCount(x.gear)+'/5</small><small>'+x.gear.map((a,s)=>a.v?'<span style="color:'+colors[a.r]+'">'+symbols[s]+'</span>':'<span style="opacity:.3">'+symbols[s]+'</span>').join(' ')+'</small></div>'+btn('Donat','ghostDress('+i+')')+(i?btn('Öne al','ghostFirst('+i+')'):'')+'</div>').join('')
 +(D.spirits.length?'<small>“Donat” çantandaki en iyi parçaları nöbetçiye takar. Nöbetçilerin gücü sen seviye atladıkça açılır'+(on?' (şu an %'+Math.round(ghostScale()*100)+')':'')+'.</small>':'')}
 
-// paralar: üst solda kısa, çantada adıyla
-const PURSE=[['em','❖','#ffd54a',()=>EM[0],'Tier 0'],['em1','❖','#ff8a4a',()=>EM[1],'Tier 1'],['ess','✧','#c7a8ff',()=>'Ruh özü','Nöbetçi yuvası']]
-const purseOpen=()=>D.lv>=60||D.births>0||D.em>0||D.em1>0||D.ess>0
-function purseHud(){return purseOpen()?PURSE.map(x=>'<span class="coin" style="color:'+x[2]+'" title="'+x[3]()+'">'+x[1]+' '+D[x[0]].toLocaleString('tr')+'</span>').join(''):''}
-function purse(){return '<div class="purse"><div style="--t:#ffda91"><b>◆ '+D.g.toLocaleString('tr')+'</b><small>Altın</small></div>'+PURSE.map(x=>'<div style="--t:'+x[2]+'"><b>'+x[1]+' '+D[x[0]].toLocaleString('tr')+'</b><small>'+x[3]()+'</small></div>').join('')+'</div>'}
+// paralar: her birinin kendi logosu var, altın görünen her yerde birlikte görünür
+const LOGO={
+g:'<circle cx="12" cy="12" r="9.500" fill="#f3b93b" stroke="#7a4b0c" stroke-width="1.600"/><circle cx="12" cy="12" r="6.200" fill="none" stroke="#fff0b0" stroke-width="1.400"/><path d="M12 8L15 12L12 16L9 12Z" fill="#8a560f"/>',
+em:'<path d="M12 1.500L21.500 5V12Q21 19 12 22.500Q3 19 2.500 12V5Z" fill="#8f979e" stroke="#2f353a" stroke-width="1.500"/><path d="M12 5Q17 10 15.500 14.500Q14.500 18 12 18Q9.500 18 8.500 14.500Q8.300 12 10 10.500Q10.500 12.500 11.500 12.500Q12.800 9.500 12 5Z" fill="#f4f6f7"/>',
+em1:'<path d="M12 1L21.500 6.500V17.500L12 23L2.500 17.500V6.500Z" fill="#b3261a" stroke="#4a0d08" stroke-width="1.500"/><path d="M12 4.500Q18 10 16.200 15Q15 19 12 19Q9 19 7.800 15Q7.500 12 9.800 10Q10.300 12.500 11.500 12.500Q13 9 12 4.500Z" fill="#ffb02e"/><path d="M12 12Q14.500 15 12 17.600Q9.500 15 12 12Z" fill="#fff3b8"/>',
+ess:'<path d="M12 1.500Q20 10.500 19 15.500Q17.800 22.500 12 22.500Q6.200 22.500 5 15.500Q4 10.500 12 1.500Z" fill="#8f6bff" stroke="#2f1c70" stroke-width="1.500"/><circle cx="9.300" cy="14.500" r="1.700" fill="#fff"/><circle cx="14.700" cy="14.500" r="1.700" fill="#fff"/>'}
+const logo=k=>'<svg class="logo" viewBox="0 0 24 24">'+LOGO[k]+'</svg>'
+const PURSE=[['g','Altın','#ffda91'],['em',EM[0],'#dfe5e8'],['em1',EM[1],'#ff9a5c'],['ess','Ruh özü','#c7a8ff']]
+const coinNum=n=>n>=1e6?(Math.floor(n/1e4)/100).toString().replace('.',',')+' M':n.toLocaleString('tr')
+function money(){return '<span class="money">'+PURSE.map(x=>'<span title="'+x[1]+'" style="color:'+x[2]+'">'+logo(x[0])+coinNum(D[x[0]])+'</span>').join('')+'</span>'}
+function purse(){return '<div class="purse">'+PURSE.map(x=>'<div style="--t:'+x[2]+'">'+logo(x[0])+'<b>'+coinNum(D[x[0]])+'</b><small>'+x[1]+'</small></div>').join('')+'</div>'}

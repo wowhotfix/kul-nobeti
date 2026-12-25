@@ -207,3 +207,10 @@ header{left:max(10px,env(safe-area-inset-left));transform:none;width:min(290px,7
 
 .coin{margin-left:9px;font-weight:700;white-space:nowrap}
 .purse{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}.purse div{text-align:center;padding:6px 2px;border:1px solid color-mix(in srgb,var(--t) 50%,transparent);border-radius:9px;background:#0b1722}.purse b{color:var(--t);font-size:13px;white-space:nowrap}.purse small{font-size:10.5px}
+
+.logo{width:15px;height:15px;vertical-align:-3px;display:inline-block;flex:none}
+.money{display:inline-flex;gap:9px;align-items:center;font:bold 12px system-ui;white-space:nowrap}.money>span{display:inline-flex;gap:3px;align-items:center}
+.hpLine{display:flex;justify-content:space-between}.hpLine b{color:#b6c6c8;font-weight:600}#info .money{font-size:11px;gap:8px;margin-top:1px}#info .logo{width:13px;height:13px}
+header{width:min(330px,82vw)}
+.purse .logo{width:20px;height:20px;display:block;margin:0 auto 2px}.dgHead h2 .logo{width:24px;height:24px}.dgHead h2{align-items:center}#feed .logo{width:22px;height:22px}
+@media(max-width:420px){#wealth .money{gap:6px;font-size:11px}.title strong{font-size:13px;letter-spacing:1px}}
