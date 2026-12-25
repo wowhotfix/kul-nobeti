@@ -13,7 +13,7 @@ function questGold(){return Math.round((7+D.z*6)*HUNT[D.z].xp*.4*petBonus())}
 function autoQuest(){if(!started||dg)return
 let h=HUNT[D.z];if(D.qp[D.z]<h.need)return
 let xp=questXP(),g=questGold();D.qp[D.z]-=h.need;D.hunts=(D.hunts||0)+1;D.g+=g;exp(xp);celebrate(h.name+' tamamlandı','+'+xp.toLocaleString('tr')+' XP · +'+g+' ◆');save()}
-function giveTask(key,a,title){D.tasks[key]=true;collect(a);celebrate(title,(a.title||rarity[a.r]+' '+slots[a.s])+' kazandın');lootCard(a);taskAt=t+2.6;save()}
+function giveTask(key,a,title){D.tasks[key]=true;takeLoot(a);celebrate(title,(a.title||rarity[a.r]+' '+slots[a.s])+' kazandın');lootCard(a);taskAt=t+2.6;save()}
 function checkTasks(){if(!started||dg||t<taskAt||D.stash.length>=32)return
 for(let z=0;z<ZONES;z++){let top=(z+1)*10
 if(D.won[z]>=CHIEF&&!D.tasks['a'+z])return giveTask('a'+z,mkItem(1,weakSlot(),Math.min(D.lv,top),1.06),area[z]+' · Lider avı')
@@ -36,13 +36,13 @@ function today(){let d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-
 function dgLeft(){if(D.dg.day!==today()){D.dg.day=today();D.dg.n=0}return DG.daily-D.dg.n}
 function dgSave(){return dg?{...D,...dg.back}:D}
 // zorluk seviyeye göre: iyi eşya zindanı gerçekten kolaylaştırır
-const dgPower=()=>(40+2*D.lv+itemBase(D.lv)*1.4)*(1+(D.lv-30)/30),dgLife=()=>(90+10*D.lv+itemBase(D.lv)*6.5)*(1+(D.lv-30)/120)
+const dgPower=()=>(40+2*D.lv+itemBase(D.lv)*1.4)*(1+(D.lv-30)/30),dgLife=()=>(lifeBase(D.lv)+itemBase(D.lv)*6.5*(1+D.lv/60))*(1+(D.lv-30)/120)
 function dgMini(b,camp){return !!dg&&!b&&camp==3&&D.count==8&&!en.length}
 function dgHp(w){return Math.round(dgPower()*(w.b?DGHP[2]:w.mini?DGHP[1]:DGHP[0]))}
-const DGHP=[45,210,470]
+const DGHP=[60,290,640]
 function dgHit(k){return Math.round(dgLife()*k)+blockValue()*.5|0}
 function dgXp(e){return Math.round(D.dg.run.budget*xpMul()*(e.b?.2:e.mini?.1:.3/9))}
-function dgLoot(e){let a=e.b?mkItem(rand()<.25?2:1,weakSlot()):e.mini?mkItem(rand()<.4?1:0,weakSlot()):null;if(a&&e.b)a.keep=true;return a}
+function dgLoot(e){let a=e.b?mkItem(rand()<.25?2:1,weakSlot()):e.mini?mkItem(rand()<.4?1:0,weakSlot()):null;return a}
 function dgEnter(){if(dg||D.lv<DG.lv)return
 let left=dgLeft();if(!D.dg.run){if(left<=0)return;D.dg.n++;D.dg.run={count:0,boss:false,budget:need()+(D.lv<59?NEED(D.lv+1):0)}}
 if(D.lv>=60)D.dg.run.budget=0

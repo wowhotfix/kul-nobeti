@@ -1,0 +1,61 @@
+// Beceri barı, yeni beceriler, hasar sayıları ve toplu kuşanma
+const SK={
+1:{n:'Atıl',i:'➤',lv:1,cd:()=>2.25,d:'Baktığın yöne atılır, yolundakilere vurur'},
+2:{n:'Deprem',i:'✹',lv:1,cd:()=>5-D.tal[0]*.2,d:'Çevrendeki herkese 3 kat hasar'},
+4:{n:'Kılıç Dalgası',i:'❱❱',lv:4,cd:()=>7,d:'Önündeki hatta herkese 2,4 kat hasar'},
+5:{n:'Savaş Narası',i:'📯',lv:12,cd:()=>22,d:'8 sn boyunca +%30 hasar, canının %10’unu yeniler'},
+6:{n:'Kan Darbesi',i:'🩸',lv:22,cd:()=>9,d:'Tek hedefe 4,5 kat hasar, canının %15’ini yeniler'}}
+const SKIDS=[1,2,4,5,6]
+let rage=0,hitKind='me'
+const open_=i=>D.lv>=SK[i].lv
+function skillHurt(e,n){hitKind='skill';hurt(e,n*skillMul());hitKind='me'}
+function castSkill(i,w){let c=0xffc366
+if(i==5){rage=8;D.h=Math.min(max(),D.h+max()*.1);burst(P,0xff5a3a,3.4);burst(P,0xffc24a,2.1);hit=.28;toast('Savaş narası · +%30 hasar')}
+else{if(!w||!clearShot(P,w.position)||dist(w)>(i==4?7:range()+.8)){if(!afk)toast('Yakında hedef yok');return}
+walk(hero,w.position,0);hit=.28;streak=2
+if(i==4){let v=w.position.clone().sub(P);v.y=0;v.normalize()
+for(let k=1;k<5;k++)burst(P.clone().addScaledVector(v,k*1.6),k%2?0x9fe4ff:c,1.05+k*.1)
+for(let e of en.slice()){let r=e.position.clone().sub(P),along=r.dot(v);if(along>-.5&&along<7.4&&r.addScaledVector(v,-along).length()<1.5)skillHurt(e,power()*2.4)}}
+if(i==6){burst(w.position,0xff2f3f,1.9);skillHurt(w,power()*4.5);let h=max()*.15;D.h=Math.min(max(),D.h+h);float(P,'+'+Math.round(h),'#6dff9a','heal')}}
+cd[i]=SK[i].cd();shake=Math.max(shake,.1)}
+// AFK: bardaki hazır beceriyi kullan (Atıl hariç)
+function afkPick(){return D.bar.find(i=>i>1&&open_(i)&&!cd[i]&&!(i==5&&D.h>max()*.95&&en.length<2))||0}
+
+// bar: Vur · 1-5 · İksir · Fırtına
+const barEl=document.getElementById('bar'),barBtns=[]
+for(let k=0;k<8;k++){let b=document.createElement('button');if(k==7)b.id='ultimate';b.innerHTML='<i></i><s></s><kbd>'+['␣','1','2','3','4','5','R','X'][k]+'</kbd><u></u>';barEl.append(b);barBtns.push(b)
+b.onpointerdown=e=>{e.preventDefault();started=true;if(k==0){b.setPointerCapture(e.pointerId);manual();hold=true;attack(0)}else if(k<6)attack(D.bar[k-1]);else if(k==6)attack(3);else ultimate()}
+b.onlostpointercapture=()=>{if(!k)hold=false}}
+function barHud(){barBtns.forEach((b,k)=>{let [ico,s,u]=[b.children[0],b.children[1],b.children[3]],id=k==0?0:k<6?D.bar[k-1]:3,left=0,total=1,lock=0,name
+if(k==7){ico.textContent='🌪';lock=D.lv<30?30:0;name='Fırtına';left=100-focus;total=100;s.textContent=lock||focus>=100?'':'%'+focus}
+else{if(k==0){ico.textContent='⚔';name='Vur'}else if(k==6){ico.textContent='✚';name='İksir'}else{ico.textContent=SK[id].i;name=SK[id].n;if(!open_(id))lock=SK[id].lv}
+left=k?cd[id]:0;total=k==6?16:k?SK[id].cd():1;s.textContent=left>0?left<1?left.toFixed(1):Math.ceil(left):''}
+if(lock)s.textContent='Sv.'+lock;b.title=name;b.classList.toggle('lock',!!lock);b.classList.toggle('ready',k==7&&!lock&&focus>=100);b.classList.toggle('rage',id==5&&k>0&&k<6&&rage>0)
+b.style.setProperty('--cd',lock?0:Math.min(1,left/total)*100+'%');u.textContent=k==6?amount('flask'):'';b.classList.toggle('empty',k==6&&!amount('flask'))})}
+function assign(id,slot){let from=D.bar.indexOf(id);D.bar[from]=D.bar[slot];D.bar[slot]=id;save();menu(1);barHud()}
+function barPage(){return '<h2>Beceriler</h2>'+SKIDS.map(id=>{let x=SK[id],at=D.bar.indexOf(id)
+return '<div class="skillRow'+(open_(id)?'':' shut')+'"><i>'+x.i+'</i><div><b>'+x.n+(open_(id)?'':' · 🔒 Sv. '+x.lv)+'</b><small>'+x.d+' · '+String(Math.round(x.cd()*10)/10).replace('.',',')+' sn</small></div><span class="keys">'+[0,1,2,3,4].map(k=>'<button class="'+(k==at?'on':'')+'" onclick="assign('+id+','+k+')">'+(k+1)+'</button>').join('')+'</span></div>'}).join('')+'<small>Rakama basınca beceri o tuşa geçer, oradaki beceriyle yer değiştirir. İksir hep R, Fırtına hep X.</small>'}
+
+// hasar sayıları: benim vuruşum sağda, petinki solda, yediğim hasar tam üstümde kırmızı
+let lane=0
+const KIND={me:[34,0],crit:[40,-14],skill:[30,-26],pet:[-44,6],hurt:[0,-34],block:[-6,18],heal:[0,-12],info:[0,44]}
+function popNumber(p,s,c,kind='info'){if(!panel.hidden)return;let v=p.clone();v.y+=1.6;v.project(C);let [x,y]=KIND[kind];lane=(lane+1)%5
+let e=document.createElement('div');e.className='num '+kind;e.style.cssText='left:'+((v.x+1)*50)+'%;top:'+((1-v.y)*50)+'%;color:'+c+';margin:'+(y-(kind=='info'?0:lane*17))+'px 0 0 '+(x+(kind=='info'||kind=='hurt'?0:lane%2*12))+'px'
+e.textContent=typeof s=='number'?s.toLocaleString('tr'):s;document.body.append(e);setTimeout(()=>e.remove(),1900)}
+
+// en iyileri tek tuşla kuşan
+function upgrades(){let best={};for(let a of D.stash)if(!a.kind&&worth(a)>worth(best[a.s]||D.gear[a.s]))best[a.s]=a;return Object.values(best)}
+function wearAll(){let list=upgrades();if(!list.length)return;let prev=score()
+for(let a of list){let j=D.stash.indexOf(a),old=D.gear[a.s];D.gear[a.s]=a;if(old.v)D.stash[j]=old;else D.stash.splice(j,1)}
+$('drop').hidden=true;selected=-1;finishGear(prev);bagNotice=list.length+' eşya kuşanıldı · Güç '+prev+' → '+score();menu(0)}
+function wearBar(){let n=upgrades().length;return '<button class="wearAll" '+(n?'':'disabled')+' onclick="wearAll()">'+(n?'▲ En iyileri kuşan · '+n+' parça':'En iyi parçalar üstünde')+'</button>'}
+function mainVal(a){let o=itemStats(a);return a.s==0?o.atk:a.s==3?o.block:a.s==4?Math.round(o.crit):o.hp}
+
+// ganimet akışı: düşen her şey sağda kart olarak belirir
+function feed(icon,title,sub,color,big){let box=$('feed'),e=document.createElement('div');e.style.setProperty('--t',color);if(big)e.className='big'
+e.innerHTML='<i>'+icon+'</i><div><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>';box.append(e);while(box.children.length>5)box.firstChild.remove();setTimeout(()=>e.remove(),big?4200:3000)}
+function feedLoot(a,kept){if(!panel.hidden)return
+if(a.i)feed(symbols[a.i.s],(a.i.title||rarity[a.i.r]+' '+slots[a.i.s]),kept?'Sv. '+ilv(a.i)+' · '+statText(a.i):'Satıldı · +'+price(a.i)+' ◆',kept?colors[a.i.r]:'#8b9aa2',kept&&a.i.r>0)
+if(a.extra==='fang'){let h=HUNT[D.z];feed('◢',h.item,Math.min(D.qp[D.z],h.need)+' / '+h.need+' · '+h.name,'#ffb45e')}
+else if(a.extra){let m=goods[a.extra];feed(m[1],m[0],'',m[2])}
+if(a.flask)feed('✚','İksir'+(a.flask>1?' ×'+a.flask:''),'',goods.flask[2])}
