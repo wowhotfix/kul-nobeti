@@ -35,7 +35,7 @@ return '<div class="bagTabs">'+btn('Tier 0 · '+D.em+' '+logo('em'),'shopTab=0;m
 +T0SET.map(x=>{let a=setItem(up?'T1':'T0',x.s),own=D.gear.concat(D.stash).some(b=>b.s==x.s&&(b.set==a.set||b.set=='T1')),base=D.gear.concat(D.stash).some(b=>b.s==x.s&&b.set=='T0'),p=up?T1P[x.s]:x.p
 return '<div class="shopRow" data-tip="'+(up?'w:':'v:')+x.s+'"><i>'+symbols[x.s]+'</i><div><b>'+a.title+'</b>'+(own?' <small style="display:inline;color:#8ff0c4">✓ sende var</small>':'')+'<small>'+statText(a)+(up&&!base&&!own?'<br>Tier 0 parçası gerekli':'')+'</small></div>'+btn(p+' '+logo(up?'em1':'em'),(up?'buyT1(':'buySet(')+x.s+')',up?D.em1>=p&&base&&haveT0()>=5:D.em>=p&&D.stash.length<32)+'</div>'}).join('')+setBonusText(up?'T1':'T0')}
 let npc=null
-function buildNpc(){npc=group(S,2,0,-2.3);npc.rotation.y=-.25
+function buildNpc(){npc=group(S,2,0,-2.3);npc.rotation.y=-.25;npc.visible=false // yalnız Tier 0 ve Tier 1 boss odalarında
 part(npc,0x2c2438,0,.62,0,.92,1.25,.8,cone);part(npc,0x3b2f4d,0,1.12,0,.72,.5,.56,soft);part(npc,0x201a2b,0,1.58,0,.6,.66,.62,cone);part(npc,0x0b0910,0,1.44,.17,.34,.28,.24,soft)
 for(let s of [-1,1]){glow(npc,0xffa53a,s*.075,1.46,.3,.06,.06,.03);part(npc,0x3b2f4d,s*.4,1.02,.16,.22,.5,.24,soft).rotation.x=-.6}
 part(npc,0x5a3a22,.62,.9,.3,.08,1.8,.08);glow(npc,0xffc24a,.62,1.72,.3,.24,.3,.24,rock)

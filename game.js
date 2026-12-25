@@ -918,7 +918,7 @@ for(let a of fx.slice()){a.life-=dt;if(a.vel){a.vel.y-=11*dt;a.position.addScale
 lamps.forEach((l,i)=>{l.intensity=15+sin(t*13+i)*2;flames[i].scale.y=.84+sin(t*12+i)*.14})
 for(let i=1;i<points.length;i+=3)points[i]=(points[i]+dt*(D.z==3?-1:.36)+6)%6;sparks.attributes.position.needsUpdate=true
 cameraPose();if(shake>0)C.position.x+=(rand()-.5)*shake
-if(last!=Math.floor(t*8)){last=Math.floor(t*8);hud();if(npc)npc.visible=!dg;recommend();autoQuest();checkTasks();liveMenu()}R.render(S,C);lightLayer()}
+if(last!=Math.floor(t*8)){last=Math.floor(t*8);hud();if(npc)npc.visible=!!room();recommend();autoQuest();checkTasks();liveMenu()}R.render(S,C);lightLayer()}
 wave()
 $('tasks').onclick=()=>menu(3);$('navigate').onclick=followTrail;goal.onclick=()=>{if(panel.hidden)menu(dg?5:4)};off();$('loading').hidden=true;frame()
 setInterval(()=>{if(document.hidden)return;D.bank+=rate()/60;if(!panel.hidden&&tab==2&&$('collectCash')){$('collectCash').textContent='Topla '+Math.floor(D.bank);$('collectCash').disabled=D.bank<1}if(Date.now()-D.stamp>5000)save()},1000)
