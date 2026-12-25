@@ -1,0 +1,41 @@
+// Seviye yolu: ödüller, sıradaki ödül çubuğu, seviye atlama ve eşya düşme anı
+// soon: sistemi henüz yapılmadı, ekranda "yakında" yazar
+const MILES=[
+{lv:5,n:'Nadir sandık',i:'🎁',gift:1},{lv:10,n:'Yüzükler',i:'◉',d:'Artık yüzük düşebilir'},
+{lv:15,n:'Nadir sandık',i:'🎁',gift:1},{lv:20,n:'Maden mesleği',i:'⛏',soon:1},
+{lv:25,n:'Nadir sandık',i:'🎁',gift:1},{lv:30,n:'Fırtına',i:'🌪',d:'Yeni skill · X'},
+{lv:35,n:'Epik sandık',i:'🎁',gift:2},{lv:40,n:'Zindan',i:'🚪',soon:1},
+{lv:45,n:'Epik sandık',i:'🎁',gift:2},{lv:50,n:'Ulti: Fırtına II',i:'⚡',d:'Fırtına 2 kat vurur'},
+{lv:55,n:'Epik sandık',i:'🎁',gift:2},{lv:60,n:'Yanma ve ilk nöbetçi',i:'🔥',soon:1}]
+let gifts=[],dropTimer
+function reward(lv){let m=MILES.find(m=>m.lv==lv);if(m?.gift){let a=item(false);a.r=m.gift;a.tier=Math.min(6,Math.ceil(lv/10))
+a.v=Math.ceil([0,5,11,20,31,44,61][a.tier]*(1+a.r*.39)*WT[a.s]);collect(a);gifts.push(a)}}
+function levelUp(from){
+let miles=MILES.filter(m=>m.lv>from&&m.lv<=D.lv&&!m.soon),n=D.lv-from,got=gifts;gifts=[]
+if(!started){return}
+let el=$('lvup');el.className='';el.innerHTML='<small>SEVİYE</small><strong>'+D.lv+'</strong><div>+'+n*10+' can　+'+n*2+' hasar　+'+n+' yetenek puanı</div>'+miles.map(m=>'<div class="gift">'+m.i+' '+m.n+(m.gift?'':' açıldı')+(m.d?'<small style="letter-spacing:0">'+m.d+'</small>':'')+'</div>').join('')
+void el.offsetWidth;el.className=miles.length?'big':'go'
+burst(P,0xffd76a,2.6);burst(P,0xfff2c0,1.3)
+let ray=glow(S,0xffe08a,P.x,2.2,P.z,.5,4.4,.5);ray.material.transparent=true;ray.life=.5;fx.push(ray)
+for(let a of got)lootCard(a)}
+function nextHud(){let el=$('next'),m=MILES.find(m=>m.lv>D.lv)
+if(!m){el.innerHTML='<span><b>60 · Yolun sonu</b></span><em><i style="width:100%"></i></em>';return}
+let left=m.lv-D.lv;el.classList.toggle('near',left==1)
+el.innerHTML='<span><b>'+m.i+' '+m.n+'</b><small>'+(left==1?'Bir seviye kaldı':left+' seviye')+'</small></span><em><i style="width:'+Math.min(100,D.xp/need()*100)+'%"></i></em>'}
+function lootCard(a){let old=D.gear[a.s],diff=a.v-old.v
+if(!started||!panel.hidden||a.r<2&&diff<=0||!D.stash.includes(a))return
+let el=$('drop');if(!el.hidden&&el.item&&el.item.r>a.r&&D.stash.includes(el.item))return // daha iyi kart açıkken ezme
+el.item=a;el.hidden=true;void el.offsetWidth;el.style.setProperty('--t',colors[a.r])
+el.innerHTML='<i>'+symbols[a.s]+'</i><div><b>'+rarity[a.r]+' '+slots[a.s]+'</b><small>'+stats[a.s]+' +'+a.v+' · '+(diff>0?'<u>▲ '+diff+'</u>':'Takılı olan daha iyi')+'</small></div>'+(diff>0?'<button onclick="quickWear()">Kuşan</button>':'')
+el.hidden=false;clearTimeout(dropTimer);dropTimer=setTimeout(()=>el.hidden=true,a.r?7000:4500)}
+function quickWear(){let el=$('drop'),a=el.item,j=D.stash.indexOf(a);el.hidden=true;if(j<0)return
+let old=D.gear[a.s];D.gear[a.s]=a;if(old.v)D.stash[j]=old;else D.stash.splice(j,1)
+undoSale=null;refill();D.h=Math.min(D.h,max());styleHero();save();hud();toast(slots[a.s]+' kuşanıldı')}
+function road(){let total=(D.lv-1+(D.lv<60?D.xp/need():0))/59*100,nx=MILES.find(m=>m.lv>D.lv)
+return '<div class="roadHead"><h2><span>Seviye '+D.lv+'</span><span>60</span></h2><em><i style="width:'+total+'%"></i></em><small>Güç '+score()+' · Yolun %'+Math.floor(total)+' kadarı tamam</small></div>'
++'<div class="guard"><i>🔒</i><div><b>1. nöbetçi yuvası</b><small>60. seviyede savaşçın yanıp küle döner ve bu yuvada nöbete geçer. (Yakında)</small></div></div>'
++area.map((a,j)=>{let shut=j>D.open,here=j==D.z,d=danger(j)
+return '<div class="zone'+(shut?' shut':'')+'" style="--ink:'+zoneInk[j]+'"><div class="top"><div><strong>'+a+'</strong>　'+levelText(j)+'<small>'+(shut?'🔒 Önce '+bosses[j-1]+' yenilmeli':pill(j)+' · Önerilen güç '+ratings[j])+'</small><small>'+forecast(j)+' / av</small><small>⚔ '+bosses[j]+(D.won[j]?' · '+D.won[j]+' zafer · Epik ödüle '+(PRIZE-D.won[j]%PRIZE)+' kaldı':' · Henüz yenilmedi')+'</small></div>'
++btn(here?'Buradasın':shut?'Kilitli':d==3?'Güç yetmiyor':'Geç','travel('+j+')',!here&&!shut&&d<3)+'</div><div class="miles">'
++MILES.filter(m=>Math.ceil(m.lv/10)==j+1).map(m=>'<span class="'+(m.soon?'soon':m.lv<=D.lv?'got':m==nx?'aim':'')+'">'+(m.soon?'':m.lv<=D.lv?'✓ ':'')+'Sv. '+m.lv+' · '+m.i+' '+m.n+(m.soon?' (yakında)':'')+'</span>').join('')+'</div></div>'}).join('')
++'<p>Seviyesini geçtiğin bölgede tecrübe hızla azalır. Aynı bölgede her '+PRIZE+' lider zaferinde bir en zayıf yuvana epik eşya düşer. Bölge değiştirince av sayacı sıfırlanır.</p>'}

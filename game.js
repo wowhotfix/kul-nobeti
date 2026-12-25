@@ -108,6 +108,10 @@ let pet=wolf(0xf5bd63);pet.scale.setScalar(.65);pet.position.set(1.2,0,1)
 function toast(s){msg.textContent=s;clearTimeout(timer);timer=setTimeout(()=>msg.textContent='',1800)}
 function float(p,s,c='#fff'){let v=p.clone();v.y+=1.6;v.project(C);let e=document.createElement('div');e.className='fly';e.style.cssText='left:'+((v.x+1)*50)+'%;top:'+((1-v.y)*50)+'%;color:'+c;e.textContent=s;document.body.append(e);setTimeout(()=>e.remove(),850)}
 function walk(o,q,l){if(l>0)q=bend(o.position,q);let v=q.clone().sub(o.position);v.y=0;if(v.length()<.02)return;o.rotation.y=Math.atan2(v.x,v.z);o.position.addScaledVector(v.normalize(),Math.min(l,o.position.distanceTo(q)))}
+// denge: seviye başına hedef süre (dk) 1. seviyede ~1, 59'da ~32; toplam ~16 saat elle oyun
+const HPZ=[45,170,320,430,560,700],xpZone=z=>12+z*7
+const NEED=lv=>Math.round((.8+.525*lv)*KPM*1.3*xpZone(Math.floor((lv-1)/10)))
+const KPM=50,PRIZE=40 // ölçülen av hızı/dk; kaç lider zaferinde bir epik ödül
 const WT=[1,2,1.4,.28,.45,1.3,.8,.8];
 const $=id=>document.getElementById(id),P=hero.position,area=['Kurt Geçidi','Yitik Karakol','Köz Madeni','Ayaz Sırtı','Kül Kalesi'],bosses=['Kızıl Alfa','Sürgün Yüzbaşı','Köz Devriyesi','Buzdiş','Küllerin Beyi'],slots=['Kılıç','Göğüslük','Kask','Kalkan','Yüzük','Pantolon','Eldiven','Bot'],stats=['Hasar','Can','Can','Blok','Kritik','Can','Can','Can'],rarity=['Sıradan','Nadir','Epik','Set'],colors=['#f2f2f2','#5aa8ff','#5fdc7a','#ffd54a'],costs=[90,300,900,2400,6000]
 let D={role:0,hunt:true,flasks:6,ps:[0,0,0,0],build:[0,0,0],petType:0,pack:[1,0,0],mode:0,plan:0,won:[0,0,0,0,0],kills:0,lv:1,k:0,g:0,h:100,up:0,xp:0,z:0,open:0,count:0,boss:false,skill:[0,0,0],pet:1,gear:[4,0,0,0,0,0,0,0].map((v,s)=>({s,v,r:0})),stash:[],workers:0,bank:0,job:0,until:0,rank:[0,0,0],ore:0,earned:0,stamp:Date.now(),record:0},storage=true
@@ -151,10 +155,10 @@ function readyTask(){return amount('fang')>=5||contracts.some(([k,n],i)=>Q[k]>=n
 function turnIn(){
 if(!take('fang',5))return
 let xp=questXP();exp(xp);bagNotice='Görev tamamlandı · +'+xp+' XP';selected=-1;undoSale=null;refill();save();menu(tab)}
-function questXP(){return Math.ceil(need()*.12)}
+function questXP(){return Math.round(xpHere()*8)}
 function journal(){
 let legacy=contracts.map(([k,n,label,title,s],i)=>Q[k]>=n&&!Q.done[i]?row(title,'Önceki görev ödülün',btn('Al','claim('+i+')',D.stash.length<32)):'').join('')
-return '<h2>Av defteri · Sv. '+D.lv+'</h2>'+row(bosses[D.z]+' · '+(D.won[D.z]%3)+'/3','Her üçüncü zaferde en zayıf yuvana T'+mapTier(D.z)+' epik eşya.')+row('Kurt avı · '+amount('fang')+' / 5','İlk kamptaki bozkurtlardan diş topla. Tekrar edilebilir · +'+questXP()+' XP',btn('Teslim et','turnIn()',amount('fang')>=5))+legacy+'<h2>'+area[D.z]+'</h2>'+[...campNames,bosses[D.z]].map((x,i)=>row((i+1)+' · '+x,i<stage()?'Temizlendi':i==stage()?'Hedef · '+(campEnds[i]-D.count)+' kaldı':'Sırada',i==stage()?btn('Git','closeMenu();followTrail()'):'')).join('')}
+return '<h2>Av defteri · Sv. '+D.lv+'</h2>'+row(bosses[D.z]+' · '+(D.won[D.z]%PRIZE)+'/'+PRIZE,'Her '+PRIZE+' zaferde bir en zayıf yuvana T'+mapTier(D.z)+' epik eşya.')+row('Kurt avı · '+amount('fang')+' / 5','İlk kamptaki bozkurtlardan diş topla. Tekrar edilebilir · +'+questXP()+' XP',btn('Teslim et','turnIn()',amount('fang')>=5))+legacy+'<h2>'+area[D.z]+'</h2>'+[...campNames,bosses[D.z]].map((x,i)=>row((i+1)+' · '+x,i<stage()?'Temizlendi':i==stage()?'Hedef · '+(campEnds[i]-D.count)+' kaldı':'Sırada',i==stage()?btn('Git','closeMenu();followTrail()'):'')).join('')}
 function claim(i){let [k,n,label,title,s]=contracts[i];if(Q.done[i]||Q[k]<n||D.stash.length>=32)return
 Q.done[i]=true;D.stash.push({s,v:Math.max(D.gear[s].v+1,Math.ceil((D.lv+3)*WT[s])),r:3,title});save();bagPage=0;selected=D.stash.length-1;menu(0)}
 function protectedItem(a){return a.kind||a.title||a.gem||a.ench||a.lock}
@@ -301,7 +305,7 @@ $('tasks').textContent=readyTask()?'Ödülü al ✦':'Görevler'
 }
 function followTrail(){if(!panel.hidden||!$('mine').hidden)return;manual();target=nearest();if(target){let v=target.position.clone().sub(P);yaw=Math.atan2(-v.x,-v.z);cameraPose()}}
 
-let max=()=>bonus(2)*18+(D.mine?.core||0)*20+90+D.lv*10+D.gear[1].v+D.gear[2].v+D.gear[5].v+D.gear[6].v+D.gear[7].v+D.build[2]*18,power=()=>bonusAtk()+(D.mine?.core||0)*8+10+D.lv*2+D.gear[0].v+D.up*3+D.skill[0]*3+D.build[0]*5,need=()=>42+D.lv*15+Math.floor(D.lv*D.lv*1.9),crit=()=>Math.min(.65,.13+bonus(3)*.02+D.gear[4].v*.01+D.skill[1]*.025),rate=()=>D.workers*(2+D.rank[1]+D.build[1]*2)+D.build[2]*6,price=i=>Math.ceil(i.v*([1,2,5,6,7].includes(i.s)?.5:2)+5)*(1+i.r),save=()=>{D.stamp=Date.now();try{localStorage.kul2=JSON.stringify(D)}catch{storage=false}}
+let max=()=>bonus(2)*18+(D.mine?.core||0)*20+90+D.lv*10+D.gear[1].v+D.gear[2].v+D.gear[5].v+D.gear[6].v+D.gear[7].v+D.build[2]*18,power=()=>bonusAtk()+(D.mine?.core||0)*8+10+D.lv*2+D.gear[0].v+D.up*3+D.skill[0]*3+D.build[0]*5,need=()=>NEED(D.lv),crit=()=>Math.min(.65,.13+bonus(3)*.02+D.gear[4].v*.01+D.skill[1]*.025),rate=()=>D.workers*(2+D.rank[1]+D.build[1]*2)+D.build[2]*6,price=i=>Math.ceil(i.v*([1,2,5,6,7].includes(i.s)?.5:2)+5)*(1+i.r),save=()=>{D.stamp=Date.now();try{localStorage.kul2=JSON.stringify(D)}catch{storage=false}}
 let timer,t=0,started=false,afk=false,keys={},joy=[0,0],dest,target,en=[],fx=[],loot=[],cd=[0,0,0,0],dash=0,spin=0,hit=0,regen=0,petTime=0,hold=false,shake=0,tab=0,streak=0,combo=0,skillHit=false,dir=new V,runGold=0,runTime=0,angle=0
 let ground=part(S,0x314740,0,-.22,0,100,.4,100),groundMat=ground.material,lamps=[],flames=[],trees=[]
 // A mottled floor with wandering tracks and scattered slate
@@ -328,20 +332,20 @@ let sparks=new T.BufferGeometry(),points=new Float32Array(600)
 for(let i=0;i<600;i++)points[i]=i%3==1?rand()*6:rand()*36-18
 sparks.setAttribute('position',new T.BufferAttribute(points,3));let dust=new T.Points(sparks,new T.PointsMaterial({size:.055,color:0xffdc98}));S.add(dust)
 function biome(){let m=Math.min(4,D.z);groundMat.color.set([0x9cb2a9,0xc7a085,0x93675c,0xd7edff,0x867987][m]);sun.color.set([0xffe9c2,0xffb382,0xff9364,0xc4eaff,0xeeb1ff][m]);S.fog.color.set([0x253d47,0x69443c,0x532e2d,0x99c5de,0x423351][m]);dust.material.color.set([0xffda81,0xffc166,0xff6326,0xffffff,0xd794ff][m]);trees.forEach(o=>o.material.color.set([0x194132,0x55422d,0x372626,0x87afba,0x322544][m]))}
-const levels=['1–3','4–7','8–11','12–16','17+'],ratings=[100,165,265,410,600],labels=['Çok kolay','Dengeli','Zor · Fazla iksir','Geçilemez'],tones=['#73ebb0','#ffdf68','#ff9e4d','#ff737e'],zoneInk=['#76d4ad','#f4c36f','#ff8052','#91e2ff','#c89dff']
+const levels=['1–10','11–20','21–30','31–40','41–50','51–60'],ratings=[107,430,680,960,1260,1560],ZONES=6,labels=['Çok kolay','Dengeli','Zor · Fazla iksir','Geçilemez'],tones=['#73ebb0','#ffdf68','#ff9e4d','#ff737e'],zoneInk=['#76d4ad','#f4c36f','#ff8052','#91e2ff','#c89dff']
 const classes=['Savaşçı','Mage','Okçu','Rogue'],weapons=['Kılıç','Asa','Yay','Hançer'],icons=['⚔','✧','➶','⚡'],accents=[0xffc366,0x82ddff,0x69f5b4,0xe1a4ff]
 const acts=[['Vur','Atıl','Deprem','İksir','Fırtına'],['Küre','Işınlan','Meteor','İksir','Nova'],['Ok','Kaçış','Salvo','İksir','Ok yağmuru'],['Kes','Gölge','Pusu','İksir','İnfaz']]
 const newNames=['Mercan Kıyısı','Zümrüt Harabeler','Kızıl Kanyon','Yıldırım Tapınağı','Tutulma Tahtı'],newBoss=['Gelgit Pençesi','Sarmaşık Muhafızı','Kum Celladı','Fırtına Yelesi','Son Hükümdar']
 const zones=[['#0f515f','#419992','#f1dbad','#6afcff'],['#14362d','#347655','#a4b585','#b0ff84'],['#5c2626','#b95836','#efb570','#ff9c51'],['#222e59','#516d9c','#a7b7dd','#89ccff'],['#20142f','#53315f','#b1769f','#ff7be9']]
 function expand(){
-levels[4]='17–20'
-while(area.length<Math.max(10,D.open+2)){
+while(area.length<ZONES){
 let j=area.length,m=(j-5)%5,k=Math.floor((j-5)/5),post=k?' · '+(k+1):''
-area.push(newNames[m]+post);bosses.push(newBoss[m]+post);ratings.push(760+(j-5)*155);levels.push((21+(j-5)*4)+'–'+(24+(j-5)*4));zoneInk.push(zones[m][3])
+area.push(newNames[m]+post);bosses.push(newBoss[m]+post);zoneInk.push(zones[m][3])
 }
 while(D.won.length<area.length)D.won.push(0)
 }
-if(D.won[4])D.open=Math.max(5,D.open)
+if(D.won[4])D.open=5
+D.open=Math.min(ZONES-1,D.open);D.z=Math.min(ZONES-1,D.z);D.lv=Math.min(60,D.lv)
 expand()
 let focus=0,combatTime=-100,shots=[],aimRing=ring(S,0x8cf9dc,.44),costume=group(body),swing=0,storm=0
 aimRing.visible=false
@@ -396,14 +400,14 @@ remove(o);shots.splice(shots.indexOf(b),1)
 }else o.position.addScaledVector(v.normalize(),d*19)
 }}
 function ultimate(){
-if(!panel.hidden)return;if(focus<100){toast('Manuel vuruşlarla doldur · %'+focus);return}
+if(!panel.hidden)return;if(D.lv<30){toast('Fırtına 30. seviyede açılır');return}if(focus<100){toast('Manuel vuruşlarla doldur · %'+focus);return}
 let enemies=en.filter(e=>dist(e)<9&&clearShot(P,e.position))
 if(!enemies.length){toast('Yakında hedef yok');return}
 manual();focus=0;storm=.55;shake=.14;combatTime=t
 let color=roleColor();burst(P,color,5)
 for(let e of enemies){
 if(D.role==2||D.role==1)fire(e,power()*4.2,color,D.role==1?2:0)
-else{burst(e.position,color,1.6);hurt(e,power()*(D.role==3?5.8:4.4))}
+else{burst(e.position,color,1.6);hurt(e,power()*(D.lv>=50?8.8:4.4))}
 }
 toast(acts[D.role][4]+' · +%30 altın ve XP')
 }
@@ -464,14 +468,14 @@ let ornaments=group(body),edge=group(sword),land=group(),noticeUntil=0,equipNote
 const originalMap=ctx.getImageData(0,0,1024,1024)
 function score(){return Math.round(power()*3+max()*.35+crit()*100+5*blockValue()+petDamage()*1.2+D.skill[2]*3)}
 function danger(j){let r=score()/ratings[j];return r>=1.32?0:r>=.94?1:r>=.72?2:3}
-function forecast(j){let gold=n=>Math.round((n+j*6)*income[D.mode]*petBonus());return gold(7)+'–'+gold(12)+' ◆ · '+(12+j*7)+' XP · T'+mapTier(j)+' eşya'}
+function forecast(j){let gold=n=>Math.round((n+j*6)*income[D.mode]*petBonus());return gold(7)+'–'+gold(12)+' ◆ · '+Math.round(xpZone(j)*fit(j))+' XP · T'+mapTier(j)+' eşya'}
 function levelText(j){return 'Sv. '+levels[j]}
 function pill(j){let d=danger(j);return '<span style="color:'+tones[d]+'">'+labels[d]+'</span>'}
-function guide(j){return '<div class="route" style="--tone:'+tones[danger(j)]+';--ink:'+zoneInk[j]+'"><div><strong>'+area[j]+'</strong>　'+levelText(j)+'</div><div>'+pill(j)+' · Önerilen güç '+ratings[j]+'</div><small>'+forecast(j)+' / av</small><small>'+bosses[j]+' · '+D.won[j]+' zafer · Ödüle '+(3-D.won[j]%3)+' kaldı</small></div>'}
-function atlas(){return '<h2>Harita · Güç '+score()+'</h2><p>Eşya şansı normal avda %30 ve liderde %42. Aynı bölgede her üçüncü zaferde en zayıf yuvana epik eşya düşer. Zorluk, toplam gücünle değişir. Ödüller normal av başınadır. Manuel isabetten sonraki 3 sn boyunca +%30 altın ve XP.</p>'+area.map((a,j)=>'<div class="destination">'+guide(j)+btn(j==D.z?'Buradasın':j>D.open?'Kilitli':danger(j)==3?'Güç yetmiyor':'Geç','travel('+j+')',j!=D.z&&j<=D.open&&danger(j)<3)+'</div>'+(j>D.open?'<small>Önce '+bosses[j-1]+' yenilmeli.</small>':danger(j)==3?'<small>Giriş için gereken güç '+Math.ceil(ratings[j]*.72)+'</small>':'')).join('')+'<p>Yeşil çok kolay, sarı ideal, turuncu daha fazla iksir gerektirir. Kırmızı bölgeye giriş kapalıdır. Geçişte av sayacı sıfırlanır.</p>'}
-function recommend(){let j=D.z+1;if(!started||loot.length||D.boss||j>D.open||j>=area.length||lastAsked==D.z||!panel.hidden||danger(D.z)!=0||danger(j)==3||arriving>t)return
+function guide(j){return '<div class="route" style="--tone:'+tones[danger(j)]+';--ink:'+zoneInk[j]+'"><div><strong>'+area[j]+'</strong>　'+levelText(j)+'</div><div>'+pill(j)+' · Önerilen güç '+ratings[j]+'</div><small>'+forecast(j)+' / av</small><small>'+bosses[j]+' · '+D.won[j]+' zafer · Ödüle '+(PRIZE-D.won[j]%PRIZE)+' kaldı</small></div>'}
+function atlas(){return road()}
+function recommend(){let j=D.z+1;if(!started||loot.length||D.boss||j>D.open||j>=area.length||lastAsked==D.z||!panel.hidden||danger(D.z)!=0&&fit(D.z)==1||danger(j)>1||arriving>t)return
 lastAsked=D.z;asking=true;if(afk)setTimeout(()=>{if(asking&&afk&&panel.hidden==false&&!document.hidden)closeMenu()},15000);hold=false;keys={};joy=[0,0];panel.hidden=false;document.querySelector('nav').innerHTML='';$('wealth').textContent='Güç '+score()
-document.querySelector('article').innerHTML='<h2>Burası sana kolay geliyor.</h2><p>'+area[j]+' bölgesine geçmek ister misin? Normal av başına 7 XP daha fazla kazanır, daha güçlü ekipman bulabilirsin.</p>'+guide(D.z)+guide(j)+'<p>'+(danger(j)==2?'İksirini hazır tut. ':'')+'Geçişte av sayacı sıfırlanır. Burada kalırsan Harita üzerinden daha sonra geçebilirsin.</p>'+(afk?'<p>15 saniye yanıt vermezsen av burada devam eder.</p>':'')+''+btn('Burada kal','closeMenu()')+btn(area[j]+' →','travel('+j+')');document.querySelector('article').scrollTop=0}
+document.querySelector('article').innerHTML='<h2>Burası sana kolay geliyor.</h2><p>'+area[j]+' bölgesine geçmek ister misin? Orada daha çok XP kazanır, daha güçlü ekipman bulursun.'+(fit(D.z)<1?' Seviyen bu bölgeyi aştı; burada tecrüben %'+Math.round(fit(D.z)*100)+' oranına düştü.':'')+'</p>'+guide(D.z)+guide(j)+'<p>'+(danger(j)==2?'İksirini hazır tut. ':'')+'Geçişte av sayacı sıfırlanır. Burada kalırsan Harita üzerinden daha sonra geçebilirsin.</p>'+(afk?'<p>15 saniye yanıt vermezsen av burada devam eder.</p>':'')+''+btn('Burada kal','closeMenu()')+btn(area[j]+' →','travel('+j+')');document.querySelector('article').scrollTop=0}
 function outfit(){
 for(let root of [ornaments,edge])for(let m of root.children.slice())remove(m)
 let [w,a,h,s,r]=D.gear
@@ -684,10 +688,12 @@ fabric.needsUpdate=true;silk.computeVertexNormals()}
 let rimLight=new T.DirectionalLight(0x97ccff,1.12);rimLight.position.set(4,5,-7);S.add(rimLight)
 rally();styleHero();biome();scenery()
 function give(n){D.g+=n;runGold+=n;D.earned+=n}
-function exp(n){D.xp+=n;while(D.lv<60&&D.xp>=need()){D.xp-=need();D.lv++;D.h=max();toast('Seviye '+D.lv+'  ·  +1 yetenek puanı')}if(D.lv>=60)D.xp=0}
-function mapTier(z){return Math.min(6,1+Math.floor((z+1)/2))}
+function fit(z){let over=D.lv-(z+1)*10;return over<=0?1:Math.max(.1,1-.3*over)} // seviyesi geçilen bölgede tecrübe azalır
+function xpHere(){return Math.max(1,xpZone(D.z)*fit(D.z))}
+function exp(n){if(D.lv>=60){D.xp=0;return}D.xp+=n;let from=D.lv;while(D.lv<60&&D.xp>=need()){D.xp-=need();D.lv++;reward(D.lv)}if(D.lv>=60)D.xp=0;if(D.lv>from){D.h=max();levelUp(from)}}
+function mapTier(z){return Math.min(6,z+1)}
 function item(b,prize=false){
-let tier=mapTier(D.z),x=rand(),r=prize?2:b?(x<.15?2:1):x<.01?2:x<.08?1:0
+let tier=mapTier(D.z),x=rand(),r=prize?2:b?(x<.02?2:x<.27?1:0):x<.001?2:x<.021?1:0
 let open=[0,1,2,3,5,6,7];if(D.lv>=10)open.push(4) /* takı 10. seviyeden sonra */;let s=prize?open.map(i=>[i,D.gear[i].v/WT[i]]).sort((a,b)=>a[1]-b[1])[0][0]:open[Math.floor(rand()*open.length)]
 let base=[0,5,11,20,31,44,61][tier]
 return {tier,r,s,v:Math.ceil(base*(.95+rand()*.18)*(1+r*.39)*WT[s])}}
@@ -703,7 +709,7 @@ let lv=D.pack[i],price=[0,260,720][i]
 return '<div class="petcard" style="--c:#'+petColors[i].toString(16)+'"><b>'+name+'</b>　'+(lv?'Sv. '+lv:'')+'<small>'+petRoles[i]+(lv?'　⚔ '+strike(i)+'　♥ '+Math.ceil(pets[i].hp)+'/'+petMax(i):'')+'</small><div class="toolrow">'+btn(team.includes(i)?'Aktif':lv?'Öne al':'Al · '+price+' ◆','changePet('+i+')',!team.includes(i)&&(lv||D.g>=price))+(lv?btn('Eğit · '+lv*65+' ◆','train('+i+')',D.g>=lv*65):'')+'</div></div>'}).join('')+'<small>Sürü ile yuva aç. Siper öğrenen petler seni korur ve düştükten 10 sn sonra döner.</small>'}
 
 const modes=['Av'],income=[1],drop=[.3]
-function off(){undoSale=null;let sec=Math.min(28800,Math.floor((Date.now()-D.stamp)/1000));if(sec<60)return;asking=false;let n=Math.floor(sec/80*Math.min(2,(power()+(D.hunt?petDamage()*.65:0))/(18+18*D.z))),g=Math.floor(n*(6+5*D.z)*income[D.mode]*petBonus()),w=Math.floor(rate()*sec/60);let bottles=Math.floor(n*.08);deposit('flask',bottles);D.g+=g;D.bank+=w;exp(Math.round(n*1.5));let drops=Math.min(14,Math.floor(n*drop[D.mode]*.38));for(let j=0;j<drops;j++)collect(item(false));save();panel.hidden=false;document.querySelector('nav').innerHTML='';$('wealth').textContent='◆ '+D.g;document.querySelector('article').innerHTML='<h2>Nöbet raporu</h2><p>Seçimin · '+modes[D.mode]+'<br>Sen yokken '+Math.floor(sec/60)+' dakika devriye gezdin. En fazla 8 saat hesaplanır.</p><h2>+'+g+' altın</h2>+'+Math.round(n*1.5)+' deneyim · '+drops+' eşya · '+bottles+' iksir<p>'+(w?'İşçilerin kasaya '+w+' altın bıraktı.':'')+'</p><button onclick="closeMenu()">Geçide dön</button>'}
+function off(){undoSale=null;let sec=Math.min(28800,Math.floor((Date.now()-D.stamp)/1000));if(sec<60)return;asking=false;let n=Math.floor(sec/80*Math.min(2,(power()+(D.hunt?petDamage()*.65:0))/(18+18*D.z))),g=Math.floor(n*(6+5*D.z)*income[D.mode]*petBonus()),w=Math.floor(rate()*sec/60);let bottles=Math.floor(n*.08);deposit('flask',bottles);D.g+=g;D.bank+=w;exp(Math.round(n*xpHere()*.5));let drops=Math.min(14,Math.floor(n*drop[D.mode]*.38));for(let j=0;j<drops;j++)collect(item(false));save();panel.hidden=false;document.querySelector('nav').innerHTML='';$('wealth').textContent='◆ '+D.g;document.querySelector('article').innerHTML='<h2>Nöbet raporu</h2><p>Seçimin · '+modes[D.mode]+'<br>Sen yokken '+Math.floor(sec/60)+' dakika devriye gezdin. En fazla 8 saat hesaplanır.</p><h2>+'+g+' altın</h2>+'+Math.round(n*xpHere()*.5)+' deneyim · '+drops+' eşya · '+bottles+' iksir<p>'+(w?'İşçilerin kasaya '+w+' altın bıraktı.':'')+'</p><button onclick="closeMenu()">Geçide dön</button>'}
 function row(name,desc,btn=''){return '<div class="row"><div>'+name+'<small>'+desc+'</small></div>'+btn+'</div>'}
 function btn(txt,code,ok=true){return '<button '+(ok?'':'disabled')+' onclick="'+code+'">'+txt+'</button>'}
 function nameOf(i){return '<span style="color:'+colors[i.r]+'">'+(i.title||rarity[i.r]+' '+slots[i.s])+gearText(i)+(i.tier?' · T'+i.tier:'')+'</span>'}
@@ -721,7 +727,7 @@ let src=R.domElement,l=Math.min(src.width,src.height*.95),ctx2=c.getContext('2d'
 hidden.forEach(o=>o.visible=true);pets.forEach((o,i)=>o.visible=team.includes(i)&&o.hp>0);[hero.rotation.y,body.rotation.x,body.rotation.y,sword.rotation.x,body.position.y]=prev
 cameraPose();R.render(S,C)}
 function menu(i){asking=false;if(tab!=i||panel.hidden)document.querySelector('article').scrollTop=0;tab=i;panel.hidden=false;hold=false;joy=[0,0];keys={};$('wealth').textContent='◆ '+D.g+'  ⬡ '+D.ore
-document.querySelector('nav').innerHTML='';document.querySelector('.title strong').textContent=['Çanta','Yetenek','Petler','Görevler','Harita'][i]
+document.querySelector('nav').innerHTML='';document.querySelector('.title strong').textContent=['Çanta','Yetenek','Petler','Görevler','60 Yolu'][i]
 $('wealth').textContent='◆ '+D.g
 if(i!=0)undoSale=null
 let s=i==0?inventory():i==1?skills():i==2?kennel():i==3?journal():''
@@ -738,7 +744,7 @@ let s=i==0?inventory():i==1?skills():i==2?kennel():i==3?journal():''
 
 
 if(i==4)s=atlas()
-document.querySelector('article').innerHTML=s;if(i==0&&bagPage)gearPicture();if(i==4&&D.z>=3)document.querySelectorAll('.destination')[D.z]?.scrollIntoView({block:'center'})}
+document.querySelector('article').innerHTML=s;if(i==0&&bagPage)gearPicture();if(i==4&&D.z>=3)document.querySelectorAll('.zone')[D.z]?.scrollIntoView({block:'start'})}
 function closeMenu(){undoSale=null;document.querySelector('.title strong').textContent='KÜL NÖBETİ';asking=false;panel.hidden=true;save();hud()}
 $('closeBtn').onclick=closeMenu;bag.onclick=()=>panel.hidden?bagView(0):closeMenu();$('skillBtn').onclick=()=>menu(1);$('petBtn').onclick=()=>menu(2)
 function remove(o){if(!o)return;o.removeFromParent();o.traverse(n=>{if(n.material?.isMeshBasicMaterial)n.material.dispose();if(n.geometry?.type=='RingGeometry'||n.geometry?.type=='CircleGeometry')n.geometry.dispose()})}
@@ -763,7 +769,7 @@ part(w,0x8b1d2a,s*.21,.726,-.3,.56,1.285,.106,soft).rotation.z=s*.14}}
 part(w,0x452e26,0,.8,0,.94,.178,.72,soft)
 glow(w,b?0xffab37:0xbfe8fb,0,1.205,.339,.22,.34,.178,cut)
 if(b)part(w,steel,.51,1.585,1.023,.675,.47,.17,rock)}
-w.b=b;w.hp=w.max=([45,115,275,520,950][D.z]??(1150+(D.z-5)*265))*(b?7:1);w.cd=b?1.3:1;w.bar=glow(w,0xff4a3d,0,b?2.58:2.02,0,1,.07,.09);if(b){w.scale.setScalar(D.z%3==2?1.96:1.48);ring(w,0xff7528,.94);for(let s of [-1,1])part(w,gold,s*.25,1.66,.3,.23,.77,.23,cone).rotation.z=-s*.4}
+w.b=b;w.hp=w.max=(HPZ[D.z])*(b?7:1);w.cd=b?1.3:1;w.bar=glow(w,0xff4a3d,0,b?2.58:2.02,0,1,.07,.09);if(b){w.scale.setScalar(D.z%3==2?1.96:1.48);ring(w,0xff7528,.94);for(let s of [-1,1])part(w,gold,s*.25,1.66,.3,.23,.77,.23,cone).rotation.z=-s*.4}
 en.push(w)}
 function travel(j){if(j==D.z||j>D.open||danger(j)==3)return;lastAsked=-1;arriving=t+1.6;for(let e of en){remove(e.warn);remove(e)}en=[];for(let a of loot)pickup(a);loot=[];P.set(0,0,0);pets.forEach((o,i)=>o.position.set(i-1,0,1));D.z=j;for(let b of shots)remove(b.o);shots=[];aimRing.visible=false;D.boss=false;D.count=0;target=dest=null;dash=spin=hit=0;for(let o of fx)remove(o);fx=[];biome();scenery();wave();closeMenu();msg.textContent='';let el=$('entry');el.innerHTML='<small>BÖLGE '+String(j+1).padStart(2,'0')+'　·　'+levelText(j)+'</small>'+area[j]+'<small>'+forecast(j)+'</small>';el.style.color=zoneInk[j];el.getAnimations().forEach(a=>a.cancel());el.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,offset:.17},{opacity:1,offset:.76},{opacity:0}],{duration:1750})}
 let dist=e=>P.distanceTo(e.position),nearest=()=>en.slice().sort((a,b)=>dist(a)-dist(b))[0]
@@ -773,14 +779,14 @@ function storeLoot(a){
 give(a.money);deposit('flask',a.flask)
 if(a.extra)deposit(a.extra)
 return a.i?collect(a.i):false}
-function pickup(a,o=pet){let kept=storeLoot(a);float(o.position,(a.flask?'✚ '+a.flask+'  ':'')+'+'+a.money+' ◆'+(a.i?(kept?'  '+slots[a.i.s]:' · Satıldı'):'')+(a.extra?' · '+goods[a.extra][0]:''),a.i?colors[a.i.r]:'#ffd15f');remove(a)}
+function pickup(a,o=pet){let kept=storeLoot(a);float(o.position,(a.flask?'✚ '+a.flask+'  ':'')+'+'+a.money+' ◆'+(a.i?(kept?'  '+slots[a.i.s]:' · Satıldı'):'')+(a.extra?' · '+goods[a.extra][0]:''),a.i?colors[a.i.r]:'#ffd15f');if(kept)lootCard(a.i);remove(a)}
 function hurt(e,n,petHit=false){if(!en.includes(e)||!clearShot(P,e.position))return;if(!afk&&!petHit){combatTime=t;if(storm<=0)focus=Math.min(100,focus+11)}let big=rand()<crit();n=Math.round(n*(big?1.8:1)*(afk?.75:1));float(e.position,n,big?'#ffd053':'white');e.hp-=n;e.flash=.13
 if(e.hp>0)return
-let a=group();a.position.copy(e.position);let prize=e.b&&(D.won[D.z]+1)%3===0
+let a=group();a.position.copy(e.position);let prize=e.b&&(D.won[D.z]+1)%PRIZE===0
 a.i=prize||rand()<(e.b?.42:drop[0])?item(e.b,prize):null;a.money=(7+D.z*6+Math.floor(rand()*6))*(e.b?6:1);a.money=Math.round(a.money*(!afk&&t-combatTime<3?1.3:1)*income[D.mode]*petBonus());a.extra=e.camp===0?'fang':rand()<.18?'food':null;a.age=0;a.flask=e.b?2:rand()<.14?1:0;if(a.flask){glow(a,0xeb3546,.32,.24,0,.34,.38,.34,rock);glow(a,gold,.32,.49,0,.16,.18,.16)}
-glow(a,a.i?colors[a.i.r]:0xffc032,0,.3,0,.36,a.i?.8:.36,.36,rock);if(a.i){let beam=glow(a,colors[a.i.r],0,.95,0,.08,1.9,.08);beam.material.transparent=true;beam.material.opacity=.5}loot.push(a)
-remove(e.warn);remove(e);en.splice(en.indexOf(e),1);if(target==e){target=dest=null}D.k++;exp(Math.round((12+D.z*7)*(e.b?4:1)*(afk?.5:!afk&&t-combatTime<3?1.3:1)))
-if(e.b){D.won[D.z]++;D.boss=false;D.count=0;D.open=Math.max(D.open,D.z+1);expand();toast(area[D.z+1]+(D.won[D.z]==1?' açıldı':' · Haritadan geçebilirsin'))}
+glow(a,a.i?colors[a.i.r]:0xffc032,0,.3,0,.36,a.i?.8:.36,.36,rock);if(a.i){let beam=glow(a,colors[a.i.r],0,.95+a.i.r*.8,0,.08+a.i.r*.05,1.9+a.i.r*1.6,.08+a.i.r*.05);beam.material.transparent=true;beam.material.opacity=.5}loot.push(a)
+remove(e.warn);remove(e);en.splice(en.indexOf(e),1);if(target==e){target=dest=null}D.k++;exp(Math.round(xpHere()*(e.b?4:1)*(afk?.5:!afk&&t-combatTime<3?1.3:1)))
+if(e.b){D.won[D.z]++;D.boss=false;D.count=0;D.open=Math.min(ZONES-1,Math.max(D.open,D.z+1));toast(D.z>=ZONES-1?bosses[D.z]+' yenildi':area[D.z+1]+(D.won[D.z]==1?' açıldı':' · Haritadan geçebilirsin'))}
 else if(!D.boss&&++D.count>=10){D.boss=true;toast(bosses[D.z]+' ortaya çıktı!')}
 if(!en.length){wave();if(!D.boss&&D.count)toast('Kamp temizlendi · '+campNames[stage()]+' kampına ilerle')}
 save()}
@@ -844,7 +850,7 @@ function mobs(d){
 for(let e of en.slice()){let l=dist(e);e.cd-=d;e.flash=(e.flash||0)-d;e.rotation.z=e.flash>0?.19:0
 if(e.warn){e.warn.scale.setScalar(1+(.85-e.cd)*2.4);if(e.cd<=0){let pos=e.warn.position;burst(pos,0xff4411,3.25);if(P.distanceTo(pos)<3.25)damage(25+D.z*13);remove(e.warn);e.warn=null;e.cd=2.9}}
 else if(l<5.2&&clearShot(P,e.position)&&P.distanceTo(e.home)<6){if(e.b&&l<(D.z>0?5:3.1)&&e.cd<=0){e.cd=.85;e.warn=ring(S,0xff3d24,1);e.warn.position.copy(D.z>0?P:e.position);e.warn.position.y=.09;let disk=glow(e.warn,0xff2100,0,0,0,1,1,1,new T.CircleGeometry(1,40));disk.material.transparent=true;disk.material.opacity=.28;disk.material.side=T.DoubleSide}
-else if(l>1.32)walk(e,P,d*(e.b?2.6:Math.min(4,1.6+D.z*.2)));else if(e.cd<=0){damage(([5,10,17,27,39][D.z]??(47+(D.z-5)*7)));e.cd=1.65}}
+else if(l>1.32)walk(e,P,d*(e.b?2.6:Math.min(4,1.6+D.z*.2)));else if(e.cd<=0){damage(([5,12,22,34,47,60][D.z]));e.cd=1.65}}
 else if(e.position.distanceTo(e.home)>.15)walk(e,e.home,d*2);bound(e.position);for(let b of en)if(b!=e&&b.position.distanceTo(e.position)<1)e.position.addScaledVector(e.position.clone().sub(b.position).normalize(),d*1.4)
 e.bar.rotation.y=yaw-e.rotation.y;e.bar.scale.x=e.hp/e.max;e.legs.forEach((o,i)=>o.rotation.x=started&&l<6&&l>1.25?sin(t*12+i*3)*.62:0)}
 }
@@ -868,9 +874,9 @@ companions(d)
 
 
 }
-function hud(){routeHUD();$('bag').dataset.full=D.stash.length===32?'yes':'no';let b=en.find(e=>e.b);$('portrait').textContent=D.lv;$('info').innerHTML='♥ '+Math.ceil(D.h)+' / '+max()+'　◆ '+D.g+'<em><i style="width:'+D.h/max()*100+'%"></i></em><small>Güç '+score()+'　·　XP '+D.xp+'/'+need()+'</small>'
+function hud(){routeHUD();$('bag').dataset.full=D.stash.length===32?'yes':'no';let b=en.find(e=>e.b);$('portrait').textContent=D.lv;$('info').innerHTML='♥ '+Math.ceil(D.h)+' / '+max()+'　◆ '+D.g+'<em><i style="width:'+D.h/max()*100+'%"></i></em><small>Güç '+score()+(D.lv>=60?'　·　En üst seviye':'　·　XP '+D.xp+'/'+need())+'</small>';nextHud()
 goal.innerHTML=b?bosses[D.z]+'<em><i style="width:'+b.hp/b.max*100+'%"></i></em><small>'+(b.warn?'Kırmızı alandan kaç!':'Bölge lideri')+'</small>':'<span style="color:'+tones[danger(D.z)]+'">●</span> '+area[D.z]+' · '+levelText(D.z)+' ▾<small>'+(started?campNames[stage()]+' · '+(campEnds[stage()]-D.count)+' kaldı':'Sürükle · Kamera　 Dokun · Yürü')+'</small>'
-$('ultimate').innerHTML=acts[D.role][4]+'<small>'+(focus>=100?'Hazır · X':focus+'%')+'</small>';$('ultimate').classList.toggle('on',focus>=100);$('ultimate').style.setProperty('--p',focus+'%')
+$('ultimate').innerHTML=D.lv<30?'🔒<small>Sv. 30</small>':acts[D.role][4]+(D.lv>=50?' II':'')+'<small>'+(focus>=100?'Hazır · X':focus+'%')+'</small>';$('ultimate').classList.toggle('on',D.lv>=30&&focus>=100);$('ultimate').style.setProperty('--p',focus+'%')
 buttons.forEach((b,i)=>{b.querySelector('small').textContent=cd[i]?cd[i].toFixed(1):acts[D.role][i];if(i==3)b.querySelector('b').textContent=amount('flask');b.style.opacity=(cd[i]>.4||i==3&&!amount('flask'))?.6:1})}
 let clock=new T.Clock(),last=-1
 const aura=$('aura'),brush=aura.getContext('2d')
@@ -969,3 +975,4 @@ g.globalAlpha=1;let shade=g.createRadialGradient(cx,cy,Math.min(cx,cy)*.58,cx,cy
 }}
 }
 globalThis.terrainArt=new Image();terrainArt.onload=()=>scenery();terrainArt.src='atlas.png'
+$('next').onclick=()=>{if(panel.hidden)menu(4)}

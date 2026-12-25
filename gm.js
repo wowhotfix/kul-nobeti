@@ -7,17 +7,18 @@ function gmMenu(){panel.hidden=false;hold=false;joy=[0,0];keys={}
 document.querySelector('.title strong').textContent='GM modu';document.querySelector('nav').innerHTML=''
 const b=(t,c)=>'<button onclick="'+c+'">'+t+'</button> '
 document.querySelector('article').innerHTML='<small>Burada yaptıkların normal kaydını değiştirmez.</small>'
-+'<h2>Seviye '+D.lv+'</h2>'+[1,10,30,60].map(n=>b(n,'gmLevel('+n+')')).join('')
++'<h2>Seviye '+D.lv+'</h2>'+[1,10,30,60].map(n=>b(n,'gmLevel('+n+')')).join('')+b("Seviye atla (kutlamayla)","gmUp()")
 +'<h2>Kıyafet · Güç '+score()+'</h2>'+b('Sıradan giy','gmWear(0)')+b('Nadir giy','gmWear(1)')+b('Epik giy','gmWear(2)')+b('Hepsini çıkar','gmWear(-1)')
-+'<h2>Harita</h2>'+area.slice(0,5).map((a,i)=>b(a,'gmGo('+i+')')).join('')
++'<h2>Harita</h2>'+area.map((a,i)=>b(a,'gmGo('+i+')')).join('')
 +'<h2>Diğer</h2>'+b('+1000 altın','D.g+=1000;gmDone()')+b('Boss çağır','gmBoss()')+b('Ölümsüzlük: '+(god?'açık':'kapalı'),'god=!god;gmMenu()')
 +'<hr>'+b('Sıfırla','gmReset()')+b('GM modunu kapat','location.reload()')}
 function gmDone(){D.h=max();styleHero();hud();gmMenu()}
 function gmLevel(n){D.lv=n;D.xp=0;gmDone()}
+function gmUp(){if(D.lv<60){closeMenu();started=true;exp(need()-D.xp)}}
 function gmWear(r){const tier=mapTier(D.z),base=[0,5,11,20,31,44,61][tier]
 D.gear=WT.map((w,s)=>r<0?{s,v:0,r:0,tier:1}:{s,r,tier,v:Math.ceil(base*(1+r*.39)*w)});gmDone()}
 function gmGo(z){D.open=Math.max(D.open,z);const d=danger;danger=()=>0;if(z!=D.z){travel(z)}danger=d;gmDone()}
 function gmBoss(){if(en.some(e=>e.b))return;for(let e of en){remove(e.warn);remove(e)}en=[];D.boss=true;D.count=10;wave();closeMenu()}
-function gmReset(){Object.assign(D,{lv:1,xp:0,g:0,up:0,stash:[],skill:[0,0,0],ps:[0,0,0,0],won:[0,0,0,0,0],incoming:{}});D.boss=false;D.count=0
+function gmReset(){Object.assign(D,{lv:1,xp:0,g:0,up:0,stash:[],skill:[0,0,0],ps:[0,0,0,0],won:area.map(()=>0),incoming:{}});D.boss=false;D.count=0
 D.gear=[4,0,0,0,0,0,0,0].map((v,s)=>({s,v,r:0,tier:1}));gmGo(0);D.open=0;gmDone()}
 gmBtn.onclick=()=>{if(!gm){save();gm=true;save=()=>{};gmBtn.classList.add('on')}manual();gmMenu()}
