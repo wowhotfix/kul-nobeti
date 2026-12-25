@@ -112,3 +112,7 @@ header,section,#workshop,#miningPanel{background:linear-gradient(145deg,#193340f
 @media(max-height:590px){#oreField[data-n]{--w:68px}#oreField .vein small{font-size:9px}#oreField .vein span{font-size:10px}#oreField .vein svg{height:41px}}
 #radar{border-radius:50%;background:radial-gradient(#1c4344,#0b1726);border:1px solid #a1bbad50;margin-bottom:4px}
 @media(max-height:510px){#oreField[data-n]{--w:60px}#oreField[data-n] .vein svg{height:33px}#oreField[data-n] .vein span,#oreField[data-n] .vein small{line-height:1.15}#oreField[data-n] .vein{margin-top:16px}}
+
+#classBtn,#dock #mineBtn{display:none}
+.slots{flex-wrap:wrap}.slots div{flex:1 0 22%}
+#gmBtn{position:fixed;left:max(9px,env(safe-area-inset-left));top:45%;z-index:5;min-width:44px;min-height:40px}
