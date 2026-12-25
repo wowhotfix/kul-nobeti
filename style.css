@@ -137,3 +137,5 @@ header,section,#workshop,#miningPanel{background:linear-gradient(145deg,#193340f
 @media(max-height:650px){#lvup{top:18%}#lvup strong{font-size:42px}}
 @media(max-height:500px){#next{top:calc(var(--safe) + 72px);width:200px}#drop{bottom:calc(var(--bottom) + 62px)}}
 @media(prefers-reduced-motion:reduce){#lvup.go,#lvup.big{animation-timing-function:steps(1,end)}#drop{animation:none}}
+
+.after>div{display:flex;gap:11px;align-items:center;padding:9px 11px;margin-top:6px;border:1px solid color-mix(in srgb,var(--t) 55%,transparent);border-radius:11px;background:linear-gradient(90deg,color-mix(in srgb,var(--t) 15%,transparent),transparent 75%)}.after i{font:bold 20px Georgia;color:var(--t);width:18px;text-align:center}.after b{color:var(--t)}.after small{font-size:12px}

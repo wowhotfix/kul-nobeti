@@ -113,7 +113,7 @@ const HPZ=[45,170,320,430,560,700],xpZone=z=>12+z*7
 const NEED=lv=>Math.round((.8+.525*lv)*KPM*1.3*xpZone(Math.floor((lv-1)/10)))
 const KPM=50,PRIZE=40 // ölçülen av hızı/dk; kaç lider zaferinde bir epik ödül
 const WT=[1,2,1.4,.28,.45,1.3,.8,.8];
-const $=id=>document.getElementById(id),P=hero.position,area=['Kurt Geçidi','Yitik Karakol','Köz Madeni','Ayaz Sırtı','Kül Kalesi'],bosses=['Kızıl Alfa','Sürgün Yüzbaşı','Köz Devriyesi','Buzdiş','Küllerin Beyi'],slots=['Kılıç','Göğüslük','Kask','Kalkan','Yüzük','Pantolon','Eldiven','Bot'],stats=['Hasar','Can','Can','Blok','Kritik','Can','Can','Can'],rarity=['Sıradan','Nadir','Epik','Set'],colors=['#f2f2f2','#5aa8ff','#5fdc7a','#ffd54a'],costs=[90,300,900,2400,6000]
+const $=id=>document.getElementById(id),P=hero.position,area=['Kurt Geçidi','Yitik Karakol','Köz Madeni','Ayaz Sırtı','Kül Kalesi'],bosses=['Kızıl Alfa','Sürgün Yüzbaşı','Köz Devriyesi','Buzdiş','Küllerin Beyi'],slots=['Kılıç','Göğüslük','Kask','Kalkan','Yüzük','Pantolon','Eldiven','Bot'],stats=['Hasar','Can','Can','Blok','Kritik','Can','Can','Can'],rarity=['Common','Rare','Epic','Set'],colors=['#f2f2f2','#5aa8ff','#5fdc7a','#ffd54a'],costs=[90,300,900,2400,6000]
 let D={role:0,hunt:true,flasks:6,ps:[0,0,0,0],build:[0,0,0],petType:0,pack:[1,0,0],mode:0,plan:0,won:[0,0,0,0,0],kills:0,lv:1,k:0,g:0,h:100,up:0,xp:0,z:0,open:0,count:0,boss:false,skill:[0,0,0],pet:1,gear:[4,0,0,0,0,0,0,0].map((v,s)=>({s,v,r:0})),stash:[],workers:0,bank:0,job:0,until:0,rank:[0,0,0],ore:0,earned:0,stamp:Date.now(),record:0},storage=true
 try{if(localStorage.kul2)Object.assign(D,JSON.parse(localStorage.kul2))
 else if(localStorage.kul1){let a=JSON.parse(localStorage.kul1);for(let k of ['lv','k','g','up'])D[k]=a[k];D.gear[0].v=a.atk;D.stash=a.items.map(v=>({s:0,v,r:v>10?2:1}));D.h=90+D.lv*10}}catch{storage=false}
@@ -158,7 +158,7 @@ let xp=questXP();exp(xp);bagNotice='Görev tamamlandı · +'+xp+' XP';selected=-
 function questXP(){return Math.round(xpHere()*8)}
 function journal(){
 let legacy=contracts.map(([k,n,label,title,s],i)=>Q[k]>=n&&!Q.done[i]?row(title,'Önceki görev ödülün',btn('Al','claim('+i+')',D.stash.length<32)):'').join('')
-return '<h2>Av defteri · Sv. '+D.lv+'</h2>'+row(bosses[D.z]+' · '+(D.won[D.z]%PRIZE)+'/'+PRIZE,'Her '+PRIZE+' zaferde bir en zayıf yuvana T'+mapTier(D.z)+' epik eşya.')+row('Kurt avı · '+amount('fang')+' / 5','İlk kamptaki bozkurtlardan diş topla. Tekrar edilebilir · +'+questXP()+' XP',btn('Teslim et','turnIn()',amount('fang')>=5))+legacy+'<h2>'+area[D.z]+'</h2>'+[...campNames,bosses[D.z]].map((x,i)=>row((i+1)+' · '+x,i<stage()?'Temizlendi':i==stage()?'Hedef · '+(campEnds[i]-D.count)+' kaldı':'Sırada',i==stage()?btn('Git','closeMenu();followTrail()'):'')).join('')}
+return '<h2>Av defteri · Sv. '+D.lv+'</h2>'+row(bosses[D.z]+' · '+(D.won[D.z]%PRIZE)+'/'+PRIZE,'Her '+PRIZE+' zaferde bir en zayıf yuvana epic eşya.')+row('Kurt avı · '+amount('fang')+' / 5','İlk kamptaki bozkurtlardan diş topla. Tekrar edilebilir · +'+questXP()+' XP',btn('Teslim et','turnIn()',amount('fang')>=5))+legacy+'<h2>'+area[D.z]+'</h2>'+[...campNames,bosses[D.z]].map((x,i)=>row((i+1)+' · '+x,i<stage()?'Temizlendi':i==stage()?'Hedef · '+(campEnds[i]-D.count)+' kaldı':'Sırada',i==stage()?btn('Git','closeMenu();followTrail()'):'')).join('')}
 function claim(i){let [k,n,label,title,s]=contracts[i];if(Q.done[i]||Q[k]<n||D.stash.length>=32)return
 Q.done[i]=true;D.stash.push({s,v:Math.max(D.gear[s].v+1,Math.ceil((D.lv+3)*WT[s])),r:3,title});save();bagPage=0;selected=D.stash.length-1;menu(0)}
 function protectedItem(a){return a.kind||a.title||a.gem||a.ench||a.lock}
@@ -210,7 +210,7 @@ function bagView(page,j=-1){if(bagPage!==page)document.querySelector('article').
 function packTile(a,j){
 if(!a)return '<span class="cell empty"></span>'
 let meta=goods[a.kind],label=meta?meta[0]:a.title||slots[a.s],icon=meta?meta[1]:symbols[a.s],c=meta?meta[2]:colors[a.r]
-return '<button class="cell '+(selected===j?'lit':'')+'" style="--t:'+c+'" aria-label="'+label+'" onclick="bagView(0,'+j+')"><i>'+icon+'</i><small>'+label+'</small><b>'+(meta?'×'+a.qty:'T'+(a.tier||1))+'</b>'+(a.lock||a.title?'<u>⚑</u>':!meta&&a.v>D.gear[a.s].v?'<u>↑</u>':'')+'</button>'}
+return '<button class="cell '+(selected===j?'lit':'')+'" style="--t:'+c+'" aria-label="'+label+'" onclick="bagView(0,'+j+')"><i>'+icon+'</i><small>'+label+'</small><b>'+(meta?'×'+a.qty:'+'+a.v)+'</b>'+(a.lock||a.title?'<u>⚑</u>':!meta&&a.v>D.gear[a.s].v?'<u>↑</u>':'')+'</button>'}
 function details(j){
 let a=D.stash[j]
 if(!a)return '<small>Bir eşya seç. Yeşil ok, takılı parçadan yüksek temel özellik gösterir.</small>'
@@ -468,7 +468,7 @@ let ornaments=group(body),edge=group(sword),land=group(),noticeUntil=0,equipNote
 const originalMap=ctx.getImageData(0,0,1024,1024)
 function score(){return Math.round(power()*3+max()*.35+crit()*100+5*blockValue()+petDamage()*1.2+D.skill[2]*3)}
 function danger(j){let r=score()/ratings[j];return r>=1.32?0:r>=.94?1:r>=.72?2:3}
-function forecast(j){let gold=n=>Math.round((n+j*6)*income[D.mode]*petBonus());return gold(7)+'–'+gold(12)+' ◆ · '+Math.round(xpZone(j)*fit(j))+' XP · T'+mapTier(j)+' eşya'}
+function forecast(j){let gold=n=>Math.round((n+j*6)*income[D.mode]*petBonus());return gold(7)+'–'+gold(12)+' ◆ · '+Math.round(xpZone(j)*fit(j))+' XP'}
 function levelText(j){return 'Sv. '+levels[j]}
 function pill(j){let d=danger(j);return '<span style="color:'+tones[d]+'">'+labels[d]+'</span>'}
 function guide(j){return '<div class="route" style="--tone:'+tones[danger(j)]+';--ink:'+zoneInk[j]+'"><div><strong>'+area[j]+'</strong>　'+levelText(j)+'</div><div>'+pill(j)+' · Önerilen güç '+ratings[j]+'</div><small>'+forecast(j)+' / av</small><small>'+bosses[j]+' · '+D.won[j]+' zafer · Ödüle '+(PRIZE-D.won[j]%PRIZE)+' kaldı</small></div>'}
@@ -712,7 +712,7 @@ const modes=['Av'],income=[1],drop=[.3]
 function off(){undoSale=null;let sec=Math.min(28800,Math.floor((Date.now()-D.stamp)/1000));if(sec<60)return;asking=false;let n=Math.floor(sec/80*Math.min(2,(power()+(D.hunt?petDamage()*.65:0))/(18+18*D.z))),g=Math.floor(n*(6+5*D.z)*income[D.mode]*petBonus()),w=Math.floor(rate()*sec/60);let bottles=Math.floor(n*.08);deposit('flask',bottles);D.g+=g;D.bank+=w;exp(Math.round(n*xpHere()*.5));let drops=Math.min(14,Math.floor(n*drop[D.mode]*.38));for(let j=0;j<drops;j++)collect(item(false));save();panel.hidden=false;document.querySelector('nav').innerHTML='';$('wealth').textContent='◆ '+D.g;document.querySelector('article').innerHTML='<h2>Nöbet raporu</h2><p>Seçimin · '+modes[D.mode]+'<br>Sen yokken '+Math.floor(sec/60)+' dakika devriye gezdin. En fazla 8 saat hesaplanır.</p><h2>+'+g+' altın</h2>+'+Math.round(n*xpHere()*.5)+' deneyim · '+drops+' eşya · '+bottles+' iksir<p>'+(w?'İşçilerin kasaya '+w+' altın bıraktı.':'')+'</p><button onclick="closeMenu()">Geçide dön</button>'}
 function row(name,desc,btn=''){return '<div class="row"><div>'+name+'<small>'+desc+'</small></div>'+btn+'</div>'}
 function btn(txt,code,ok=true){return '<button '+(ok?'':'disabled')+' onclick="'+code+'">'+txt+'</button>'}
-function nameOf(i){return '<span style="color:'+colors[i.r]+'">'+(i.title||rarity[i.r]+' '+slots[i.s])+gearText(i)+(i.tier?' · T'+i.tier:'')+'</span>'}
+function nameOf(i){return '<span style="color:'+colors[i.r]+'">'+(i.title||rarity[i.r]+' '+slots[i.s])+gearText(i)+(i.tier&&!i.title?' · Sv. '+levels[i.tier-1]:'')+'</span>'}
 function pay(n,fn){if(D.g>=n){undoSale=null;D.g-=n;fn();save();menu(tab)}}
 
 function gearReport(before){let n=score()-before;equipNote='Güç '+before+' → '+score()+' ('+(n>=0?'+':'')+n+')';noticeUntil=Date.now()+5000;document.querySelector('article').scrollTop=0}

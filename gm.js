@@ -8,7 +8,7 @@ document.querySelector('.title strong').textContent='GM modu';document.querySele
 const b=(t,c)=>'<button onclick="'+c+'">'+t+'</button> '
 document.querySelector('article').innerHTML='<small>Burada yaptıkların normal kaydını değiştirmez.</small>'
 +'<h2>Seviye '+D.lv+'</h2>'+[1,10,30,60].map(n=>b(n,'gmLevel('+n+')')).join('')+b("Seviye atla (kutlamayla)","gmUp()")
-+'<h2>Kıyafet · Güç '+score()+'</h2>'+b('Sıradan giy','gmWear(0)')+b('Nadir giy','gmWear(1)')+b('Epik giy','gmWear(2)')+b('Hepsini çıkar','gmWear(-1)')
++'<h2>Kıyafet · Güç '+score()+'</h2>'+b('Common giy','gmWear(0)')+b('Rare giy','gmWear(1)')+b('Epic giy','gmWear(2)')+b('Hepsini çıkar','gmWear(-1)')
 +'<h2>Harita</h2>'+area.map((a,i)=>b(a,'gmGo('+i+')')).join('')
 +'<h2>Diğer</h2>'+b('+1000 altın','D.g+=1000;gmDone()')+b('Boss çağır','gmBoss()')+b('Ölümsüzlük: '+(god?'açık':'kapalı'),'god=!god;gmMenu()')
 +'<hr>'+b('Sıfırla','gmReset()')+b('GM modunu kapat','location.reload()')}

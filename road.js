@@ -1,12 +1,12 @@
 // Seviye yolu: ödüller, sıradaki ödül çubuğu, seviye atlama ve eşya düşme anı
 // soon: sistemi henüz yapılmadı, ekranda "yakında" yazar
 const MILES=[
-{lv:5,n:'Nadir sandık',i:'🎁',gift:1},{lv:10,n:'Yüzükler',i:'◉',d:'Artık yüzük düşebilir'},
-{lv:15,n:'Nadir sandık',i:'🎁',gift:1},{lv:20,n:'Maden mesleği',i:'⛏',soon:1},
-{lv:25,n:'Nadir sandık',i:'🎁',gift:1},{lv:30,n:'Fırtına',i:'🌪',d:'Yeni skill · X'},
-{lv:35,n:'Epik sandık',i:'🎁',gift:2},{lv:40,n:'Zindan',i:'🚪',soon:1},
-{lv:45,n:'Epik sandık',i:'🎁',gift:2},{lv:50,n:'Ulti: Fırtına II',i:'⚡',d:'Fırtına 2 kat vurur'},
-{lv:55,n:'Epik sandık',i:'🎁',gift:2},{lv:60,n:'Yanma ve ilk nöbetçi',i:'🔥',soon:1}]
+{lv:5,n:'Rare sandık',i:'🎁',gift:1},{lv:10,n:'Yüzükler',i:'◉',d:'Artık yüzük düşebilir'},
+{lv:15,n:'Rare sandık',i:'🎁',gift:1},{lv:20,n:'Maden mesleği',i:'⛏',soon:1},
+{lv:25,n:'Rare sandık',i:'🎁',gift:1},{lv:30,n:'Fırtına',i:'🌪',d:'Yeni skill · X'},
+{lv:35,n:'Epic sandık',i:'🎁',gift:2},{lv:40,n:'Zindan',i:'🚪',soon:1},
+{lv:45,n:'Epic sandık',i:'🎁',gift:2},{lv:50,n:'Ulti: Fırtına II',i:'⚡',d:'Fırtına 2 kat vurur'},
+{lv:55,n:'Epic sandık',i:'🎁',gift:2},{lv:60,n:'Yanma ve ilk nöbetçi',i:'🔥',soon:1}]
 let gifts=[],dropTimer
 function reward(lv){let m=MILES.find(m=>m.lv==lv);if(m?.gift){let a=item(false);a.r=m.gift;a.tier=Math.min(6,Math.ceil(lv/10))
 a.v=Math.ceil([0,5,11,20,31,44,61][a.tier]*(1+a.r*.39)*WT[a.s]);collect(a);gifts.push(a)}}
@@ -35,7 +35,7 @@ function road(){let total=(D.lv-1+(D.lv<60?D.xp/need():0))/59*100,nx=MILES.find(
 return '<div class="roadHead"><h2><span>Seviye '+D.lv+'</span><span>60</span></h2><em><i style="width:'+total+'%"></i></em><small>Güç '+score()+' · Yolun %'+Math.floor(total)+' kadarı tamam</small></div>'
 +'<div class="guard"><i>🔒</i><div><b>1. nöbetçi yuvası</b><small>60. seviyede savaşçın yanıp küle döner ve bu yuvada nöbete geçer. (Yakında)</small></div></div>'
 +area.map((a,j)=>{let shut=j>D.open,here=j==D.z,d=danger(j)
-return '<div class="zone'+(shut?' shut':'')+'" style="--ink:'+zoneInk[j]+'"><div class="top"><div><strong>'+a+'</strong>　'+levelText(j)+'<small>'+(shut?'🔒 Önce '+bosses[j-1]+' yenilmeli':pill(j)+' · Önerilen güç '+ratings[j])+'</small><small>'+forecast(j)+' / av</small><small>⚔ '+bosses[j]+(D.won[j]?' · '+D.won[j]+' zafer · Epik ödüle '+(PRIZE-D.won[j]%PRIZE)+' kaldı':' · Henüz yenilmedi')+'</small></div>'
+return '<div class="zone'+(shut?' shut':'')+'" style="--ink:'+zoneInk[j]+'"><div class="top"><div><strong>'+a+'</strong>　'+levelText(j)+'<small>'+(shut?'🔒 Önce '+bosses[j-1]+' yenilmeli':pill(j)+' · Önerilen güç '+ratings[j])+'</small><small>'+forecast(j)+' / av</small><small>⚔ '+bosses[j]+(D.won[j]?' · '+D.won[j]+' zafer · Epic ödüle '+(PRIZE-D.won[j]%PRIZE)+' kaldı':' · Henüz yenilmedi')+'</small></div>'
 +btn(here?'Buradasın':shut?'Kilitli':d==3?'Güç yetmiyor':'Geç','travel('+j+')',!here&&!shut&&d<3)+'</div><div class="miles">'
 +MILES.filter(m=>Math.ceil(m.lv/10)==j+1).map(m=>'<span class="'+(m.soon?'soon':m.lv<=D.lv?'got':m==nx?'aim':'')+'">'+(m.soon?'':m.lv<=D.lv?'✓ ':'')+'Sv. '+m.lv+' · '+m.i+' '+m.n+(m.soon?' (yakında)':'')+'</span>').join('')+'</div></div>'}).join('')
-+'<p>Seviyesini geçtiğin bölgede tecrübe hızla azalır. Aynı bölgede her '+PRIZE+' lider zaferinde bir en zayıf yuvana epik eşya düşer. Bölge değiştirince av sayacı sıfırlanır.</p>'}
++'<h2>60’tan sonra</h2><div class="after">'+[['Epic · Rare · Görev eşyaları','Tier 0’a hazırlık. Görev eşyaları yakında.','#5fdc7a'],['Tier 0 set','1. boss parasıyla alınır. Boss düşük ihtimalle parça da düşürür.','#ffd54a'],['Tier 1 set','Tam Tier 0 set + 2. boss parası. Heroic zindanların anahtarı.','#ffb52e'],['Tier 2 set','Heroic zindan bosslarından rastgele düşer. Oyunun en güçlü seti.','#ff8a2a']].map((x,i)=>'<div style="--t:'+x[2]+'"><i>'+(i+1)+'</i><div><b>'+x[0]+'</b><small>'+x[1]+(i?' (Yakında)':'')+'</small></div></div>').join('')+'</div>'+'<p>Seviyesini geçtiğin bölgede tecrübe hızla azalır. Aynı bölgede her '+PRIZE+' lider zaferinde bir en zayıf yuvana epic eşya düşer. Bölge değiştirince av sayacı sıfırlanır.</p>'}
