@@ -2,9 +2,9 @@
 // Ruh bossları: 1-5 tam Tier 0, 6-10 tam Tier 1, 11-15 tam Tier 2 setle rahat dönülecek şekilde ölçüldü.
 // n: ad, hp ve hit: ROOM ile aynı ölçek, x/y: haritadaki yer (1000 x 600)
 const SOULS=[
-{n:'Solgun Yankı',hp:300,hit:1,x:455,y:500},{n:'Mezar Fısıltısı',hp:370,hit:1.1,x:535,y:530},{n:'Zincirli Ruh',hp:440,hit:1.2,x:615,y:500},{n:'Yitik Gözcü',hp:510,hit:1.3,x:690,y:535},{n:'Ağıt Anası',hp:600,hit:1.4,x:775,y:505},
-{n:'Kemik Rahip',hp:800,hit:1.5,x:860,y:460},{n:'Sis Biçici',hp:930,hit:1.6,x:790,y:405},{n:'Gece Yası',hp:1060,hit:1.7,x:700,y:425},{n:'Kara Fener',hp:1200,hit:1.8,x:610,y:390},{n:'Ruh Zindancısı',hp:1350,hit:1.9,x:520,y:350},
-{n:'Boşluk Avcısı',hp:2200,hit:2.1,x:560,y:265},{n:'Kefen Şövalyesi',hp:2500,hit:2.3,x:650,y:290},{n:'Solmuş Kral',hp:2800,hit:2.5,x:745,y:300},{n:'Sessizlik',hp:3150,hit:2.7,x:830,y:245},{n:'Ruh Yiyen',hp:3950,hit:3,x:745,y:165}]
+{n:'Solgun Yankı',hp:550,hit:1,x:455,y:500},{n:'Mezar Fısıltısı',hp:670,hit:1.1,x:535,y:530},{n:'Zincirli Ruh',hp:800,hit:1.2,x:615,y:500},{n:'Yitik Gözcü',hp:930,hit:1.3,x:690,y:535},{n:'Ağıt Anası',hp:1080,hit:1.4,x:775,y:505},
+{n:'Kemik Rahip',hp:1470,hit:1.5,x:860,y:460},{n:'Sis Biçici',hp:1800,hit:1.6,x:790,y:405},{n:'Gece Yası',hp:2130,hit:1.7,x:700,y:425},{n:'Kara Fener',hp:2420,hit:1.8,x:610,y:390},{n:'Ruh Zindancısı',hp:2750,hit:1.9,x:520,y:350},
+{n:'Boşluk Avcısı',hp:4100,hit:2.1,x:560,y:265},{n:'Kefen Şövalyesi',hp:5100,hit:2.3,x:650,y:290},{n:'Solmuş Kral',hp:6075,hit:2.5,x:745,y:300},{n:'Sessizlik',hp:7050,hit:2.7,x:830,y:245},{n:'Ruh Yiyen',hp:7000,hit:3,x:745,y:165}]
 const SOULBAND=[{set:'T0',ink:'#8ff0c4'},{set:'T1',ink:'#8fb8ff'},{set:'T2',ink:'#d08bff'}],bandOf=l=>Math.floor((l-1)/5)
 SOULS.forEach((s,i)=>{let l=i+1,b=bandOf(l);ROOM['s'+l]={name:'Ruhlar Kıtası',boss:s.n,z:6+i%4,hp:s.hp,hit:s.hit,soul:l,souls:b+1,ess:0,drop:0,tier:'Sv. '+l+' ruh',rage:180,ghosts:b?2:0,ink:SOULBAND[b].ink,map:1,x:s.x,y:s.y}})
 for(let [k,x,y] of [['t2',135,135],['t2j',265,135],['t1',200,325],['t0',200,500]])Object.assign(ROOM[k],{map:1,x,y})
