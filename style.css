@@ -237,3 +237,4 @@ section:has(.charSheet){height:min(93%,860px)}
 
 /* Kül Kulesi */
 .floors{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:12px 0}.floors button{min-width:0;min-height:34px;padding:0;margin:0;border:1px solid var(--t);border-radius:8px;background:#101b2e;color:var(--t);font:bold 13px system-ui}.floors .won{background:var(--t);color:#0b1322}.floors .new{box-shadow:0 0 12px var(--t)}.floors .shut{opacity:.4;border-style:dashed}.floors .sel{outline:3px solid #fff;outline-offset:1px;opacity:1}
+.power{font-weight:800;text-shadow:0 0 9px color-mix(in srgb,currentColor 55%,transparent)}.hpLine .power{font-size:13.5px}.who h2 .power{font-size:25px}
