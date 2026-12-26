@@ -760,7 +760,7 @@ let src=R.domElement,l=Math.min(src.width,src.height*.95),ctx2=c.getContext('2d'
 hidden.forEach(o=>o.visible=true);pets.forEach((o,i)=>o.visible=team.includes(i)&&o.hp>0);[hero.rotation.y,body.rotation.x,body.rotation.y,sword.rotation.x,body.position.y]=prev
 cameraPose();R.render(S,C)}
 function menu(i){asking=false;if(tab!=i||panel.hidden)document.querySelector('article').scrollTop=0;tab=i;panel.hidden=false;hold=false;joy=[0,0];keys={};$('wealth').innerHTML=money()
-document.querySelector('nav').innerHTML='';document.querySelector('.title strong').textContent=['Çanta','Yetenek','Petler','Görevler','60 Yolu','Zindan','Nöbetçiler','Satıcı'][i]
+document.querySelector('nav').innerHTML='';document.querySelector('.title strong').textContent=['Çanta','Yetenek','Petler','Görevler','60 Yolu','Zindan','Nöbetçiler','Satıcı','Dünya haritası'][i];panel.classList.toggle('wide',i==8)
 $('wealth').innerHTML=money()
 if(i!=0&&i!=7)undoSale=null
 let s=i==0?inventory():i==1?skills():i==2?kennel():i==3?journal():''
@@ -780,8 +780,9 @@ if(i==4)s=atlas()
 if(i==5)s=dgPage()
 if(i==6)s=ghostPage()
 if(i==7)s=shopPage()
+if(i==8)s=mapPage()
 document.querySelector('article').innerHTML=s;if(i==0)gearPicture();if(i==4&&D.z>=3)document.querySelectorAll('.zone')[D.z]?.scrollIntoView({block:'start'})}
-function closeMenu(){atGate='';undoSale=null;document.querySelector('.title strong').textContent='KÜL NÖBETİ';asking=false;panel.hidden=true;save();hud()}
+function closeMenu(){atGate='';undoSale=null;document.querySelector('.title strong').textContent='KÜL NÖBETİ';asking=false;panel.hidden=true;panel.classList.remove('wide');save();hud()}
 $('closeBtn').onclick=closeMenu;bag.onclick=()=>panel.hidden?openBag():closeMenu();$('skillBtn').onclick=()=>menu(1);$('petBtn').onclick=()=>menu(2)
 function remove(o){if(!o)return;o.removeFromParent();o.traverse(n=>{if(n.material?.isMeshBasicMaterial)n.material.dispose();if(n.geometry?.type=='RingGeometry'||n.geometry?.type=='CircleGeometry')n.geometry.dispose()})}
 function spawn(b=false,initial=false){let c=[0x535266,0x714635,0x813c27,0xc7dbea,0x443047][Math.min(4,D.z)],w;if(D.z>=5)c=[0xa44c3a,0x377459,0xb06930,0x515a99,0x683a6f][(D.z-5)%5]
@@ -850,7 +851,7 @@ auto.onclick=()=>{if(dg&&(dg.kind=='lv'||!D[dg.kind])){toast(dg.kind=='lv'?'Zind
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);manual();pad.onpointermove(e)}
 pad.onpointermove=e=>{if(!pad.hasPointerCapture(e.pointerId))return;let r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,z=e.clientY-r.top-r.height/2,l=Math.max(32,Math.hypot(x,z));joy=[x/l,z/l];pad.firstChild.style.transform='translate('+joy[0]*30+'px,'+joy[1]*30+'px)'}
 pad.onlostpointercapture=()=>{joy=[0,0];pad.firstChild.style.transform=''}
-onkeydown=e=>{if(e.repeat)return;let k=e.code;if(!$('mine').hidden){e.preventDefault();if(k=='Space')strikeMine();if(k=='Escape'){if(forge.hidden)leaveMine();else forge.hidden=true}return}if(k=='KeyM'&&panel.hidden){openMine();return}if(k=='KeyI'){bag.click();return}if(k=='Escape'){closeMenu();return}if(!panel.hidden)return;if(k=='KeyX')ultimate();if(/^(Digit|Numpad)[1-5]$/.test(k)){started=true;attack(D.bar[k.slice(-1)-1])}if(k=='KeyG')$('packBtn').click();if(k=='KeyF')auto.click();if(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','KeyR','Space'].includes(k)){e.preventDefault();manual();keys[k]=1;if(k=='KeyQ')attack(1);if(k=='KeyE')attack(2);if(k=='KeyR')attack(3)}}
+onkeydown=e=>{if(e.repeat)return;let k=e.code;if(!$('mine').hidden){e.preventDefault();if(k=='Space')strikeMine();if(k=='Escape'){if(forge.hidden)leaveMine();else forge.hidden=true}return}if(k=='KeyM'){if(!panel.hidden&&tab==8)closeMenu();else if(panel.hidden||tab>=0)openMap();return}if(k=='KeyI'){bag.click();return}if(k=='Escape'){closeMenu();return}if(!panel.hidden)return;if(k=='KeyX')ultimate();if(/^(Digit|Numpad)[1-5]$/.test(k)){started=true;attack(D.bar[k.slice(-1)-1])}if(k=='KeyG')$('packBtn').click();if(k=='KeyF')auto.click();if(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','KeyR','Space'].includes(k)){e.preventDefault();manual();keys[k]=1;if(k=='KeyQ')attack(1);if(k=='KeyE')attack(2);if(k=='KeyR')attack(3)}}
 onkeyup=e=>keys[e.code]=0;onblur=()=>{keys={};hold=false;joy=[0,0]}
 const view=R.domElement,contacts=new Map()
 let orbiting=false,pinchGap=0
@@ -958,7 +959,7 @@ for(let a of fx.slice()){a.life-=dt;if(a.vel){a.vel.y-=11*dt;a.position.addScale
 lamps.forEach((l,i)=>{l.intensity=15+sin(t*13+i)*2;flames[i].scale.y=.84+sin(t*12+i)*.14})
 for(let i=1;i<points.length;i+=3){points[i]=(points[i]+dt*(D.z==3?-1:.36)+6)%6;points[i-1]-=36*Math.round((points[i-1]-P.x)/36);points[i+1]-=36*Math.round((points[i+1]-P.z)/36)};sparks.attributes.position.needsUpdate=true
 cameraPose();if(shake>0)C.position.x+=(rand()-.5)*shake
-if(last!=Math.floor(t*8)){last=Math.floor(t*8);hud();if(npc)npc.visible=!!room();recommend();autoQuest();checkTasks();liveMenu()}R.render(S,C);lightLayer()}
+if(last!=Math.floor(t*8)){last=Math.floor(t*8);hud();if(npc)npc.visible=!!room()?.em;recommend();autoQuest();checkTasks();liveMenu()}R.render(S,C);lightLayer()}
 wave()
 $('tasks').onclick=()=>menu(3);$('navigate').onclick=followTrail;goal.onclick=()=>{if(panel.hidden)menu(dg?5:4)};off();$('loading').hidden=true;frame()
 setInterval(()=>{if(document.hidden)return;D.bank+=rate()/60;if(!panel.hidden&&tab==2&&$('collectCash')){$('collectCash').textContent='Topla '+Math.floor(D.bank);$('collectCash').disabled=D.bank<1}if(Date.now()-D.stamp>5000)save()},1000)
@@ -1014,4 +1015,4 @@ g.globalAlpha=1;let shade=g.createRadialGradient(cx,cy,Math.min(cx,cy)*.58,cx,cy
 }}
 }
 globalThis.terrainArt=new Image();terrainArt.onload=()=>scenery();terrainArt.src='atlas.png'
-$('next').onclick=()=>{if(panel.hidden)menu(4)};$('dgBtn').onclick=()=>{atGate='';menu(5)};$('ghBtn').onclick=()=>menu(6);buildNpc();syncGhosts()
+$('next').onclick=()=>{if(panel.hidden)menu(4)};$('dgBtn').onclick=()=>{atGate='';menu(5)};$('ghBtn').onclick=()=>menu(6);$('mapBtn').onclick=openMap;buildNpc();syncGhosts()

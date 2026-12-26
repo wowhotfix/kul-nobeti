@@ -100,7 +100,7 @@ undoSale=null;syncPets();rally();syncGhosts();styleHero();go(0);D.h=max();save()
 let el=$('lvup');el.className='';el.innerHTML='<small>KÜLLERİNDEN DOĞDUN</small><strong>🔥</strong><div>'+D.spirits.at(-1).n+' artık yanında savaşıyor</div>';void el.offsetWidth;el.className='big'
 for(let k=0;k<5;k++)burst(P,[0xff5a1a,0xffb03a,0xfff0b0,0xc7a8ff,0xff7a2a][k],1.4+k*1.1)}
 function ghostPage(){let p=SLOTP[D.slots],on=ghostOn().length
-return '<div class="dgHead ghost"><strong>Nöbetçiler</strong><h2 style="justify-content:center">'+logo('ess')+'&nbsp;'+D.ess+' ruh özü</h2><small>Sv. 60 zindanı günde 3 öz verir; boss odaları da düşürür.</small></div>'
+return '<div class="dgHead ghost"><strong>Nöbetçiler</strong><h2 style="justify-content:center">'+logo('ess')+'&nbsp;'+D.ess+' ruh özü</h2><small>En çok Dünya haritasındaki (M) ruh bosslarından gelir. Sv. 60 zindanı günde 3 öz verir, boss odaları da düşürür.</small></div>'
 +'<div class="slotRow">'+[0,1,2,3,4,5].map(i=>'<div class="'+(i<D.slots?'open':'')+'">'+(i<D.slots?(D.spirits[i]?'👻':'○'):'🔒')+'<small>'+(i<D.slots?(D.spirits[i]?D.spirits[i].n.replace('Nöbetçi','N.'):'Boş'):SLOTP[i]+' '+logo('ess'))+'</small></div>').join('')+'</div>'
 +(D.slots<6?row((D.slots+1)+'. yuva',p+' ruh özü'+(D.slots==5?' ve 12/12 Bilge yeteneği':''),btn('Aç · '+p+' '+logo('ess'),'buySlot()',D.ess>=p&&slotOk())):'<p>Altı yuva da açık.</p>')
 +(D.lv>=60?'<div class="dgHead burn"><strong>🔥 Küllerinden doğ</strong><p>60. seviyedesin: yanıp nöbetçi bırakabilirsin. İstersen önce Tier 0 setini kas, zorunlu değil.</p>'+btn('Yanmaya hazırım','burnAsk()')+'</div>':'<p>60. seviyede savaşçın yanıp nöbetçi olabilir.</p>')
