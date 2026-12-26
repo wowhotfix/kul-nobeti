@@ -237,6 +237,7 @@ const campEnds=[3,5,8,10,11]
 function stage(){return D.boss?4:D.count<3?0:D.count<5?1:D.count<8?2:3}
 let trail=[],obstacles=[]
 function chart(){
+if(!dg)return layRoute()
 let theta=D.z*1.13
 trail=[new V()]
 for(let i=0;i<5;i++){let a=theta+i*1.2566,r=i===4?11.8:8.2+1.5*sin(i*31+D.z)
@@ -248,7 +249,8 @@ obstacles.push({x:r*sin(a),z:-r*cos(a),r:1.22+i%3*.31,id:i})
 }}
 chart()
 function bound(p){
-if(p.length()>14.6)p.setLength(14.6)
+if(!dg)keepNear(p)
+else if(p.length()>14.6)p.setLength(14.6)
 for(let o of obstacles){let x=p.x-o.x,z=p.z-o.z,d=Math.hypot(x,z);if(d<o.r){p.x=o.x+o.r*(d?x/d:1);p.z=o.z+o.r*(d?z/d:0)}}return p}
 function bend(p,q){
 let x=q.x-p.x,z=q.z-p.z,d=Math.hypot(x,z)
@@ -269,8 +271,9 @@ let u=((o.x-p.x)*x+(o.z-p.z)*z)/d
 return u>0&&u<1&&Math.hypot(p.x+x*u-o.x,p.z+z*u-o.z)<o.r*.74})}
 function wave(){if(dg?.done)return;for(let i=D.count;i<campEnds[stage()];i++)spawn(D.boss,true)}
 function woodland(theme){
-for(let o of land.children.slice()){
+let step=0;for(let o of land.children.slice()){
 if(o.position.length()<4)remove(o)
+else if(!dg){let n=step++;o.position.copy(beside(n%5,(n%2?1:-1)*(8.6+n%3*.5),.2+.6*((n*7)%10)/10));o.scale.multiplyScalar(.84)}
 else {o.position.setLength(15.35);o.scale.multiplyScalar(.84)}}
 for(let {x,z,r,id} of obstacles){
 let a=group(land,x,0,z)
@@ -290,17 +293,18 @@ for(let j=0;j<5;j++)part(a,D.z==3?0x9ab7c3:j%2?0x215441:0x347052,sin(j*2.41)*.55
 }
 function routeHUD(){
 let g=$('radar').getContext('2d');g.setTransform(5.95,0,0,5.95,104,104);g.clearRect(-18,-18,36,36)
-g.save();g.rotate(yaw)
+g.save();g.rotate(yaw);if(!dg)g.translate(-P.x,-P.z)
 function dot(p,r,col){g.fillStyle=col;g.beginPath();g.arc(p.x,p.z,r,0,7);g.fill()}
+if(!dg){g.strokeStyle='#d8bd8a90';g.lineWidth=2.4;g.lineCap='round';g.beginPath();for(let q of way)g.lineTo(q.x,q.z);g.stroke()}
 for(let o of obstacles)dot(o,o.r,'#63878560')
 for(let o of en)dot(o.position,o.b?1.55:.87,o.b?'#ffba58':'#fe8166')
 gateDots(dot);dot(P,1.65,'#071623');dot(P,1.08,'#a7f9ff')
 g.restore()
-let mob=nearest(),v=mob?mob.position.clone().sub(P):new V(),a=Math.atan2(v.x,-v.z)+yaw
+let mob=nearest(),v=mob?lead(P,mob.position).clone().sub(P):new V(),a=Math.atan2(v.x,-v.z)+yaw
 $('trailLabel').textContent='↑↗→↘↓↙←↖'[(Math.round(a*4/pi)%8+8)%8]+' '+(stage()==4?'Boss’a git':'Hedefe git')
 $('tasks').textContent='Görevler'
 }
-function followTrail(){if(!panel.hidden||!$('mine').hidden)return;if(!afk)manual();let near=nearest();if(!afk)target=near;if(near){let v=near.position.clone().sub(P);yaw=Math.atan2(-v.x,-v.z);cameraPose()}}
+function followTrail(){if(!panel.hidden||!$('mine').hidden)return;if(!afk)manual();let near=nearest();if(!afk)target=near;if(near){let v=lead(P,near.position).clone().sub(P);yaw=Math.atan2(-v.x,-v.z);cameraPose()}}
 
 let max=()=>Math.round((bonus(2)*18+(D.mine?.core||0)*20+lifeBase(D.lv)+gearSum('hp')+D.build[2]*18)*(1+D.st[1]*.03)),power=()=>Math.round((bonusAtk()+(D.mine?.core||0)*8+baseAtk(D.lv)+gearSum('atk')+D.up*3+D.build[0]*5)*(1+D.st[0]*.02)),need=()=>NEED(D.lv),crit=()=>Math.min(.75,baseCrit(D.lv)+D.st[2]*.01+bonus(3)*.02+gearSum('crit')*.01),rate=()=>D.workers*(2+D.rank[1]+D.build[1]*2)+D.build[2]*6,price=i=>Math.ceil(i.v*([1,2,5,6,7].includes(i.s)?.5:2)+5)*(1+i.r),save=()=>{D.stamp=Date.now();try{localStorage.kul2=JSON.stringify(dgSave())}catch{storage=false}}
 let timer,t=0,started=false,afk=false,keys={},joy=[0,0],dest,target,en=[],fx=[],loot=[],cd=[0,0,0,0,0,0,0],dash=0,spin=0,hit=0,regen=0,petTime=0,hold=false,shake=0,tab=0,streak=0,combo=0,skillHit=false,dir=new V,runGold=0,runTime=0,angle=0
@@ -323,11 +327,11 @@ for(let i=0;i<5;i++)part(null,i%2?0x4b565c:0x687170,x,.3+i*.6,z,i==0||i==4?1.5:1
 part(null,0x902927,x,2.15,z-.58*Math.sign(z),.76,1.55,.12)
 }
 const flatMatrix=new T.Matrix4().makeScale(0,0,0)
-for(let arr of Object.values(batches)){let o=new T.InstancedMesh(arr[0].geometry,arr[0].material,arr.length);arr.forEach((a,i)=>{a.updateMatrix();o.setMatrixAt(i,a.matrix)});S.add(o);if(arr.some(a=>a.position.y>.65))screens.push({mesh:o,list:arr.map((a,i)=>[i,a]).filter(([i,a])=>a.position.y>.45)});if([0x102e2e,0x174036,0x235346].includes(o.material.color.getHex()))trees.push(o)}
+const arena=plant();trees.push(...arena.list.filter(o=>[0x102e2e,0x174036,0x235346].includes(o.material.color.getHex())));screens=arena.masks
 for(let x of [-4,4])for(let z of [-4,5]){part(S,0x513b2b,x,.7,z,.18,1.4,.18);part(S,0x252934,x,1.3,z,.4,.35,.4);flames.push(glow(S,0xffb434,x,1.74,z,.43,.84,.43,cone));let l=new T.PointLight(0xff831f,15,6);l.position.set(x,1.8,z);lamps.push(l);S.add(l)}
 let sparks=new T.BufferGeometry(),points=new Float32Array(600)
 for(let i=0;i<600;i++)points[i]=i%3==1?rand()*6:rand()*36-18
-sparks.setAttribute('position',new T.BufferAttribute(points,3));let dust=new T.Points(sparks,new T.PointsMaterial({size:.055,color:0xffdc98}));S.add(dust)
+sparks.setAttribute('position',new T.BufferAttribute(points,3));let dust=new T.Points(sparks,new T.PointsMaterial({size:.055,color:0xffdc98}));dust.frustumCulled=false;S.add(dust)
 function biome(){let m=Math.min(4,D.z);groundMat.color.set([0x9cb2a9,0xc7a085,0x93675c,0xd7edff,0x867987][m]);sun.color.set([0xffe9c2,0xffb382,0xff9364,0xc4eaff,0xeeb1ff][m]);S.fog.color.set([0x253d47,0x69443c,0x532e2d,0x99c5de,0x423351][m]);dust.material.color.set([0xffda81,0xffc166,0xff6326,0xffffff,0xd794ff][m]);trees.forEach(o=>o.material.color.set([0x194132,0x55422d,0x372626,0x87afba,0x322544][m]))}
 const levels=['1–10','11–20','21–30','31–40','41–50','51–60'],ratings=[80,290,530,870,1390,1970],ZONES=6,labels=['Çok kolay','Dengeli','Zor · Fazla iksir','Geçilemez'],tones=['#73ebb0','#ffdf68','#ff9e4d','#ff737e'],zoneInk=['#76d4ad','#f4c36f','#ff8052','#91e2ff','#c89dff']
 const classes=['Savaşçı','Mage','Okçu','Rogue'],weapons=['Kılıç','Asa','Yay','Hançer'],icons=['⚔','✧','➶','⚡'],accents=[0xffc366,0x82ddff,0x69f5b4,0xe1a4ff]
@@ -457,7 +461,7 @@ for(let sign of [-1,1]){
 let arch=group(land,sign*3.1,0,-4.9)
 for(let side of [-1,1]){part(arch,0x485057,side*.87,1.24,0,.48,2.48,.52);part(arch,gold,side*.87,2.36,0,.68,.23,.73)}
 part(arch,0x38404a,0,2.64,0,2.68,.37,.76);glow(arch,theme[3],0,2.67,.42,.37,.39,.16,rock)}
-woodland(theme);groundMat.map.dispose();ground.scale.set(50,.4,50);groundMat.map=new T.CanvasTexture(refineGround(tile,theme,z));groundMat.map.anisotropy=4;groundMat.map.colorSpace=T.SRGBColorSpace;groundMat.color.set(0xffffff)
+woodland(theme);dressLand(theme);groundMat.map.dispose();ground.scale.set(dg?50:250,.4,dg?50:250);groundMat.map=new T.CanvasTexture(refineGround(tile,theme,z));groundMat.map.anisotropy=4;if(!dg){groundMat.map.wrapS=groundMat.map.wrapT=T.MirroredRepeatWrapping;groundMat.map.repeat.set(5,5);groundMat.map.offset.set(-2,-2)};groundMat.map.colorSpace=T.SRGBColorSpace;groundMat.color.set(0xffffff)
 S.fog.color.set(theme[0]);S.background.copy(S.fog.color).lerp(new T.Color(0x9fbcd4),.36);S.fog.color.copy(S.background);dust.material.color.set(theme[3]);lamps.forEach(l=>l.color.set(theme[3]));flames.forEach(l=>l.material.color.set(theme[3]))
 }
 
@@ -556,7 +560,7 @@ let a=i===carrier?loot[0]:null,ang=hero.rotation.y+pi+(index-(team.length-1)/2)*
 let hunt=D.hunt&&enemy&&dist(enemy)<7&&clearShot(P,enemy.position)
 let aim=a?a.position: hunt?enemy.position.clone().add(new V(sin(ang)*1.16,0,cos(ang)*1.16)):P.clone().add(new V(sin(ang)*1.34,0,cos(ang)*1.34))
 let moving=o.position.distanceTo(aim)>.15
-if(moving)walk(o,aim,d*(7+D.pack[i]*.23));bound(o.position)
+if(!a&&o.position.distanceTo(P)>15)o.position.copy(P);if(moving)walk(o,lead(o.position,aim),d*(7+D.pack[i]*.23)*stride());bound(o.position)
 o.bar.scale.x=o.hp/petMax(i);o.bar.rotation.y=yaw-o.rotation.y
 o.legs.forEach((l,k)=>l.rotation.x=moving?sin(t*14+k*3)*.36:0)
 if(a&&a.age>.32&&a.position.distanceTo(o.position)<1){pickup(a,o);loot.shift();save()}
@@ -786,7 +790,7 @@ a.i=dg?dgLoot(e):prize||rand()<(e.b?.42:drop[0])*dropMul()?item(e.b,prize):null;
 glow(a,a.i?colors[a.i.r]:0xffc032,0,.3,0,.36,a.i?.8:.36,.36,rock);if(a.i){let beam=glow(a,colors[a.i.r],0,.95+a.i.r*.8,0,.08+a.i.r*.05,1.9+a.i.r*1.6,.08+a.i.r*.05);beam.material.transparent=true;beam.material.opacity=.5}loot.push(a)
 remove(e.warn);remove(e);en.splice(en.indexOf(e),1);if(target==e){target=dest=null}D.k++;exp(dg?dgXp(e):Math.round(xpHere()*(e.b?4:1)*(afk?.5:!afk&&t-combatTime<3?1.3:1)))
 if(dg&&e.b)dgWin()
-else if(e.b){D.won[D.z]++;D.boss=false;D.count=0;D.open=Math.min(ZONES-1,Math.max(D.open,D.z+1));toast(D.z>=ZONES-1?bosses[D.z]+' yenildi':area[D.z+1]+(D.won[D.z]==1?' açıldı':' · Haritadan geçebilirsin'))}
+else if(e.b){D.won[D.z]++;D.boss=false;D.count=0;D.open=Math.min(ZONES-1,Math.max(D.open,D.z+1));if(D.z>=ZONES-1)toast(bosses[D.z]+' yenildi');else{toast(area[D.z+1]+' kapısı açık');if(D.won[D.z]==1){celebrate(area[D.z+1]+' açıldı','Bossun arkasındaki kapıdan geç');burst(gates.next.position,GATES.next.c,2.6)}}}
 else if(!D.boss&&++D.count>=10){D.boss=true;toast(bosses[D.z]+' ortaya çıktı!')}
 if(dg&&!dg.done)Object.assign(dg.run,{count:D.count,boss:D.boss})
 if(!en.length){wave();if(!D.boss&&D.count)toast('Kamp temizlendi · '+campNames[stage()]+' kampına ilerle')}
@@ -858,8 +862,9 @@ function update(d){runTime+=d;storm-=d;missiles(d);if(!dest||P.distanceTo(dest)<
 let v=vector(),w=afk?nearest():target,q=w?w.position:dest,old=P.clone()
 if(dash>0){P.addScaledVector(dir,d*18);for(let e of en.slice())if(!e.cut&&dist(e)<1.8){e.cut=true;skillHurt(e,power()*1.5)}}
 else if(spin>0){if(spin<.21&&!skillHit){skillHit=true;shake=.19;burst(P,0x75eaff,3.7);for(let e of en.slice())if(dist(e)<3.8)skillHurt(e,power()*3)}}
-else if(v.length())walk(hero,P.clone().add(v),d*5.6)
-else if(q&&(P.distanceTo(q)>(w?Math.min(4.6,range()-.5):.15)||!clearShot(P,q)))walk(hero,q,d*5.3)
+else if(v.length())walk(hero,P.clone().add(v),d*5.6*stride())
+else if(q&&(P.distanceTo(q)>(w?Math.min(4.6,range()-.5):.15)||!clearShot(P,q)))walk(hero,lead(P,q),d*5.3*stride())
+if(afk)newLap()
 bound(P)
 if(afk&&D.h<max()*.5)attack(3)
 if(w&&clearShot(P,w.position)&&dist(w)<range())attack(afk?afkPick():0)
@@ -916,7 +921,7 @@ function frame(){requestAnimationFrame(frame);let dt=Math.min(.25,clock.getDelta
 if(started&&t>=arriving){let n=Math.ceil(dt/.04);for(let i=0;i<n;i++)update(dt/n)}
 for(let a of fx.slice()){a.life-=dt;if(a.vel){a.vel.y-=11*dt;a.position.addScaledVector(a.vel,dt)}else{a.material.opacity=Math.max(0,a.life*3.5);a.scale.multiplyScalar(1+dt*.42)}if(a.life<=0){remove(a);fx.splice(fx.indexOf(a),1)}}
 lamps.forEach((l,i)=>{l.intensity=15+sin(t*13+i)*2;flames[i].scale.y=.84+sin(t*12+i)*.14})
-for(let i=1;i<points.length;i+=3)points[i]=(points[i]+dt*(D.z==3?-1:.36)+6)%6;sparks.attributes.position.needsUpdate=true
+for(let i=1;i<points.length;i+=3){points[i]=(points[i]+dt*(D.z==3?-1:.36)+6)%6;points[i-1]-=36*Math.round((points[i-1]-P.x)/36);points[i+1]-=36*Math.round((points[i+1]-P.z)/36)};sparks.attributes.position.needsUpdate=true
 cameraPose();if(shake>0)C.position.x+=(rand()-.5)*shake
 if(last!=Math.floor(t*8)){last=Math.floor(t*8);hud();if(npc)npc.visible=!!room();recommend();autoQuest();checkTasks();liveMenu()}R.render(S,C);lightLayer()}
 wave()
@@ -955,7 +960,7 @@ let v=(cy-y)/f,den=m0[6]-v*m0[5];if(den<=.001)continue
 let d=m0[13]/den;if(d>radius+24)continue
 let x=m0[12]+d*(v*m0[4]-m0[8]),z=m0[14]+d*(v*m0[6]-m0[10]),a=f/d
 g.save();g.beginPath();g.rect(0,y,canvas.width,step+.5);g.clip()
-g.translate(cx,y);g.rotate(Math.atan2(-m0[2],m0[0]));g.drawImage(back,(-25-x)*a,(-25-z)*a,50*a,50*a);g.restore()}
+g.translate(cx,y);g.rotate(Math.atan2(-m0[2],m0[0]));if(dg)g.drawImage(back,(-25-x)*a,(-25-z)*a,50*a,50*a);else{let I=Math.round(x/50),J=Math.round(z/50);for(let i=I-1;i<=I+1;i++)for(let j=J-1;j<=J+1;j++){g.save();g.translate((i*50-x)*a,(j*50-z)*a);g.scale(i%2?-1:1,j%2?-1:1);g.drawImage(back,-25*a,-25*a,50*a,50*a);g.restore()}};g.restore()}
 let faces=[]
 
 scene.traverseVisible(o=>{if(!o.isMesh||o.isInstancedMesh||o==ground)return;for(let parent=o;parent;parent=parent.parent)if(!parent.visible)return
