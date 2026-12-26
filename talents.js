@@ -2,8 +2,8 @@
 // Her seviye kendiliğinden can, saldırı ve kritik artar
 const baseAtk=lv=>10+Math.floor(lv*2.2),lifeBase=lv=>Math.round(100+10*lv+.65*lv*lv),baseCrit=lv=>.1+lv*.001
 // Eşya: ana değer (v) + 30'dan sonra saldırı ve can, 40'ta daha çok, 50'de kritik, 60'ta pet hasarı
-// Kademe çarpanları: Common, Rare, Epic birbirine yakın; Tier 0 = Epic +%50, Tier 1 = Tier 0 +%50, Tier 2 = Tier 1 +%100
-const RARK=[1.55,1.66,1.78],SETK={T0:RARK[2]*1.5,T1:RARK[2]*1.5*1.5,T2:RARK[2]*1.5*1.5*2}
+// Kademe çarpanları: Common = Epic'in 1/3'ü, Rare = 2/3'ü; Tier 0 = Epic +%50, Tier 1 = Tier 0 +%50, Tier 2 = Tier 1 +%100
+const RARK=[1.78/3,1.78*2/3,1.78],SETK={T0:RARK[2]*1.5,T1:RARK[2]*1.5*1.5,T2:RARK[2]*1.5*1.5*2}
 const gearK=a=>SETK[a.set]||RARK[Math.min(2,a.r||0)]
 const ilv=a=>a.lv||Math.min(D.lv,(a.tier||1)*10)
 function itemStats(a){let o={atk:0,hp:0,block:0,crit:0,pet:0};if(!a||!a.v)return o
