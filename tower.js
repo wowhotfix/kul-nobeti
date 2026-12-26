@@ -1,5 +1,5 @@
 // Kül Kulesi: 50 kat, her katta bir boss, 60. seviyede açılır. Katlar sırayla açılır, en iyi süreler kat kat saklanır.
-// Ölçü: Kahraman tarzı, statı, becerisi ve petleri 60, 3 nöbetçili karakter önerilen setle katı yaklaşık 2 dakikada keser (elle).
+// Ölçü: Kahraman tarzı, statı, becerisi ve petleri 60, 3 nöbetçili karakter önerilen setle katı yaklaşık 2 dakikada keser (AFK ya da elle).
 const TOWN=50,TOWRAGE=150,TOWDAILY=5 // kat sayısı, öfke süresi (sn), günlük ödüllü tekrar kesiş
 // kat, önerilen donanım, bossun canı (milyon), vuruş gücü, altın (bin). Aradaki katlar bu basamakların arasını doldurur
 const TOWSTEP=[
@@ -30,7 +30,7 @@ if(!paid)won.push('Bugünkü ödüllü tekrarlar bitti')
 else{give(R.gold);won.push('+'+R.gold.toLocaleString('tr')+' altın');feed(logo('g'),'+'+coinNum(R.gold)+' altın','Kat '+l,'#ffda91',true)
 if(R.souls){D.ess+=R.souls;won.push('Ruh özü ×'+R.souls);feed(logo('ess'),'Ruh özü ×'+R.souls,'Toplam '+D.ess,'#c7a8ff',true)}
 if(!first)won.push('Bugün kalan ödüllü tekrar: '+towLeft())}
-time=Math.round(time*100)/100;list.push({t:time,d:String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear(),s:gearLabel(),g:ghostOn().length,a:afk?1:0});list.sort((a,b)=>a.t-b.t);list.length=Math.min(5,list.length)
+time=Math.round(time*100)/100;list.push({t:time,d:String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear(),s:gearLabel(),g:ghostOn().length});list.sort((a,b)=>a.t-b.t);list.length=Math.min(5,list.length)
 won.push('Süre '+clockText(time)+(best===undefined||time<best?' · yeni rekor':' · rekor '+clockText(best)))
 if(l>D.kule){D.kule=l;if(l<TOWN)won.push('Kat '+(l+1)+' açıldı')}
 return won}
@@ -45,7 +45,7 @@ if(dg)return '<div class="dgHead"><strong>'+area[D.z]+'</strong><p>Kuleye girmek
 let l=towSel,k='k'+l,R=ROOM[k],lock=roomLock(k),best=D.kuleT[l]?.[0],rank=towRank(),top=D.kuleT[D.kule]?.[0]
 return '<div class="dgHead t0 t2"><strong>Kül Kulesi</strong><h2 style="justify-content:center">'+(D.kule?'En yüksek kat '+D.kule+(top?' · '+clockText(top.t):''):'Henüz kat geçilmedi')+'</h2><small>'+TOWN+' kat · giriş sınırsız · her katta bir boss · 60. seviye gerekli</small></div>'
 +'<div class="floors">'+TOWBOSS.map((_,i)=>{let f=i+1;return '<button class="'+(f<=D.kule?'won ':f==D.kule+1?'new ':'shut ')+(f==l?'sel':'')+'" style="--t:'+ROOM['k'+f].ink+'" aria-label="Kat '+f+'" onclick="towPick('+f+')">'+f+'</button>'}).join('')+'</div>'
-+'<div class="dgHead ghost"><strong>Kat '+l+' · '+R.boss+'</strong><p>Ödül: <b>'+R.gold.toLocaleString('tr')+' altın</b>'+(R.souls?' ve <b>'+R.souls+' ruh özü</b>':'')+'<br>İlk kesiş her zaman ödüllü'+(D[k]?' (alındı)':'')+'. Bugün kalan ödüllü tekrar: <b>'+towLeft()+' / '+TOWDAILY+'</b><br>Önerilen: <b>'+towStep(l).set+'</b><br>'+clockText(R.rage).slice(0,4)+' içinde kesemezsen öfkelenir, ölürsen canı ve süre sıfırlanır.<br>'+(D[k]?D[k]+' kez yenildi · en iyi '+clockText(best.t)+' · AFK açık, elle oyundan yaklaşık iki kat yavaş':'İlk zafer elle, sonrası AFK ile olur.')+'</p>'+btn(lock||'Kata çık',"roomEnter('"+k+"')",!lock)
++'<div class="dgHead ghost"><strong>Kat '+l+' · '+R.boss+'</strong><p>Ödül: <b>'+R.gold.toLocaleString('tr')+' altın</b>'+(R.souls?' ve <b>'+R.souls+' ruh özü</b>':'')+'<br>İlk kesiş her zaman ödüllü'+(D[k]?' (alındı)':'')+'. Bugün kalan ödüllü tekrar: <b>'+towLeft()+' / '+TOWDAILY+'</b><br>Önerilen: <b>'+towStep(l).set+'</b><br>'+clockText(R.rage).slice(0,4)+' içinde kesemezsen öfkelenir, ölürsen canı ve süre sıfırlanır.<br>'+(D[k]?D[k]+' kez yenildi · en iyi '+clockText(best.t):'Henüz yenilmedi')+'</p>'+btn(lock||'Kata çık',"roomEnter('"+k+"')",!lock)
 +((D.path||0)==1?'':' '+btn('Kahraman tarzına geç','towHero()')+'<br><small>Şu an '+path().n+' tarzındasın. Kule Kahraman tarzına göre ayarlı, diğerleri daha yavaş keser.</small>')+'</div>'
-+'<h2>Sıralama</h2>'+(rank.length?rank.map((x,i)=>row((i+1)+'. Kat '+x.l+' · '+clockText(x.t),x.d+' · '+x.s+' · '+x.g+' nöbetçi'+(x.a?' · AFK':''))).join(''):'<p>Henüz süre yok.</p>')
++'<h2>Sıralama</h2>'+(rank.length?rank.map((x,i)=>row((i+1)+'. Kat '+x.l+' · '+clockText(x.t),x.d+' · '+x.s+' · '+x.g+' nöbetçi')).join(''):'<p>Henüz süre yok.</p>')
 +'<small>Önce en yüksek kat, eşitlikte en iyi süre sayılır. Süre ilk vuruşta başlar. Şimdilik yalnız bu cihazdaki kendi sürelerin görünür.</small>'}

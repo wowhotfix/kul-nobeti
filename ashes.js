@@ -45,7 +45,7 @@ function buyT2(s){if(D.em2<T2P[s]||D.stash.length>=32)return;D.em2-=T2P[s];let a
 function sellT2(j){let a=D.stash[j];if(!a||a.set!='T2'||a.lock||a.gem)return
 let gain=t2Back(a.s),at=tab;undoSale={items:[a],gain,cur:'em2'};D.em2+=gain;D.stash.splice(j,1);refill();selected=-1;bagNotice=a.title+' satıldı · +'+gain+' '+EM[2];save();menu(at)}
 function shopT2(){let left=D.stash.map((a,j)=>[a,j]).filter(([a])=>a.set=='T2')
-return '<div class="dgHead t0 t2"><strong>Külbaz</strong><h2 style="justify-content:center">'+logo('em2')+'&nbsp;'+D.em2+' '+EM[2]+'</h2><small>'+ROOM.t2.name+' ve '+ROOM.t2j.name+' bosslarından (1-3) kazanılır.</small></div>'
+return '<div class="dgHead t0 t2"><strong>Külbaz</strong><h2 style="justify-content:center">'+logo('em2')+'&nbsp;'+D.em2+' '+EM[2]+'</h2><small>'+ROOM.t2.name+' ve '+ROOM.t2j.name+' bosslarından kesiş başına 1 kazanılır.</small></div>'
 +(left.length?'<h2>Çantandaki Tier 2</h2><small>Fazlasını fiyatının %'+T2BACK*100+'’ine geri satabilir ya da Nöbetçiler sayfasında “Donat” ile ruhlarına takabilirsin.</small>'+left.map(([a,j])=>'<div class="shopRow" style="--c:'+inkOf(a)+'" data-tip="s:'+j+'"><i>'+symbols[a.s]+'</i><div><b>'+a.title+'</b><small>'+statText(a)+'</small></div>'+btn(a.lock?'Kilitli':a.gem?'Taşlı':'Sat · '+t2Back(a.s)+' '+logo('em2'),'sellT2('+j+')',!a.lock&&!a.gem)+'</div>').join(''):'')
 +(undoSale?.cur=='em2'?btn('Satışı geri al','restoreSale()'):'')
 +SHOPROWS.map(([h,l])=>'<h2>'+h+'</h2>'+l.map(s=>{let a=setItem('T2',s),n=D.gear.concat(D.stash).filter(b=>b.s==s&&b.set=='T2').length
