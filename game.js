@@ -117,7 +117,7 @@ const KPM=140,PRIZE=40 // ölçülen av hızı/dk; kaç lider zaferinde bir epik
 const WT=[1,2,1.4,.28,.45,1.3,.8,.8,.8,.3,.3];
 // Yuvalar: 0-10 eşya türüyle aynı, 11 ikinci yüzük, 12 ikinci küpe
 const GEARN=13,GEARS=[...Array(GEARN).keys()],typeOf=j=>j==11?4:j==12?10:j
-const freshGear=()=>GEARS.map(j=>({s:typeOf(j),v:j?0:4,r:0,tier:1,lv:1}))
+const freshGear=()=>GEARS.map(j=>({s:typeOf(j),v:j?0:5,r:0,tier:1,lv:1}))
 const fillGear=l=>{for(let j of GEARS)l[j]??={s:typeOf(j),v:0,r:0,tier:1};return l}
 // eşyanın gideceği yuva: çift yuvalarda zayıf olan
 function slotFor(a,l=D.gear){return GEARS.filter(j=>typeOf(j)==a.s).sort((x,y)=>worth(l[x])-worth(l[y]))[0]}
@@ -724,7 +724,10 @@ function exp(n){if(D.lv>=60){D.xp=0;return}D.xp+=n;let from=D.lv;while(D.lv<60&&
 function mapTier(z){return Math.min(6,z+1)}
 const itemBase=lv=>3+.6*lv+.0065*lv*lv // eşya değeri seviyeyle artar
 function itemLv(){return Math.min(D.lv,dg?60:(D.z+1)*10)}
-function mkItem(r,slot,lv=itemLv(),spread=.95+rand()*.12){return {lv,tier:Math.ceil(lv/10),r,s:slot,v:Math.ceil(itemBase(lv)*spread*(1+r*.39)*WT[slot])}}
+function mkItem(r,slot,lv=itemLv(),spread=.97+rand()*.06,set){let a={lv,tier:Math.ceil(lv/10),r,s:slot};if(set)a.set=set;a.v=Math.ceil(itemBase(lv)*spread*gearK(a)*WT[slot]);return a}
+// Sürüm 31: eski kayıttaki eşyaları yeni kademe çarpanlarına bir kez uyarla
+if(!D.gk){for(let a of [...D.gear,...D.stash,...Object.values(D.incoming),...D.spirits.flatMap(x=>x.gear)]){if(!a||a.kind||!a.v)continue
+if(a.set)a.v=mkItem(3,a.s,60,1,a.set).v;else if(a.r<3)a.v=Math.max(1,Math.round(a.v*gearK(a)/(1+a.r*.39)))}D.gk=1}
 function openSlots(){return D.lv>=10?GEARS:[0,1,2,3,5,6,7,8]} // takı 10. seviyeden sonra
 const slotRate=()=>openSlots().length/(D.lv>=10?8:7) // yuva arttıkça eşya da artar; yuva başına düşme hızı aynı kalır
 function weakSlot(){return openSlots().map(i=>[i,D.gear[i].v/WT[typeOf(i)]]).sort((a,b)=>a[1]-b[1]).map(x=>typeOf(x[0]))[0]}

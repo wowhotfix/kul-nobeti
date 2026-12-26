@@ -2,14 +2,17 @@
 // Her seviye kendiliğinden can, saldırı ve kritik artar
 const baseAtk=lv=>10+Math.floor(lv*2.2),lifeBase=lv=>Math.round(100+10*lv+.65*lv*lv),baseCrit=lv=>.1+lv*.001
 // Eşya: ana değer (v) + 30'dan sonra saldırı ve can, 40'ta daha çok, 50'de kritik, 60'ta pet hasarı
+// Kademe çarpanları: Common, Rare, Epic birbirine yakın; Tier 0 = Epic +%50, Tier 1 = Tier 0 +%50, Tier 2 = Tier 1 +%100 (Tier 2 eşyası henüz yok)
+const RARK=[1.3,1.4,1.5],SETK={T0:RARK[2]*1.5,T1:RARK[2]*1.5*1.5,T2:RARK[2]*1.5*1.5*2}
+const gearK=a=>SETK[a.set]||RARK[Math.min(2,a.r||0)]
 const ilv=a=>a.lv||Math.min(D.lv,(a.tier||1)*10)
 function itemStats(a){let o={atk:0,hp:0,block:0,crit:0,pet:0};if(!a||!a.v)return o
-let s=a.s,lv=ilv(a),k=1+a.r*.39,b=itemBase(lv)*k
+let s=a.s,lv=ilv(a),k=gearK(a),b=itemBase(lv)*k
 if(s==0)o.atk=a.v;else if(s==3)o.block=a.v;else if(s==4){o.crit=Math.round(a.v*3)/10;o.atk=Math.ceil(a.v*.3)}else if(s==9)o.atk=a.v;else if(s==10)o.pet=Math.round(a.v*3)/10;else o.hp=a.v
-if(lv>=30){let more=lv>=40?1:.6;o.atk+=Math.ceil(b*.12*more);if(s==0||s==3||s==4)o.hp+=Math.ceil(b*.8*more);else o.hp+=Math.ceil(b*.25*more)}
+if(lv>=30){let more=lv>=40?1:.6;o.atk+=Math.round(b*.12*more);if(s==0||s==3||s==4)o.hp+=b*.8*more;else o.hp+=b*.25*more}
 o.hp=Math.round(o.hp*(1+lv/60));o.block=Math.round(o.block*(1+lv/60))
-if(lv>=50)o.crit+=Math.round(5*k)/10
-if(lv>=60)o.pet+=Math.round(2*k)
+if(lv>=50)o.crit+=k/2
+if(lv>=60)o.pet+=2*k
 return o}
 function gearSum(key){return D.gear.reduce((n,a)=>n+itemStats(a)[key],0)}
 function statText(a){let o=itemStats(a),n=x=>String(Math.round(x*10)/10).replace('.',',')

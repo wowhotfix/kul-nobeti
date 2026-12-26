@@ -2,7 +2,7 @@
 const EM=['Kül Amblemi','Kor Amblemi'] // Tier 0 ve Tier 1 para birimi
 const T0SET=[{s:6,n:'Kül Muhafızı Eldiveni',p:25},{s:7,n:'Kül Muhafızı Botu',p:25},{s:2,n:'Kül Muhafızı Kaskı',p:35},{s:5,n:'Kül Muhafızı Pantolonu',p:45},{s:1,n:'Kül Muhafızı Göğüslüğü',p:50}]
 const T1P={6:30,7:30,2:40,5:50,1:60} // Tier 1: aynı parçanın Tier 0'ı + Kor Amblemi
-function setItem(t,s){let up=t=='T1',a=mkItem(3,s,60,up?1.3:1.05);a.set=t;a.title=T0SET.find(x=>x.s==s).n.replace('Kül',up?'Kor':'Kül');return a}
+function setItem(t,s){let up=t=='T1',a=mkItem(3,s,60,1,t);a.title=T0SET.find(x=>x.s==s).n.replace('Kül',up?'Kor':'Kül');return a}
 const t0Item=s=>setItem('T0',s)
 // Tier 1 parçası Tier 0 setine de sayılır, yükseltirken bonus kaybolmaz
 function setCount(gear=D.gear,t='T0'){return gear.filter(a=>a.set=='T1'||a.set==t).length}
