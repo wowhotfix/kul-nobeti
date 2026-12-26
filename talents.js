@@ -2,8 +2,8 @@
 // Her seviye kendiliğinden can, saldırı ve kritik artar
 const baseAtk=lv=>10+Math.floor(lv*2.2),lifeBase=lv=>Math.round(100+10*lv+.65*lv*lv),baseCrit=lv=>.1+lv*.001
 // Eşya: ana değer (v) + 30'dan sonra saldırı ve can, 40'ta daha çok, 50'de kritik, 60'ta pet hasarı
-// Kademe çarpanları: Common, Rare, Epic birbirine yakın; Tier 0 = Epic +%50, Tier 1 = Tier 0 +%50, Tier 2 = Tier 1 +%100 (Tier 2 eşyası henüz yok)
-const RARK=[1.3,1.4,1.5],SETK={T0:RARK[2]*1.5,T1:RARK[2]*1.5*1.5,T2:RARK[2]*1.5*1.5*2}
+// Kademe çarpanları: Common, Rare, Epic birbirine yakın; Tier 0 = Epic +%50, Tier 1 = Tier 0 +%50, Tier 2 = Tier 1 +%100
+const RARK=[1.55,1.66,1.78],SETK={T0:RARK[2]*1.5,T1:RARK[2]*1.5*1.5,T2:RARK[2]*1.5*1.5*2}
 const gearK=a=>SETK[a.set]||RARK[Math.min(2,a.r||0)]
 const ilv=a=>a.lv||Math.min(D.lv,(a.tier||1)*10)
 function itemStats(a){let o={atk:0,hp:0,block:0,crit:0,pet:0};if(!a||!a.v)return o
@@ -28,14 +28,14 @@ const TAL=[
 {n:'Boss Avcısı',i:'♛',c:'#ff7b86',t:r=>'Boss ve minibosslara +%'+r*4+' hasar'},
 {n:'Kıyım',i:'⚔',c:'#8fd0ff',t:r=>'Normal yaratıklara +%'+r*3+' hasar'},
 {n:'Yağmacı',i:'◆',c:'#8ff0c4',t:r=>'+%'+r*3+' altın · eşya düşme şansı +%'+r*3}],TMAX=12
-const skillMul=()=>1+D.tal[0]*.05,xpMul=()=>1+D.tal[1]*.02,foeMul=e=>1+(e.b||e.mini?D.tal[2]*.04:D.tal[3]*.03),lootMul=()=>1+D.tal[4]*.03,dropMul=()=>lootMul()+setDrop()+(D.lv>=60?D.tal[1]*.02:0)
+const skillMul=()=>1+D.tal[0]*.05,xpMul=()=>1+D.tal[1]*.02,foeMul=e=>(1+(e.b||e.mini?D.tal[2]*.04:D.tal[3]*.03))*(e.b?1+setBoss():1),lootMul=()=>1+D.tal[4]*.03,dropMul=()=>lootMul()+setDrop()+(D.lv>=60?D.tal[1]*.02:0)
 function talPoints(){return D.lv-D.tal.reduce((a,b)=>a+b,0)}
 function addTalent(j,n){n=Math.min(n,talPoints(),TMAX-D.tal[j]);if(n<=0)return;D.tal[j]+=n;save();menu(1)}
 function resetTalents(){D.tal=[0,0,0,0,0];save();menu(1)}
 // petler puan istemez, seviyeyle kendiliğinden gelişir
 function syncPets(){D.ps=[(D.lv>=15?1:0)+(D.lv>=35?1:0),Math.min(6,Math.floor(D.lv/10)),Math.min(5,Math.floor(D.lv/12)),0]}
 function skills(){let left=talPoints(),pct=x=>'%'+(Math.round(x*1000)/10).toString().replace('.',',')
-let st=[['⚔ Saldırı',power()],['♥ Can',max()],['✧ Kritik',pct(crit())],['⬟ Blok',blockValue()],['🐾 Pet hasarı',petDamage()],['♛ Boss hasarı','+'+pct(D.tal[2]*.04)],[D.lv<60?'✦ Tecrübe':'✦ Drop','+'+pct(D.lv<60?D.tal[1]*.02:dropMul()-1)],['◆ Altın','+'+pct(petBonus()-1)]]
+let st=[['⚔ Saldırı',power()],['♥ Can',max()],['✧ Kritik',pct(crit())],['⬟ Blok',blockValue()],['🐾 Pet hasarı',petDamage()],['♛ Boss hasarı','+'+pct((1+D.tal[2]*.04)*(1+setBoss())-1)],[D.lv<60?'✦ Tecrübe':'✦ Drop','+'+pct(D.lv<60?D.tal[1]*.02:dropMul()-1)],['◆ Altın','+'+pct(petBonus()-1)]]
 return statPage()+'<h2>Toplam</h2><div class="stats">'+st.map(x=>'<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('')+'</div><small>Bunlara ek olarak her seviyede can ve saldırı kendiliğinden artar.</small>'+barPage()
 +'<h2 class="split">Yetenekler <b>'+left+' puan</b></h2>'+TAL.map((x,j)=>{let r=D.tal[j]
 return '<div class="talent" style="--t:'+x.c+'"><i>'+x.i+'</i><div><b>'+x.n+' <span>'+r+'/'+TMAX+'</span></b><em><i style="width:'+r/TMAX*100+'%"></i></em><small>'+x.t(r)+'</small></div>'+holdBtn('+1','addTalent('+j+',1)',left>0&&r<TMAX)+'</div>'}).join('')

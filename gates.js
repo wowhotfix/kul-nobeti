@@ -1,6 +1,6 @@
 // Zindan kapıları: haritada durur, yanına yürüyünce açılır. İlk giriş kapıdan, sonrası Zindan menüsünden de olur.
 const GATES={lv:{c:0xb06bff,n:()=>DG.name,s:()=>D.lv<DG.lv?'Sv. '+DG.lv+' gerekli':'Zindan · Sv. '+dgTier()},
-t0:{c:0xffc23d,n:()=>ROOM.t0.name,s:()=>'Tier 0 boss'},t1:{c:0xff4a26,n:()=>ROOM.t1.name,s:()=>'Tier 1 boss'},next:{c:0x6dffb0,n:()=>area[D.z+1],s:()=>gateShut('next')?'Önce '+bosses[D.z]+' yenilmeli':'Sonraki bölge · '+levelText(D.z+1)},exit:{c:0x8fd8ff,n:()=>'Çıkış',s:()=>''}}
+t0:{c:0xffc23d,n:()=>ROOM.t0.name,s:()=>'Tier 0 boss'},t1:{c:0xff4a26,n:()=>ROOM.t1.name,s:()=>'Tier 1 boss'},t2:{c:0x3fa9ff,n:()=>ROOM.t2.name,s:()=>'Tier 2 set bossu'},t2j:{c:0xff5fd2,n:()=>ROOM.t2j.name,s:()=>'Tier 2 takı bossu'},next:{c:0x6dffb0,n:()=>area[D.z+1],s:()=>gateShut('next')?'Önce '+bosses[D.z]+' yenilmeli':'Sonraki bölge · '+levelText(D.z+1)},exit:{c:0x8fd8ff,n:()=>'Çıkış',s:()=>''}}
 const gateShut=k=>k=='lv'?D.lv<DG.lv:k=='next'&&D.open<=D.z
 let gates={},gateKey='',atGate='',gateLeft='',swirlTex=null
 function sign(){let c=document.createElement('canvas');c.width=512;c.height=128;let tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace
@@ -20,7 +20,7 @@ o.spin=glow(o,c,0,1.36,.03,1,1,1,new T.CircleGeometry(1,36));o.spin.material=new
 o.mark=ring(o,c,1.25);o.mark.position.z=1.35;o.mark.scale.set(.8,.8,1)
 o.sign=sign();o.sign.position.y=3.65;o.add(o.sign);return o}
 // yol kenarındaki yerler; sonraki bölgenin kapısı bossun arkasında
-function gateSpot(k){return k=='next'?trail[5].clone().add(new V(0,0,-6.3)):beside(['lv','t0','t1'].indexOf(k),5.6)}
+function gateSpot(k){return k=='t2'||k=='t2j'?new V(k=='t2'?-5.4:5.4,0,1.6):k=='next'?trail[5].clone().add(new V(0,0,-6.3)):beside(['lv','t0','t1'].indexOf(k),5.6)}
 function placeGates(){let key=D.z+'|'+(dg?dg.kind:'')+'|'+(D.lv>=60);if(key===gateKey)return;gateKey=key;gateLeft=''
 for(let k in GATES){let o=gates[k]??=buildGate(k);o.visible=dg?k=='exit':k=='lv'||(k=='next'?D.z<ZONES-1:k!='exit'&&D.lv>=60);if(!o.visible)continue
 let q=k=='exit'?new V(-2.7,0,2.6):gateSpot(k),face=k=='exit'||project(q);o.position.copy(q);o.rotation.y=k=='exit'?.75:Math.atan2(face.x-q.x,face.z-q.z)}}
