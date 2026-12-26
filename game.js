@@ -760,7 +760,7 @@ function gearPicture(){
 let c=$('look');if(!c)return
 let prev=[hero.rotation.y,body.rotation.x,body.rotation.y,sword.rotation.x,body.position.y]
 hero.rotation.y=-.24;body.rotation.x=body.rotation.y=body.position.y=0;sword.rotation.x=.54
-C.position.copy(P).add(new V(0,1.05,3.5).normalize().multiplyScalar(3.68/Math.min(1,C.aspect)));C.position.y+=1.04;C.lookAt(P.clone().add(new V(0,1.04,0)))
+C.position.copy(P).add(new V(0,1.05,3.5).normalize().multiplyScalar((globalThis.heroNew?.()?3.3:3.68)/Math.min(1,C.aspect)));let mid=globalThis.heroNew?.()?1.2:1.04;C.position.y+=mid;C.lookAt(P.clone().add(new V(0,mid,0)))
 let hidden=[...en,...fx,...loot,...pets,land,village,...shots.map(b=>b.o)];hidden.forEach(o=>o.visible=false)
 R.render(S,C)
 let src=R.domElement,l=Math.min(src.width,src.height*.95),ctx2=c.getContext('2d');ctx2.drawImage(src,(src.width-l)/2,Math.max(0,(src.height-l)/2),l,l,0,0,448,448)
@@ -1024,5 +1024,5 @@ for(let [,a,b,c,color,light,opacity] of faces){g.globalAlpha=opacity;g.beginPath
 g.globalAlpha=1;let shade=g.createRadialGradient(cx,cy,Math.min(cx,cy)*.58,cx,cy,Math.hypot(cx,cy));shade.addColorStop(0,'#07111d00');shade.addColorStop(1,'#06101cd0');g.fillStyle=shade;g.fillRect(0,0,canvas.width,canvas.height);g.fillStyle=dust.material.color.getStyle()
 }}
 }
-globalThis.terrainArt=new Image();terrainArt.onload=()=>scenery();terrainArt.src='atlas.png'
+globalThis.terrainArt=new Image();terrainArt.onload=()=>scenery();terrainArt.src='atlas.webp'
 $('next').onclick=()=>{if(panel.hidden)menu(4)};$('dgBtn').onclick=()=>{atGate='';menu(5)};$('ghBtn').onclick=()=>menu(6);$('mapBtn').onclick=openMap;buildNpc();syncGhosts()
