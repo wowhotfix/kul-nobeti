@@ -3,13 +3,13 @@ const EM=['Kül Amblemi','Kor Amblemi','Alev Amblemi'] // Tier 0, 1 ve 2 para bi
 const T0SET=[{s:6,n:'Kül Muhafızı Eldiveni',p:25},{s:7,n:'Kül Muhafızı Botu',p:25},{s:2,n:'Kül Muhafızı Kaskı',p:35},{s:5,n:'Kül Muhafızı Pantolonu',p:45},{s:1,n:'Kül Muhafızı Göğüslüğü',p:50}]
 const T1P={6:30,7:30,2:40,5:50,1:60} // Tier 1: aynı parçanın Tier 0'ı + Kor Amblemi
 const T2P={6:80,7:80,2:100,5:120,1:140,0:140,3:120,8:80,4:100,10:100,9:120},T2BACK=.75 // Tier 2: Alev Amblemi fiyatı ve geri satış oranı
-const JEWEL={4:'Yüzüğü',9:'Kolyesi',10:'Küpesi'},WEAPON={0:'Kılıcı',3:'Kalkanı',8:'Kemeri'} // takı, kılıç, kalkan ve kemer set bonusuna sayılmaz
-const JEWELBOX=[4,4,9,10,10],J0P={0:50,3:45,8:25,4:35,10:35,9:45},J1P={0:60,3:50,8:30,4:40,10:40,9:50} // boss ganimeti (çift yuvalılar iki kat olası); T0 Kül Amblemi, T1 yükseltme Kor Amblemi fiyatı
+const JEWEL={4:'Yüzüğü',9:'Kolyesi',10:'Küpesi',8:'Kemeri'},WEAPON={0:'Kılıcı',3:'Kalkanı'} // takı (kemer dahil), kılıç ve kalkan set bonusuna sayılmaz
+const JEWELBOX=[4,4,8,9,10,10],J0P={0:50,3:45,8:25,4:35,10:35,9:45},J1P={0:60,3:50,8:30,4:40,10:40,9:50} // boss ganimeti (çift yuvalılar iki kat olası); T0 Kül Amblemi, T1 yükseltme Kor Amblemi fiyatı
 // n: ad, hero: seçili tarzın hasar bonusu, drop: Denge bonusu, boss: bosslara hasar (hepsi adım başına, 5 parçada iki adım)
 const TIER={T0:{n:'Kül',ink:'#ffd54a',hero:.1,drop:.15,boss:.1},T1:{n:'Kor',ink:'#ff9a3c',hero:.1,drop:.2,boss:.2},T2:{n:'Alev',ink:'#ff4b4b',hero:.1,drop:.25,boss:.32}},TIERS=['T0','T1','T2']
 const isArmor=s=>T0SET.some(x=>x.s==s),rankOf=a=>TIERS.indexOf(a.set),inkOf=a=>TIER[a.set]?.ink||colors[a.r]
 function setItem(t,s){let a=mkItem(3,s,60,1,t);a.title=(isArmor(s)?T0SET.find(x=>x.s==s).n.replace('Kül',TIER[t].n):TIER[t].n+' Muhafızı '+(JEWEL[s]||WEAPON[s]))+' ('+t+')';return a}
-const SHOPROWS=[['Set parçaları',T0SET.map(x=>x.s)],['Silah, kalkan ve kemer',[0,3,8]],['Takılar',[4,10,9]]],SETLOOT=[...T0SET.map(x=>x.s),0,3,8] // set bosslarının düşürdükleri
+const SHOPROWS=[['Set parçaları',T0SET.map(x=>x.s)],['Kılıç ve kalkan',[0,3]],['Takılar',[4,10,9,8]]],SETLOOT=[...T0SET.map(x=>x.s),0,3] // set bosslarının düşürdükleri
 const t0Item=s=>setItem('T0',s)
 // üst kademe parça alt kademe setine de sayılır, yükseltirken bonus kaybolmaz
 function setCount(gear=D.gear,t='T0'){return gear.filter(a=>a.set&&isArmor(a.s)&&rankOf(a)>=TIERS.indexOf(t)).length}
@@ -45,7 +45,7 @@ function buyT2(s){if(D.em2<T2P[s]||D.stash.length>=32)return;D.em2-=T2P[s];let a
 function sellT2(j){let a=D.stash[j];if(!a||a.set!='T2'||a.lock||a.gem)return
 let gain=t2Back(a.s),at=tab;undoSale={items:[a],gain,cur:'em2'};D.em2+=gain;D.stash.splice(j,1);refill();selected=-1;bagNotice=a.title+' satıldı · +'+gain+' '+EM[2];save();menu(at)}
 function shopT2(){let left=D.stash.map((a,j)=>[a,j]).filter(([a])=>a.set=='T2')
-return '<div class="dgHead t0 t2"><strong>Külbaz</strong><h2 style="justify-content:center">'+logo('em2')+'&nbsp;'+D.em2+' '+EM[2]+'</h2><small>'+ROOM.t2.name+' ve '+ROOM.t2j.name+' bosslarından kesiş başına 1 kazanılır.</small></div>'
+return '<div class="dgHead t0 t2"><strong>Külbaz</strong><h2 style="justify-content:center">'+logo('em2')+'&nbsp;'+D.em2+' '+EM[2]+'</h2><small>'+ROOM.t2.name+', '+ROOM.t2w.name+' ve '+ROOM.t2j.name+' bosslarından kesiş başına 1 kazanılır.</small></div>'
 +(left.length?'<h2>Çantandaki Tier 2</h2><small>Fazlasını fiyatının %'+T2BACK*100+'’ine geri satabilir ya da Nöbetçiler sayfasında “Donat” ile ruhlarına takabilirsin.</small>'+left.map(([a,j])=>'<div class="shopRow" style="--c:'+inkOf(a)+'" data-tip="s:'+j+'"><i>'+symbols[a.s]+'</i><div><b>'+a.title+'</b><small>'+statText(a)+'</small></div>'+btn(a.lock?'Kilitli':a.gem?'Taşlı':'Sat · '+t2Back(a.s)+' '+logo('em2'),'sellT2('+j+')',!a.lock&&!a.gem)+'</div>').join(''):'')
 +(undoSale?.cur=='em2'?btn('Satışı geri al','restoreSale()'):'')
 +SHOPROWS.map(([h,l])=>'<h2>'+h+'</h2>'+l.map(s=>{let a=setItem('T2',s),n=D.gear.concat(D.stash).filter(b=>b.s==s&&b.set=='T2').length

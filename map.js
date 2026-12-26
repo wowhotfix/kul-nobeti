@@ -7,7 +7,7 @@ const SOULS=[
 {n:'Boşluk Avcısı',hp:4100,hit:2.1,x:560,y:265},{n:'Kefen Şövalyesi',hp:5100,hit:2.3,x:650,y:290},{n:'Solmuş Kral',hp:6075,hit:2.5,x:745,y:300},{n:'Sessizlik',hp:7050,hit:2.7,x:830,y:245},{n:'Ruh Yiyen',hp:7000,hit:3,x:745,y:165}]
 const SOULBAND=[{set:'T0',ink:'#8ff0c4'},{set:'T1',ink:'#8fb8ff'},{set:'T2',ink:'#d08bff'}],bandOf=l=>Math.floor((l-1)/5)
 SOULS.forEach((s,i)=>{let l=i+1,b=bandOf(l);ROOM['s'+l]={name:'Ruhlar Kıtası',boss:s.n,z:6+i%4,hp:s.hp,hit:s.hit,soul:l,souls:b+1,ess:0,drop:0,tier:'Sv. '+l+' ruh',rage:180,ghosts:b?2:0,ink:SOULBAND[b].ink,map:1,x:s.x,y:s.y}})
-for(let [k,x,y] of [['t2',135,135],['t2j',265,135],['t1',200,325],['t0',200,500]])Object.assign(ROOM[k],{map:1,x,y})
+for(let [k,x,y] of [['t2',110,145],['t2w',200,145],['t2j',290,145],['t1',200,325],['t0',200,500]])Object.assign(ROOM[k],{map:1,x,y})
 const mapKeys=()=>Object.keys(ROOM).filter(k=>ROOM[k].map)
 // girilemiyorsa nedeni, girilebiliyorsa boş
 function roomLock(k){let R=ROOM[k]
@@ -20,12 +20,12 @@ const soulTop=()=>{let l=1;while(l<15&&D['s'+l])l++;return 's'+l}
 function openMap(){menu(8);let box=$('worldBox'),R=ROOM[mapSel];if(box)box.scrollLeft=box.scrollWidth*R.x/1000-box.clientWidth/2}
 function mapPick(k){let left=$('worldBox').scrollLeft;mapSel=k;menu(8);$('worldBox').scrollLeft=left}
 function mapNode(k){let R=ROOM[k],lock=roomLock(k),won=D[k]>0
-return '<button class="node '+(R.soul?'':'big ')+(lock?'shut ':won?'won ':'new ')+(mapSel==k?'sel':'')+'" style="left:'+R.x/10+'%;top:'+R.y/6+'%;--t:'+R.ink+'" aria-label="'+R.boss+'" onclick="mapPick(\''+k+'\')">'+(R.soul||{t0:'T0',t1:'T1',t2:symbols[1],t2j:symbols[4]}[k])+'</button>'}
+return '<button class="node '+(R.soul?'':'big ')+(lock?'shut ':won?'won ':'new ')+(mapSel==k?'sel':'')+'" style="left:'+R.x/10+'%;top:'+R.y/6+'%;--t:'+R.ink+'" aria-label="'+R.boss+'" onclick="mapPick(\''+k+'\')">'+(R.soul||{t0:'T0',t1:'T1',t2:symbols[1],t2j:symbols[4],t2w:symbols[0]}[k])+'</button>'}
 function worldArt(){let line=SOULS.map(s=>s.x+' '+s.y).join('L'),hill=(x,y,c)=>'<path d="M'+(x-22)+' '+(y+14)+'L'+x+' '+(y-20)+'L'+(x+22)+' '+(y+14)+'Z" fill="'+c+'"/><path d="M'+(x-8)+' '+(y-8)+'L'+x+' '+(y-20)+'L'+(x+8)+' '+(y-8)+'L'+x+' '+(y-3)+'Z" fill="#fff5"/>'
 return '<svg viewBox="0 0 1000 600" aria-hidden="true"><defs><radialGradient id="sea"><stop offset="0" stop-color="#17405a"/><stop offset="1" stop-color="#071522"/></radialGradient><linearGradient id="soul" x2="0" y2="1"><stop offset="0" stop-color="#4b3472"/><stop offset=".55" stop-color="#2f3b66"/><stop offset="1" stop-color="#28564f"/></linearGradient></defs><rect width="1000" height="600" fill="url(#sea)"/>'
 +[60,150,240,330,420,510].map((y,i)=>'<path d="M'+(i%2*40)+' '+y+'q25 -10 50 0t50 0M'+(350+i%3*14)+' '+(y+30)+'q14 -7 28 0t28 0" fill="none" stroke="#8fd0ff22" stroke-width="3"/>').join('')
 +[[135,'#7a2026','#3a0f16','#ff6b5e'],[325,'#7d431a','#3b1d0b','#ffa95c'],[500,'#77622a','#352a10','#ffe08a']].map(([y,a,b,c],i)=>'<linearGradient id="isle'+i+'" x2="0" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient><path transform="translate(200 '+y+')" d="M-135 -5Q-130 -60 -60 -58Q0 -78 62 -60Q135 -58 138 0Q140 55 70 58Q0 76 -66 60Q-138 52 -135 -5Z" fill="url(#isle'+i+')" stroke="'+c+'88" stroke-width="5"/>').join('')
-+hill(200,108,'#5a161c')+hill(110,345,'#5e3011')+hill(292,318,'#5e3011')+hill(108,515,'#5a491d')+hill(290,496,'#5a491d')
++hill(200,98,'#5a161c')+hill(110,345,'#5e3011')+hill(292,318,'#5e3011')+hill(108,515,'#5a491d')+hill(290,496,'#5a491d')
 +'<path d="M355 135Q360 105 425 102Q490 105 495 135Q490 172 425 172Q360 172 355 135Z" fill="#3a3340" stroke="#ffe08a88" stroke-width="5"/>'
 +'<path d="M410 480Q395 410 455 385Q440 300 500 235Q560 195 640 205Q660 90 770 95Q880 100 900 205Q960 300 915 385Q950 490 850 540Q700 600 560 580Q430 575 410 480Z" fill="url(#soul)" stroke="#c7a8ff66" stroke-width="5"/>'
 +hill(850,350,'#443a72')+hill(680,235,'#5a4286')+hill(480,440,'#2f5a5e')+hill(875,185,'#5a4286')
