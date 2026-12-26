@@ -234,7 +234,7 @@ function bagView(page,j=-1){bagNotice='';selected=page?-1:j;if(page)chosenSlot=c
 function openBag(){chosenSlot=-1;bagView(0)}
 function packTile(a,j){
 if(!a)return '<span class="cell empty"></span>'
-let meta=goods[a.kind],label=meta?meta[0]:a.title||slots[a.s],icon=meta?meta[1]:symbols[a.s],c=meta?meta[2]:colors[a.r]
+let meta=goods[a.kind],label=meta?meta[0]:a.title||slots[a.s],icon=meta?meta[1]:symbols[a.s],c=meta?meta[2]:inkOf(a)
 return '<button class="cell '+(selected===j?'lit ':'')+(chosenSlot>=0?!meta&&a.s===typeOf(chosenSlot)?'fits':'dim':'')+'" style="--t:'+c+'" aria-label="'+label+'"'+(meta?'':' data-tip="s:'+j+'"')+' onclick="bagView(0,'+j+')"><i>'+icon+'</i><small>'+label+'</small><b>'+(meta?'×'+a.qty:'+'+mainVal(a))+'</b>'+(a.lock||a.title?'<u>⚑</u>':!meta&&canWear(a)&&worth(a)>worth(worn(a))?'<u>↑</u>':'')+'</button>'}
 function details(j){
 let a=D.stash[j]
@@ -254,7 +254,7 @@ function dollSlot(j){
 if(j===null)return '<span></span>'
 if(j==='set'){let k=setCount(D.gear,'T2')?2:setCount(D.gear,'T1')?1:0;return '<span class="setTag '+(k?'t'+k:'')+'">Tier '+k+'<b>'+setCount(D.gear,'T'+k)+'/5</b></span>'}
 let o=D.gear[j],k=typeOf(j)
-return '<button class="gearSlot '+(o.v?'':'none ')+(chosenSlot===j?'lit':'')+'" style="--t:'+(o.v?colors[o.r]:'#5d7280')+'" data-tip="g:'+j+'" aria-label="'+slots[k]+'" onclick="bagView(1,'+j+')">'+symbols[k]+'<small>'+slots[k]+'</small>'+(o.gem?'<u style="color:'+goods[gems[o.gem]][2]+'">♦</u>':'')+'</button>'}
+return '<button class="gearSlot '+(o.v?'':'none ')+(chosenSlot===j?'lit':'')+'" style="--t:'+(o.v?inkOf(o):'#5d7280')+'" data-tip="g:'+j+'" aria-label="'+slots[k]+'" onclick="bagView(1,'+j+')">'+symbols[k]+'<small>'+slots[k]+'</small>'+(o.gem?'<u style="color:'+goods[gems[o.gem]][2]+'">♦</u>':'')+'</button>'}
 function charSheet(){return '<div class="charSheet"><div class="who"><canvas id="look" width="448" height="448"></canvas><h2>Güç '+score()+'</h2><small>'+classes[D.role]+' · Sv. '+D.lv+'</small><div class="whoStats"><span>⚔ '+power()+'</span><span>♥ '+max()+'</span><span>⬟ '+blockValue()+'</span><span>✧ %'+Math.round(crit()*100)+'</span><span>🐾 '+petDamage()+'</span></div></div><div class="doll">'+DOLL.map(dollSlot).join('')+'</div></div>'}
 function inventory(){
 let n=D.stash.length,weak=D.stash.filter(weaker).length
@@ -512,8 +512,8 @@ function outfit(){
 for(let root of [ornaments,edge])for(let m of root.children.slice())remove(m)
 let [w,a,h,s,r]=D.gear
 let tier=i=>i.v?Math.min(4,1+Math.max(i.r,Math.floor((i.v/WT[i.s]-3)/11))):0
-let dye=i=>[0x52647c,0xaabdd1,0x299ada,0x9952c3,0xec9b34][tier(i)]
-let gem=i=>[0x91adb4,0xc9daef,0x49d9ff,0xd68aff,0xffc144][tier(i)]
+let dye=i=>i.set?inkOf(i):[0x52647c,0xaabdd1,0x299ada,0x9952c3,0xec9b34][tier(i)]
+let gem=i=>i.set?inkOf(i):[0x91adb4,0xc9daef,0x49d9ff,0xd68aff,0xffc144][tier(i)]
 let A=tier(a),H=tier(h),B=tier(s),W=Math.min(5,tier(w)+Math.floor(D.up/3))
 chest.material.color.set(dye(a));shield.material.color.set(dye(s));helm.material.color.set(dye(h))
 if(!cape.userData.own){cape.material=cape.material.clone();cape.userData.own=true}
@@ -610,7 +610,7 @@ function styleHero(){
 
 
 
-;[blade,chest,helm,shield].forEach((o,i)=>{if(!o.userData.individual){o.material=o.material.clone();o.userData.individual=true}let item=D.gear[i];o.material.color.set(i==0&&D.up>4?'#ff7b30':item.v?colors[item.r]:[steel,steel,steel,ink][i]);if(o.material.emissive)o.material.emissive.set(o.material.color).multiplyScalar(.09*item.r)});blade.scale.y=1.4+Math.min(.65,D.up*.07);cape.scale.z=.14;outfit();combatGear()}
+;[blade,chest,helm,shield].forEach((o,i)=>{if(!o.userData.individual){o.material=o.material.clone();o.userData.individual=true}let item=D.gear[i];o.material.color.set(i==0&&D.up>4?'#ff7b30':item.v?inkOf(item):[steel,steel,steel,ink][i]);if(o.material.emissive)o.material.emissive.set(o.material.color).multiplyScalar(.09*item.r)});blade.scale.y=1.4+Math.min(.65,D.up*.07);cape.scale.z=.14;outfit();combatGear()}
 let village=group()
 // Shaped armour and class-specific silhouettes
 const atelier=group(body),kits=[],boots=[],trims=[],plates=[],runes=[],mantles=[]
@@ -730,6 +730,7 @@ function mkItem(r,slot,lv=itemLv(),spread=.97+rand()*.06,set){let a={lv,tier:Mat
 // eski kayıttaki eşyaları yeni kademe çarpanlarına bir kez uyarla (gk: kayıttaki çarpan sürümü)
 if(D.gk!=2){for(let a of [...D.gear,...D.stash,...Object.values(D.incoming),...D.spirits.flatMap(x=>x.gear)]){if(!a||a.kind||!a.v)continue
 if(a.set)a.v=mkItem(3,a.s,60,1,a.set).v;else if(a.r<3)a.v=Math.max(1,Math.round(a.v*gearK(a)/(D.gk==1?[1.3,1.4,1.5]:[1,1.39,1.78])[a.r]))}D.gk=2}
+for(let a of [...D.gear,...D.stash,...Object.values(D.incoming),...D.spirits.flatMap(x=>x.gear)])if(a?.set)a.title=setItem(a.set,a.s).title
 function openSlots(){return D.lv>=10?GEARS:[0,1,2,3,5,6,7,8]} // takı 10. seviyeden sonra
 const slotRate=()=>openSlots().length/(D.lv>=10?8:7) // yuva arttıkça eşya da artar; yuva başına düşme hızı aynı kalır
 function weakSlot(){return openSlots().map(i=>[i,D.gear[i].v/WT[typeOf(i)]]).sort((a,b)=>a[1]-b[1]).map(x=>typeOf(x[0]))[0]}
@@ -745,7 +746,7 @@ const modes=['Av'],income=[1],drop=[.1]
 function off(){undoSale=null;let sec=Math.min(28800,Math.floor((Date.now()-D.stamp)/1000));if(sec<60)return;asking=false;let n=Math.floor(sec/80*Math.min(2,(power()+(D.hunt?petDamage()*.65:0))/(18+18*D.z))),g=Math.floor(n*(6+5*D.z)*income[D.mode]*petBonus()),w=Math.floor(rate()*sec/60);let bottles=Math.floor(n*.08);deposit('flask',bottles);D.g+=g;D.bank+=w;exp(Math.round(n*xpHere()*.5));let drops=Math.min(14,Math.floor(n*drop[D.mode]*.38*slotRate()));for(let j=0;j<drops;j++)takeLoot(item(false));save();panel.hidden=false;document.querySelector('nav').innerHTML='';$('wealth').innerHTML=money();document.querySelector('article').innerHTML='<h2>Nöbet raporu</h2><p>Seçimin · '+modes[D.mode]+'<br>Sen yokken '+Math.floor(sec/60)+' dakika devriye gezdin. En fazla 8 saat hesaplanır.</p><h2>+'+g+' altın</h2>+'+Math.round(n*xpHere()*.5)+' deneyim · '+drops+' eşya · '+bottles+' iksir<p>'+(w?'İşçilerin kasaya '+w+' altın bıraktı.':'')+'</p><button onclick="closeMenu()">Geçide dön</button>'}
 function row(name,desc,btn=''){return '<div class="row"><div>'+name+'<small>'+desc+'</small></div>'+btn+'</div>'}
 function btn(txt,code,ok=true){return '<button '+(ok?'':'disabled')+' onclick="'+code+'">'+txt+'</button>'}
-function nameOf(i){return '<span style="color:'+colors[i.r]+'">'+(i.title||rarity[i.r]+' '+slots[i.s])+gearText(i)+(i.tier&&!i.title?' · Sv. '+(i.lv||Math.min(D.lv,i.tier*10)):'')+'</span>'}
+function nameOf(i){return '<span style="color:'+inkOf(i)+'">'+(i.title||rarity[i.r]+' '+slots[i.s])+gearText(i)+(i.tier&&!i.title?' · Sv. '+(i.lv||Math.min(D.lv,i.tier*10)):'')+'</span>'}
 function pay(n,fn){if(D.g>=n){undoSale=null;D.g-=n;fn();save();menu(tab)}}
 
 function gearReport(before){let n=score()-before;equipNote='Güç '+before+' → '+score()+' ('+(n>=0?'+':'')+n+')';noticeUntil=Date.now()+5000;document.querySelector('article').scrollTop=0}
@@ -823,7 +824,7 @@ function hurt(e,n,petHit=false){if(!en.includes(e)||!clearShot(P,e.position))ret
 if(e.hp>0)return
 let a=group();a.position.copy(e.position);let prize=e.b&&(D.won[D.z]+1)%PRIZE===0
 a.i=dg?dgLoot(e):prize||rand()<(e.b?.42:drop[0])*dropMul()*slotRate()?item(e.b,prize):null;a.money=(7+D.z*6+Math.floor(rand()*6))*(e.b?6:1);a.money=Math.round(a.money*(!afk&&t-combatTime<3?1.3:1)*income[D.mode]*petBonus());a.extra=e.camp===0&&!dg?'fang':rand()<.18?'food':null;a.age=0;a.flask=e.b?2:rand()<.14?1:0;if(a.flask){glow(a,0xeb3546,.32,.24,0,.34,.38,.34,rock);glow(a,gold,.32,.49,0,.16,.18,.16)}
-glow(a,a.i?colors[a.i.r]:0xffc032,0,.3,0,.36,a.i?.8:.36,.36,rock);if(a.i){let beam=glow(a,colors[a.i.r],0,.95+a.i.r*.8,0,.08+a.i.r*.05,1.9+a.i.r*1.6,.08+a.i.r*.05);beam.material.transparent=true;beam.material.opacity=.5}loot.push(a)
+glow(a,a.i?inkOf(a.i):0xffc032,0,.3,0,.36,a.i?.8:.36,.36,rock);if(a.i){let beam=glow(a,inkOf(a.i),0,.95+a.i.r*.8,0,.08+a.i.r*.05,1.9+a.i.r*1.6,.08+a.i.r*.05);beam.material.transparent=true;beam.material.opacity=.5}loot.push(a)
 remove(e.warn);remove(e);en.splice(en.indexOf(e),1);if(target==e){target=dest=null}D.k++;exp(dg?dgXp(e):Math.round(xpHere()*(e.b?4:1)*(afk?(D.lv<10?.8:.5):!afk&&t-combatTime<3?1.3:1)))
 if(dg&&e.b)dgWin()
 else if(e.b){D.won[D.z]++;D.boss=false;D.count=0;D.open=Math.min(ZONES-1,Math.max(D.open,D.z+1));if(D.z>=ZONES-1)toast(bosses[D.z]+' yenildi');else{toast(area[D.z+1]+' kapısı açık');if(D.won[D.z]==1){celebrate(area[D.z+1]+' açıldı','Bossun arkasındaki kapıdan geç');burst(gates.next.position,GATES.next.c,2.6)}}}
@@ -847,7 +848,7 @@ if(i==2){spin=.62;skillHit=false;return}
 hit=.28;streak=combo>0?(streak+1)%3:0;combo=1.25;burst(P,streak==2?0xff9735:roleColor(),2.55,streak!=2)
 for(let e of en.slice())if(dist(e)<2.65&&(streak==2||e.position.clone().sub(P).dot(new V(sin(hero.rotation.y),0,cos(hero.rotation.y)))>=-.2))hurt(e,power()*(D.role==3?(streak==2?1.45:.84):(streak==2?1.65:1)))}
 function manual(){started=true;afk=false;auto.classList.remove('on');dest=target=null}
-auto.onclick=()=>{if(dg&&(dg.kind=='lv'||!D[dg.kind])){toast(dg.kind=='lv'?'Zindanda AFK yok':'İlk zafer elle olmalı');return}started=true;afk=!afk;auto.classList.toggle('on',afk);dest=target=null;toast(afk?'Otomatik av başladı':'Manuel kontrol')}
+auto.onclick=()=>{if(dg&&(dg.kind=='lv'||!gm&&!D[dg.kind])){toast(dg.kind=='lv'?'Zindanda AFK yok':'İlk zafer elle olmalı');return}started=true;afk=!afk;auto.classList.toggle('on',afk);dest=target=null;toast(afk?'Otomatik av başladı':'Manuel kontrol')}
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);manual();pad.onpointermove(e)}
 pad.onpointermove=e=>{if(!pad.hasPointerCapture(e.pointerId))return;let r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,z=e.clientY-r.top-r.height/2,l=Math.max(32,Math.hypot(x,z));joy=[x/l,z/l];pad.firstChild.style.transform='translate('+joy[0]*30+'px,'+joy[1]*30+'px)'}
 pad.onlostpointercapture=()=>{joy=[0,0];pad.firstChild.style.transform=''}
@@ -935,7 +936,7 @@ dot(x,y,'#49f4ff',j?4:16,j?.6-j*.06:.72);if(!j)dot(x,y,'#fffefe',5,1)}g.globalAl
 function pixel(p,y=0){let a=new V(p.x,y,p.z).project(C);return a.z>1||a.z< -1?[-500,-500]:[(1+a.x)*w/2,(1-a.y)*h/2]}
 for(let l of lamps)dot(...pixel(l.position,1.75),zoneInk[D.z],u*1.3,.31+.08*sin(t*12))
 for(let {o} of shots)dot(...pixel(o.position,o.position.y),'#'+o.material.color.getHexString(),u*.6,.67)
-for(let o of loot)if(o.i)dot(...pixel(o.position,.4),colors[o.i.r],u*.85,.37)
+for(let o of loot)if(o.i)dot(...pixel(o.position,.4),inkOf(o.i),u*.85,.37)
 for(let i=0;i<42;i++){
 let x=(w*(.5+.5*sin(i*78))+.12*w*sin(i+t*.55)+w)%w,y=(h*1.6+i*57+(D.z==3?34:-13)*t)%(h+100)
 if(y<0)y+=h+100

@@ -6,7 +6,7 @@ const realDamage=damage;damage=n=>{if(!god)realDamage(n)}
 function gmMenu(){tab=-1;panel.classList.remove('wide');asking=false;panel.hidden=false;hold=false;joy=[0,0];keys={}
 document.querySelector('.title strong').textContent='GM modu';document.querySelector('nav').innerHTML=''
 const b=(t,c)=>'<button onclick="'+c+'">'+t+'</button> '
-document.querySelector('article').innerHTML='<small>Burada yaptıkların normal kaydını değiştirmez. · Sürüm 33</small>'
+document.querySelector('article').innerHTML='<small>Burada yaptıkların normal kaydını değiştirmez. · Sürüm 34</small>'
 +'<h2>Seviye '+D.lv+'</h2>'+[1,10,20,30,40,50,60].map(n=>b(n,'gmLevel('+n+')')).join('')+b("Seviye atla (kutlamayla)","gmUp()")+b('Her şeyi fulle','gmFull()')
 +'<h2>Kıyafet · Güç '+score()+'</h2>'+b('Common giy','gmWear(0)')+b('Rare giy','gmWear(1)')+b('Epic giy','gmWear(2)')+b('Tier 0 set giy','gmSet()')+b('Tier 1 set giy','gmSet1()')+b('Tier 2 set ve takı giy','gmSet2()')+b('Hepsini çıkar','gmWear(-1)')
 +'<h2>Harita</h2>'+area.slice(0,ZONES).map((a,i)=>b(a,'gmGo('+i+')')).join('')
