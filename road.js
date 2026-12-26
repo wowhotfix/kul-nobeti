@@ -43,7 +43,7 @@ function quickWear(){let el=$('drop'),a=el.item,j=D.stash.indexOf(a);el.hidden=t
 let k=slotFor(a),old=D.gear[k];D.gear[k]=a;if(old.v)D.stash[j]=old;else D.stash.splice(j,1)
 undoSale=null;refill();D.h=Math.min(D.h,max());styleHero();save();hud();toast(slots[a.s]+' kuşanıldı')}
 function road(){let total=(D.lv-1+(D.lv<60?D.xp/need():0))/59*100,nx=MILES.find(m=>m.lv>D.lv)
-return '<div class="roadHead"><h2><span>Seviye '+D.lv+'</span><span>60</span></h2><em><i style="width:'+total+'%"></i></em><small>Güç '+score()+' · Yolun %'+Math.floor(total)+' kadarı tamam</small></div>'
+return '<div class="roadHead"><h2><span>Seviye '+D.lv+'</span><span>60</span></h2><em><i style="width:'+total+'%"></i></em><small>'+scoreText()+' · Yolun %'+Math.floor(total)+' kadarı tamam</small></div>'
 +'<div class="guard"><i>🔥</i><div><b>Küllerinden doğuş</b><small>60. seviyede savaşçın yanıp küle döner ve nöbetçin olarak yanında savaşır.</small></div></div>'
 +area.slice(0,ZONES).map((a,j)=>{let shut=j>D.open,here=j==D.z,d=danger(j)
 return '<div class="zone'+(shut?' shut':'')+'" style="--ink:'+zoneInk[j]+'"><div class="top"><div><strong>'+a+'</strong>　'+levelText(j)+'<small>'+(shut?'🔒 Önce '+bosses[j-1]+' yenilmeli':pill(j)+' · Önerilen güç '+ratings[j])+'</small><small>'+forecast(j)+' / av</small><small>⚔ '+bosses[j]+(D.won[j]?' · '+D.won[j]+' zafer · Epic ödüle '+(PRIZE-D.won[j]%PRIZE)+' kaldı':' · Henüz yenilmedi')+'</small></div>'
