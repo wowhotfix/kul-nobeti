@@ -37,7 +37,7 @@ function lootCard(a){let old=worn(a),diff=worth(a)-worth(old)
 if(!started||!panel.hidden||!canWear(a)||!a.title&&diff<=0||!D.stash.includes(a))return
 let el=$('drop');if(!el.hidden&&el.item&&el.item.r>a.r&&D.stash.includes(el.item))return // daha iyi kart açıkken ezme
 el.item=a;el.hidden=true;void el.offsetWidth;el.style.setProperty('--t',inkOf(a))
-el.innerHTML='<i>'+symbols[a.s]+'</i><div><b>'+rarity[a.r]+' '+slots[a.s]+'</b><small>'+statText(a)+'<br>'+diffText(a)+'</small></div>'+(diff>0?'<button onclick="quickWear()">Kuşan</button>':'')
+el.innerHTML='<i>'+symbols[a.s]+'</i><div><b>'+rarity[a.r]+' '+slots[a.s]+'</b><small><span class="rest">'+statText(a)+'<br></span>'+diffText(a)+'</small></div>'+(diff>0?'<button onclick="quickWear()">Kuşan</button>':'')
 el.hidden=false;clearTimeout(dropTimer);dropTimer=setTimeout(()=>el.hidden=true,a.r?7000:4500)}
 function quickWear(){let el=$('drop'),a=el.item,j=D.stash.indexOf(a);el.hidden=true;if(j<0)return
 let k=slotFor(a),old=D.gear[k];D.gear[k]=a;if(old.v)D.stash[j]=old;else D.stash.splice(j,1)

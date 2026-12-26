@@ -60,7 +60,14 @@ function wearBar(){let n=upgrades().length;return '<button class="wearAll" '+(n?
 function mainVal(a){let o=itemStats(a);return a.s==0?o.atk:a.s==3?o.block:a.s==4?Math.round(o.crit):a.s==9?o.atk:a.s==10?Math.round(o.pet):o.hp}
 
 // ganimet akışı: düşen her şey sağda kart olarak belirir
-function feed(icon,title,sub,color,big){let box=$('feed'),e=document.createElement('div');e.style.setProperty('--t',color);if(big)e.className='big'
+// telefonda kart yerine küçük simge çıkar; aynı eşya yeni simge açmaz, sayısı artar
+const tinyFeed=matchMedia('(max-width:700px),(max-height:530px)')
+function feedTiny(icon,title,color,big){let box=$('feed'),e=[...box.children].find(o=>o.key===title+color)
+if(e){clearTimeout(e.off);e.n++}else{e=document.createElement('div');e.key=title+color;e.n=1}
+e.className=big?'big':'';e.style.setProperty('--t',color);e.innerHTML='<i>'+icon+'</i>'+(e.n>1?'<u>'+e.n+'</u>':'');e.title=title
+if(!e.parentNode)box.append(e);while(box.children.length>4)box.firstChild.remove();e.off=setTimeout(()=>e.remove(),2600)}
+function feed(icon,title,sub,color,big){if(tinyFeed.matches)return feedTiny(icon,title,color,big)
+let box=$('feed'),e=document.createElement('div');e.style.setProperty('--t',color);if(big)e.className='big'
 e.innerHTML='<i>'+icon+'</i><div><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>';box.append(e);while(box.children.length>5)box.firstChild.remove();setTimeout(()=>e.remove(),big?4200:3000)}
 function feedLoot(a,kept){if(!panel.hidden)return
 if(a.i)feed(symbols[a.i.s],(a.i.title||rarity[a.i.r]+' '+slots[a.i.s]),kept?'Sv. '+ilv(a.i)+' · '+statText(a.i):'Satıldı · +'+(a.i.set=='T2'?t2Back(a.i.s)+' '+EM[2]:price(a.i)+' ◆'),kept?inkOf(a.i):'#8b9aa2',kept&&a.i.r>0)
