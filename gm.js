@@ -6,14 +6,14 @@ const realDamage=damage;damage=n=>{if(!god)realDamage(n)}
 function gmMenu(){tab=-1;asking=false;panel.hidden=false;hold=false;joy=[0,0];keys={}
 document.querySelector('.title strong').textContent='GM modu';document.querySelector('nav').innerHTML=''
 const b=(t,c)=>'<button onclick="'+c+'">'+t+'</button> '
-document.querySelector('article').innerHTML='<small>Burada yaptıkların normal kaydını değiştirmez. · Sürüm 29</small>'
+document.querySelector('article').innerHTML='<small>Burada yaptıkların normal kaydını değiştirmez. · Sürüm 30</small>'
 +'<h2>Seviye '+D.lv+'</h2>'+[1,10,20,30,40,50,60].map(n=>b(n,'gmLevel('+n+')')).join('')+b("Seviye atla (kutlamayla)","gmUp()")+b('Her şeyi fulle','gmFull()')
 +'<h2>Kıyafet · Güç '+score()+'</h2>'+b('Common giy','gmWear(0)')+b('Rare giy','gmWear(1)')+b('Epic giy','gmWear(2)')+b('Tier 0 set giy','gmSet()')+b('Tier 1 set giy','gmSet1()')+b('Hepsini çıkar','gmWear(-1)')
 +'<h2>Harita</h2>'+area.slice(0,ZONES).map((a,i)=>b(a,'gmGo('+i+')')).join('')
 +'<h2>Zindan</h2>'+b('Zindana gir','gmDungeon()')+b('Boss aşamasına atla','gmDgBoss()')+b('T0 bossuna git','gmT0()')+b('T1 bossuna git','gmT1()')+'<h2>Nöbetçi ve Tier 0</h2>'+b('6 nöbetçiyi fulle','gmGhosts()')+b('2 nöbetçi (donanımlı)','gmGhost2()')+b('Nöbetçileri sil','gmNoGhosts()')+b('+100 ruh özü','D.ess+=100;gmDone()')+b('+100 Kül Amblemi','D.em+=100;gmDone()')+b('+100 Kor Amblemi','D.em1+=100;gmDone()')+b('Yan ve doğ','D.lv=60;burn();gmDone()')+b('Satıcı','menu(7)')+'<h2>Diğer</h2>'+b('+1000 altın','D.g+=1000;gmDone()')+b('+1 milyon altın','D.g+=1e6;gmDone()')+b('Boss çağır','gmBoss()')+b('Ölümsüzlük: '+(god?'açık':'kapalı'),'god=!god;gmMenu()')
 +'<hr>'+b('Sıfırla','gmReset()')+b('GM modunu kapat','location.reload()')}
 function gmDone(){syncPets();rally();D.h=max();styleHero();hud();gmMenu()}
-function gmLevel(n){D.lv=n;D.xp=0;if(talPoints()<0)D.tal=[0,0,0,0,0];if(statPoints()<0)D.st=[0,0,0,0];gmDone()}
+function gmLevel(n){D.lv=n;D.xp=0;if(talPoints()<0)D.tal=[0,0,0,0,0];if(statPoints()<0)D.st=[0,0,0,0];if(skPoints()<0)D.sk={...SK0};gmDone()}
 function gmUp(){if(D.lv<60){closeMenu();started=true;exp(need()-D.xp)}}
 function gmWear(r){D.gear=GEARS.map(j=>r<0?{s:typeOf(j),v:0,r:0,tier:1}:mkItem(r,typeOf(j),D.lv,1));gmDone()}
 function gmGo(z){if(dg)dgLeave();D.open=Math.max(D.open,z);const d=danger;danger=()=>0;if(z!=D.z){travel(z)}danger=d;gmDone()}
@@ -25,9 +25,9 @@ function gmT0(){if(dg)dgLeave();D.lv=60;D.t0=Math.max(1,D.t0);syncPets();D.h=max
 function gmSet(){D.lv=60;D.gear=GEARS.map(typeOf).map(s=>T0SET.some(x=>x.s==s)?t0Item(s):mkItem(2,s,60,1));gmDone()}
 function gmGhosts(){D.slots=6;D.births=Math.max(6,D.births);while(D.spirits.length<6)D.spirits.push({n:'Nöbetçi '+(D.spirits.length+1),gear:[]});for(let x of D.spirits)x.gear=GEARS.map(typeOf).map(s=>T0SET.some(q=>q.s==s)?t0Item(s):mkItem(2,s,60,1));syncGhosts();gmDone()}
 function gmNoGhosts(){D.slots=1;D.births=0;D.spirits=[];syncGhosts();gmDone()}
-function gmFull(){D.lv=60;D.xp=0;D.tal=[12,12,12,12,12];D.st=[15,15,15,15];D.pack=[60,60,60];gmSet()}
+function gmFull(){D.lv=60;D.xp=0;D.tal=[12,12,12,12,12];D.st=[15,15,15,15];for(let i in D.sk)D.sk[i]=SKMAX;D.pack=[60,60,60];gmSet()}
 function gmDgBoss(){if(!dg)gmDungeon();gmBoss()}
 function gmBoss(){if(en.some(e=>e.b))return;for(let e of en){remove(e.warn);remove(e)}en=[];D.boss=true;D.count=10;wave();closeMenu()}
-function gmReset(){if(dg)dgLeave();Object.assign(D,{lv:1,xp:0,g:0,up:0,stash:[],tal:[0,0,0,0,0],st:[0,0,0,0],pack:[1,0,0],won:[0,0,0,0,0,0],qp:[0,0,0,0,0,0],tasks:{},dg:{day:'',n:0,run:null,done:0},incoming:{},em:0,em1:0,ess:0,t0:0,t1:0,spirits:[],slots:1,births:0,found:{}});syncGhosts();D.boss=false;D.count=0
+function gmReset(){if(dg)dgLeave();Object.assign(D,{lv:1,xp:0,g:0,up:0,stash:[],tal:[0,0,0,0,0],st:[0,0,0,0],sk:{...SK0},pack:[1,0,0],won:[0,0,0,0,0,0],qp:[0,0,0,0,0,0],tasks:{},dg:{day:'',n:0,run:null,done:0},incoming:{},em:0,em1:0,ess:0,t0:0,t1:0,spirits:[],slots:1,births:0,found:{}});syncGhosts();D.boss=false;D.count=0
 D.gear=freshGear();gmGo(0);D.open=0;gmDone()}
 gmBtn.onclick=()=>{if(!gm){save();gm=true;save=()=>{};gmBtn.classList.add('on')}started=true;gmMenu()}

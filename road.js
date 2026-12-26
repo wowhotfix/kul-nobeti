@@ -12,13 +12,13 @@ function reward(lv){let m=MILES.find(m=>m.lv==lv);if(m?.gift){let a=mkItem(m.gif
 function levelUp(from){
 let miles=MILES.filter(m=>m.lv>from&&m.lv<=D.lv&&!m.soon),n=D.lv-from,got=gifts;gifts=[]
 if(!started){return}
-if(!panel.hidden){celebrate('Seviye '+D.lv,'+'+n+' yetenek puanı'+miles.map(m=>' · '+m.n+(m.gift?'':' açıldı')).join(''));return}
-let el=$('lvup');el.className='';el.innerHTML='<small>SEVİYE</small><strong>'+D.lv+'</strong><div>+'+(lifeBase(D.lv)-lifeBase(from))+' can　+'+(baseAtk(D.lv)-baseAtk(from))+' saldırı　+'+n+' yetenek ve stat puanı</div>'+miles.map(m=>'<div class="gift">'+m.i+' '+m.n+(m.gift?'':' açıldı')+(m.d?'<small style="letter-spacing:0">'+m.d+'</small>':'')+'</div>').join('')
+if(!panel.hidden){celebrate('Seviye '+D.lv,'+'+n+' stat, beceri ve yetenek puanı'+miles.map(m=>' · '+m.n+(m.gift?'':' açıldı')).join(''));return}
+let el=$('lvup');el.className='';el.innerHTML='<small>SEVİYE</small><strong>'+D.lv+'</strong><div>+'+(lifeBase(D.lv)-lifeBase(from))+' can　+'+(baseAtk(D.lv)-baseAtk(from))+' saldırı　+'+n+' stat, beceri ve yetenek puanı</div>'+miles.map(m=>'<div class="gift">'+m.i+' '+m.n+(m.gift?'':' açıldı')+(m.d?'<small style="letter-spacing:0">'+m.d+'</small>':'')+'</div>').join('')
 void el.offsetWidth;el.className=miles.length?'big':'go'
 burst(P,0xffd76a,2.6);burst(P,0xfff2c0,1.3)
 let ray=glow(S,0xffe08a,P.x,2.2,P.z,.5,4.4,.5);ray.material.transparent=true;ray.life=.5;fx.push(ray)
 for(let a of got)lootCard(a)}
-function nextHud(){let pt=talPoints()+statPoints();$('skillBtn').dataset.n=pt>0?Math.min(99,pt):'';document.body.classList.toggle('deep',D.lv>=DG.lv||D.births>0);document.body.classList.toggle('ghosts',D.lv>=60||D.births>0);let el=$('next'),m=MILES.find(m=>m.lv>D.lv),done=D.lv>=60,p=done?100:Math.min(100,D.xp/need()*100)
+function nextHud(){let pt=talPoints()+statPoints()+skPoints();$('skillBtn').dataset.n=pt>0?Math.min(99,pt):'';document.body.classList.toggle('deep',D.lv>=DG.lv||D.births>0);document.body.classList.toggle('ghosts',D.lv>=60||D.births>0);let el=$('next'),m=MILES.find(m=>m.lv>D.lv),done=D.lv>=60,p=done?100:Math.min(100,D.xp/need()*100)
 $('xpbar').innerHTML='<i style="width:'+p+'%"></i><span>'+(done?'Seviye 60 · En üst seviye':'Sv. '+D.lv+'　'+D.xp.toLocaleString('tr')+' / '+need().toLocaleString('tr')+' XP　%'+Math.floor(p))+'</span>'
 el.hidden=!m;if(!m)return
 el.classList.toggle('near',m.lv-D.lv==1);el.innerHTML='<i>'+m.i+'</i><b>'+m.n+'</b><small>Seviye '+m.lv+(m.soon?' (yakında)':'')+'</small>'}
@@ -31,7 +31,7 @@ addEventListener('pointerdown',()=>pressing=true,true);for(let n of ['pointerup'
 function liveMenu(){if(panel.hidden||!afk||pressing)return
 if(tab>=0)$('wealth').innerHTML=money()
 if(++menuTick%5)return
-let sig=[tab,talPoints()+statPoints(),D.lv,tab===0?D.stash.map(a=>a.qty||a.v).join():'',tab===3?D.qp[D.z]+'/'+D.count+'/'+D.boss:''].join('|')
+let sig=[tab,talPoints()+statPoints()+skPoints(),D.lv,tab===0?D.stash.map(a=>a.qty||a.v).join():'',tab===3?D.qp[D.z]+'/'+D.count+'/'+D.boss:''].join('|')
 if(sig!==menuSig){let same=menuSig.split('|')[0]===String(tab);menuSig=sig;if(same&&tab>=0&&tab<4)menu(tab)}}
 function lootCard(a){let old=worn(a),diff=worth(a)-worth(old)
 if(!started||!panel.hidden||!canWear(a)||!a.title&&diff<=0||!D.stash.includes(a))return

@@ -224,3 +224,5 @@ header{width:min(330px,82vw)}
 @media(max-width:400px){.charSheet{padding:7px;gap:6px}.doll{grid-template-columns:repeat(3,46px);grid-auto-rows:44px;gap:4px}.gearSlot .gi{width:21px;height:21px}}
 section:has(.charSheet){height:min(93%,860px)}
 .inspect{max-height:42vh;overflow-y:auto}
+
+.skillRow b span{opacity:.75;font-weight:400;margin-left:4px}.skillRow .gain{display:block;color:#8ff0c4}.skillRow>.ctl{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px;opacity:1}

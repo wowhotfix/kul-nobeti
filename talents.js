@@ -50,7 +50,7 @@ function resetStats(){D.st=[0,0,0,0];D.h=Math.min(D.h,max());save();menu(1)}
 function statPage(){let left=statPoints()
 return '<h2 class="split">Stat puanı <b>'+left+' puan</b></h2><div class="statGrid">'+STAT.map((x,j)=>{let r=D.st[j]
 return '<div class="talent" style="--t:'+x.c+'"><i>'+x.i+'</i><div><b>'+x.n+' <span>'+r+'/'+SMAX+'</span></b><em><i style="width:'+r/SMAX*100+'%"></i></em><small>'+x.t(r)+'</small></div>'+holdBtn('+1','addStat('+j+')',left>0&&r<SMAX)+'</div>'}).join('')+'</div>'
-+'<small>Her seviyede 1 stat, 1 yetenek puanı gelir. 60. seviyede hepsi dolar. Düğmeye basılı tutunca seri verir.</small> '+btn('Statları geri al (ücretsiz)','resetStats()',left<D.lv)}
++'<small>Her seviyede 1 stat, 1 beceri, 1 yetenek puanı gelir. 60. seviyede hepsi dolar. Düğmeye basılı tutunca seri verir.</small> '+btn('Statları geri al (ücretsiz)','resetStats()',left<D.lv)}
 // pet eğitimi: bedel her 10 seviyede artar (3 pet x 10 seviye = yaklaşık 3-4 saat AFK altını)
 const PETCOST=[1200,9000,16000,25000,36000,50000]
 const petCost=lv=>lv<60?PETCOST[Math.floor(lv/10)]:1e6*2**Math.floor((lv-60)/10) // 60 sonrası lüks: 1 milyon, her 10 seviyede iki katı
