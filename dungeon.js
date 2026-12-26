@@ -18,7 +18,7 @@ function dgHit(k){return Math.round(dgAt(DGL)*k*(room()?room().hit*(dg.rage?6:1)
 function dgXp(e){return room()?0:Math.round(dg.run.budget*xpMul()*(e.b?.2:e.mini?.1:.3/9))}
 function dgLoot(e){if(room())return e.b&&rand()<.05?setItem(room().tier=='Tier 1'?'T1':'T0',T0SET[Math.floor(rand()*5)].s):null
 return e.b?mkItem(rand()<.25?2:1,weakSlot()):e.mini?mkItem(rand()<.4?1:0,weakSlot()):null}
-function dgGo(kind,run){started=true;if(kind=='lv'||!D[kind]){afk=false;auto.classList.remove('on')}
+function dgGo(kind,run){started=true;D.found[kind]=true;if(kind=='lv'||!D[kind]){afk=false;auto.classList.remove('on')}
 for(let a of loot)pickup(a);loot=[]
 let R=ROOM[kind],z=R?R.z:9;dg={kind,run,time:0,back:{z:D.z,count:D.count,boss:D.boss},from:D.lv};area[z]=R?R.name:DG.name;bosses[z]=R?R.boss:DG.boss;levels[z]=R?'60':run.lvl;ratings[z]=1;zoneInk[z]=z==7?'#ff9c51':'#ff7be9'
 D.h=max();go(z,run.count,run.boss);save()}
@@ -41,9 +41,12 @@ setTimeout(()=>{if(dg!==mine)return;dgLeave();menu(5);document.querySelector('ar
 function dgPage(){let left=dgLeft(),run=D.dg.run?.lvl?D.dg.run:null,L=run?run.lvl:dgTier(),next=L<60?L+10:0
 if(dg)return '<div class="dgHead"><strong>'+area[D.z]+'</strong><p>Şu an içeridesin.'+(dg.kind=='lv'?' Çıkarsan bu giriş yanar.':'')+'</p>'+btn('Devam et','closeMenu()')+' '+btn('Çık','dgLeave()')+'</div>'
 let steps=[['3 kamp','8 yaratık'],[DG.mini,'Miniboss ve bir muhafız'],[DG.boss,'Rare ya da Epic eşya kesin'],L==60?['Ödül','1 ruh özü ve 5 '+EM[0]]:['Zindan görevi','Boss ölünce tamamlanır, toplamda yaklaşık 2 seviye']]
+const T0T='Zafer başına %22 ihtimalle ruh özü de verir.',T1T='2 dakikada kesemezsen öfkelenir, ölürsen canı dolar. <b>2 aktif nöbetçi şart</b>, tam Tier 0 set önerilir (şu an '+ghostOn().length+'/2 nöbetçi, '+Math.min(5,setCount())+'/5 set). Ruh özü ihtimali %40.'
+if(atGate=='t0')return roomCard('t0',T0T)
+if(atGate=='t1')return roomCard('t1',T1T)
 return '<div class="dgHead"><strong>'+DG.name+' · Sv. '+L+'</strong><div class="keys">'+'🗝'.repeat(left)+'<span style="opacity:.25">'+'🗝'.repeat(DG.daily-left)+'</span></div><small>Bugün kalan giriş: '+left+' / '+DG.daily+' · Gece yarısı yenilenir</small><br>'
-+(D.lv<DG.lv?btn(DG.lv+'. seviyede açılır','',false):run?'<p>Yarım kalan girişin var.</p>'+btn('Kaldığın yerden devam et','dgEnter()'):btn(left?'Zindana gir':'Bugünlük bitti','dgEnter()',left>0))+'</div>'
++(D.lv<DG.lv?btn(DG.lv+'. seviyede açılır','',false):run?'<p>Yarım kalan girişin var.</p>'+enterBtn('lv','Kaldığın yerden devam et','dgEnter()',true):enterBtn('lv',left?'Zindana gir':'Bugünlük bitti','dgEnter()',left>0))+'</div>'
 +'<p>Yalnız elle oynanır, 2-3 dakika sürer. Ölürsen başa dönersin ama öldürdüklerin geri gelmez, bossun canı da kaldığı yerde kalır.'+(next?' '+next+'. seviyede bir üst zindan açılır.':'')+'</p>'
 +steps.map((x,i)=>row((i+1)+' · '+x[0],x[1])).join('')
-+roomCard('t0','Zafer başına %22 ihtimalle ruh özü de verir.')+roomCard('t1','2 dakikada kesemezsen öfkelenir, ölürsen canı dolar. <b>2 aktif nöbetçi şart</b>, tam Tier 0 set önerilir (şu an '+ghostOn().length+'/2 nöbetçi, '+Math.min(5,setCount())+'/5 set). Ruh özü ihtimali %40.')}
-function roomCard(k,extra){let R=ROOM[k],n=D[k];return '<div class="dgHead t0 '+k+'"><strong>'+R.name+'</strong><small>'+R.tier+' boss odası · giriş sınırsız · içeride yalnız boss var</small><p>'+R.boss+' her kesişte 1-3 <b>'+EM[R.e]+'</b> verir, %5 ihtimalle '+R.tier+' parçası düşürür. '+extra+'<br>'+(n?n+' kez yenildi · AFK açık':'İlk zafer elle, sonrası AFK ile olur.')+'</p>'+btn(D.lv<60?'60. seviyede açılır':ghostOn().length<(R.ghosts||0)?'2 nöbetçi gerekli':'Boss odasına gir',"roomEnter('"+k+"')",D.lv>=60&&ghostOn().length>=(R.ghosts||0))+(D.lv<60?'':' '+btn('Satıcı · '+D[R.em]+' '+logo(R.em),'menu(7)'))+'</div>'}
++(atGate=='lv'?'':roomCard('t0',T0T)+roomCard('t1',T1T))}
+function roomCard(k,extra){let R=ROOM[k],n=D[k];return '<div class="dgHead t0 '+k+'"><strong>'+R.name+'</strong><small>'+R.tier+' boss odası · giriş sınırsız · içeride yalnız boss var</small><p>'+R.boss+' her kesişte 1-3 <b>'+EM[R.e]+'</b> verir, %5 ihtimalle '+R.tier+' parçası düşürür. '+extra+'<br>'+(n?n+' kez yenildi · AFK açık':'İlk zafer elle, sonrası AFK ile olur.')+'</p>'+enterBtn(k,D.lv<60?'60. seviyede açılır':ghostOn().length<(R.ghosts||0)?'2 nöbetçi gerekli':'Boss odasına gir',"roomEnter('"+k+"')",D.lv>=60&&ghostOn().length>=(R.ghosts||0))+(D.lv<60?'':' '+btn('Satıcı · '+D[R.em]+' '+logo(R.em),'menu(7)'))+'</div>'}

@@ -6,7 +6,7 @@ const realDamage=damage;damage=n=>{if(!god)realDamage(n)}
 function gmMenu(){tab=-1;asking=false;panel.hidden=false;hold=false;joy=[0,0];keys={}
 document.querySelector('.title strong').textContent='GM modu';document.querySelector('nav').innerHTML=''
 const b=(t,c)=>'<button onclick="'+c+'">'+t+'</button> '
-document.querySelector('article').innerHTML='<small>Burada yaptıkların normal kaydını değiştirmez. · Sürüm 25</small>'
+document.querySelector('article').innerHTML='<small>Burada yaptıkların normal kaydını değiştirmez. · Sürüm 26</small>'
 +'<h2>Seviye '+D.lv+'</h2>'+[1,10,20,30,40,50,60].map(n=>b(n,'gmLevel('+n+')')).join('')+b("Seviye atla (kutlamayla)","gmUp()")+b('Her şeyi fulle','gmFull()')
 +'<h2>Kıyafet · Güç '+score()+'</h2>'+b('Common giy','gmWear(0)')+b('Rare giy','gmWear(1)')+b('Epic giy','gmWear(2)')+b('Tier 0 set giy','gmSet()')+b('Tier 1 set giy','gmSet1()')+b('Hepsini çıkar','gmWear(-1)')
 +'<h2>Harita</h2>'+area.slice(0,ZONES).map((a,i)=>b(a,'gmGo('+i+')')).join('')
@@ -28,6 +28,6 @@ function gmNoGhosts(){D.slots=1;D.births=0;D.spirits=[];syncGhosts();gmDone()}
 function gmFull(){D.lv=60;D.xp=0;D.tal=[12,12,12,12,12];D.st=[15,15,15,15];D.pack=[60,60,60];gmSet()}
 function gmDgBoss(){if(!dg)gmDungeon();gmBoss()}
 function gmBoss(){if(en.some(e=>e.b))return;for(let e of en){remove(e.warn);remove(e)}en=[];D.boss=true;D.count=10;wave();closeMenu()}
-function gmReset(){if(dg)dgLeave();Object.assign(D,{lv:1,xp:0,g:0,up:0,stash:[],tal:[0,0,0,0,0],st:[0,0,0,0],pack:[1,0,0],won:[0,0,0,0,0,0],qp:[0,0,0,0,0,0],tasks:{},dg:{day:'',n:0,run:null,done:0},incoming:{},em:0,em1:0,ess:0,t0:0,t1:0,spirits:[],slots:1,births:0});syncGhosts();D.boss=false;D.count=0
+function gmReset(){if(dg)dgLeave();Object.assign(D,{lv:1,xp:0,g:0,up:0,stash:[],tal:[0,0,0,0,0],st:[0,0,0,0],pack:[1,0,0],won:[0,0,0,0,0,0],qp:[0,0,0,0,0,0],tasks:{},dg:{day:'',n:0,run:null,done:0},incoming:{},em:0,em1:0,ess:0,t0:0,t1:0,spirits:[],slots:1,births:0,found:{}});syncGhosts();D.boss=false;D.count=0
 D.gear=[4,0,0,0,0,0,0,0].map((v,s)=>({s,v,r:0,tier:1}));gmGo(0);D.open=0;gmDone()}
 gmBtn.onclick=()=>{if(!gm){save();gm=true;save=()=>{};gmBtn.classList.add('on')}started=true;gmMenu()}

@@ -1,7 +1,7 @@
 // Seviye yolu: ödüller, sıradaki ödül çubuğu, seviye atlama ve eşya düşme anı
 // soon: sistemi henüz yapılmadı, ekranda "yakında" yazar
 const MILES=[
-{lv:4,n:'Kılıç Dalgası',i:'❱❱',d:'Yeni beceri'},{lv:5,n:'Rare sandık',i:'🎁',gift:1},{lv:10,n:'Zindan ve yüzükler',i:'🚪',d:'Kül Mahzeni açıldı · Artık yüzük düşebilir'},
+{lv:4,n:'Kılıç Dalgası',i:'❱❱',d:'Yeni beceri'},{lv:5,n:'Rare sandık',i:'🎁',gift:1},{lv:10,n:'Zindan ve yüzükler',i:'🚪',d:'Kül Mahzeni’nin kapısı haritada açıldı · Artık yüzük düşebilir'},
 {lv:12,n:'Savaş Narası',i:'📯',d:'Yeni beceri'},{lv:15,n:'Rare sandık',i:'🎁',gift:1},{lv:20,n:'Maden mesleği',i:'⛏',soon:1},
 {lv:22,n:'Kan Darbesi',i:'🩸',d:'Yeni beceri'},{lv:25,n:'Rare sandık',i:'🎁',gift:1},{lv:30,n:'Fırtına',i:'🌪',d:'Yeni skill · X'},
 {lv:35,n:'Epic sandık',i:'🎁',gift:2},{lv:40,n:'Epic sandık',i:'🎁',gift:2},

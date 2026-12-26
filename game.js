@@ -130,7 +130,7 @@ ruby:['Yakut','♦','#ff5f76','+5 hasar'],sapphire:['Safir','♦','#56beff','+18
 let bagPage=0,selected=-1,bagNotice=''
 D.pending??={};D.incoming??={}
 D.fang??=(D.stash.find(a=>a.kind==='fang')?.qty||0)+(D.pending.fang||0);D.stash=D.stash.filter(a=>a.kind!=='fang');delete D.pending.fang
-if(!D.qp){D.qp=[0,0,0,0,0,0];D.qp[0]=Math.min(5,D.fang)}D.tasks??={};D.tal??=[0,0,0,0,0];D.pick??=[true,true,true];D.bar??=[1,2,4,5,6];D.st??=[0,0,0,0];syncPets();D.dg??={day:'',n:0,run:null,done:0};D.em??=0;D.ess??=0;D.t0??=0;D.t1??=0;D.em1??=0;D.spirits??=[];D.slots??=1;D.births??=0
+if(!D.qp){D.qp=[0,0,0,0,0,0];D.qp[0]=Math.min(5,D.fang)}D.tasks??={};D.tal??=[0,0,0,0,0];D.pick??=[true,true,true];D.bar??=[1,2,4,5,6];D.st??=[0,0,0,0];syncPets();D.dg??={day:'',n:0,run:null,done:0};D.em??=0;D.ess??=0;D.t0??=0;D.t1??=0;D.em1??=0;D.spirits??=[];D.slots??=1;D.births??=0;D.found??={}
 D.mode=0
 for(let a of [...D.gear,...D.stash,...Object.values(D.incoming)])if(!a.kind)a.tier=Math.min(6,a.tier||1)
 function stack(k){return D.stash.find(a=>a.kind===k)}
@@ -294,7 +294,7 @@ g.save();g.rotate(yaw)
 function dot(p,r,col){g.fillStyle=col;g.beginPath();g.arc(p.x,p.z,r,0,7);g.fill()}
 for(let o of obstacles)dot(o,o.r,'#63878560')
 for(let o of en)dot(o.position,o.b?1.55:.87,o.b?'#ffba58':'#fe8166')
-dot(P,1.65,'#071623');dot(P,1.08,'#a7f9ff')
+gateDots(dot);dot(P,1.65,'#071623');dot(P,1.08,'#a7f9ff')
 g.restore()
 let mob=nearest(),v=mob?mob.position.clone().sub(P):new V(),a=Math.atan2(v.x,-v.z)+yaw
 $('trailLabel').textContent='↑↗→↘↓↙←↖'[(Math.round(a*4/pi)%8+8)%8]+' '+(stage()==4?'Boss’a git':'Hedefe git')
@@ -742,7 +742,7 @@ if(i==5)s=dgPage()
 if(i==6)s=ghostPage()
 if(i==7)s=shopPage()
 document.querySelector('article').innerHTML=s;if(i==0&&bagPage)gearPicture();if(i==4&&D.z>=3)document.querySelectorAll('.zone')[D.z]?.scrollIntoView({block:'start'})}
-function closeMenu(){undoSale=null;document.querySelector('.title strong').textContent='KÜL NÖBETİ';asking=false;panel.hidden=true;save();hud()}
+function closeMenu(){atGate='';undoSale=null;document.querySelector('.title strong').textContent='KÜL NÖBETİ';asking=false;panel.hidden=true;save();hud()}
 $('closeBtn').onclick=closeMenu;bag.onclick=()=>panel.hidden?bagView(0):closeMenu();$('skillBtn').onclick=()=>menu(1);$('petBtn').onclick=()=>menu(2)
 function remove(o){if(!o)return;o.removeFromParent();o.traverse(n=>{if(n.material?.isMeshBasicMaterial)n.material.dispose();if(n.geometry?.type=='RingGeometry'||n.geometry?.type=='CircleGeometry')n.geometry.dispose()})}
 function spawn(b=false,initial=false){let c=[0x535266,0x714635,0x813c27,0xc7dbea,0x443047][Math.min(4,D.z)],w;if(D.z>=5)c=[0xa44c3a,0x377459,0xb06930,0x515a99,0x683a6f][(D.z-5)%5]
@@ -820,7 +820,7 @@ view.onwheel=e=>{if(panel.hidden){e.preventDefault();dolly(zoom*Math.exp(Math.si
 function pointTo(e){
 let ray=new T.Raycaster;ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},C)
 let hitPos=ray.ray.intersectPlane(new T.Plane(new V(0,1,0),0),new V)
-if(!hitPos||clickNpc(ray))return
+if(!hitPos||clickNpc(ray)||clickGate(ray))return
 shopWalk=false;manual();dest=bound(hitPos)
 target=e.shiftKey?null:en.slice().sort((a,b)=>dist(a)-dist(b)).find(o=>ray.ray.distanceToPoint(o.position.clone().add(new V(0,o.b?1.55:.76,0)))<(o.b?1.54:.84))
 if(target)dest=null
@@ -870,7 +870,7 @@ body.rotation.y=spin>0?spin*10:hit>0&&(D.role==0||D.role==3)?(hit*8-1.1)*(streak
 flutter(moving);boots.forEach((o,i)=>o.rotation.x=moving?sin(t*14+i*pi)*.57:0);cape.rotation.z=.06*sin(t*5);atelier.rotation.z=moving?.035*sin(t*14):0
 mobs(d);if(regen<=0)D.h=Math.min(max(),D.h+d*max()*.045)
 for(let a of loot){a.age+=d;a.position.y=Math.max(0,sin(Math.min(1,a.age*2)*pi))*.77;a.rotation.y=t*4}
-companions(d);ghostUpdate(d);dgTick(d);if(shopWalk&&P.distanceTo(npc.position)<2.2){shopWalk=false;dest=null;menu(7)}
+companions(d);ghostUpdate(d);dgTick(d);gateTick(d);if(shopWalk&&P.distanceTo(npc.position)<2.2){shopWalk=false;dest=null;menu(7)}
 
 
 }
@@ -974,4 +974,4 @@ g.globalAlpha=1;let shade=g.createRadialGradient(cx,cy,Math.min(cx,cy)*.58,cx,cy
 }}
 }
 globalThis.terrainArt=new Image();terrainArt.onload=()=>scenery();terrainArt.src='atlas.png'
-$('next').onclick=()=>{if(panel.hidden)menu(4)};$('dgBtn').onclick=()=>menu(5);$('ghBtn').onclick=()=>menu(6);buildNpc();syncGhosts()
+$('next').onclick=()=>{if(panel.hidden)menu(4)};$('dgBtn').onclick=()=>{atGate='';menu(5)};$('ghBtn').onclick=()=>menu(6);buildNpc();syncGhosts()
