@@ -1,6 +1,20 @@
-// Işık ve atmosfer: gölge, ışık huzmesi, yer sisi, ateş parlaması ve renk ayarı. Şimdilik yalnız Kurt Geçidi'nde açık.
-// Sahne önce ara görüntüye çizilir, sonra tek geçişte sis, parlama ve renk eklenir. Diğer bölgeler ve zindanlar eskisi gibi çizilir.
-const MOODS={0:{sun:0xffd9a0,power:3.6,from:[-.62,.62,-.48],sky:0x7fa8c8,earth:0x2c3a26,fill:1.15,fog:[.055,.105,.115],glow:[1,.72,.42],back:0x1b3036,fire:0xff8a35}}
+// Işık ve atmosfer: gölge, ışık huzmesi, yer sisi, ateş parlaması ve renk ayarı. Her bölgenin ve odanın kendi rengi var.
+// Sahne önce ara görüntüye çizilir, sonra tek geçişte sis, parlama ve renk eklenir.
+// 0-5 bölgeler, 6-9 oda ve zindan zeminleri. sun/power/from güneş, sky/earth/fill dolgu, fog/back sis, glow huzme, fire meşale rengi
+const MOODS=[
+{sun:0xffd9a0,power:3.6,from:[-.62,.62,-.48],sky:0x7fa8c8,earth:0x2c3a26,fill:1.15,fog:[.055,.105,.115],glow:[1,.72,.42],back:0x1b3036,fire:0xff8a35},
+{sun:0xffb469,power:3.9,from:[.7,.5,-.5],sky:0xa58fae,earth:0x4a2f22,fill:1.05,fog:[.17,.095,.065],glow:[1,.55,.24],back:0x47302a,fire:0xff8a2e},
+{sun:0xffa27c,power:3,from:[-.55,.6,-.58],sky:0x8a7894,earth:0x4a1c12,fill:1.25,fog:[.095,.055,.055],glow:[1,.42,.24],back:0x2c1718,fire:0xff5a1e},
+{sun:0xe6f1ff,power:3,from:[.6,.62,-.5],sky:0x8fb8e0,earth:0x51687c,fill:1.05,fog:[.2,.32,.41],glow:[.62,.82,1],back:0x54718a,fire:0x5fc4ff},
+{sun:0xddc8ff,power:3,from:[-.6,.66,-.44],sky:0x7d74c0,earth:0x2a1a3c,fill:1.3,fog:[.075,.062,.115],glow:[.72,.55,1],back:0x231a38,fire:0xb45cff},
+{sun:0xffe2b0,power:3.5,from:[.64,.62,-.46],sky:0x6fc4d0,earth:0x1f4a4c,fill:1.15,fog:[.05,.17,.19],glow:[1,.8,.52],back:0x1a434b,fire:0xff9a4a},
+{sun:0xe2f0a8,power:3.1,from:[-.6,.68,-.42],sky:0x74a88a,earth:0x24361c,fill:1.15,fog:[.04,.1,.06],glow:[.75,1,.45],back:0x162a1e,fire:0x9dff5a},
+{sun:0xffb283,power:3.2,from:[.55,.64,-.54],sky:0x96787e,earth:0x4c2414,fill:1.2,fog:[.115,.068,.055],glow:[1,.52,.28],back:0x351c16,fire:0xff7424},
+{sun:0xc2d8ff,power:2.9,from:[-.58,.66,-.48],sky:0x7796d0,earth:0x222e4c,fill:1.2,fog:[.06,.1,.2],glow:[.45,.66,1],back:0x1b2a48,fire:0x5c9cff},
+{sun:0xecc6f0,power:3,from:[.58,.66,-.48],sky:0x8468b4,earth:0x2e1834,fill:1.3,fog:[.085,.058,.11],glow:[.9,.58,.95],back:0x281736,fire:0xe45cff}]
+// boss odası, ruh adası ve kule katında ateşler odanın kendi rengiyle yanar
+const moodHere=()=>{let m=MOODS[D.z],R=room();return m&&(R?.ink?{...m,fire:R.ink}:m)}
+let moodLit=false
 const small=Math.min(innerWidth,innerHeight)<600,LITE=small||navigator.maxTouchPoints>1&&innerWidth<1100
 // adresin sonuna ?isiksiz eklenirse eski görünüm açılır (karşılaştırma için)
 let mood=null,moodOff=/isiksiz/.test(location.search),plain=false
@@ -27,8 +41,8 @@ mix:pass(WORLD+'varying vec2 u;uniform sampler2D tC,tB;uniform vec3 eye,fogC,glo
 {tC:{value:full.texture},tD:{value:full.depthTexture},tB:{value:null},unproject:un,eye,time,fogC:{value:new V},glowC,sunDir,mid:{value:P}})}}
 function fitShots(){let v=R.getDrawingBufferSize(new T.Vector2),k=shots3;if(k.full.width===v.x&&k.full.height===v.y)return;k.full.setSize(v.x,v.y);let w=Math.ceil(v.x/(LITE?5:4)),h=Math.ceil(v.y/(LITE?5:4));k.a.setSize(w,h);k.b.setSize(w,h);k.pick.uniforms.px.value.set(1/w*.5,1/h*.5)}
 // alev: iki çapraz düzlem yerine kameraya dönen tek düzlem, şekli gürültüyle kıvrılır
-const flameTime={value:0},flameMat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{time:flameTime},vertexShader:'varying vec2 u;varying float s,seen;void main(){u=uv;vec4 o=modelMatrix*vec4(0.,0.,0.,1.);seen=smoothstep(32.,17.,distance(o.xyz,cameraPosition));s=o.x*3.+o.z*5.;vec3 r=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0]));float z=length(modelMatrix[0].xyz);gl_Position=projectionMatrix*viewMatrix*vec4(o.xyz+r*position.x*z+vec3(0.,(position.y+.5)*z*1.7,0.),1.);}',
-fragmentShader:'varying vec2 u;varying float s,seen;uniform float time;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}void main(){float y=u.y,t=time+s,n=ns(vec2(u.x*5.+s,y*4.-t*3.2))*.6+ns(vec2(u.x*11.,y*8.-t*5.))*.4;float x=abs(u.x-.5+(n-.5)*.45*y)*2.;float w=(1.-y)*.85*smoothstep(-.12,.22,y);float a=smoothstep(w,w*.25,x+n*.32*y);a*=smoothstep(1.,.55,y+n*.35)*seen;vec3 c=mix(vec3(2.6,.35,.03),vec3(4.2,2.1,.5),smoothstep(.35,.95,a-y*.45));gl_FragColor=vec4(c*a,a);}'})
+const flameTime={value:0},flameMat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{time:flameTime,edge:{value:new V},core:{value:new V}},vertexShader:'varying vec2 u;varying float s,seen;void main(){u=uv;vec4 o=modelMatrix*vec4(0.,0.,0.,1.);seen=smoothstep(32.,17.,distance(o.xyz,cameraPosition));s=o.x*3.+o.z*5.;vec3 r=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0]));float z=length(modelMatrix[0].xyz);gl_Position=projectionMatrix*viewMatrix*vec4(o.xyz+r*position.x*z+vec3(0.,(position.y+.5)*z*1.7,0.),1.);}',
+fragmentShader:'varying vec2 u;varying float s,seen;uniform float time;uniform vec3 edge,core;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}void main(){float y=u.y,t=time+s,n=ns(vec2(u.x*5.+s,y*4.-t*3.2))*.6+ns(vec2(u.x*11.,y*8.-t*5.))*.4;float x=abs(u.x-.5+(n-.5)*.45*y)*2.;float w=(1.-y)*.85*smoothstep(-.12,.22,y);float a=smoothstep(w,w*.25,x+n*.32*y);a*=smoothstep(1.,.55,y+n*.35)*seen;vec3 c=mix(edge,core,smoothstep(.35,.95,a-y*.45));gl_FragColor=vec4(c*a,a);}'})
 const flamePlane=new T.PlaneGeometry(1,1)
 function flameAt(parent,x,y,z,s){let o=new T.Mesh(flamePlane,flameMat);o.position.set(x,y,z);o.scale.setScalar(s);o.frustumCulled=false;parent.add(o);return o}
 // yazılar sisin üstüne çizilsin diye ayrı katmanda durur
@@ -37,16 +51,17 @@ function shade(){signs=[];S.traverse(o=>{if(o.isSprite&&!o.material.depthTest){o
 // telefonda ot, küçük bitki ve kamp eşyaları gölge düşürmez
 o.castShadow=!!solid&&o!==ground&&o!==ribbon&&!(o.isInstancedMesh&&(m===worldMats.Grass||LITE&&(m===worldMats.Leaves||m===worldMats.Flowers||/^Trim/.test(m.map?.image?.src?.split('/tex/')[1]||''))))})
 if(LITE)land.traverse(o=>{if(o.isMesh&&!/Leaves_|Bark|Rocks/.test(Object.keys(worldMats).find(k=>worldMats[k]===o.material)||''))o.castShadow=false})}
-function setMood(){let want=!moodOff&&!dg&&worldKit&&MOODS[D.z]||null
+function setMood(){let want=!moodOff&&worldKit&&moodHere()||null
 for(let f of torches)f.removeFromParent();torches=[];flames.forEach(o=>o.visible=!want)
-if(mood!==want){mood=want;R.shadowMap.enabled=!!want;R.shadowMap.type=T.PCFSoftShadowMap;sun.castShadow=!!want
+mood=want
+if(moodLit!==!!want){moodLit=!!want;R.shadowMap.enabled=!!want;R.shadowMap.type=T.PCFSoftShadowMap;sun.castShadow=!!want
 S.traverse(o=>{if(o.material&&!o.material.isShaderMaterial)o.material.needsUpdate=true})
 if(!want){sun.position.copy(sunHome[0]);sun.target.position.set(0,0,0);sun.target.updateMatrixWorld();sun.intensity=sunHome[1];sky.color.copy(sunHome[2]);sky.groundColor.copy(sunHome[3]);sky.intensity=sunHome[4];campLight.removeFromParent();bladeLight.removeFromParent();S.fog.far=radius+23}}
 if(!want){for(let o of signs)o.material.opacity=1;return}
 if(!shots3){shots3=makeShots();let c=sun.shadow.camera;let w=LITE?14:19;c.left=c.bottom=-w;c.right=c.top=w;c.near=1;c.far=70;c.updateProjectionMatrix();sun.shadow.mapSize.setScalar(LITE?1024:2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.035;sun.shadow.radius=LITE?2:3;S.add(sun.target)}
 let m=want,k=shots3;sun.color.set(m.sun);sun.intensity=m.power;sky.color.set(m.sky);sky.groundColor.set(m.earth);sky.intensity=m.fill;S.background.set(m.back);S.fog.color.copy(S.background)
 k.mix.uniforms.fogC.value.set(...m.fog);k.glowC.value.set(...m.glow);k.sunDir.value.set(...m.from).normalize()
-S.add(campLight,bladeLight);campLight.color.set(m.fire);lamps.forEach(l=>{l.color.set(m.fire);torches.push(flameAt(S,l.position.x,1.42,l.position.z,.62))})
+S.add(campLight,bladeLight);{let f=new T.Color(m.fire),q=c=>Math.pow(c,1.3);flameMat.uniforms.edge.value.set(q(f.r)*2.6,q(f.g)*2.2,q(f.b)*2.6);flameMat.uniforms.core.value.set(.35+f.r*3.6,.5+f.g*5,.1+f.b*3.8).clampScalar(0,4.4)}campLight.color.set(m.fire);lamps.forEach(l=>{l.color.set(m.fire);torches.push(flameAt(S,l.position.x,1.42,l.position.z,.62))})
 campFires=[];for(let o of land.children){let cones=o.children.filter(c=>c.material?.isMeshBasicMaterial&&c.geometry===cone);if(cones.length<2||o.children.length<8)continue;cones.forEach(c=>c.visible=false);flameAt(o,0,.12,0,1.15);campFires.push(o.position)}
 shade()}
 {let scenery0=scenery,pose0=cameraPose,render0=R.render.bind(R),pic0=gearPicture,spawn0=spawn,dress0=dress,sync0=syncGhosts,frameNo=0
@@ -58,7 +73,7 @@ gearPicture=()=>{plain=true;try{pic0()}finally{plain=false}}
 cameraPose=()=>{pose0();if(!mood)return;let q=(LITE?28:38)/sun.shadow.mapSize.x*8,x=Math.round(P.x/q)*q,z=Math.round((P.z-3)/q)*q;sun.target.position.set(x,0,z);sun.position.set(x,0,z).addScaledVector(shots3.sunDir.value,34);sun.target.updateMatrixWorld()
 S.fog.near=radius+12;S.fog.far=radius+27
 for(let o of signs)o.material.opacity=Math.min(1,Math.max(0,(radius+20-va.setFromMatrixPosition(o.matrixWorld).distanceTo(C.position))/7))
-let near=campFires.reduce((a,b)=>!a||b.distanceTo(P)<a.distanceTo(P)?b:a,null);if(near){campLight.position.set(near.x,1.1,near.z);campLight.intensity=26+4*sin(t*11)+3*sin(t*17.3)}}
+let near=campFires.reduce((a,b)=>!a||b.distanceTo(P)<a.distanceTo(P)?b:a,null);if(near){campLight.position.set(near.x,1.1,near.z);campLight.intensity=26+4*sin(t*11)+3*sin(t*17.3)}else campLight.intensity=0}
 R.render=(s,c)=>{if(!mood||s!==S||plain)return render0(s,c)
 let k=shots3,hot=rig?.core?.visible?rig.core.material.color:null,was=hot?.clone();hot?.multiplyScalar(2.6);fitShots()
 // telefonda gölge iki karede bir yenilenir
