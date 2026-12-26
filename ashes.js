@@ -74,11 +74,14 @@ const SLOTP=[0,20,50,100,250,500]
 const ghostOn=()=>D.spirits.slice(0,D.slots)
 const ghostScale=()=>Math.min(1,((D.lv+10)/70)**2)
 function ghostHit(x){return Math.max(1,Math.round((baseAtk(60)+x.gear.reduce((n,a)=>n+itemStats(a).atk,0))*1.2*ghostScale()))}
+// Nöbetçi, sen vururken verdiğin hasarın payını tekrarlar: ilk beşi %50, altıncısı %100. Kendi donanımının vuruşu daha büyükse (seviye atlarken) o geçerli
+const ghostShare=i=>i==5?1:.5
+function ghostStrike(o,i,x,foe){let own=ghostHit(x),n=o.echo*ghostShare(i);o.echo=0;if(n>own*foeMul(foe)*(1+.8*crit()))hurt(foe,n,'e');else hurt(foe,own,'g')}
 const rebornXp=()=>1+.25*Math.min(D.births,ghostOn().length)
 let ghosts=[],ghostMat=null
 function syncGhosts(){let want=ghostOn();while(ghosts.length>want.length)remove(ghosts.pop())
 ghostMat??=new T.MeshStandardMaterial({color:0x8fb8ff,emissive:0x4a5cff,emissiveIntensity:.55,transparent:true,opacity:.5,roughness:.4,depthWrite:false})
-while(ghosts.length<want.length){let o=group();o.cd=rand();o.position.copy(P);let m=(...a)=>{let x=part(o,0x8fb8ff,...a);x.material=ghostMat;return x}
+while(ghosts.length<want.length){let o=group();o.cd=rand();o.echo=0;o.position.copy(P);let m=(...a)=>{let x=part(o,0x8fb8ff,...a);x.material=ghostMat;return x}
 m(0,1.02,0,.72,.7,.5,soft);m(0,1.62,0,.5,.54,.5,soft);m(0,1.94,-.03,.12,.3,.5,rock);m(0,.42,0,.62,.85,.5,cone).rotation.x=pi
 for(let s of [-1,1]){m(s*.46,1.28,0,.4,.34,.46,rock);glow(o,0xfff0c0,s*.1,1.64,.25,.08,.05,.03)}
 o.sword=group(o,-.52,1,.26);let b=part(o.sword,0xffffff,0,.62,0,.12,1.25,.07);b.material=ghostMat;ghosts.push(o)}}
@@ -88,7 +91,7 @@ ghosts.forEach((o,i)=>{o.cd-=d;let ang=hero.rotation.y+pi+(i-(ghosts.length-1)/2
 let a2=i/ghosts.length*2*pi+t*.25,aim=fight?foe.position.clone().add(new V(sin(a2)*1.45,0,cos(a2)*1.45)):P.clone().add(new V(sin(ang)*2.3,0,cos(ang)*2.3))
 if(o.position.distanceTo(P)>12)o.position.copy(P);if(o.position.distanceTo(aim)>.2)walk(o,aim,d*7.5);bound(o.position);o.position.y=.12+.09*sin(t*3+i)
 o.sword.rotation.x=o.cd>1?1.6:.5
-if(fight&&o.position.distanceTo(foe.position)<2.1&&o.cd<=0){o.cd=1.3;walk(o,foe.position,0);hurt(foe,ghostHit(list[i]),'g');foe=nearest()}})}
+if(!fight)o.echo=0;else if(o.position.distanceTo(foe.position)<2.1&&o.cd<=0){o.cd=1.3;walk(o,foe.position,0);ghostStrike(o,i,list[i],foe);foe=nearest()}})}
 function slotOk(){return D.slots<5||D.slots==5&&D.tal[1]>=TMAX}
 function buySlot(){let p=SLOTP[D.slots];if(D.slots>=6||D.ess<p||!slotOk())return;D.ess-=p;D.slots++;syncGhosts();save();menu(6)}
 function ghostFirst(i){let [x]=D.spirits.splice(i,1);D.spirits.unshift(x);syncGhosts();save();menu(6)}
@@ -107,8 +110,8 @@ return '<div class="dgHead ghost"><strong>Nöbetçiler</strong><h2 style="justif
 +'<div class="slotRow">'+[0,1,2,3,4,5].map(i=>'<div class="'+(i<D.slots?'open':'')+'">'+(i<D.slots?(D.spirits[i]?'👻':'○'):'🔒')+'<small>'+(i<D.slots?(D.spirits[i]?D.spirits[i].n.replace('Nöbetçi','N.'):'Boş'):SLOTP[i]+' '+logo('ess'))+'</small></div>').join('')+'</div>'
 +(D.slots<6?row((D.slots+1)+'. yuva',p+' ruh özü'+(D.slots==5?' ve 12/12 Bilge yeteneği':''),btn('Aç · '+p+' '+logo('ess'),'buySlot()',D.ess>=p&&slotOk())):'<p>Altı yuva da açık.</p>')
 +(D.lv>=60?'<div class="dgHead burn"><strong>🔥 Küllerinden doğ</strong><p>60. seviyedesin: yanıp nöbetçi bırakabilirsin. Kül Adası 1, Kor Adası 2, Alev Adası 3 aktif nöbetçi ister.</p>'+btn('Yanmaya hazırım','burnAsk()')+'</div>':'<p>60. seviyede savaşçın yanıp nöbetçi olabilir.</p>')
-+D.spirits.map((x,i)=>'<div class="talent" style="--t:#c7a8ff"><i>👻</i><div><b>'+x.n+' <span>'+(i<D.slots?'Yanında':'Yedekte')+'</span></b><small>⚔ '+ghostHit(x)+' vuruş · Set '+setCount(x.gear)+'/5</small><small>'+x.gear.map((a,s)=>a.v?'<span style="color:'+inkOf(a)+'">'+symbols[typeOf(s)]+'</span>':'<span style="opacity:.3">'+symbols[typeOf(s)]+'</span>').join(' ')+'</small></div>'+btn('Donat','ghostDress('+i+')')+(i?btn('Öne al','ghostFirst('+i+')'):'')+'</div>').join('')
-+(D.spirits.length?'<small>“Donat” çantandaki en iyi parçaları nöbetçiye takar. Nöbetçilerin gücü sen seviye atladıkça açılır'+(on?' (şu an %'+Math.round(ghostScale()*100)+')':'')+'.</small>':'')}
++D.spirits.map((x,i)=>'<div class="talent" style="--t:#c7a8ff"><i>👻</i><div><b>'+x.n+' <span>'+(i<D.slots?'Yanında':'Yedekte')+'</span></b><small>⚔ '+(i<D.slots?'Senin hasarının %'+ghostShare(i)*100+'’'+(i==5?'ü':'si'):'Yedekte vurmaz')+' · Set '+setCount(x.gear)+'/5</small><small>'+x.gear.map((a,s)=>a.v?'<span style="color:'+inkOf(a)+'">'+symbols[typeOf(s)]+'</span>':'<span style="opacity:.3">'+symbols[typeOf(s)]+'</span>').join(' ')+'</small></div>'+btn('Donat','ghostDress('+i+')')+(i?btn('Öne al','ghostFirst('+i+')'):'')+'</div>').join('')
++(D.spirits.length?'<small>“Donat” çantandaki en iyi parçaları nöbetçiye takar. İlk 5 nöbetçinin her biri senin hasarının %50’si, altıncısı %100’ü kadar vurur; sen güçlendikçe onlar da güçlenir. Seviye atlarken kendi donanımları daha güçlüyse onunla vururlar.</small>':'')}
 
 // paralar: her birinin kendi logosu var, altın görünen her yerde birlikte görünür
 const LOGO={

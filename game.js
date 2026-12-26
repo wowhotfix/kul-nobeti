@@ -827,7 +827,7 @@ give(a.money);deposit('flask',a.flask)
 if(a.extra==='fang')D.qp[D.z]++;else if(a.extra)deposit(a.extra)
 return a.i?takeLoot(a.i):false}
 function pickup(a,o=pet){let kept=storeLoot(a);float(o.position,'+'+a.money+' ◆','#ffd15f');feedLoot(a,kept);if(kept)lootCard(a.i);remove(a)}
-function hurt(e,n,petHit=false){if(!en.includes(e)||!clearShot(P,e.position))return;if(!petHit){combatTime=t;if(storm<=0)focus=Math.min(100,focus+11)}let big=rand()<crit();n=Math.round(n*(petHit?1:path().me*setHero())*(big?1.8:1)*foeMul(e)*(!petHit&&rage>0?rageMul():1));float(e.position,n,petHit==='g'?'#c9b0ff':petHit?'#6ff0d2':big?'#ffd23f':hitKind=='skill'?'#ff9f45':'#ffffff',petHit?'pet':big?'crit':hitKind);e.hp-=n;e.flash=.13
+function hurt(e,n,petHit=false){if(!en.includes(e)||!clearShot(P,e.position))return;if(!petHit){combatTime=t;if(storm<=0)focus=Math.min(100,focus+11)}let big=rand()<crit();n=petHit=='e'?Math.round(n):Math.round(n*(petHit?1:path().me*setHero())*(big?1.8:1)*foeMul(e)*(!petHit&&rage>0?rageMul():1));if(!petHit)for(let o of ghosts)o.echo+=n;float(e.position,n,petHit==='g'||petHit==='e'?'#c9b0ff':petHit?'#6ff0d2':big?'#ffd23f':hitKind=='skill'?'#ff9f45':'#ffffff',petHit?'pet':big?'crit':hitKind);e.hp-=n;e.flash=.13
 if(e.hp>0)return
 let a=group();a.position.copy(e.position);let prize=e.b&&(D.won[D.z]+1)%PRIZE===0
 a.i=dg?dgLoot(e):prize||rand()<(e.b?.42:drop[0])*dropMul()*slotRate()?item(e.b,prize):null;a.money=(7+D.z*6+Math.floor(rand()*6))*(e.b?6:1);a.money=Math.round(a.money*(t-combatTime<3?1.3:1)*income[D.mode]*petBonus());a.extra=e.camp===0&&!dg?'fang':rand()<.18?'food':null;a.age=0;a.flask=e.b?2:rand()<.14?1:0;if(a.flask){glow(a,0xeb3546,.32,.24,0,.34,.38,.34,rock);glow(a,gold,.32,.49,0,.16,.18,.16)}

@@ -1,12 +1,12 @@
 // Zindanlar: 10. seviyede açılır, her 10 seviyenin kendi zindanı var (25. seviyedeki 20'liğe girer). Günde 3 ortak giriş.
 // 60. seviyedeki zindan ruh özü ve amblem verir. Ayrıca Tier 0 boss odası: sınırsız, yalnız boss.
 const DG={lv:10,daily:3,name:'Kül Mahzeni',mini:'Mahzen Bekçisi',boss:'Kül Lordu'},ROOM={
-t0:{name:'Kül Tahtı',boss:'Küllerin Efendisi',z:9,hp:640,hit:1.15,em:'em',e:0,ess:.22,tier:'Tier 0',set:'T0',drop:.05,jewel:.05,ghosts:1,ink:'#ffd54a'},
-t1:{name:'Kor Tahtı',boss:'Kor Hükümdarı',z:7,hp:1400,hit:1.5,em:'em1',e:1,ess:.4,tier:'Tier 1',set:'T1',drop:.05,jewel:.05,rage:120,ghosts:2,ink:'#ff9a3c'},
-// Tier 2: hp, tam Tier 1 setle yaklaşık 2 dk, tam Tier 2 ile yaklaşık 1 dk sürecek şekilde ölçüldü
-t2:{name:'Alev Tahtı',boss:'Alev Hükümdarı',z:6,hp:4600,hit:1.9,em:'em2',e:2,ess:.5,tier:'Tier 2',set:'T2',drop:.03,rage:240,ghosts:3,ink:'#ff4b4b',loot:[1,2,5,6,7]},
-t2j:{name:'Alev Hazinesi',boss:'Hazine Bekçisi',z:8,hp:4600,hit:1.9,em:'em2',e:2,ess:.5,tier:'Tier 2',set:'T2',drop:.03,rage:240,ghosts:3,ink:'#ff4b4b',loot:[4,4,8,9,10,10]},
-t2w:{name:'Alev Ocağı',boss:'Alev Demircisi',z:9,hp:4600,hit:1.9,em:'em2',e:2,ess:.5,tier:'Tier 2',set:'T2',drop:.03,rage:240,ghosts:3,ink:'#ff4b4b',loot:[0,3]}}
+t0:{name:'Kül Tahtı',boss:'Küllerin Efendisi',z:9,hp:840,hit:1.15,em:'em',e:0,ess:.22,tier:'Tier 0',set:'T0',drop:.05,jewel:.05,ghosts:1,ink:'#ffd54a'},
+t1:{name:'Kor Tahtı',boss:'Kor Hükümdarı',z:7,hp:2520,hit:1.5,em:'em1',e:1,ess:.4,tier:'Tier 1',set:'T1',drop:.05,jewel:.05,rage:120,ghosts:2,ink:'#ff9a3c'},
+// hp, girişte istenen nöbetçi sayısıyla ölçüldü. Tier 2: 3 nöbetçi ve tam Tier 1 ile yaklaşık 2 dk, tam Tier 2 ile yaklaşık 1 dk
+t2:{name:'Alev Tahtı',boss:'Alev Hükümdarı',z:6,hp:9300,hit:1.9,em:'em2',e:2,ess:.5,tier:'Tier 2',set:'T2',drop:.03,rage:240,ghosts:3,ink:'#ff4b4b',loot:[1,2,5,6,7]},
+t2j:{name:'Alev Hazinesi',boss:'Hazine Bekçisi',z:8,hp:9300,hit:1.9,em:'em2',e:2,ess:.5,tier:'Tier 2',set:'T2',drop:.03,rage:240,ghosts:3,ink:'#ff4b4b',loot:[4,4,8,9,10,10]},
+t2w:{name:'Alev Ocağı',boss:'Alev Demircisi',z:9,hp:9300,hit:1.9,em:'em2',e:2,ess:.5,tier:'Tier 2',set:'T2',drop:.03,rage:240,ghosts:3,ink:'#ff4b4b',loot:[0,3]}}
 const room=()=>dg&&ROOM[dg.kind]
 let dg=null // zindandayken {kind:'lv'|'t0'|'t1',back,run,from,done}
 function today(){let d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
