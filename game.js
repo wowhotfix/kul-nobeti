@@ -761,7 +761,7 @@ let src=R.domElement,l=Math.min(src.width,src.height*.95),ctx2=c.getContext('2d'
 hidden.forEach(o=>o.visible=true);pets.forEach((o,i)=>o.visible=team.includes(i)&&o.hp>0);[hero.rotation.y,body.rotation.x,body.rotation.y,sword.rotation.x,body.position.y]=prev
 cameraPose();R.render(S,C)}
 function menu(i){asking=false;if(tab!=i||panel.hidden)document.querySelector('article').scrollTop=0;tab=i;panel.hidden=false;hold=false;joy=[0,0];keys={};$('wealth').innerHTML=money()
-document.querySelector('nav').innerHTML='';document.querySelector('.title strong').textContent=['Çanta','Yetenek','Petler','Görevler','60 Yolu','Zindan','Nöbetçiler','Satıcı','Dünya haritası'][i];panel.classList.toggle('wide',i==8)
+document.querySelector('nav').innerHTML='';document.querySelector('.title strong').textContent=['Çanta','Yetenek','Petler','Görevler','60 Yolu','Zindan','Nöbetçiler','Satıcı','Dünya haritası','Kül Kulesi'][i];panel.classList.toggle('wide',i==8)
 $('wealth').innerHTML=money()
 if(i!=0&&i!=7)undoSale=null
 let s=i==0?inventory():i==1?skills():i==2?kennel():i==3?journal():''
@@ -782,6 +782,7 @@ if(i==5)s=dgPage()
 if(i==6)s=ghostPage()
 if(i==7)s=shopPage()
 if(i==8)s=mapPage()
+if(i==9)s=towerPage()
 document.querySelector('article').innerHTML=s;if(i==0)gearPicture();if(i==4&&D.z>=3)document.querySelectorAll('.zone')[D.z]?.scrollIntoView({block:'start'})}
 function closeMenu(){atGate='';undoSale=null;document.querySelector('.title strong').textContent='KÜL NÖBETİ';asking=false;panel.hidden=true;panel.classList.remove('wide');save();hud()}
 $('closeBtn').onclick=closeMenu;bag.onclick=()=>panel.hidden?openBag():closeMenu();$('skillBtn').onclick=()=>menu(1);$('petBtn').onclick=()=>menu(2)
@@ -917,7 +918,7 @@ companions(d);ghostUpdate(d);dgTick(d);gateTick(d);if(shopWalk&&P.distanceTo(npc
 
 }
 function hud(){routeHUD();$('bag').dataset.full=D.stash.length===32?'yes':'no';let b=en.find(e=>e.b);$('portrait').textContent=D.lv;$('info').innerHTML='<span class="hpLine">♥ '+Math.ceil(D.h).toLocaleString('tr')+' / '+max().toLocaleString('tr')+'<b>Güç '+score().toLocaleString('tr')+'</b></span><em><i style="width:'+D.h/max()*100+'%"></i></em>'+money();nextHud()
-goal.innerHTML=b?bosses[D.z]+'<em><i style="width:'+b.hp/b.max*100+'%"></i></em><small>'+(b.warn?'Kırmızı alandan kaç!':'Bölge lideri')+'</small>':'<span style="color:'+tones[danger(D.z)]+'">●</span> '+area[D.z]+(dg?'':' · '+levelText(D.z))+' ▾<small>'+(started?campNames[stage()]+' · '+(campEnds[stage()]-D.count)+' kaldı':'Sürükle · Kamera　 Dokun · Yürü')+'</small>'
+goal.innerHTML=b?bosses[D.z]+'<em><i style="width:'+b.hp/b.max*100+'%"></i></em><small>'+(b.warn?'Kırmızı alandan kaç!':room()?.floor?'⏱ '+clockText(dg.time)+' / '+clockText(TOWRAGE).slice(0,4):'Bölge lideri')+'</small>':'<span style="color:'+tones[danger(D.z)]+'">●</span> '+area[D.z]+(dg?'':' · '+levelText(D.z))+' ▾<small>'+(started?campNames[stage()]+' · '+(campEnds[stage()]-D.count)+' kaldı':'Sürükle · Kamera　 Dokun · Yürü')+'</small>'
 barHud()}
 let clock=new T.Clock(),last=-1
 const aura=$('aura'),brush=aura.getContext('2d')

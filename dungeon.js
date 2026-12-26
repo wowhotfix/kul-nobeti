@@ -1,11 +1,11 @@
 // Zindanlar: 10. seviyede açılır, her 10 seviyenin kendi zindanı var (25. seviyedeki 20'liğe girer). Günde 3 ortak giriş.
 // 60. seviyedeki zindan ruh özü ve amblem verir. Ayrıca Tier 0 boss odası: sınırsız, yalnız boss.
 const DG={lv:10,daily:3,name:'Kül Mahzeni',mini:'Mahzen Bekçisi',boss:'Kül Lordu'},ROOM={
-t0:{name:'Kül Tahtı',boss:'Küllerin Efendisi',z:9,hp:320,hit:1.15,em:'em',e:0,ess:.22,tier:'Tier 0',set:'T0',drop:.05,ink:'#ffd54a'},
-t1:{name:'Kor Tahtı',boss:'Kor Hükümdarı',z:7,hp:700,hit:1.5,em:'em1',e:1,ess:.4,tier:'Tier 1',set:'T1',drop:.05,rage:120,ghosts:2,ink:'#ff9a3c'},
+t0:{name:'Kül Tahtı',boss:'Küllerin Efendisi',z:9,hp:320,hit:1.15,em:'em',e:0,ess:.22,tier:'Tier 0',set:'T0',drop:.05,jewel:.05,ghosts:1,ink:'#ffd54a'},
+t1:{name:'Kor Tahtı',boss:'Kor Hükümdarı',z:7,hp:700,hit:1.5,em:'em1',e:1,ess:.4,tier:'Tier 1',set:'T1',drop:.05,jewel:.05,rage:120,ghosts:2,ink:'#ff9a3c'},
 // Tier 2: hp, tam Tier 1 setle yaklaşık 2 dk, tam Tier 2 ile yaklaşık 1 dk sürecek şekilde ölçüldü
-t2:{name:'Alev Tahtı',boss:'Alev Hükümdarı',z:6,hp:2180,hit:1.9,em:'em2',e:2,ess:.5,tier:'Tier 2',set:'T2',drop:.03,rage:240,ghosts:2,ink:'#ff4b4b'},
-t2j:{name:'Alev Hazinesi',boss:'Hazine Bekçisi',z:8,hp:2570,hit:1.9,em:'em2',e:2,ess:.5,tier:'Tier 2',set:'T2',drop:.03,rage:240,ghosts:2,ink:'#ff4b4b',loot:[4,4,9,10,10]}}
+t2:{name:'Alev Tahtı',boss:'Alev Hükümdarı',z:6,hp:2180,hit:1.9,em:'em2',e:2,ess:.5,tier:'Tier 2',set:'T2',drop:.03,rage:240,ghosts:3,ink:'#ff4b4b'},
+t2j:{name:'Alev Hazinesi',boss:'Hazine Bekçisi',z:8,hp:2570,hit:1.9,em:'em2',e:2,ess:.5,tier:'Tier 2',set:'T2',drop:.03,rage:240,ghosts:3,ink:'#ff4b4b',loot:[4,4,9,10,10]}}
 const room=()=>dg&&ROOM[dg.kind]
 let dg=null // zindandayken {kind:'lv'|'t0'|'t1',back,run,from,done}
 function today(){let d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
@@ -19,7 +19,7 @@ function dgMini(b,camp){return !!dg&&dg.kind=='lv'&&!b&&camp==3&&D.count==8&&!en
 function dgHp(w){return Math.round(dgAt(DGP)*(room()?room().hp:DGHP[w.b?2:w.mini?1:0]))}
 function dgHit(k){return Math.round(dgAt(DGL)*k*(room()?room().hit*(dg.rage?6:1):.85))}
 function dgXp(e){return room()?0:Math.round(dg.run.budget*xpMul()*(e.b?.2:e.mini?.1:.3/9))}
-function dgLoot(e){if(room()){let R=room(),l=R.loot||T0SET.map(x=>x.s);return e.b&&rand()<R.drop?setItem(R.set,l[Math.floor(rand()*l.length)]):null}
+function dgLoot(e){if(room()){let R=room(),l=R.loot||T0SET.map(x=>x.s);if(!e.b)return null;return rand()<R.drop?setItem(R.set,l[Math.floor(rand()*l.length)]):rand()<(R.jewel||0)?setItem(R.set,JEWELBOX[Math.floor(rand()*JEWELBOX.length)]):null}
 return e.b?mkItem(rand()<.25?2:1,weakSlot()):e.mini?mkItem(rand()<.4?1:0,weakSlot()):null}
 function dgGo(kind,run){started=true;D.found[kind]=true;if(kind=='lv'||!gm&&!D[kind]){afk=false;auto.classList.remove('on')}
 for(let a of loot)pickup(a);loot=[]
@@ -36,7 +36,9 @@ function dgTick(d){let R=room();if(!R?.rage||dg.done||!en.length)return;let e=en
 function dgDeath(){if(room()?.rage){dg.time=0;dg.rage=false;for(let e of en)e.hp=e.max;return 'Girişe döndün · Boss iyileşti'}return dg?'Girişe döndün · Kaldığın yerden sürdür':'Kampa döndün · Düşmanlar iyileşti'}
 function dgLeave(){let b=dg.back;for(let a of loot)pickup(a);loot=[];if(dg.kind=='lv')D.dg.run=null;dg=null;go(b.z,b.count,b.boss);save()}
 function dgWin(){let mine=dg,R=room(),k=dg.kind,name=bosses[D.z],top=dg.run.lvl==60,won=[],from=dg.from;dg.done=true;D.boss=false;D.count=0
-if(R?.soul){D[k]=(D[k]||0)+1;D.ess+=R.souls;won.push('Ruh özü ×'+R.souls);feed(logo('ess'),'Ruh özü ×'+R.souls,'Toplam '+D.ess,'#c7a8ff',true)
+let next=R?.floor<TOWN?'k'+(R.floor+1):R?.soul<15?'s'+(R.soul+1):''
+if(R?.floor)won=towerWin(R,dg.time)
+else if(R?.soul){D[k]=(D[k]||0)+1;D.ess+=R.souls;won.push('Ruh özü ×'+R.souls);feed(logo('ess'),'Ruh özü ×'+R.souls,'Toplam '+D.ess,'#c7a8ff',true)
 if(D[k]==1&&R.soul<15)won.push(ROOM['s'+(R.soul+1)].boss+' açıldı')}
 else if(R){shopTab=R.e;let n=1+Math.floor(rand()*3);D[R.em]+=n;D[k]++;won.push(EM[R.e]+' ×'+n);feed(logo(R.em),EM[R.e]+' ×'+n,'Toplam '+D[R.em],TIER[R.set].ink,true)
 if(rand()<R.ess){D.ess++;won.push('Ruh özü ×1');feed(logo('ess'),'Ruh özü ×1','Toplam '+D.ess,'#c7a8ff',true)}}
@@ -44,7 +46,7 @@ else{let bonus=Math.round(dg.run.budget*.4*xpMul());D.dg.done++;exp(bonus);if(bo
 if(top){D.ess++;D.em+=5;won.push('Ruh özü ×1',EM[0]+' ×5');feed(logo('ess'),'Ruh özü ×1','Toplam '+D.ess,'#c7a8ff',true);feed(logo('em'),EM[0]+' ×5','Toplam '+D.em,'#ffd54a',true)}}
 celebrate(name+' yenildi',won.join(' · '));save()
 setTimeout(()=>{if(dg!==mine)return;if(R){roomAgain();if(afk||!panel.hidden)return}else dgLeave();menu(5);document.querySelector('article').innerHTML='<div class="dgHead"><strong>'+(R?name+' yenildi':'Zindan tamamlandı')+'</strong>'+(D.lv>from?'<h2 style="justify-content:center">Sv. '+from+' → '+D.lv+'</h2>':'')+'<p>'+won.join('<br>')+'</p>'
-+(R?btn('Tekrar savaş','closeMenu()')+' '+(R.soul<15&&!roomLock('s'+(R.soul+1))?btn('Sıradaki · '+ROOM['s'+(R.soul+1)].boss,"roomEnter('s"+(R.soul+1)+"')")+' ':'')+(R.em?btn('Satıcıya bak · '+D[R.em]+' '+logo(R.em),'menu(7)')+' ':'')+btn('Haritaya dön','dgLeave();openMap()'):'<small>Bugün kalan giriş: '+dgLeft()+'</small>')+(R?'':'<br>'+btn('Devam et','closeMenu()'))+'</div>'},R?2000:2800)}
++(R?btn('Tekrar savaş','closeMenu()')+' '+(next&&!roomLock(next)?btn((R.floor?'Kat '+(R.floor+1):'Sıradaki')+' · '+ROOM[next].boss,"roomEnter('"+next+"')")+' ':'')+(R.em?btn('Satıcıya bak · '+D[R.em]+' '+logo(R.em),'menu(7)')+' ':'')+btn(R.floor?'Kuleye dön':'Haritaya dön','dgLeave();'+(R.floor?'openTower()':'openMap()')):'<small>Bugün kalan giriş: '+dgLeft()+'</small>')+(R?'':'<br>'+btn('Devam et','closeMenu()'))+'</div>'},R?2000:2800)}
 function dgPage(){let left=dgLeft(),run=D.dg.run?.lvl?D.dg.run:null,L=run?run.lvl:dgTier(),next=L<60?L+10:0
 if(dg)return '<div class="dgHead"><strong>'+area[D.z]+'</strong><p>Şu an içeridesin.'+(dg.kind=='lv'?' Çıkarsan bu giriş yanar.':'')+'</p>'+btn('Devam et','closeMenu()')+' '+btn('Çık','dgLeave()')+'</div>'
 let steps=[['3 kamp','8 yaratık'],[DG.mini,'Miniboss ve bir muhafız'],[DG.boss,'Rare ya da Epic eşya kesin'],L==60?['Ödül','1 ruh özü ve 5 '+EM[0]]:['Zindan görevi','Boss ölünce tamamlanır, toplamda yaklaşık 2 seviye']]
@@ -52,7 +54,7 @@ return '<div class="dgHead"><strong>'+DG.name+' · Sv. '+L+'</strong><div class=
 +(D.lv<DG.lv?btn(DG.lv+'. seviyede açılır','',false):run?'<p>Yarım kalan girişin var.</p>'+enterBtn('lv','Kaldığın yerden devam et','dgEnter()',true):enterBtn('lv',left?'Zindana gir':'Bugünlük bitti','dgEnter()',left>0))+'</div>'
 +'<p>Yalnız elle oynanır, 2-3 dakika sürer. Ölürsen başa dönersin ama öldürdüklerin geri gelmez, bossun canı da kaldığı yerde kalır.'+(next?' '+next+'. seviyede bir üst zindan açılır.':'')+'</p>'
 +steps.map((x,i)=>row((i+1)+' · '+x[0],x[1])).join('')
-+(atGate=='lv'?'':'<div class="dgHead ghost" style="margin-top:14px"><strong>Dünya haritası</strong><p>Tier 0, 1 ve 2 bossları ile ruh özü düşüren 15 boss haritada.</p>'+btn('Haritayı aç · M','openMap()')+'</div>')}
++(atGate=='lv'?'':'<div class="dgHead ghost" style="margin-top:14px"><strong>Dünya haritası</strong><p>Tier 0, 1 ve 2 bossları ile ruh özü düşüren 15 boss haritada.</p>'+btn('Haritayı aç · M','openMap()')+' '+btn('Kül Kulesi','openTower()')+'</div>')}
 function roomHint(k){let R=ROOM[k],need={t1:'T0',t2:'T1',t2j:'T1'}[k]
-return ({t2:'Set parçaları düşürür. ',t2j:'Yüzük, küpe ve kolye düşürür. '}[k]||'')+(R.rage?R.rage/60+' dakikada kesemezsen öfkelenir, ölürsen canı dolar. ':'')+(R.ghosts?'<b>'+R.ghosts+' aktif nöbetçi şart</b>, ':'')+(need?'tam Tier '+need[1]+' set önerilir (şu an '+Math.min(5,setCount(D.gear,need))+'/5). ':'')+'Ruh özü ihtimali %'+Math.round(R.ess*100)+'.'}
-function roomCard(k){let R=ROOM[k],n=D[k];return '<div class="dgHead t0 '+k.slice(0,2)+'"><strong>'+R.name+'</strong><small>'+R.tier+' boss odası · giriş sınırsız · içeride yalnız boss var</small><p>'+R.boss+' her kesişte 1-3 <b>'+EM[R.e]+'</b> verir, %'+Math.round(R.drop*100)+' ihtimalle '+R.tier+' parçası düşürür. '+roomHint(k)+'<br>'+(n?n+' kez yenildi · AFK açık':'İlk zafer elle, sonrası AFK ile olur.')+'</p>'+btn(roomLock(k)||'Boss odasına gir',"roomEnter('"+k+"')",!roomLock(k))+(D.lv<60?'':' '+btn('Satıcı · '+D[R.em]+' '+logo(R.em),'shopTab='+R.e+';menu(7)'))+'</div>'}
+return ({t2:'Set parçaları düşürür. ',t2j:'Yüzük, küpe ve kolye düşürür. '}[k]||'')+(R.rage?R.rage/60+' dakikada kesemezsen öfkelenir, ölürsen canı dolar. ':'')+(R.ghosts?'<b>'+R.ghosts+' aktif nöbetçi şart</b> (şu an '+ghostOn().length+'), ':'')+(need?'tam Tier '+need[1]+' set önerilir (şu an '+Math.min(5,setCount(D.gear,need))+'/5). ':'')+'Ruh özü ihtimali %'+Math.round(R.ess*100)+'.'}
+function roomCard(k){let R=ROOM[k],n=D[k];return '<div class="dgHead t0 '+k.slice(0,2)+'"><strong>'+R.name+'</strong><small>'+R.tier+' boss odası · giriş sınırsız · içeride yalnız boss var</small><p>'+R.boss+' her kesişte 1-3 <b>'+EM[R.e]+'</b> verir, %'+Math.round(R.drop*100)+' ihtimalle '+R.tier+' parçası'+(R.jewel?', %'+Math.round(R.jewel*100)+' ihtimalle '+R.tier+' takısı':'')+' düşürür. '+roomHint(k)+'<br>'+(n?n+' kez yenildi · AFK açık':'İlk zafer elle, sonrası AFK ile olur.')+'</p>'+btn(roomLock(k)||'Boss odasına gir',"roomEnter('"+k+"')",!roomLock(k))+(D.lv<60?'':' '+btn('Satıcı · '+D[R.em]+' '+logo(R.em),'shopTab='+R.e+';menu(7)'))+'</div>'}

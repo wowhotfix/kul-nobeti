@@ -12,6 +12,7 @@ const mapKeys=()=>Object.keys(ROOM).filter(k=>ROOM[k].map)
 // girilemiyorsa nedeni, girilebiliyorsa boş
 function roomLock(k){let R=ROOM[k]
 if(D.lv<60)return '60. seviyede açılır'
+if(R.floor>1&&D.kule<R.floor-1)return 'Önce '+(R.floor-1)+'. kat geçilmeli'
 if(R.soul>1&&!D['s'+(R.soul-1)])return 'Önce '+ROOM['s'+(R.soul-1)].boss+' yenilmeli'
 return ghostOn().length<(R.ghosts||0)?R.ghosts+' aktif nöbetçi gerekli':''}
 let mapSel=''
@@ -25,14 +26,15 @@ return '<svg viewBox="0 0 1000 600" aria-hidden="true"><defs><radialGradient id=
 +[60,150,240,330,420,510].map((y,i)=>'<path d="M'+(i%2*40)+' '+y+'q25 -10 50 0t50 0M'+(350+i%3*14)+' '+(y+30)+'q14 -7 28 0t28 0" fill="none" stroke="#8fd0ff22" stroke-width="3"/>').join('')
 +[[135,'#7a2026','#3a0f16','#ff6b5e'],[325,'#7d431a','#3b1d0b','#ffa95c'],[500,'#77622a','#352a10','#ffe08a']].map(([y,a,b,c],i)=>'<linearGradient id="isle'+i+'" x2="0" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient><path transform="translate(200 '+y+')" d="M-135 -5Q-130 -60 -60 -58Q0 -78 62 -60Q135 -58 138 0Q140 55 70 58Q0 76 -66 60Q-138 52 -135 -5Z" fill="url(#isle'+i+')" stroke="'+c+'88" stroke-width="5"/>').join('')
 +hill(200,108,'#5a161c')+hill(110,345,'#5e3011')+hill(292,318,'#5e3011')+hill(108,515,'#5a491d')+hill(290,496,'#5a491d')
++'<path d="M355 135Q360 105 425 102Q490 105 495 135Q490 172 425 172Q360 172 355 135Z" fill="#3a3340" stroke="#ffe08a88" stroke-width="5"/>'
 +'<path d="M410 480Q395 410 455 385Q440 300 500 235Q560 195 640 205Q660 90 770 95Q880 100 900 205Q960 300 915 385Q950 490 850 540Q700 600 560 580Q430 575 410 480Z" fill="url(#soul)" stroke="#c7a8ff66" stroke-width="5"/>'
 +hill(850,350,'#443a72')+hill(680,235,'#5a4286')+hill(480,440,'#2f5a5e')+hill(875,185,'#5a4286')
 +'<path d="M'+line+'" fill="none" stroke="#0008" stroke-width="9" stroke-linejoin="round"/><path d="M'+line+'" fill="none" stroke="#f0ddb0" stroke-width="3.500" stroke-dasharray="3 9" stroke-linecap="round" stroke-linejoin="round"/>'
-+'<g text-anchor="middle" font-family="Georgia" font-weight="bold" font-size="25" stroke="#050b14" stroke-width="5" paint-order="stroke"><text x="200" y="48" fill="#ff8a80">Alev Adası</text><text x="200" y="250" fill="#ffb877">Kor Adası</text><text x="200" y="425" fill="#ffe08a">Kül Adası</text><text x="560" y="160" fill="#dccfff">Ruhlar Kıtası</text></g></svg>'}
++'<g text-anchor="middle" font-family="Georgia" font-weight="bold" font-size="25" stroke="#050b14" stroke-width="5" paint-order="stroke"><text x="200" y="48" fill="#ff8a80">Alev Adası</text><text x="200" y="250" fill="#ffb877">Kor Adası</text><text x="200" y="425" fill="#ffe08a">Kül Adası</text><text x="425" y="66" fill="#ffe08a">Kül Kulesi</text><text x="600" y="168" fill="#dccfff">Ruhlar Kıtası</text></g></svg>'}
 function mapCard(k){let R=ROOM[k],lock=roomLock(k),n=D[k]||0
 if(!R.soul)return roomCard(k)
 let t=SOULBAND[bandOf(R.soul)].set,c=Math.min(5,setCount(D.gear,t))
 return '<div class="dgHead ghost"><strong>'+R.boss+'</strong><small>Sv. '+R.soul+' ruh bossu · giriş sınırsız</small><p>Her kesişte <b>'+R.souls+' ruh özü</b> verir. Önerilen: tam Tier '+t[1]+' set (şu an '+c+'/5)'+(R.ghosts?' ve 2 aktif nöbetçi':'')+'.<br>'+R.rage/60+' dakikada kesemezsen öfkelenir, ölürsen canı dolar.<br>'+(n?n+' kez yenildi · AFK açık':'İlk zafer elle, sonrası AFK ile olur.')+'</p>'+btn(lock||'Savaşa gir',"roomEnter('"+k+"')",!lock)+'</div>'}
 function mapPage(){if(!ROOM[mapSel])mapSel=!D.t0?'t0':!D.t1?'t1':soulTop()
 if(dg)return '<div class="dgHead"><strong>'+area[D.z]+'</strong><p>İçerideyken haritadan yolculuk edilmez.</p>'+btn('Devam et','closeMenu()')+' '+btn('Çık','dgLeave()')+'</div>'
-return '<div id="worldBox"><div class="world">'+worldArt()+mapKeys().map(mapNode).join('')+'</div></div><div class="legend">'+SOULBAND.map((b,i)=>'<span style="color:'+b.ink+'">● Sv. '+(i*5+1)+'-'+(i*5+5)+' · Tier '+i+'</span>').join('')+'</div>'+mapCard(mapSel)}
+return '<div id="worldBox"><div class="world">'+worldArt()+mapKeys().map(mapNode).join('')+'<button class="node big '+(D.lv<60?'shut':D.kule==TOWN?'won':'new')+'" style="left:42.5%;top:19%;--t:#ffe08a" aria-label="Kül Kulesi" onclick="openTower()">'+(D.kule||'♜')+'</button></div></div><div class="legend">'+SOULBAND.map((b,i)=>'<span style="color:'+b.ink+'">● Sv. '+(i*5+1)+'-'+(i*5+5)+' · Tier '+i+'</span>').join('')+'</div>'+mapCard(mapSel)}
