@@ -44,7 +44,7 @@ C.lookAt(P.x,.83,P.z);C.updateMatrixWorld()
 for(let b of screens){
 let dirty=false
 for(let [i,a] of b.list){let dx=a.position.x-P.x,dz=a.position.z-P.z,front=dx*sin(yaw)+dz*cos(yaw)
-let mask=front>0&&front<radius&&Math.abs(dx*cos(yaw)-dz*sin(yaw))<2.35&&front*Math.tan(pitch)<a.position.y+a.scale.y*.6
+let mask=front>0&&front<radius&&Math.abs(dx*cos(yaw)-dz*sin(yaw))<(a.wide||2.35)&&front*Math.tan(pitch)<a.position.y+a.scale.y*.6
 if(!!a.mask!==mask){a.mask=mask;b.mesh.setMatrixAt(i,mask?flatMatrix:a.matrix);dirty=true}}
 if(dirty)b.mesh.instanceMatrix.needsUpdate=true}
 S.fog.near=radius+3;S.fog.far=radius+23
@@ -837,7 +837,7 @@ if(dg&&e.b)dgWin()
 else if(e.b){D.won[D.z]++;D.boss=false;D.count=0;D.open=Math.min(ZONES-1,Math.max(D.open,D.z+1));if(D.z>=ZONES-1)toast(bosses[D.z]+' yenildi');else{toast(area[D.z+1]+' kapısı açık');if(D.won[D.z]==1){celebrate(area[D.z+1]+' açıldı','Bossun arkasındaki kapıdan geç');burst(gates.next.position,GATES.next.c,2.6)}}}
 else if(!D.boss&&++D.count>=10){D.boss=true;toast(bosses[D.z]+' ortaya çıktı!')}
 if(dg&&!dg.done)Object.assign(dg.run,{count:D.count,boss:D.boss})
-if(!en.length){wave();if(!D.boss&&D.count)toast('Kamp temizlendi · '+campNames[stage()]+' kampına ilerle')}
+if(!en.length){wave();if(!D.boss&&D.count)toast('Kamp temizlendi · '+campName(stage())+' kampına ilerle')}
 save()}
 function damage(n){if(dash>0||spin>.19)return;let v=Math.max(1,Math.round((n-blockValue())*(1-D.st[3]*.015)));v=protect(v);if(!v)return;D.h-=v;regen=2;shake=.08;float(P,'−'+v.toLocaleString('tr'),'#ff2d2d','hurt')
 if(D.h<=0){D.h=max();P.set(0,0,0);for(let e of en){remove(e.warn);e.warn=null;e.position.copy(e.home);if(!dg)e.hp=e.max}dest=target=null;toast(dgDeath())}}
@@ -926,7 +926,7 @@ companions(d);ghostUpdate(d);dgTick(d);gateTick(d);if(shopWalk&&P.distanceTo(npc
 
 }
 function hud(){routeHUD();$('bag').dataset.full=D.stash.length===32?'yes':'no';let b=en.find(e=>e.b);$('portrait').textContent=D.lv;$('info').innerHTML='<span class="hpLine">♥ '+Math.ceil(D.h).toLocaleString('tr')+' / '+max().toLocaleString('tr')+'<b>'+scoreText()+'</b></span><em><i style="width:'+D.h/max()*100+'%"></i></em>'+money();nextHud()
-goal.innerHTML=b?bosses[D.z]+'<em><i style="width:'+b.hp/b.max*100+'%"></i></em><small>'+(b.warn?'Kırmızı alandan kaç!':room()?.floor?'⏱ '+clockText(dg.time)+' / '+clockText(TOWRAGE).slice(0,4):'Bölge lideri')+'</small>':'<span style="color:'+tones[danger(D.z)]+'">●</span> '+area[D.z]+(dg?'':' · '+levelText(D.z))+' ▾<small>'+(started?campNames[stage()]+' · '+(campEnds[stage()]-D.count)+' kaldı':'Sürükle · Kamera　 Dokun · Yürü')+'</small>'
+goal.innerHTML=b?bosses[D.z]+'<em><i style="width:'+b.hp/b.max*100+'%"></i></em><small>'+(b.warn?'Kırmızı alandan kaç!':room()?.floor?'⏱ '+clockText(dg.time)+' / '+clockText(TOWRAGE).slice(0,4):'Bölge lideri')+'</small>':'<span style="color:'+tones[danger(D.z)]+'">●</span> '+area[D.z]+(dg?'':' · '+levelText(D.z))+' ▾<small>'+(started?campName(stage())+' · '+(campEnds[stage()]-D.count)+' kaldı':'Sürükle · Kamera　 Dokun · Yürü')+'</small>'
 barHud()}
 let clock=new T.Clock(),last=-1
 const aura=$('aura'),brush=aura.getContext('2d')
@@ -959,7 +959,7 @@ if(D.role==1)dot(...pixel(new V(P.x-.58*cos(hero.rotation.y),0,P.z+.58*sin(hero.
 g.globalAlpha=1;g.globalCompositeOperation='source-over'
 g.save();g.font='bold 11px system-ui';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#09121c';g.fillStyle='#ffe0af'
 let mob=en.filter(o=>dist(o)<7).sort((a,b)=>a.position.z-b.position.z)[0]
-if(mob){let [x,y]=pixel(mob.position,mob.scale.x*(mob.b?2.85:2.28)),label=mob.b?bosses[D.z]:campNames[mob.camp];g.strokeText(label,x,y);g.fillText(label,x,y)}
+if(mob){let [x,y]=pixel(mob.position,mob.scale.x*(mob.b?2.85:2.28)),label=mob.b?bosses[D.z]:campName(mob.camp);g.strokeText(label,x,y);g.fillText(label,x,y)}
 g.restore()
 }
 
