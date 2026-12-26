@@ -72,11 +72,11 @@ function slotOk(){return D.slots<5||D.slots==5&&D.tal[1]>=TMAX}
 function buySlot(){let p=SLOTP[D.slots];if(D.slots>=6||D.ess<p||!slotOk())return;D.ess-=p;D.slots++;syncGhosts();save();menu(6)}
 function ghostFirst(i){let [x]=D.spirits.splice(i,1);D.spirits.unshift(x);syncGhosts();save();menu(6)}
 // çantadaki en iyi parçaları nöbetçiye tak; çıkanlar çantaya döner
-function ghostDress(i){let x=D.spirits[i],n=0;for(let a of D.stash.slice()){if(a.kind||worth(a)<=worth(x.gear[a.s]))continue;let j=D.stash.indexOf(a),old=x.gear[a.s];x.gear[a.s]=a;if(old.v)D.stash[j]=old;else D.stash.splice(j,1);n++}
+function ghostDress(i){let x=D.spirits[i],n=0;for(let a of D.stash.slice()){if(a.kind)continue;let k=slotFor(a,x.gear),old=x.gear[k];if(worth(a)<=worth(old))continue;let j=D.stash.indexOf(a);x.gear[k]=a;if(old.v)D.stash[j]=old;else D.stash.splice(j,1);n++}
 if(n)celebrate(x.n,n+' parça takıldı');save();menu(6)}
 function burnAsk(){menu(6);document.querySelector('article').innerHTML='<div class="dgHead burn"><strong>🔥 Küllerinden doğ</strong><p>Savaşçın <b>üstündeki eşyalarla</b> yanar ve nöbetçin olur. Sen 1. seviyeden yeni bir savaşçıyla başlarsın.</p><p><b>Kalır:</b> altın, amblem, ruh özü, petler, çantandaki eşyalar, nöbetçiler<br><b>Sıfırlanır:</b> seviye, stat, yetenek, haritalar ve bölge görevleri</p><small>Bu geri alınamaz. Her aktif nöbetçi +%25 tecrübe verir.</small><br>'+btn('Vazgeç','menu(6)')+' '+btn('Yan ve doğ','burn()')+'</div>'}
 function burn(){if(D.lv<60||dg)return
-D.births++;D.spirits.push({n:'Nöbetçi '+D.births,gear:D.gear});D.gear=[4,0,0,0,0,0,0,0].map((v,s)=>({s,v,r:0,tier:1,lv:1}))
+D.births++;D.spirits.push({n:'Nöbetçi '+D.births,gear:D.gear});D.gear=freshGear()
 Object.assign(D,{lv:1,xp:0,tal:[0,0,0,0,0],st:[0,0,0,0],won:D.won.map(()=>0),qp:[0,0,0,0,0,0],tasks:{},open:0,incoming:{}});D.dg.run=null
 undoSale=null;syncPets();rally();syncGhosts();styleHero();go(0);D.h=max();save();hud()
 let el=$('lvup');el.className='';el.innerHTML='<small>KÜLLERİNDEN DOĞDUN</small><strong>🔥</strong><div>'+D.spirits.at(-1).n+' artık yanında savaşıyor</div>';void el.offsetWidth;el.className='big'
@@ -86,7 +86,7 @@ return '<div class="dgHead ghost"><strong>Nöbetçiler</strong><h2 style="justif
 +'<div class="slotRow">'+[0,1,2,3,4,5].map(i=>'<div class="'+(i<D.slots?'open':'')+'">'+(i<D.slots?(D.spirits[i]?'👻':'○'):'🔒')+'<small>'+(i<D.slots?(D.spirits[i]?D.spirits[i].n.replace('Nöbetçi','N.'):'Boş'):SLOTP[i]+' '+logo('ess'))+'</small></div>').join('')+'</div>'
 +(D.slots<6?row((D.slots+1)+'. yuva',p+' ruh özü'+(D.slots==5?' ve 12/12 Bilge yeteneği':''),btn('Aç · '+p+' '+logo('ess'),'buySlot()',D.ess>=p&&slotOk())):'<p>Altı yuva da açık.</p>')
 +(D.lv>=60?'<div class="dgHead burn"><strong>🔥 Küllerinden doğ</strong><p>60. seviyedesin: yanıp nöbetçi bırakabilirsin. İstersen önce Tier 0 setini kas, zorunlu değil.</p>'+btn('Yanmaya hazırım','burnAsk()')+'</div>':'<p>60. seviyede savaşçın yanıp nöbetçi olabilir.</p>')
-+D.spirits.map((x,i)=>'<div class="talent" style="--t:#c7a8ff"><i>👻</i><div><b>'+x.n+' <span>'+(i<D.slots?'Yanında':'Yedekte')+'</span></b><small>⚔ '+ghostHit(x)+' vuruş · Set '+setCount(x.gear)+'/5</small><small>'+x.gear.map((a,s)=>a.v?'<span style="color:'+colors[a.r]+'">'+symbols[s]+'</span>':'<span style="opacity:.3">'+symbols[s]+'</span>').join(' ')+'</small></div>'+btn('Donat','ghostDress('+i+')')+(i?btn('Öne al','ghostFirst('+i+')'):'')+'</div>').join('')
++D.spirits.map((x,i)=>'<div class="talent" style="--t:#c7a8ff"><i>👻</i><div><b>'+x.n+' <span>'+(i<D.slots?'Yanında':'Yedekte')+'</span></b><small>⚔ '+ghostHit(x)+' vuruş · Set '+setCount(x.gear)+'/5</small><small>'+x.gear.map((a,s)=>a.v?'<span style="color:'+colors[a.r]+'">'+symbols[typeOf(s)]+'</span>':'<span style="opacity:.3">'+symbols[typeOf(s)]+'</span>').join(' ')+'</small></div>'+btn('Donat','ghostDress('+i+')')+(i?btn('Öne al','ghostFirst('+i+')'):'')+'</div>').join('')
 +(D.spirits.length?'<small>“Donat” çantandaki en iyi parçaları nöbetçiye takar. Nöbetçilerin gücü sen seviye atladıkça açılır'+(on?' (şu an %'+Math.round(ghostScale()*100)+')':'')+'.</small>':'')}
 
 // paralar: her birinin kendi logosu var, altın görünen her yerde birlikte görünür

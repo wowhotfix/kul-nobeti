@@ -44,12 +44,13 @@ let e=document.createElement('div');e.className='num '+kind;e.style.cssText='lef
 e.textContent=typeof s=='number'?s.toLocaleString('tr'):s;document.body.append(e);setTimeout(()=>e.remove(),1900)}
 
 // en iyileri tek tuşla kuşan
-function upgrades(){let best={};for(let a of D.stash)if(!a.kind&&canWear(a)&&worth(a)>worth(best[a.s]||D.gear[a.s]))best[a.s]=a;return Object.values(best)}
+// [eşya, yuva] listesi; çift yuvalara en iyi iki parça gider
+function upgrades(){let sim=D.gear.slice(),list=[];for(let a of D.stash.filter(a=>!a.kind&&canWear(a)).sort((a,b)=>worth(b)-worth(a))){let k=slotFor(a,sim);if(worth(a)>worth(sim[k])){sim[k]=a;list.push([a,k])}}return list}
 function wearAll(){let list=upgrades();if(!list.length)return;let prev=score()
-for(let a of list){let j=D.stash.indexOf(a),old=D.gear[a.s];D.gear[a.s]=a;if(old.v)D.stash[j]=old;else D.stash.splice(j,1)}
-$('drop').hidden=true;selected=-1;finishGear(prev);bagNotice=list.length+' eşya kuşanıldı · Güç '+prev+' → '+score();menu(0)}
+for(let [a,k] of list){let j=D.stash.indexOf(a),old=D.gear[k];D.gear[k]=a;if(old.v)D.stash[j]=old;else D.stash.splice(j,1)}
+$('drop').hidden=true;selected=chosenSlot=-1;finishGear(prev);bagNotice=list.length+' eşya kuşanıldı · Güç '+prev+' → '+score();menu(0)}
 function wearBar(){let n=upgrades().length;return '<button class="wearAll" '+(n?'':'disabled')+' onclick="wearAll()">'+(n?'▲ En iyileri kuşan · '+n+' parça':'En iyi parçalar üstünde')+'</button>'}
-function mainVal(a){let o=itemStats(a);return a.s==0?o.atk:a.s==3?o.block:a.s==4?Math.round(o.crit):o.hp}
+function mainVal(a){let o=itemStats(a);return a.s==0?o.atk:a.s==3?o.block:a.s==4?Math.round(o.crit):a.s==9?o.atk:a.s==10?Math.round(o.pet):o.hp}
 
 // ganimet akışı: düşen her şey sağda kart olarak belirir
 function feed(icon,title,sub,color,big){let box=$('feed'),e=document.createElement('div');e.style.setProperty('--t',color);if(big)e.className='big'

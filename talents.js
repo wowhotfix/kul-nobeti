@@ -5,18 +5,18 @@ const baseAtk=lv=>10+Math.floor(lv*2.2),lifeBase=lv=>Math.round(100+10*lv+.65*lv
 const ilv=a=>a.lv||Math.min(D.lv,(a.tier||1)*10)
 function itemStats(a){let o={atk:0,hp:0,block:0,crit:0,pet:0};if(!a||!a.v)return o
 let s=a.s,lv=ilv(a),k=1+a.r*.39,b=itemBase(lv)*k
-if(s==0)o.atk=a.v;else if(s==3)o.block=a.v;else if(s==4)o.crit=Math.round(a.v*5)/10;else o.hp=a.v
+if(s==0)o.atk=a.v;else if(s==3)o.block=a.v;else if(s==4){o.crit=Math.round(a.v*3)/10;o.atk=Math.ceil(a.v*.3)}else if(s==9)o.atk=a.v;else if(s==10)o.pet=Math.round(a.v*3)/10;else o.hp=a.v
 if(lv>=30){let more=lv>=40?1:.6;o.atk+=Math.ceil(b*.12*more);if(s==0||s==3||s==4)o.hp+=Math.ceil(b*.8*more);else o.hp+=Math.ceil(b*.25*more)}
 o.hp=Math.round(o.hp*(1+lv/60));o.block=Math.round(o.block*(1+lv/60))
 if(lv>=50)o.crit+=Math.round(5*k)/10
-if(lv>=60)o.pet=Math.round(2*k)
+if(lv>=60)o.pet+=Math.round(2*k)
 return o}
 function gearSum(key){return D.gear.reduce((n,a)=>n+itemStats(a)[key],0)}
 function statText(a){let o=itemStats(a),n=x=>String(Math.round(x*10)/10).replace('.',',')
-return [o.atk&&'⚔ '+o.atk,o.hp&&'♥ '+o.hp,o.block&&'⬟ '+o.block+' blok',o.crit&&'✧ %'+n(o.crit)+' kritik',o.pet&&'🐾 %'+o.pet+' pet hasarı'].filter(Boolean).join('　')||'—'}
+return [o.atk&&'⚔ '+o.atk,o.hp&&'♥ '+o.hp,o.block&&'⬟ '+o.block+' blok',o.crit&&'✧ %'+n(o.crit)+' kritik',o.pet&&'🐾 %'+n(o.pet)+' pet hasarı'].filter(Boolean).join('　')||'—'}
 // eşyanın toplam güce katkısı: karşılaştırmalar bununla yapılır
 function worth(a){let o=itemStats(a);return Math.round(o.atk*3+o.hp*.15+o.crit+o.block*5+o.pet)}
-function diffText(a){let d=worth(a)-worth(D.gear[a.s]);return d>0?'<u class="up">▲ '+d+' güç</u>':d<0?'<u class="down">▼ '+-d+' güç</u>':'Aynı güç'}
+function diffText(a,old=worn(a)){let d=worth(a)-worth(old);return d>0?'<u class="up">▲ '+d+' güç</u>':d<0?'<u class="down">▼ '+-d+' güç</u>':'Aynı güç'}
 
 // Yetenekler: her seviyede 1 puan, 5 yetenek x 12 = 60, yani 60. seviyede hepsi dolar
 const TAL=[

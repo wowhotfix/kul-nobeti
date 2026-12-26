@@ -31,16 +31,16 @@ addEventListener('pointerdown',()=>pressing=true,true);for(let n of ['pointerup'
 function liveMenu(){if(panel.hidden||!afk||pressing)return
 if(tab>=0)$('wealth').innerHTML=money()
 if(++menuTick%5)return
-let sig=[tab,talPoints()+statPoints(),D.lv,tab===0&&!bagPage?D.stash.map(a=>a.qty||a.v).join():'',tab===3?D.qp[D.z]+'/'+D.count+'/'+D.boss:''].join('|')
+let sig=[tab,talPoints()+statPoints(),D.lv,tab===0?D.stash.map(a=>a.qty||a.v).join():'',tab===3?D.qp[D.z]+'/'+D.count+'/'+D.boss:''].join('|')
 if(sig!==menuSig){let same=menuSig.split('|')[0]===String(tab);menuSig=sig;if(same&&tab>=0&&tab<4)menu(tab)}}
-function lootCard(a){let old=D.gear[a.s],diff=worth(a)-worth(old)
+function lootCard(a){let old=worn(a),diff=worth(a)-worth(old)
 if(!started||!panel.hidden||!canWear(a)||!a.title&&diff<=0||!D.stash.includes(a))return
 let el=$('drop');if(!el.hidden&&el.item&&el.item.r>a.r&&D.stash.includes(el.item))return // daha iyi kart açıkken ezme
 el.item=a;el.hidden=true;void el.offsetWidth;el.style.setProperty('--t',colors[a.r])
 el.innerHTML='<i>'+symbols[a.s]+'</i><div><b>'+rarity[a.r]+' '+slots[a.s]+'</b><small>'+statText(a)+'<br>'+diffText(a)+'</small></div>'+(diff>0?'<button onclick="quickWear()">Kuşan</button>':'')
 el.hidden=false;clearTimeout(dropTimer);dropTimer=setTimeout(()=>el.hidden=true,a.r?7000:4500)}
 function quickWear(){let el=$('drop'),a=el.item,j=D.stash.indexOf(a);el.hidden=true;if(j<0)return
-let old=D.gear[a.s];D.gear[a.s]=a;if(old.v)D.stash[j]=old;else D.stash.splice(j,1)
+let k=slotFor(a),old=D.gear[k];D.gear[k]=a;if(old.v)D.stash[j]=old;else D.stash.splice(j,1)
 undoSale=null;refill();D.h=Math.min(D.h,max());styleHero();save();hud();toast(slots[a.s]+' kuşanıldı')}
 function road(){let total=(D.lv-1+(D.lv<60?D.xp/need():0))/59*100,nx=MILES.find(m=>m.lv>D.lv)
 return '<div class="roadHead"><h2><span>Seviye '+D.lv+'</span><span>60</span></h2><em><i style="width:'+total+'%"></i></em><small>Güç '+score()+' · Yolun %'+Math.floor(total)+' kadarı tamam</small></div>'
