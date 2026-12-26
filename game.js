@@ -108,9 +108,11 @@ let pet=wolf(0xf5bd63);pet.scale.setScalar(.65);pet.position.set(1.2,0,1)
 function toast(s){msg.textContent=s;clearTimeout(timer);timer=setTimeout(()=>msg.textContent='',1800)}
 function float(p,s,c='#fff',kind){popNumber(p,s,c,kind)}
 function walk(o,q,l){if(l>0)q=bend(o.position,q);let v=q.clone().sub(o.position);v.y=0;if(v.length()<.02)return;o.rotation.y=Math.atan2(v.x,v.z);o.position.addScaledVector(v.normalize(),Math.min(l,o.position.distanceTo(q)))}
-// denge: seviye başına hedef süre (dk) 1. seviyede ~1, 59'da ~32; toplam ~16 saat elle oyun
+// denge: seviye başına hedef süre (dk) 1. seviyede ~0,6, 55'te ~32; toplam ~16 saat elle oyun (AFK yaklaşık iki katı)
 const HPZ=[45,160,320,470,690,920],xpZone=z=>12+z*7
-const NEED=lv=>Math.round((.8+.525*lv)*KPM*1.3*xpZone(Math.floor((lv-1)/10)))
+// ilk 9 seviye hızlı (zindana ~10-15 dk), 10-20 arası kademeli yavaşlar
+const PACE=lv=>lv<10?.17:Math.min(.45,.2+.025*(lv-10))
+const NEED=lv=>Math.round((.8+.525*lv)*PACE(lv)*KPM*1.3*xpZone(Math.floor((lv-1)/10)))
 const KPM=140,PRIZE=40 // ölçülen av hızı/dk; kaç lider zaferinde bir epik ödül
 const WT=[1,2,1.4,.28,.45,1.3,.8,.8];
 const $=id=>document.getElementById(id),P=hero.position,area=['Kurt Geçidi','Yitik Karakol','Köz Madeni','Ayaz Sırtı','Kül Kalesi'],bosses=['Kızıl Alfa','Sürgün Yüzbaşı','Köz Devriyesi','Buzdiş','Küllerin Beyi'],slots=['Kılıç','Göğüslük','Kask','Kalkan','Yüzük','Pantolon','Eldiven','Bot'],stats=['Hasar','Can','Can','Blok','Kritik','Can','Can','Can'],rarity=['Common','Rare','Epic','Set'],colors=['#f2f2f2','#5aa8ff','#5fdc7a','#ffd54a'],costs=[90,300,900,2400,6000]
@@ -788,7 +790,7 @@ if(e.hp>0)return
 let a=group();a.position.copy(e.position);let prize=e.b&&(D.won[D.z]+1)%PRIZE===0
 a.i=dg?dgLoot(e):prize||rand()<(e.b?.42:drop[0])*dropMul()?item(e.b,prize):null;a.money=(7+D.z*6+Math.floor(rand()*6))*(e.b?6:1);a.money=Math.round(a.money*(!afk&&t-combatTime<3?1.3:1)*income[D.mode]*petBonus());a.extra=e.camp===0&&!dg?'fang':rand()<.18?'food':null;a.age=0;a.flask=e.b?2:rand()<.14?1:0;if(a.flask){glow(a,0xeb3546,.32,.24,0,.34,.38,.34,rock);glow(a,gold,.32,.49,0,.16,.18,.16)}
 glow(a,a.i?colors[a.i.r]:0xffc032,0,.3,0,.36,a.i?.8:.36,.36,rock);if(a.i){let beam=glow(a,colors[a.i.r],0,.95+a.i.r*.8,0,.08+a.i.r*.05,1.9+a.i.r*1.6,.08+a.i.r*.05);beam.material.transparent=true;beam.material.opacity=.5}loot.push(a)
-remove(e.warn);remove(e);en.splice(en.indexOf(e),1);if(target==e){target=dest=null}D.k++;exp(dg?dgXp(e):Math.round(xpHere()*(e.b?4:1)*(afk?.5:!afk&&t-combatTime<3?1.3:1)))
+remove(e.warn);remove(e);en.splice(en.indexOf(e),1);if(target==e){target=dest=null}D.k++;exp(dg?dgXp(e):Math.round(xpHere()*(e.b?4:1)*(afk?(D.lv<10?.8:.5):!afk&&t-combatTime<3?1.3:1)))
 if(dg&&e.b)dgWin()
 else if(e.b){D.won[D.z]++;D.boss=false;D.count=0;D.open=Math.min(ZONES-1,Math.max(D.open,D.z+1));if(D.z>=ZONES-1)toast(bosses[D.z]+' yenildi');else{toast(area[D.z+1]+' kapısı açık');if(D.won[D.z]==1){celebrate(area[D.z+1]+' açıldı','Bossun arkasındaki kapıdan geç');burst(gates.next.position,GATES.next.c,2.6)}}}
 else if(!D.boss&&++D.count>=10){D.boss=true;toast(bosses[D.z]+' ortaya çıktı!')}
