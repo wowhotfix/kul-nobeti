@@ -13,25 +13,28 @@ function burnMesh(edge){let g=new T.BufferGeometry,p=[],w=[],sd=[],ix=[],n=edge.
 edge.forEach(([x,y],i)=>{let a=edge[Math.max(0,i-1)],b=edge[Math.min(n-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1
 O.forEach((o,j)=>{let q=p.length/3;p.push(x,y,0);w.push(dy/l,-dx/l);sd.push(i/(n-1),o);if(i<n-1&&j<4)ix.push(q,q+1,q+5,q+1,q+6,q+5)})})
 g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('way',new T.Float32BufferAttribute(w,2));g.setAttribute('side',new T.Float32BufferAttribute(sd,2));g.setIndex(ix);let o=new T.Mesh(g,burnMat);o.frustumCulled=false;o.renderOrder=2;return o}
-async function loadScythe(){scytheAsked=true;let p=await loadPack(SCYTHE.file+'.bin'),mat=emberMat(SCYTHE.file+'-renk',SCYTHE.file+'-kor',SCYTHE.file+'-normal',1,'vec3(1.1,.03,.02),vec3(2.4,.16,.06)');mat.metalness=.45;mat.envMapIntensity=1.5;await texReady()
+async function loadScythe(){scytheAsked=true;let p=await loadPack('tirpan-2.bin'),mat=emberMat(SCYTHE.file+'-renk',SCYTHE.file+'-kor',SCYTHE.file+'-normal',1,'vec3(1.1,.03,.02),vec3(2.4,.16,.06)');mat.metalness=.45;mat.envMapIntensity=1.5;await texReady()
 let o=new T.Group;o.add(new T.Mesh(p.geo(p.info.meta[0]),mat),burnMesh(p.info.edge));o.userData.mid=p.info.edge[p.info.edge.length*.55|0];o.visible=false;o.scale.setScalar(SCYTHE.len);rig.b.hand_r.add(o);scythe=o;gearIn()}
-// Tırpan dururken dik taşınır: dirsek öne kırılır, bilek sapı kavrar. Vuruşta el hareketine döner ve sapın altından tutulur.
-const REACH=new V,KNUCKLE=new V(-.02,-.1,.02),mA=new T.Matrix4,vb=new V,vc=new V,vd=new V,qc=new T.Quaternion,qd=new T.Quaternion
-const HOLD={rest:[[-.1,1,.08],[-.8,0,.6]],run:[[-.3,1,-.42],[-.75,0,.65]],spin:[[-1,.12,0],[0,0,-1]]},FORE={rest:[-.28,-.38,.88],run:[-.3,-.2,.9],spin:[-1,.05,.1]}
-// kemiği, dinlenme ekseni dir yönüne bakacak kadar w oranında çevirir (dir gövdeye göre)
-function aimBone(b,axis,dir,w){body.getWorldQuaternion(qa);vb.set(...dir).normalize().applyQuaternion(qa);b.getWorldQuaternion(qb);vc.copy(axis).applyQuaternion(qb);qc.setFromUnitVectors(vc,vb).multiply(qb);b.parent.getWorldQuaternion(qd);b.quaternion.slerp(qd.invert().multiply(qc),w)}
-const CUTS=[[.8,0,.6],[-.5,.9,-.5],[1,0,0]] // ağzın baktığı yön: yukarıdan aşağı, aşağıdan yukarı, tam dönüş
-function holdScythe(moving){let cut=slash<.52?Math.min(1,slash/.05,(.52-slash)/.2):0,whirl=spin>.05,kind=swingKind,k=whirl?'spin':gait>.4?'run':'rest'
-if(kind==3)cut*=.6;let w=whirl?1:1-Math.max(0,cut),b=rig.b
-hero.updateMatrixWorld(true);if(w>.01){aimBone(b.lowerarm_r,REACH.copy(b.hand_r.home).normalize(),FORE[k],w*.85);hero.updateMatrixWorld(true)}
-// sapın ve ağzın hedef yönü
-let [U,F]=HOLD[k];vb.set(...U).normalize();vc.set(...F);vc.addScaledVector(vb,-vc.dot(vb)).normalize();vd.crossVectors(vc,vb);mA.makeBasis(vc,vb,vd);body.getWorldQuaternion(qa);qc.setFromRotationMatrix(mA).premultiply(qa)
-b.hand_r.getWorldQuaternion(qb);qc.premultiply(qb.invert())
-// vuruşta sap elin hareketini izler, ağız savruluş yönüne bakar
-qd.setFromAxisAngle(vb.set(1,0,0),GRIP);b.hand_r.getWorldQuaternion(qb);vb.set(0,1,0).applyQuaternion(qd).applyQuaternion(qb);if(vb.y<-.16){vb.y=-.16;vb.normalize()} /* baş toprağa gömülmez */vc.set(...(CUTS[kind]||CUTS[0])).applyQuaternion(qa);vc.addScaledVector(vb,-vc.dot(vb)).normalize();vd.crossVectors(vc,vb)
-scythe.quaternion.setFromRotationMatrix(mA.makeBasis(vc,vb,vd)).premultiply(qb.invert()).slerp(qc,w)
-let g=SCYTHE.strike+(SCYTHE.rest-SCYTHE.strike)*w;scythe.position.set(0,-g*SCYTHE.len,0).applyQuaternion(scythe.quaternion).add(KNUCKLE)}
-
+// Sap her zaman yumruğun içinden geçer: elin z ekseni sapın yönüdür. Dururken dirsek öne kırılır ve bilek sapa göre döner, vuruşta sap elin hareketini izler.
+const REACH=new V,PALM=new V(.034,-.095,.02),mA=new T.Matrix4,vb=new V,vc=new V,vd=new V,vu=new V,vf=new V,qc=new T.Quaternion,qd=new T.Quaternion,qh=new T.Quaternion
+// gövdeye göre yönler. HOLD: sapın ve ağzın yönü, FORE: ön kolun yönü
+const HOLD={rest:[[-.1,1,.08],[-.8,0,.6]],run:[[-.3,1,-.42],[-.75,0,.65]],spin:[[-1,.12,0],[0,0,-1]]},FORE={rest:[-.34,-.38,.86],run:[-.36,-.2,.9],spin:[-.4,-.1,.9]}
+const CUTS=[[.8,0,.6],[-.5,.9,-.5],[1,0,0]] // vuruşta ağzın baktığı yön: yukarıdan aşağı, aşağıdan yukarı, tam dönüş
+// kemiği, axis ekseni dir yönüne bakacak kadar w oranında çevirir
+function aimBone(b,axis,dir,w){b.getWorldQuaternion(qb);vc.copy(axis).applyQuaternion(qb);qc.setFromUnitVectors(vc,dir).multiply(qb);b.parent.getWorldQuaternion(qd);b.quaternion.slerp(qd.invert().multiply(qc),w)}
+function holdScythe(){let cut=slash<.52?Math.min(1,slash/.05,(.52-slash)/.2):0,whirl=spin>.05,k=whirl?'spin':gait>.4?'run':'rest'
+if(swingKind==3)cut*=.6;let w=whirl?1:1-Math.max(0,cut),b=rig.b,hand=b.hand_r
+hero.updateMatrixWorld(true);body.getWorldQuaternion(qa)
+vf.set(...FORE[k]).normalize().applyQuaternion(qa);if(w>.01){aimBone(b.lowerarm_r,REACH.copy(hand.home).normalize(),vf,w*.85);hero.updateMatrixWorld(true)}
+// vuruştaki el: sap yönü elin z ekseni, baş toprağa gömülmez
+hand.getWorldQuaternion(qh);vb.set(0,0,1).applyQuaternion(qh);vu.copy(vb);if(vu.y<-.16){vu.y=-.16;vu.normalize()}qh.premultiply(qc.setFromUnitVectors(vb,vu))
+// taşırkenki el: başparmak yukarıda, parmaklar ön kol yönünde
+vb.set(...HOLD[k][0]).normalize().applyQuaternion(qa);vc.copy(vf).negate();vc.addScaledVector(vb,-vc.dot(vb)).normalize();vd.crossVectors(vc,vb);qh.slerp(qc.setFromRotationMatrix(mA.makeBasis(vd,vc,vb)),w)
+hand.parent.getWorldQuaternion(qd);hand.quaternion.copy(qd.invert()).multiply(qh)
+// ağız: taşırken yana, vuruşta savruluş yönüne
+vb.set(0,0,1).applyQuaternion(qh);vc.set(...HOLD[k][1]).multiplyScalar(w);vd.set(...(CUTS[swingKind]||CUTS[0]));vc.addScaledVector(vd,1-w).applyQuaternion(qa);vc.addScaledVector(vb,-vc.dot(vb)).normalize();vd.crossVectors(vc,vb)
+scythe.quaternion.setFromRotationMatrix(mA.makeBasis(vc,vb,vd)).premultiply(qh.invert())
+scythe.position.copy(PALM);scythe.position.z-=(SCYTHE.strike+(SCYTHE.rest-SCYTHE.strike)*w)*SCYTHE.len}
 async function loadBlade(b){b.asked=true;let p=await loadPack(b.file+'.bin'),mat=b.mat();await texReady()
 let o=new T.Mesh(p.geo(p.info.meta[0]),mat);o.visible=false;o.rotation.y=.7;rig.hand.add(o);b.o=o;gearIn()}
 // eski kayıtlardaki T2 kılıcının adı tırpan olur
@@ -46,8 +49,8 @@ let on=holdsScythe(),any=on||!!mine?.o;if(rig.blade)rig.blade.visible=!any
 if(any)rig.core.visible=false
 if(scythe)scythe.visible=on
 let h=rig.hand.scale;for(let b of Object.values(BLADES))if(b.o){b.o.visible=b==mine;b.o.scale.set(b.size[0]/h.x,b.size[1]/h.y,b.size[2]/h.z);b.o.position.set(0,-.02/h.y,0)}}
-poseHero=m=>{pose0(m);if(holdsScythe())holdScythe(m)}
+poseHero=m=>{pose0(m);if(holdsScythe())holdScythe()}
 burnBlade=still=>{let low=BLADES[swordSet()],mine=swordSet()=='T2';if(!low&&!mine||!rig.root.visible){bladeLight.color.set(0xff5a24);return burn0(still)}
 bladeFire.visible=bladeSparks.visible=bladeGlow.visible=false;bladeLight.intensity=0;if(low||!scythe)return
 let u=burnMat.uniforms;u.time.value=t;u.tall.value=LITE?1.2:1
-let [x,y]=scythe.userData.mid;scythe.localToWorld(va.set(x,y,0));bladeLight.color.set(0xff3a1c);bladeLight.position.copy(va);bladeLight.intensity=1.4}}
+let [x,y]=scythe.userData.mid;scythe.localToWorld(va.set(x,y,0));bladeLight.color.set(0xff3a1c);bladeLight.position.copy(va);bladeLight.intensity=.5+1.5*emberBeat()}}

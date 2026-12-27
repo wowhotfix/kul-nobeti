@@ -1,7 +1,7 @@
 // T0 bakır, T1 çelik ve T2 lav zırhları. Her takım tek ağdır; takılı parçalarının üçgenleri yan yana dizilir, takım başına tek çizimle gelir.
 // Model ve dokular ancak üstünde o takımdan kıyafet varken indirilir, gelene kadar eski görünüm kalır.
 const PLATE=[[HELM,'helm'],[VEST,'chest'],[PANTS,'pants'],[GLOVES,'gloves'],[BOOTS,'boots']]
-const emberTime={value:0}
+const emberTime={value:0},emberBeat=()=>(.5+.5*Math.sin(emberTime.value*2.8+1.9))**1.6 // T2 çatlakları yaklaşık 2,2 saniyede bir yanıp söner
 // metalin yansıtacağı küçük gökyüzü: üstte soğuk ışık, ufukta kor, altta karanlık. Bir kez hesaplanır
 function forgeSky(){let s=new T.Scene,box=(c,k,x,y,z,a,b,d)=>{let o=new T.Mesh(new T.BoxGeometry(a,b,d),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k),side:T.DoubleSide}));o.position.set(x,y,z);s.add(o)}
 box(0x1c2028,1,0,0,0,20,20,20);box(0xc8d8f0,7,0,8,0,9,.1,9);box(0xffb070,5,8,2,2,.1,5,7);box(0x9fb8e0,4,-8,3,-2,.1,6,6);box(0xffd8b0,3,0,3,8,7,3,.1);box(0xbfd0ec,3,0,4,-8,8,3,.1);box(0x3a1c10,1,0,-8,0,14,.1,14)
@@ -13,7 +13,7 @@ let m=new T.MeshStandardMaterial({map:tex,roughnessMap:dat,metalnessMap:dat,norm
 function emberMat(col,ash,normal,heat,ink='vec3(1.5,.16,.02),vec3(3.6,1.05,.12)'){let tex=skinTex(col),kor=skinTex(ash),bump=skinTex(normal);kor.colorSpace=bump.colorSpace=T.NoColorSpace
 let m=new T.MeshStandardMaterial({map:tex,roughnessMap:kor,normalMap:bump,metalness:.72,roughness:.82,envMap:forgeEnv??=forgeSky(),envMapIntensity:.9,side:T.DoubleSide});m.normalScale.set(1,-1)
 // kor.r parlama maskesi: 0,5 üstü lav çatlağı, altı kızgın kenar
-m.onBeforeCompile=s=>{s.uniforms.emberTime=emberTime;s.uniforms.emberHeat={value:heat};s.fragmentShader='uniform float emberTime,emberHeat;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','float kor=texture2D(roughnessMap,vRoughnessMapUv).r,nabiz=.82+.18*sin(emberTime*2.2+vRoughnessMapUv.x*23.+vRoughnessMapUv.y*17.);totalEmissiveRadiance+=(mix('+ink+',smoothstep(.35,.8,kor))*kor)*nabiz*emberHeat;')}
+m.onBeforeCompile=s=>{s.uniforms.emberTime=emberTime;s.uniforms.emberHeat={value:heat};s.fragmentShader='uniform float emberTime,emberHeat;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','float kor=texture2D(roughnessMap,vRoughnessMapUv).r,vurgu=pow(.5+.5*sin(emberTime*2.8+vRoughnessMapUv.x*2.2+vRoughnessMapUv.y*1.6),1.6),nabiz=.08+2.*vurgu;diffuseColor.rgb*=mix(1.,.16+.84*vurgu,smoothstep(.06,.35,kor));totalEmissiveRadiance+=(mix('+ink+',smoothstep(.35,.8,kor))*kor)*nabiz*emberHeat;')}
 m.customProgramCacheKey=()=>ink
 return m}
 const PLATES={T0:{file:'zirh0.bin',mat:k=>steelMat('zirh0-renk'+k,'zirh0-metal','zirh0-normal',1.1)},
