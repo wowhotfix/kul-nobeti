@@ -111,12 +111,12 @@ let pet=wolf(0xf5bd63);pet.scale.setScalar(.65);pet.position.set(1.2,0,1)
 function toast(s){msg.textContent=s;clearTimeout(timer);timer=setTimeout(()=>msg.textContent='',1800)}
 function float(p,s,c='#fff',kind){popNumber(p,s,c,kind)}
 function walk(o,q,l){if(l>0)q=bend(o.position,q);let v=q.clone().sub(o.position);v.y=0;if(v.length()<.02)return;o.rotation.y=Math.atan2(v.x,v.z);o.position.addScaledVector(v.normalize(),Math.min(l,o.position.distanceTo(q)))}
-// denge: seviye başına hedef süre (dk) 1. seviyede ~0,6, 55'te ~32; toplam ~16 saat elle oyun (AFK aynı hızda)
+// denge: ilk karakter 1'den 60'a AFK ile yaklaşık 3 saatte çıkar, saatte ~20 seviye (oyunun kendi kodu hızlandırılıp ölçüldü)
 const HPZ=[45,160,320,470,690,920],xpZone=z=>12+z*7
-// ilk 9 seviye hızlı (zindana ~10-15 dk), 10-20 arası kademeli yavaşlar
-const PACE=lv=>lv<10?.17:Math.min(.45,.2+.025*(lv-10))
-const NEED=lv=>Math.round((.8+.525*lv)*PACE(lv)*KPM*1.3*xpZone(Math.floor((lv-1)/10)))
-const KPM=140,PRIZE=11 // ölçülen av hızı/dk; kaç lider zaferinde bir epik ödül
+// seviye başına hedef süre (dk): ilk 9 seviye hızlı (zindana ~10 dk), 25'e kadar yavaşlar, sonra sabit
+const PACE=lv=>lv<10?.09+.059*lv:Math.min(3.5,1.35+.145*(lv-10))
+const NEED=lv=>Math.round(PACE(lv)*(lv<10?KPM*1.95:KPM*1.15)*xpZone(Math.floor((lv-1)/10)))
+const KPM=140,PRIZE=11 // KPM: PACE'i tecrübeye çeviren av hızı; kaç lider zaferinde bir epik ödül
 const WT=[1,2,1.4,.28,.45,1.3,.8,.8,.8,.3,.3];
 // Yuvalar: 0-10 eşya türüyle aynı, 11 ikinci yüzük, 12 ikinci küpe
 const GEARN=13,GEARS=[...Array(GEARN).keys()],typeOf=j=>j==11?4:j==12?10:j
