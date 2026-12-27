@@ -23,7 +23,8 @@ const canWear=a=>ilv(a)<=D.lv
 function ownsSet(s){return D.gear.concat(D.stash,...D.spirits.map(x=>x.gear)).filter(a=>a.set=='T0'&&a.s==s).length}
 
 // fareyle üstüne gelince açıklama
-function tipFor(code){let [k,i]=code.split(':'),a=k=='v'?t0Item(+i):k=='w'?setItem('T1',+i):k=='x'?setItem('T2',+i):k=='g'?D.gear[i]:D.stash[i];if(!a||!a.v)return ''
+function tipFor(code){let [k,i]=code.split(':');if('tkp'.includes(k))return infoTip(k,+i)
+let a=k=='v'?t0Item(+i):k=='w'?setItem('T1',+i):k=='x'?setItem('T2',+i):k=='g'?D.gear[i]:D.stash[i];if(!a||!a.v)return ''
 return nameOf(a)+'<small>'+slots[a.s]+' · Sv. '+ilv(a)+'</small><p>'+statText(a).split('　').join('<br>')+'</p>'+(k=='g'?'':'<small>'+diffText(a)+'</small>')+(a.set&&isArmor(a.s)?setBonusText(a.set):'')}
 const tipEl=document.getElementById('tip')
 addEventListener('pointermove',e=>{let b=e.pointerType=='mouse'&&e.target.closest?.('[data-tip]');if(!b){tipEl.hidden=true;return}

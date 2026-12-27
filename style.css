@@ -295,3 +295,4 @@ section:has(.charSheet){height:min(93%,860px)}
 #redEdge{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,#0000 52%,#c00d10b0 100%)}
 
 #loading button{margin-top:6px;padding:12px 26px;min-height:44px;font:bold 16px system-ui;letter-spacing:0;color:#ffe9bd;background:#5a2414;border:1px solid #cba36c;border-radius:10px}
+#tip b{color:#ffe2a6}#tip .up{color:#8ff0c4}#tip .warn{color:#ffb45e}#tip .lore{border-top:1px solid #cba36c55;padding-top:6px;margin-bottom:0;font-size:12px;color:#cfc6e8}
