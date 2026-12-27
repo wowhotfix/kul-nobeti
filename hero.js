@@ -45,7 +45,7 @@ function gearMesh(name,parent,steel){let o=group(parent);for(let m of worldKit[n
 function armPack(){if(!rig||!worldKit||rig.blade)return
 rig.blade=gearMesh('Sword_Bronze',rig.hand);for(let o of [...rig.blades,...rig.hilt])o.visible=false;rig.hand.children.forEach(o=>{if(o.isMesh&&o!=rig.core)o.visible=false})
 rig.ward=gearMesh('Shield_Wooden',rig.arm);rig.ward.scale.setScalar(1.25);for(let o of [rig.face,rig.rim,rig.boss,rig.gem])o.visible=false
-for(let o of ghosts)o.steel&&gearGhost(o);wearHero();if($('look')&&!panel.hidden)gearPicture()}
+for(let o of ghosts)armGhost(o);wearHero();if($('look')&&!panel.hidden)gearPicture()}
 function dyeGear(o,a){for(let m of o.children){m.material.userData.dye.value.set(inkOf(a));m.material.userData.mix.value=a.set?.8:a.r?.45:0;m.material.emissive.set(inkOf(a)).multiplyScalar(a.set?.06+.05*rankOf(a):0)}}
 // Hareketler hazır paketten gelir; vuruş gövdenin üstünde, koşu bacaklarda aynı anda oynar
 const upper=n=>!/pelvis|thigh|calf|foot|ball/.test(n)
@@ -67,24 +67,15 @@ playClip(rig,c.guard,t,.6*Math.min(1,slash/.05,(.52-slash)/.12),true,n=>/spine|n
 playClip(rig,c.guard,t,.85*Math.min(1,slash/.05,(.52-slash)/.12),true,shieldArm)}
 rig.back.rotation.x=.1+gait*.5+.04*sin(t*3)}
 const ATK=[.12,1.05] // kılıç hareketinin kullanılan aralığı (sn)
-// Nöbetçiler ve Külbaz aynı gövdenin tek parça hafif halini giyer
-let spiritMat=null
+// Külbaz ve nöbetçiler aynı gövdenin tek parça hafif halini kullanır (nöbetçiler ruh.js'te)
 function lowBody(parent,mat,s){let r=makeRig(rig.bonesInfo);r.skin(rig.low,mat);r.root.scale.setScalar(s);parent.add(r.root);return r}
-function gearGhost(o){if(o.armed||!worldKit)return;o.armed=true;let h=group(o.rig.b.hand_r,-.02,-.1,.02);h.rotation.x=GRIP;for(let m of worldKit.Sword_Bronze)h.add(new T.Mesh(m.geo,spiritMat))}
-function dressGhost(o){if(o.rig)return
-spiritMat??=new T.MeshStandardMaterial({color:0x9fc4ff,map:skinTex('hero-ranger'),emissive:0x3f6cff,emissiveIntensity:.32,transparent:true,opacity:.5,roughness:.5})
-for(let c of o.children)c.visible=false
-o.rig=lowBody(o,spiritMat,1.2);o.steel=true;o.was=o.position.clone();o.pace=0;o.cut=9;o.cdWas=o.cd;gearGhost(o)}
-function poseGhost(o,i,d){let c=rig.clips,m=o.position.distanceTo(o.was);o.was.copy(o.position);o.pace+=((m>d*1.2?1:0)-o.pace)*Math.min(1,d*9);if(o.cd>o.cdWas+.5)o.cut=0;o.cdWas=o.cd;o.cut+=d
-playClip(o.rig,c.idle,t+i);playClip(o.rig,c.run,t*1.3+i*.4,o.pace);if(o.cut<.6)playClip(o.rig,c.atk,ATK[0]+(ATK[1]-ATK[0])*o.cut/.6,Math.min(1,o.cut/.05,(.6-o.cut)/.12),false,o.pace>.3?upper:null)}
 function dressNpc(){if(!rig||!npc)return
 if(!npc.rig){let mat=dyeable(new T.MeshStandardMaterial({map:skinTex('hero-ranger'),roughness:.8}));mat.userData.dye.value.set(0x6a4a9c);mat.userData.mix.value=.85
 npc.old=npc.children.filter(o=>o.isMesh&&o.geometry.type!='RingGeometry');for(let o of npc.old)o.visible=false
 npc.rig=lowBody(npc,mat,1.32);playClip(npc.rig,rig.clips.idle,0);let h=npc.rig.b.Head;for(let s of [-1,1])glow(h,0xffa53a,s*.035,.085,.105,.022,.022,.022,roundGem)}
 if(worldKit&&!npc.stall){npc.stall=true;prop('Chest_Wood',npc,-1.25,0,.35,.8,.2);prop('Stall_Empty',npc,0,0,-1.5,1.05,0);prop('Bag',npc,1,0,.2,.8,1);prop('Vase_4',npc,1.35,0,-.3,.9,0)}}
-{let sync0=syncGhosts,update0=ghostUpdate,build0=buildNpc
-syncGhosts=()=>{sync0();if(rig)ghosts.forEach(dressGhost)}
-ghostUpdate=d=>{update0(d);ghosts.forEach((o,i)=>o.rig&&poseGhost(o,i,d));if(npc?.visible&&npc.rig)playClip(npc.rig,rig.clips.idle,t)}
+{let update0=ghostUpdate,build0=buildNpc
+ghostUpdate=d=>{update0(d);if(npc?.visible&&npc.rig)playClip(npc.rig,rig.clips.idle,t)}
 buildNpc=()=>{build0();dressNpc()}}
 const oldBody=group();for(let o of body.children.slice())oldBody.add(o)
 body.add(oldBody)

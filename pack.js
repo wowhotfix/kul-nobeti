@@ -1,5 +1,5 @@
 // Model paketleri: .bin içinde küçültülmüş ağlar, iskeletler ve hareketler. Kaynak: Quaternius ve KayKit (CC0), bkz. README
-const PV=51
+const PV=52
 async function loadPack(f){let r=await fetch(f+'?v='+PV);if(!r.ok)throw f+' '+r.status
 let buf=await r.arrayBuffer(),len=new Uint32Array(buf,0,1)[0],info=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,len))),at=4+len
 return{info,geo(m){let g=new T.BufferGeometry,n=m.n,p=new Int16Array(buf,at+m.p,n*3),q=new Float32Array(n*3);for(let i=0;i<n*3;i++)q[i]=p[i]/32767*m.e
