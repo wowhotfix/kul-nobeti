@@ -252,3 +252,11 @@ section:has(.charSheet){height:min(93%,860px)}
 .leaf{position:relative;display:block;width:100%;padding:8px 4px 7px;text-align:center;border:1px solid color-mix(in srgb,var(--t) 35%,transparent);border-radius:12px;background:#0d1a24;color:#9fb0b8;min-height:104px}.leaf+.leaf{margin-top:18px}.leaf+.leaf:before{content:"";position:absolute;left:50%;top:-19px;width:2px;height:18px;margin-left:-1px;background:color-mix(in srgb,var(--t) 55%,transparent)}
 .leaf i{display:block;font:normal 23px Georgia;line-height:1.2;color:var(--t);opacity:.7}.leaf b{display:block;font-size:12.5px;line-height:1.2;color:#dfe9ec}.leaf small{display:block;font-size:11px;font-weight:400;line-height:1.25}.leaf span{font-size:12px;font-weight:700}
 .leaf.has{border-color:var(--t);background:linear-gradient(color-mix(in srgb,var(--t) 22%,#0d1a24),#0d1a24)}.leaf.has i{opacity:1}.leaf.has span{color:var(--t)}.leaf.full{box-shadow:0 0 12px color-mix(in srgb,var(--t) 40%,transparent)}.leaf.sel{outline:2px solid #fff;outline-offset:-2px}
+
+/* zindan hakkı hatırlatması: solda pusulanın altında yanıp söner */
+#compass #dgTip{padding:6px 4px;text-align:center;line-height:1.25;border-color:#ff9bea;background:linear-gradient(145deg,#5a2b5f,#1c1128);animation:tipBlink 1.6s ease-in-out infinite}#dgTip b{display:block;font-size:11px;color:#ffd0f5}#dgTip small{font-size:10px;line-height:1.35;color:#fff}
+@keyframes tipBlink{0%,100%{opacity:1;box-shadow:0 0 16px #ff7be9cc}50%{opacity:.5;box-shadow:none}}
+@media(max-height:530px){#compass #dgTip{position:fixed;left:calc(max(12px,env(safe-area-inset-left)) + 56px);top:calc(var(--safe) + 124px);width:104px;min-height:40px;padding:3px}}
+@media(prefers-reduced-motion:reduce){#compass #dgTip{animation:none;box-shadow:0 0 14px #ff7be9aa}}
+#panel.offer{height:auto;max-height:94%}#panel.offer .dgHead button{min-width:120px}
+@media(max-height:530px){#panel.offer .keys,#panel.offer p{display:none}#panel.offer .dgHead{padding:8px}#panel.offer .dgHead button{margin-top:6px}}

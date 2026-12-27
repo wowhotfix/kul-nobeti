@@ -770,7 +770,7 @@ R.render(S,C)
 let src=R.domElement,l=Math.min(src.width,src.height*.95),ctx2=c.getContext('2d');ctx2.drawImage(src,(src.width-l)/2,Math.max(0,(src.height-l)/2),l,l,0,0,448,448)
 hidden.forEach(o=>o.visible=true);pets.forEach((o,i)=>o.visible=team.includes(i)&&o.hp>0);[hero.rotation.y,body.rotation.x,body.rotation.y,sword.rotation.x,body.position.y]=prev
 cameraPose();R.render(S,C)}
-function menu(i){asking=false;if(tab!=i||panel.hidden)document.querySelector('article').scrollTop=0;tab=i;panel.hidden=false;hold=false;joy=[0,0];keys={};$('wealth').innerHTML=money()
+function menu(i){asking=false;panel.classList.remove('offer');if(tab!=i||panel.hidden)document.querySelector('article').scrollTop=0;tab=i;panel.hidden=false;hold=false;joy=[0,0];keys={};$('wealth').innerHTML=money()
 document.querySelector('nav').innerHTML='';document.querySelector('.title strong').textContent=['Karakter','Yetenek','Petler','Görevler','60 Yolu','Zindan','Nöbetçiler','Satıcı','Dünya haritası','Kül Kulesi'][i];panel.classList.toggle('wide',i==8)
 $('wealth').innerHTML=money()
 if(i!=0&&i!=7)undoSale=null
@@ -794,7 +794,7 @@ if(i==7)s=shopPage()
 if(i==8)s=mapPage()
 if(i==9)s=towerPage()
 document.querySelector('article').innerHTML=s;if(i==0)gearPicture();if(i==4&&D.z>=3)document.querySelectorAll('.zone')[D.z]?.scrollIntoView({block:'start'})}
-function closeMenu(){atGate='';undoSale=null;document.querySelector('.title strong').textContent='KÜL NÖBETİ';asking=false;panel.hidden=true;panel.classList.remove('wide');save();hud()}
+function closeMenu(){atGate='';undoSale=null;document.querySelector('.title strong').textContent='KÜL NÖBETİ';asking=false;panel.hidden=true;panel.classList.remove('wide','offer');save();hud()}
 $('closeBtn').onclick=closeMenu;bag.onclick=()=>panel.hidden?openBag():closeMenu();$('skillBtn').onclick=()=>menu(1);$('petBtn').onclick=()=>menu(2)
 function remove(o){if(!o)return;o.removeFromParent();o.traverse(n=>{if(n.material?.isMeshBasicMaterial)n.material.dispose();if(n.geometry?.type=='RingGeometry'||n.geometry?.type=='CircleGeometry')n.geometry.dispose()})}
 function spawn(b=false,initial=false){let c=[0x535266,0x714635,0x813c27,0xc7dbea,0x443047][Math.min(4,D.z)],w;if(D.z>=5)c=[0xa44c3a,0x377459,0xb06930,0x515a99,0x683a6f][(D.z-5)%5]
@@ -1029,4 +1029,4 @@ g.globalAlpha=1;let shade=g.createRadialGradient(cx,cy,Math.min(cx,cy)*.58,cx,cy
 }}
 }
 globalThis.terrainArt=new Image();terrainArt.onload=()=>scenery();terrainArt.src='atlas.webp'
-$('next').onclick=()=>{if(panel.hidden)menu(4)};$('dgBtn').onclick=()=>{atGate='';menu(5)};$('ghBtn').onclick=()=>menu(6);$('mapBtn').onclick=openMap;buildNpc();syncGhosts()
+$('next').onclick=()=>{if(panel.hidden)menu(4)};$('dgBtn').onclick=()=>{atGate='';menu(5)};$('dgTip').onclick=dgOffer;$('ghBtn').onclick=()=>menu(6);$('mapBtn').onclick=openMap;buildNpc();syncGhosts()

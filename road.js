@@ -19,7 +19,7 @@ void el.offsetWidth;el.className=miles.length?'big':'go'
 burst(P,0xffd76a,2.6);burst(P,0xfff2c0,1.3)
 let ray=glow(S,0xffe08a,P.x,2.2,P.z,.5,4.4,.5);ray.material.transparent=true;ray.life=.5;fx.push(ray)
 for(let a of got)lootCard(a)}
-function nextHud(){let pt=(talOpen()?talPoints():0)+statPoints()+skPoints();$('skillBtn').dataset.n=pt>0?Math.min(99,pt):'';document.body.classList.toggle('deep',D.lv>=DG.lv||D.births>0);document.body.classList.toggle('ghosts',D.lv>=60||D.births>0);let el=$('next'),m=MILES.find(m=>m.lv>D.lv),done=D.lv>=60,p=done?100:Math.min(100,D.xp/need()*100)
+function nextHud(){dgNudge();let pt=(talOpen()?talPoints():0)+statPoints()+skPoints();$('skillBtn').dataset.n=pt>0?Math.min(99,pt):'';document.body.classList.toggle('deep',D.lv>=DG.lv||D.births>0);document.body.classList.toggle('ghosts',D.lv>=60||D.births>0);let el=$('next'),m=MILES.find(m=>m.lv>D.lv),done=D.lv>=60,p=done?100:Math.min(100,D.xp/need()*100)
 $('xpbar').innerHTML='<i style="width:'+p+'%"></i><span>'+(done?'Seviye 60 · En üst seviye':'Sv. '+D.lv+'　'+D.xp.toLocaleString('tr')+' / '+need().toLocaleString('tr')+' XP　%'+Math.floor(p)+(slotXp()>1?'　✦ '+slotXpText():''))+'</span>'
 el.hidden=!m;if(!m)return
 el.classList.toggle('near',m.lv-D.lv==1);el.innerHTML='<i>'+m.i+'</i><b>'+m.n+'</b><small>Seviye '+m.lv+(m.soon?' (yakında)':'')+'</small>'}

@@ -31,8 +31,20 @@ function dgGo(kind,run){started=true;D.found[kind]=true;
 for(let a of loot)pickup(a);loot=[]
 let R=ROOM[kind],z=R?R.z:9;dg={kind,run,time:0,back:{z:D.z,count:D.count,boss:D.boss},from:D.lv};area[z]=R?R.name:DG.name;bosses[z]=R?R.boss:DG.boss;levels[z]=R?'60':run.lvl;ratings[z]=1;zoneInk[z]=R?R.ink:'#ff7be9'
 D.h=max();go(z,run.count,run.boss);save()}
+const dgBudget=()=>D.lv>=60?0:need()+(D.lv<59?NEED(D.lv+1):0)
+// Solda yanıp sönen hatırlatma: bugün zindan hakkı ya da yarım kalan giriş varsa görünür, tıklanınca öneri açılır
+function dgNudge(){let el=$('dgTip'),run=!!D.dg.run?.lvl,left=dgLeft(),show=!dg&&D.lv>=DG.lv&&(run||left>0)&&D.dg.hush!==today()
+el.hidden=!show;if(!show)return
+let key=run?'run':left+(D.lv<60?'xp':'ess');if(el.dataset.key===key)return
+el.dataset.key=key;el.innerHTML='<b>🗝 '+(run?'Yarım zindan':left+' zindan hakkı')+'</b><small>'+(run?'Devam et':D.lv<60?'Daha çok XP':'Ruh özü kazan')+'</small>'}
+function dgOffer(){if(dg||!panel.hidden)return
+let run=D.dg.run?.lvl?D.dg.run:null,left=dgLeft(),budget=run?run.budget:dgBudget();atGate='';menu(5);panel.classList.add('offer')
+document.querySelector('article').innerHTML='<div class="dgHead"><strong>'+(run?'Yarım kalan zindanın var':'Bugün '+left+' zindan hakkın var')+'</strong><div class="keys">'+'🗝'.repeat(left)+'<span style="opacity:.25">'+'🗝'.repeat(DG.daily-left)+'</span></div>'
++'<p>'+(run?'Kaldığın yerden sürdürebilirsin, yeni hak harcanmaz.':budget?'Haklarını kullan, daha çok XP kazan!':'Haklarını kullan, ruh özü ve amblem kazan!')+'</p>'
++(run?'':'<h2 style="justify-content:center">'+(budget?'+'+Math.round(budget*xpMul()).toLocaleString('tr')+' XP':'1 ruh özü · 5 '+EM[0])+'</h2><small>'+(budget?'Bir girişin toplam ödülü, ayrıca Rare ya da Epic eşya':'Bir girişin ödülü')+' · 2-3 dakika sürer</small>')
++enterBtn('lv',run?'Devam et':'Zindana gir','dgEnter()',true)+'<br>'+btn('Sonra','closeMenu()')+' '+btn('Bugün hatırlatma','D.dg.hush=today();closeMenu()')+'</div>'}
 function dgEnter(){if(dg||D.lv<DG.lv)return
-if(!D.dg.run?.lvl){if(dgLeft()<=0)return;D.dg.n++;D.dg.run={count:0,boss:false,lvl:dgTier(),budget:D.lv>=60?0:need()+(D.lv<59?NEED(D.lv+1):0)}}
+if(!D.dg.run?.lvl){if(dgLeft()<=0)return;D.dg.n++;D.dg.run={count:0,boss:false,lvl:dgTier(),budget:dgBudget()}}
 dgGo('lv',D.dg.run)}
 function roomEnter(k){if(roomLock(k))return;if(room())dgLeave();if(dg)return;towStuck={l:0,p:0};dgGo(k,{count:10,boss:true,lvl:60,budget:0})}
 // boss kesilince odada kalınır ve boss yeniden doğar; AFK böylece aynı bosta döner
