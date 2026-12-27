@@ -1,7 +1,7 @@
 // Telefon: ısınmayı azaltır. Saniyede en çok 30 kare çizilir, görüntü daha az noktayla çizilir; 30 kare tutmazsa çözünürlük kendiliğinden iner.
-const SHARP=[1.2,1,.85,.75],GAP=33.3 // kalite basamakları: ekranın her noktasına düşen çizim
+const SHARP=[1.35,1.2,1,.85,.75],GAP=33.3 // kalite basamakları: ekranın her noktasına düşen çizim
 let sharpAt=0,drawnAt=0,slowFor=0,smoothFor=0,avgGap=0
-const phoneShadow=()=>sharpAt>1?5:3
+const phoneShadow=()=>sharpAt>2?5:3
 if(LITE&&R.isWebGLRenderer){
 globalThis.phoneRatio=()=>Math.min(devicePixelRatio,SHARP[sharpAt])
 globalThis.skipFrame=()=>{let now=performance.now(),gap=now-drawnAt;if(gap<GAP-5)return true

@@ -1,15 +1,15 @@
 // Görevler
-// 1) Tekrarlanan av: her haritanın ilk kampı kendi eşyasını düşürür. xp: kaç av değerinde tecrübe
+// 1) Tekrarlanan av: her haritanın kurt kampları kendi eşyasını düşürür. xp: kaç av değerinde tecrübe
 const HUNT=[
 {name:'Kurt avı',item:'Kurt dişi',need:5,xp:8},{name:'Karakol nişanları',item:'Paslı nişan',need:20,xp:45},
 {name:'Köz toplama',item:'Köz parçası',need:20,xp:45},{name:'Ayaz avı',item:'Buz boynuzu',need:20,xp:45},
 {name:'Kül mühürleri',item:'Kül mührü',need:20,xp:45},{name:'Mercan avı',item:'Mercan pulu',need:20,xp:45}]
 // 2-3) Bölge görevleri: lider avı (Rare) ve bölge bitirme (Epic görev eşyası)
-const CHIEF=5,FINISH=50
+const CHIEF=2,FINISH=17
 const RELIC=[['Alfa Dişi',0],['Karakol Siperi',3],['Köz Göğüslüğü',1],['Ayaz Tacı',2],['Kül Yürüyüşü',7],['Gelgit Pençeleri',6]]
 let taskAt=0
-function questXP(){return Math.round(xpHere()*HUNT[D.z].xp)}
-function questGold(){return Math.round((7+D.z*6)*HUNT[D.z].xp*.4*petBonus())}
+function questXP(){return Math.round(xpHere()*HUNT[D.z].xp*roadPay())}
+function questGold(){return Math.round((7+D.z*6)*HUNT[D.z].xp*.4*petBonus()*roadPay())}
 function autoQuest(){if(!started||dg)return
 let h=HUNT[D.z];if(D.qp[D.z]<h.need)return
 let xp=questXP(),g=questGold();D.qp[D.z]-=h.need;D.hunts=(D.hunts||0)+1;D.g+=g;exp(xp);celebrate(h.name+' tamamlandı','+'+xp.toLocaleString('tr')+' XP · +'+g+' ◆');save()}
@@ -22,10 +22,10 @@ function taskCard(color,name,now,need,text,prize,done){return '<div class="task'
 function tasksPage(){let z=dg?dg.back.z:D.z,h=HUNT[z],top=(z+1)*10,[title,s]=RELIC[z]
 if(dg)return '<p>Zindandasın. Bölge görevleri zindandan çıkınca devam eder.</p>'
 return '<h2>'+area[z]+'</h2>'
-+taskCard('#ffd76a','↻ '+h.name,D.qp[z],h.need,h.item+' topla · ilk kamptaki '+campNames[0].toLocaleLowerCase('tr')+'lardan düşer. Kendiliğinden teslim edilir ve yeniden başlar',questXP().toLocaleString('tr')+' XP · '+questGold()+' ◆')
++taskCard('#ffd76a','↻ '+h.name,D.qp[z],h.need,h.item+' topla · '+campNames[0].toLocaleLowerCase('tr')+' kamplarından düşer. Kendiliğinden teslim edilir ve yeniden başlar',questXP().toLocaleString('tr')+' XP · '+questGold()+' ◆')
 +taskCard('#5aa8ff','Lider avı',D.won[z],CHIEF,bosses[z]+' yen','Rare eşya, en zayıf yuvana',D.tasks['a'+z])
 +taskCard('#5fdc7a','Bölgeyi bitir',D.won[z],FINISH,bosses[z]+' yen ve '+top+'. seviyeye ulaş (şu an '+D.lv+')','Epic görev eşyası · '+title+' ('+slots[s]+')',D.tasks['b'+z])
 +taskCard('#5fdc7a','↻ Lider ödülü',D.won[z]%PRIZE,PRIZE,bosses[z]+' yen','Epic eşya, en zayıf yuvana')
-+'<h2>Kamplar</h2>'+[...campNames,bosses[z]].map((x,i)=>row((i+1)+' · '+x,i<stage()?'Temizlendi':i==stage()?'Hedef · '+(campEnds[i]-D.count)+' kaldı':'Sırada',i==stage()?btn('Git','closeMenu();followTrail()'):'')).join('')
++'<h2>Kamplar</h2>'+[...campNames,...campNames,bosses[z]].map((x,i)=>row((i+1)+' · '+x,i<stage()?'Temizlendi':i==stage()?'Hedef · '+(campEnds()[i]-D.count)+' kaldı':'Sırada',i==stage()?btn('Git','closeMenu();followTrail()'):'')).join('')
 +'<h2>Diğer bölgeler</h2>'+area.slice(0,ZONES).map((a,j)=>j==z||j>D.open?'':row(a,(D.tasks['a'+j]?'✓':'○')+' Lider avı　'+(D.tasks['b'+j]?'✓':'○')+' Bölgeyi bitir　↻ '+D.qp[j]+'/'+HUNT[j].need)).join('')}
 

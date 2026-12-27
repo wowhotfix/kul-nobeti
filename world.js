@@ -22,9 +22,9 @@ worldMat('Banner').color.set(0xc8452f);for(let k of ['Bark_NormalTree','Bark_Dea
 let blotTex=null
 function blotMat(){blotTex??=(()=>{let c=document.createElement('canvas');c.width=c.height=64;let g=c.getContext('2d'),f=g.createRadialGradient(32,32,2,32,32,32);f.addColorStop(0,'#000c');f.addColorStop(1,'#0000');g.fillStyle=f;g.fillRect(0,0,64,64);return new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,color:0x03080c,opacity:.62})})();return blotTex}
 const modelHigh=n=>worldKit[n].high??=Math.max(...worldKit[n].map(m=>(m.geo.computeBoundingBox(),m.geo.boundingBox.max.y)))
-// Aynı modeller 12 birimlik dilimlere ayrılır: ekran dışındaki dilim çizilmez
+// Aynı modeller 16 birimlik karelere ayrılır: ekran dışındaki kare çizilmez
 function scatter(list){let sets={},out=[],masks=[],m=new T.Matrix4,q=new T.Quaternion,up=new V(0,1,0)
-for(let a of list)(sets[a.n+'|'+Math.floor(a.z/12)]??=[]).push(a)
+for(let a of list)(sets[a.n+'|'+Math.floor(a.x/16)+'|'+Math.floor(a.z/16)]??=[]).push(a)
 for(let set of Object.values(sets))for(let part3 of worldKit[set[0].n]){let o=new T.InstancedMesh(part3.geo,worldMat(part3.key),set.length)
 let tall=set.map((a,i)=>{m.compose(new V(a.x,a.y||0,a.z),q.setFromAxisAngle(up,a.r),new V(a.s,a.s*(a.h||1),a.s));o.setMatrixAt(i,m);let h=modelHigh(a.n)*a.s;return[i,{position:{x:a.x,y:h*.5,z:a.z},scale:{y:h},wide:TALL[a.n]?4:2.35,matrix:m.clone()},h]}).filter(x=>x[2]>1.3)
 o.computeBoundingSphere();S.add(o);out.push(o);if(tall.length)masks.push({mesh:o,list:tall})}
@@ -35,13 +35,13 @@ function thing(n,x,z,s){return{n,x,z,s,r:rand()*pi*2}}
 function treeAt(n,x,z,k=1){return thing(n,x,z,TALL[n]*k*(.8+rand()*.45)/modelHigh(n))}
 // telefonda ağaç ve ot sayısı azalır
 function lushWild(){if(wildKey==='yeni'+D.z)return;wildKey='yeni'+D.z;for(let o of wild?.list||[]){S.remove(o);o.dispose()}
-let p=palette(),end=trail[5].z,small=Math.min(innerWidth,innerHeight)<600,list=[],tall=[],spot=()=>({x:rand()*46-23,z:17+rand()*(end-36)})
-for(let i=0;i<1500&&tall.length<(small?54:84);i++){let {x,z}=spot(),r=project({x,z}).d;if(r<9.6||r>17||tall.some(a=>Math.hypot(a.x-x,a.z-z)<(r<12?2.5:3.2)))continue;tall.push(treeAt(p.tree[tall.length%p.tree.length],x,z,r>13?1.2:1))}
-for(let i=0,n=0;i<900&&n<78;i++){let {x,z}=spot(),r=project({x,z}).d;if(r<3||r>14)continue;n++;let k=pickOf(p.low);list.push(thing(k,x,z,({Bush_Common:.62,Fern_1:.55,Flower_3_Group:.55,Mushroom_Common:1.5,Plant_1_Big:.42}[k])*(.7+rand()*.6)))}
-for(let i=0,n=0;i<900&&n<46;i++){let {x,z}=spot(),r=project({x,z}).d;if(r<8.3||r>15)continue;n++;list.push(thing(pickOf(STONES),x,z,.3+rand()*.7))}
-for(let i=0,n=0;i<3000&&n<(small?150:400);i++){let {x,z}=spot(),r=project({x,z}).d;if(r<2.3||r>13)continue;n++;list.push(thing(n%3?'Grass_Common_Short':'Grass_Wispy_Short',x,z,.4+rand()*.45))}
+let p=palette(),end=trail.at(-1),small=Math.min(innerWidth,innerHeight)<600,list=[],tall=[],spot=roadside
+for(let i=0;i<4000&&tall.length<(small?165:270);i++){let {x,z}=spot(),r=project({x,z}).d;if(r<9.6||r>19||tall.some(a=>Math.hypot(a.x-x,a.z-z)<(r<12?2.5:3.2)))continue;tall.push(treeAt(p.tree[tall.length%p.tree.length],x,z,r>13?1.2:1))}
+for(let i=0,n=0;i<2400&&n<190;i++){let {x,z}=spot(),r=project({x,z}).d;if(r<3||r>14)continue;n++;let k=pickOf(p.low);list.push(thing(k,x,z,({Bush_Common:.62,Fern_1:.55,Flower_3_Group:.55,Mushroom_Common:1.5,Plant_1_Big:.42}[k])*(.7+rand()*.6)))}
+for(let i=0,n=0;i<2400&&n<112;i++){let {x,z}=spot(),r=project({x,z}).d;if(r<8.3||r>15)continue;n++;list.push(thing(pickOf(STONES),x,z,.3+rand()*.7))}
+for(let i=0,n=0;i<8000&&n<(small?370:980);i++){let {x,z}=spot(),r=project({x,z}).d;if(r<2.3||r>13)continue;n++;list.push(thing(n%3?'Grass_Common_Short':'Grass_Wispy_Short',x,z,.4+rand()*.45))}
 // boss alanını sancaklar ve taşlar çevreler, başlangıçta üç sancak durur
-for(let j=0;j<12;j++){let boss=j<7,a=boss?(j-3)*.52:pi+(j-9)*.6,x=sin(a)*9.2,z=(boss?end:0)-cos(a)*9.2;list.push(j%2?{n:'Banner_1',x,z,s:1.15,r:-a}:{...thing(STONES[j%3],x,z,.95),h:1.5})}
+for(let j=0;j<12;j++){let boss=j<7,a=boss?(j-3)*.52:pi+(j-9)*.6,x=(boss?end.x:0)+sin(a)*9.2,z=(boss?end.z:0)-cos(a)*9.2;list.push(j%2?{n:'Banner_1',x,z,s:1.15,r:-a}:{...thing(STONES[j%3],x,z,.95),h:1.5})}
 wild=scatter(tall.concat(list))}
 let hall=null,hallKey=''
 function lushArena(){let key=D.z+'|'+(dg?.kind||'');if(hallKey===key)return;hallKey=key;for(let o of hall?.list||[]){S.remove(o);o.dispose()}
@@ -59,10 +59,10 @@ for(let c of box.children.slice())remove(c)
 for(let k=0;k<3;k++){let n=STONES[(o.id+k)%3],b=worldKit[n][0].geo.boundingSphere.radius;prop(n,box,k?sin(k*2.6+o.id)*o.r*.62:0,-.12,k?cos(k*2.6+o.id)*o.r*.62:0,o.r*(k?.6:.98)/b,o.id*2+k).scale.y*=.68}
 if(o.id!=2){let n=palette().tree[o.id%palette().tree.length];prop(n,box,0,.2,-.1,3.9/modelHigh(n),o.id)}
 for(let k=0;k<4;k++)prop('Grass_Common_Short',box,sin(k*1.7)*o.r*1.02,0,cos(k*1.7)*o.r*1.02,.5,k)}}
-function lushCamps(){for(let i=1;i<5;i++){let k=trail[i].x>0?1:-1,o=group(land,trail[i].x+k*4.1,0,trail[i].z+.7)
+function lushCamps(){for(let i=1;i<=CAMPS;i++){let o=campSpot(i,4.1,.7),k=o.side
 prop(i%2?'Barrel':'Crate_Wooden',o,0,0,0,.8,i);prop('Crate_Wooden',o,k*.85,0,.45,.62,i*2);prop(['Vase_4','Bag'][i%2],o,-k*.05,0,.95,.9,i)
-let w=group(land,trail[i].x+k*2.7,0,trail[i].z-3.4);prop(i%2?'WeaponStand':'Anvil_Log',w,0,0,0,i%2?1:.85,k*-.5)
-prop('Banner_1',group(land,trail[i].x+k*6.2,0,trail[i].z-1.2),0,0,0,1.15,-k*.5)}}
+let w=campSpot(i,2.7,-3.4);prop(i%2?'WeaponStand':'Anvil_Log',w,0,0,0,i%2?1:.85,k*-.5)
+prop('Banner_1',campSpot(i,6.2,-1.2),0,0,0,1.15,-k*.5)}}
 {let woodland0=woodland,dressLand0=dressLand,growWild0=growWild
 growWild=()=>worldKit?lushWild():growWild0()
 woodland=theme=>{woodland0(theme);if(worldKit){tintLand();lushDecor();lushStones()}}
@@ -100,5 +100,6 @@ for(let c of o.children.slice())remove(c);o.scale.setScalar(1)
 if(D.z==0){prop('Mushroom_Common',o,0,0,0,2.1,i);prop('Mushroom_Common',o,.5,0,.3,1.4,i*2);prop('Fern_1',o,-.4,0,-.3,.5,i)}
 else{prop(i%2?'Banner_1':'WeaponStand',o,0,0,0,1.15,i%2?0:.4);prop('Barrel',o,.95,0,.2,.75,i)}})}
 // sisin arkasında kalan dilimler çizilmez
-{let pose0=cameraPose;cameraPose=()=>{pose0();if(worldKit&&!dg)for(let o of wild?.list||[])if(o.boundingSphere)o.visible=o.boundingSphere.center.distanceTo(C.position)-o.boundingSphere.radius<S.fog.far}}
+{let pose0=cameraPose;cameraPose=()=>{pose0();if(worldKit&&!dg)for(let o of wild?.list||[])if(o.boundingSphere)o.visible=o.boundingSphere.center.distanceTo(C.position)-o.boundingSphere.radius<S.fog.far
+if(!dg)for(let o of land.children)if(o.visible&&!o.isInstancedMesh&&o.position.distanceTo(C.position)>S.fog.far+4)o.visible=false}}
 if(R.isWebGLRenderer)loadWorld().then(k=>{worldKit=k;scenery();armPack();dressNpc()}).catch(e=>console.warn('Harita parçaları yüklenemedi',e))

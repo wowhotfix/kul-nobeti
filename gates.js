@@ -1,7 +1,7 @@
 // Zindan kapıları: haritada durur, yanına yürüyünce açılır. İlk giriş kapıdan, sonrası Zindan menüsünden de olur.
 const GATES={lv:{c:0xb06bff,n:()=>DG.name,s:()=>D.lv<DG.lv?'Sv. '+DG.lv+' gerekli':'Zindan · Sv. '+dgTier()},
-next:{c:0x6dffb0,n:()=>area[D.z+1],s:()=>gateShut('next')?'Önce '+bosses[D.z]+' yenilmeli':'Sonraki bölge · '+levelText(D.z+1)},exit:{c:0x8fd8ff,n:()=>'Çıkış',s:()=>''}}
-const gateShut=k=>k=='lv'?D.lv<DG.lv:k=='next'&&D.open<=D.z
+next:{c:0x6dffb0,n:()=>area[D.z+1],s:()=>gateShut('next')?'Önce '+bosses[D.z]+' yenilmeli':'Sonraki bölge · '+levelText(D.z+1)},back:{c:0xffc46b,n:()=>'Yolun başı',s:()=>D.boss?'Boss yenilince açılır':'Bölgenin girişine dön'},exit:{c:0x8fd8ff,n:()=>'Çıkış',s:()=>''}}
+const gateShut=k=>k=='lv'?D.lv<DG.lv:k=='next'?D.open<=D.z:k=='back'&&D.boss
 let gates={},gateKey='',atGate='',gateLeft='',swirlTex=null
 function sign(){let c=document.createElement('canvas');c.width=512;c.height=128;let tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace
 let sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthTest:false}));sp.scale.set(2.9,.73,1)
@@ -20,13 +20,14 @@ o.spin=glow(o,c,0,1.36,.03,1,1,1,new T.CircleGeometry(1,36));o.spin.material=new
 o.mark=ring(o,c,1.25);o.mark.position.z=1.35;o.mark.scale.set(.8,.8,1)
 o.sign=sign();o.sign.position.y=3.65;o.add(o.sign);return o}
 // yol kenarındaki yerler; sonraki bölgenin kapısı bossun arkasında
-function gateSpot(k){return k=='next'?trail[5].clone().add(new V(0,0,-6.3)):beside(0,5.6)}
+function gateSpot(k){return k=='next'?trail.at(-1).clone().add(new V(0,0,-6.3)):k=='back'?trail.at(-1).clone().add(new V(5.6,0,1.6)):beside(0,5.6)}
 function placeGates(){let key=D.z+'|'+(dg?dg.kind:'');if(key===gateKey)return;gateKey=key;gateLeft=''
-for(let k in GATES){let o=gates[k]??=buildGate(k);o.visible=dg?k=='exit':k=='lv'||k=='next'&&D.z<ZONES-1;if(!o.visible)continue
+for(let k in GATES){let o=gates[k]??=buildGate(k);o.visible=dg?k=='exit':k=='lv'||k=='back'||k=='next'&&D.z<ZONES-1;if(!o.visible)continue
 let q=k=='exit'?new V(-2.7,0,2.6):gateSpot(k),face=k=='exit'||project(q);o.position.copy(q);o.rotation.y=k=='exit'?.75:Math.atan2(face.x-q.x,face.z-q.z)}}
 const gateFront=k=>gates[k].position.clone().add(new V(sin(gates[k].rotation.y),0,cos(gates[k].rotation.y)).multiplyScalar(1.35))
 const gateFound=k=>D.found[k]||D.dg.done>0
 function openGate(k){if(k=='next'){dest=target=null;if(gateShut(k))toast('Kapı kilitli · Önce '+bosses[D.z]+' yenilmeli');else if(danger(D.z+1)==3)toast(area[D.z+1]+' için gücün yetmiyor');else travel(D.z+1);return}
+if(k=='back'){if(D.boss)toast('Önce '+bosses[D.z]+' yenilmeli');else roadStart();return}
 atGate=k;dest=target=null;menu(5)}
 function goGate(k){closeMenu();if(dg)return;manual();gateLeft='';dest=gateFront(k);toast(GATES[k].n()+' kapısına yürüyorsun')}
 function clickGate(ray){for(let k in gates){let o=gates[k];if(!o.visible||ray.ray.distanceToPoint(o.position.clone().add(new V(0,1.4,0)))>1.35)continue

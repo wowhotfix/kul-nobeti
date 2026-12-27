@@ -1,36 +1,61 @@
 // Bölge yolu: başlangıçtan bossa kıvrılan patika, yol üstü kamplar ve çevresi. Zindanlar eski küçük alanı kullanır.
 const HALF=7.5 // yolun iki yanında yürünebilen genişlik
-let way=[],wild=null,wildKey='',ribbon=null
-// ara noktalar: 0 başlangıç, 1-4 kamplar, 5 boss
-function layRoute(){let side=D.z%2?-1:1,z=0;trail=[new V()]
-for(let i=1;i<5;i++){z-=11.5+sin(i*17+D.z*5);trail.push(new V((i%2?side:-side)*(4.6+.9*sin(i*31+D.z*7)),0,z))}
-trail.push(new V(0,0,z-12.5))
-way=[{x:0,z:0,s:0}]
-for(let i=0;i<5;i++)for(let k=1;k<=12;k++){let u=k/12,e=u*u*(3-2*u),a=trail[i],b=trail[i+1],x=a.x+(b.x-a.x)*e,y=a.z+(b.z-a.z)*u,l=way.at(-1);way.push({x,z:y,s:l.s+Math.hypot(x-l.x,y-l.z)})}
-obstacles=[]
-for(let i=0;i<5;i++)for(let far of i>2?[1,0]:[0]){let p=beside(i,far?4.6:-4.6);obstacles.push({x:p.x,z:p.z,r:1.22+i%3*.25,id:(i+far*2)%5})}}
+let way=[],stops=[],wild=null,wildKey='',ribbon=null
+// yolun boyu ve kamp sayısı: trail[0] başlangıç, 1..CAMPS kamplar, sonuncusu boss
+const ROAD=204,CAMPS=8,FIRST=15
+// her bölgenin yol şekli: [yön derecesi (0 ileri, 90 sağ, -90 sol), düz gidilen pay]. Yön hep 0'da biter; ters yöne dönen iki kol arasında pay en az 10 olsun ki kollar yaklaşmasın
+const SHAPES=[
+[[0,5],[42,8],[-42,14],[38,9],[90,20],[0,14],[-48,14],[0,4]],
+[[0,8],[-90,20],[0,12],[45,10],[-35,12],[90,24],[0,8]],
+[[0,4],[-45,12],[45,16],[-45,14],[-90,16],[0,20],[50,10],[0,4]],
+[[0,8],[90,22],[0,16],[-90,34],[0,16],[40,8],[0,4]],
+[[0,4],[50,12],[0,6],[-90,26],[-20,14],[48,16],[-40,12],[0,4]],
+[[0,6],[-40,10],[40,10],[90,22],[0,18],[-90,18],[-35,8],[0,6]]]
+const BEND=8 // dönüş yarıçapı
+function layRoute(){let list=SHAPES[D.z]||SHAPES[0],arc=0,run=0,h=0
+for(let [a,n] of list){arc+=Math.abs(a-h)*pi/180*BEND;run+=n;h=a}
+let k=(ROAD-arc)/run,x=0,z=0,s=0;h=0;way=[{x,z,s,h}]
+let go2=(len,to)=>{let n=Math.ceil(len),from=h;for(let i=1;i<=n;i++){let mid=from+(to-from)*(i-.5)/n;x+=sin(mid)*len/n;z-=cos(mid)*len/n;s+=len/n;h=from+(to-from)*i/n;way.push({x,z,s,h})}}
+for(let [a,n] of list){a*=pi/180;if(a!=h)go2(Math.abs(a-h)*BEND,a);go2(n*k,a)}
+stops=[0];for(let i=0;i<CAMPS;i++)stops.push(FIRST+i*(ROAD-FIRST)/CAMPS);stops.push(ROAD)
+trail=stops.map(along);obstacles=[]
+for(let i=0;i<=CAMPS;i++)for(let far of i%3==2?[1,0]:[0]){let p=beside(i,far?4.6:-4.6);obstacles.push({x:p.x,z:p.z,r:1.22+i%3*.25,id:(i+far*2)%5})}}
+// uzun yolda av seyrekleşir; tecrübe, altın ve eşya bu katsayıyla eski kazancı korur (AFK'da ölçüldü)
+const roadPay=()=>dg?1:1.4+D.lv/150
+const heading=s=>(way.find(q=>q.s>=s)||way.at(-1)).h
 // i. ara yolun ortasından yana kaydır; artı taraf ilerisi (kapılar orada, yüzü oyuncuya dönük)
-function beside(i,off,at=.5){let a=trail[i],b=trail[i+1],q=way[Math.round((i+at)*12)],x=b.x-a.x,z=b.z-a.z,l=Math.hypot(x,z),k=x>0?1:-1
-return new V(q.x+k*z/l*off,0,q.z-k*x/l*off)}
+function beside(i,off,at=.5){let s=stops[i]+(stops[i+1]-stops[i])*at,q=along(s),h=heading(s),k=sin(h)>.01?-1:1
+return new V(q.x+k*cos(h)*off,0,q.z+k*sin(h)*off)}
+// kamp yerleşimi: x yolun dışına (dönüşün dış yanına), z yolun gerisine doğru
+function campSpot(i,x,z){let s=stops[i],h=heading(s),turn=heading(s+6)-heading(s-6),k=Math.abs(turn)<.1?(i%2?1:-1):turn>0?-1:1,o=group(land,trail[i].x+cos(h)*k*x-sin(h)*z,0,trail[i].z+sin(h)*k*x+cos(h)*z);o.rotation.y=-h;o.side=k;return o}
+// yol boyunca rastgele yer; iki uçtan da biraz taşar
+function roadside(){let s=rand()*(ROAD+36)-17,off=rand()*40-20,q=along(Math.max(0,Math.min(ROAD,s))),h=heading(s);return{x:q.x+cos(h)*off,z:q.z+sin(h)*off+(s<0?-s:s>ROAD?ROAD-s:0)}}
+// ölünce ya da oyuna dönünce son temizlenen kampta başlanır
+const lastCamp=()=>trail[Math.min(stage(),CAMPS)]
 function project(p){let best={d:1e9};for(let i=1;i<way.length;i++){let a=way[i-1],b=way[i],x=b.x-a.x,z=b.z-a.z,u=Math.min(1,Math.max(0,((p.x-a.x)*x+(p.z-a.z)*z)/(x*x+z*z))),qx=a.x+x*u,qz=a.z+z*u,d=Math.hypot(p.x-qx,p.z-qz)
 if(d<best.d)best={d,x:qx,z:qz,s:a.s+(b.s-a.s)*u}}return best}
 function along(s){let i=way.findIndex(q=>q.s>=s);if(i<0)i=way.length-1;if(!i)return new V();let a=way[i-1],b=way[i],u=Math.max(0,(s-a.s)/(b.s-a.s));return new V(a.x+(b.x-a.x)*u,0,a.z+(b.z-a.z)*u)}
 function keepNear(p){let q=project(p);if(q.d>HALF){p.x=q.x+(p.x-q.x)*HALF/q.d;p.z=q.z+(p.z-q.z)*HALF/q.d}}
 // uzak hedefe kuş uçuşu değil, patikayı izleyerek gidilir
 function lead(p,q){if(dg)return q;let a=project(p).s,b=project(q).s;return Math.abs(b-a)<8?q:along(a+Math.sign(b-a)*4)}
-// yakında düşman yokken koşulur; uzun yol avı yavaşlatmasın
-const stride=()=>dg||en.some(e=>dist(e)<8)?1:2.4
+// yakında düşman yokken biraz hızlı koşulur
+const stride=()=>dg||en.some(e=>dist(e)<8)?1:1.3
 // AFK'da boss kesilip ganimet toplanınca yeni tur başlangıçtan açılır; geri dönüş yolu avı yavaşlatmasın
-function newLap(){if(dg||D.boss||D.count||loot.length||project(P).s<way.at(-1).s*.6)return;burst(P,0x6dffb0,1.6);P.set(0,0,0);pets.forEach((o,i)=>o.position.set(i-1,0,1));burst(P,0x6dffb0,1.6)}
+function newLap(){if(dg||D.boss||D.count||loot.length||project(P).s<ROAD*.6)return;roadStart()}
+function roadStart(){for(let a of loot)pickup(a);loot=[];dest=target=null;burst(P,0x6dffb0,1.6);P.set(0,0,0);yaw=0;pets.forEach((o,i)=>o.position.set(i-1,0,1));burst(P,0x6dffb0,1.6)}
+// yol dönünce kamera da yumuşakça döner; elle çevrilirse 6 saniye karışmaz
+let turnedAt=-9
+function followCam(d){if(dg||t-turnedAt<6||!afk&&(vector().length()||!dest&&!target))return
+let s=project(P).s,want=-heading(Math.min(ROAD,s+5))*.7,gap=Math.atan2(sin(want-yaw),cos(want-yaw));yaw+=gap*Math.min(1,d*1.1)}
 function plant(){let list=[],masks=[];for(let arr of Object.values(batches)){let o=new T.InstancedMesh(arr[0].geometry,arr[0].material,arr.length);arr.forEach((a,i)=>{a.updateMatrix();o.setMatrixAt(i,a.matrix)});S.add(o);list.push(o)
 if(arr.some(a=>a.position.y>.65))masks.push({mesh:o,list:arr.map((a,i)=>[i,a]).filter(([,a])=>a.position.y>.45)})}batches={};return {list,masks}}
 function growWild(){if(wildKey===D.z)return;wildKey=D.z;for(let o of wild?.list||[]){S.remove(o);o.dispose()}
-let end=trail[5].z
-for(let i=0;i<3600;i++){let x=rand()*54-27,z=22+rand()*(end-48),r=project({x,z}).d,s=.6+rand()
+let end=trail.at(-1)
+for(let i=0;i<3600;i++){let {x,z}=roadside(),r=project({x,z}).d,s=.6+rand()
 if(r>10&&i%3==0){part(null,0x45322a,x,1,z,.4,2,.4);for(let j=0;j<3;j++)part(null,[0x102e2e,0x174036,0x235346][j],x,(1.38+j*.81)*s,z,(3-j*.6)*s,2.7*s,(3-j*.6)*s,cone)}
 else if(r>2.4&&i%8==0)part(null,0x566469,x,-.2,z,s,.68*s,s,rock).rotation.y=i
 else if(r>2&&r<15)for(let j=-1;j<=1;j++)part(null,i%7?0x516e4b:0xb3a269,x+j*.1,.09,z,.11,.18+rand()*.32,.09,cone).rotation.z=-j*.42}
-for(let j=0;j<12;j++){let boss=j<7,a=boss?(j-3)*.52:pi+(j-9)*.6,x=sin(a)*9.2,z=(boss?end:0)-cos(a)*9.2
+for(let j=0;j<12;j++){let boss=j<7,a=boss?(j-3)*.52:pi+(j-9)*.6,x=(boss?end.x:0)+sin(a)*9.2,z=(boss?end.z:0)-cos(a)*9.2
 for(let i=0;i<5;i++)part(null,i%2?0x4b565c:0x687170,x,.3+i*.6,z,i==0||i==4?1.5:1,.59,i==0||i==4?1.5:1).rotation.y=a
 part(null,0x902927,x,2.15,z+.58,.76,1.55,.12)}
 wild=plant()}
@@ -42,10 +67,10 @@ let pos=[],nor=[],uv=[],idx=[];way.forEach((q,i)=>{let a=way[Math.max(0,i-1)],b=
 for(let s of [-1,1]){pos.push(q.x-z/l*s*2.1,.014,q.z+x/l*s*2.1);nor.push(0,1,0);uv.push((s+1)/2,q.s/8)}if(i){let k=i*2;idx.push(k-2,k-1,k,k-1,k+1,k)}})
 let g=ribbon.geometry;g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeBoundingSphere();ribbon.material.color.set(tone);S.add(ribbon)}
 // kamp ateşi, kütükler ve çadır
-function pitchCamps(tone){for(let i=1;i<5;i++){let k=trail[i].x>0?1:-1,o=group(land,trail[i].x+k*2.7,0,trail[i].z-1.2)
+function pitchCamps(tone){for(let i=1;i<=CAMPS;i++){let o=campSpot(i,2.7,-1.2),k=o.side
 for(let j=0;j<6;j++)part(o,0x5b6266,sin(j*1.047)*.55,.08,cos(j*1.047)*.55,.3,.24,.3,rock)
 part(o,0x4a3020,0,.16,0,.9,.15,.17).rotation.y=.7;part(o,0x4a3020,0,.2,0,.9,.15,.17).rotation.y=-.7;glow(o,0xff8a2a,0,.5,0,.38,.75,.38,cone);glow(o,0xffd76a,0,.4,0,.2,.45,.2,cone)
-let e=group(land,trail[i].x+k*4.7,0,trail[i].z-2.6);part(e,0x7a6347,0,1,0,2.7,2,2.7,cone);part(e,0x2a2119,-k*.55,.55,.75,.6,1.1,.5,cone);part(e,0x4a3020,0,2.12,0,.05,.42,.05)}}
+let e=campSpot(i,4.7,-2.6);part(e,0x7a6347,0,1,0,2.7,2,2.7,cone);part(e,0x2a2119,-k*.55,.55,.75,.6,1.1,.5,cone);part(e,0x4a3020,0,2.12,0,.05,.42,.05)}}
 // zindana girince eski alan, bölgede yol görünür
 function dressLand(theme){let open=!dg;arena.list.forEach(o=>o.visible=!open);if(open){growWild();layRibbon(theme[2]);pitchCamps(theme[3])}else ribbon?.removeFromParent()
 wild?.list.forEach(o=>o.visible=open);screens=open?wild.masks:arena.masks}
