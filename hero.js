@@ -51,7 +51,7 @@ const shieldArm=n=>/^(clavicle|upperarm|lowerarm|hand)_l$/.test(n)
 let gait=0,slash=9,oldHit=0,poseAt=0,runAt=0
 function poseHero(moving){if(!rig||D.role)return
 let dt=Math.min(.1,Math.max(0,t-poseAt));poseAt=t;gait+=((moving?1:0)-gait)*Math.min(1,dt*11+.02)
-if(hit>oldHit+.05)slash=0;oldHit=hit;slash+=dt
+if(hit>oldHit+.05){slash=0;swingKind=streak}oldHit=hit;slash+=dt
 let c=rig.clips,fast=moving&&stride()>1,near=en.some(e=>dist(e)<8);runAt+=dt*(fast?1.5:1.35)
 if(spin<=0&&dash<=0)body.position.y=0
 if(spin<=0)body.rotation.y=0
@@ -59,11 +59,17 @@ if(dash>0)body.rotation.x=.25
 playClip(rig,near?c.guard:c.idle,t)
 playClip(rig,fast?c.sprint:c.run,runAt,gait)
 if(spin>.21)playClip(rig,c.jump,.4,.8)
-if(slash<.52){playClip(rig,c.atk,ATK[0]+(ATK[1]-ATK[0])*slash/.52,Math.min(1,slash/.05,(.52-slash)/.12),false,gait>.3?upper:null)
+if(slash<.52){let w=Math.min(1,slash/.03,(.52-slash)/.14),roar=swingKind==3
+playClip(rig,roar?c.cast:c.atk,roar?slash:swingAt(swingKind,slash),w,false,gait>.3?upper:null);if(swingKind==2&&spin<=0)body.rotation.y=swingTurn(slash)
 // kalkan kolu vuruşta da gardını korur, gövde yere kapanmaz
 playClip(rig,c.guard,t,.6*Math.min(1,slash/.05,(.52-slash)/.12),true,n=>/spine|neck|Head/.test(n))
 playClip(rig,c.guard,t,.85*Math.min(1,slash/.05,(.52-slash)/.12),true,shieldArm)}}
-const ATK=[.12,1.05] // kılıç hareketinin kullanılan aralığı (sn)
+// Vuruş eğrisi: kılıç 0,07 sn'de hedefe iner, sonra yavaşça toplanır. 0 yukarıdan aşağı, 1 ters yönde aşağıdan yukarı, 2 tam dönüşle biçme, 3 nara
+const ATK=[.12,1.05] // nöbetçilerin kılıç hareketinde kullanılan aralık (sn), ruh.js
+let swingKind=0
+const SWING=[[0,.26],[.07,.43],[.12,.55],[.3,.7],[.52,1.05]],BACK=[[0,.6],[.07,.43],[.12,.34],[.3,.27],[.52,.16]]
+function swingAt(kind,s){let c=kind==1?BACK:SWING,i=c.findIndex(q=>q[0]>=s);if(i<1)return i?c.at(-1)[1]:c[0][1];let [a,x]=c[i-1],[b,y]=c[i];return x+(y-x)*(s-a)/(b-a)}
+const swingTurn=s=>{let k=Math.min(1,s/.24);return pi*2*(1-(1-k)*(1-k))}
 // Külbaz ve nöbetçiler aynı gövdenin tek parça hafif halini kullanır (nöbetçiler ruh.js'te)
 function lowBody(parent,mat,s){let r=makeRig(rig.bonesInfo);r.skin(rig.low,mat);r.root.scale.setScalar(s);parent.add(r.root);return r}
 function dressNpc(){if(!rig||!npc)return

@@ -837,6 +837,8 @@ function go(j,count=0,boss=false){globalThis.showGate?.(j);lastAsked=-1;arriving
 let dist=e=>P.distanceTo(e.position),nearest=()=>en.slice().sort((a,b)=>dist(a)-dist(b))[0]
 function burst(p,c,r=1,arc=false){let g=new T.RingGeometry(.84,1,44,1,arc?.2:0,arc?pi-.4:pi*2),o=glow(S,c,p.x,arc?.8:.15,p.z,r,r,1,g);o.rotation.order='YXZ';o.rotation.x=pi/2;o.rotation.y=hero.rotation.y;o.material.side=T.DoubleSide;o.material.transparent=true;o.life=.28;fx.push(o)
 for(let j=0;j<7;j++){let a=glow(S,c,p.x,.6,p.z,.08,.16,.08,rock);a.vel=new V(rand()*6-3,rand()*5,rand()*6-3);a.life=.36;fx.push(a)}}
+// görünüşü vurus.js değiştirir; orası çalışmazsa bu sade halleri kalır
+let quakeFx=()=>burst(P,0x75eaff,3.7),slamFx=p=>burst(p,0xff4411,3.25),timeFlow=dt=>dt,shakeView=()=>{if(shake>0)C.position.x+=(rand()-.5)*shake}
 function storeLoot(a){
 give(a.money);deposit('flask',a.flask)
 if(a.extra==='fang')D.qp[D.z]++;else if(a.extra)deposit(a.extra)
@@ -913,7 +915,7 @@ $('classBtn').onclick=()=>menu(1)
 function mobs(d){
 
 for(let e of en.slice()){let l=dist(e);e.cd-=d;e.flash=(e.flash||0)-d;e.rotation.z=e.flash>0?.19:0
-if(e.warn){e.warn.scale.setScalar(1+(.85-e.cd)*2.4);if(e.cd<=0){let pos=e.warn.position;burst(pos,0xff4411,3.25);if(P.distanceTo(pos)<3.25)damage(dg?dgHit(.27):FOEHIT[D.z]*foeHard());remove(e.warn);e.warn=null;e.cd=2.9}}
+if(e.warn){e.warn.scale.setScalar(1+(.85-e.cd)*2.4);if(e.cd<=0){let pos=e.warn.position;slamFx(pos);if(P.distanceTo(pos)<3.25)damage(dg?dgHit(.27):FOEHIT[D.z]*foeHard());remove(e.warn);e.warn=null;e.cd=2.9}}
 else if(l<5.2&&clearShot(P,e.position)&&P.distanceTo(e.home)<6){if((e.b||e.mini)&&l<(D.z>0?5:3.1)&&e.cd<=0){e.cd=.85;e.warn=ring(S,0xff3d24,1);e.warn.position.copy(D.z>0?P:e.position);e.warn.position.y=.09;let disk=glow(e.warn,0xff2100,0,0,0,1,1,1,new T.CircleGeometry(1,40));disk.material.transparent=true;disk.material.opacity=.28;disk.material.side=T.DoubleSide}
 else if(l>1.32)walk(e,P,d*(e.b?2.6:Math.min(4,1.6+D.z*.2)));else if(e.cd<=0){damage(dg?dgHit(.055):FOEBITE[D.z]*foeHard());e.cd=1.65}}
 else if(e.position.distanceTo(e.home)>.15)walk(e,e.home,d*2);bound(e.position);for(let b of en)if(b!=e&&b.position.distanceTo(e.position)<1)e.position.addScaledVector(e.position.clone().sub(b.position).normalize(),d*1.4)
@@ -922,7 +924,7 @@ e.bar.rotation.y=yaw-e.rotation.y;e.bar.scale.x=e.hp/e.max;e.legs.forEach((o,i)=
 function update(d){if(retreat)goHome();runTime+=d;storm-=d;missiles(d);if(!dest||P.distanceTo(dest)<.22)aimRing.visible=false;aimRing.scale.setScalar(.85+.12*sin(t*8));cd=cd.map(x=>Math.max(0,x-d));spin-=d;dash-=d;rage-=d;hit-=d;regen-=d;combo-=d;shake-=d;petTime-=d
 let v=vector(),w=afk?nearest():target,q=w?w.position:dest,old=P.clone()
 if(dash>0){P.addScaledVector(dir,d*18);for(let e of en.slice())if(!e.cut&&dist(e)<1.8){e.cut=true;skillHurt(e,power()*1.5,1)}}
-else if(spin>0){if(spin<.21&&!skillHit){skillHit=true;shake=.19;burst(P,0x75eaff,3.7);for(let e of en.slice())if(dist(e)<3.8)skillHurt(e,power()*3,2)}}
+else if(spin>0){if(spin<.21&&!skillHit){skillHit=true;shake=.19;quakeFx();for(let e of en.slice())if(dist(e)<3.8)skillHurt(e,power()*3,2)}}
 else if(v.length())walk(hero,P.clone().add(v),d*5.6*stride()*haste())
 else if(q&&(P.distanceTo(q)>(w?Math.min(4.6,range()-.5):.15)||!clearShot(P,q)))walk(hero,lead(P,q),d*5.3*stride()*haste())
 if(afk)newLap();followCam(d);if(!dg&&!D.boss)fillRoad()
@@ -978,12 +980,12 @@ if(mob){let [x,y]=pixel(mob.position,mob.scale.x*(mob.b?2.85:2.28)),label=mob.b?
 g.restore()
 }
 
-function frame(){requestAnimationFrame(frame);if(globalThis.skipFrame?.())return;let dt=Math.min(.25,clock.getDelta());if((!panel.hidden&&last>=0&&!afk)||document.hidden||!$('mine').hidden)return;t+=dt
+function frame(){requestAnimationFrame(frame);if(globalThis.skipFrame?.())return;let dt=timeFlow(Math.min(.25,clock.getDelta()));if((!panel.hidden&&last>=0&&!afk)||document.hidden||!$('mine').hidden)return;t+=dt
 if(started&&t>=arriving){let n=Math.ceil(dt/.04);for(let i=0;i<n;i++)update(dt/n)}
 for(let a of fx.slice()){a.life-=dt;if(a.vel){a.vel.y-=11*dt;a.position.addScaledVector(a.vel,dt)}else{a.material.opacity=Math.max(0,a.life*3.5);a.scale.multiplyScalar(1+dt*.42)}if(a.life<=0){remove(a);fx.splice(fx.indexOf(a),1)}}
 lamps.forEach((l,i)=>{l.intensity=15+sin(t*13+i)*2;flames[i].scale.y=.84+sin(t*12+i)*.14})
 for(let i=1;i<points.length;i+=3){points[i]=(points[i]+dt*(D.z==3?-1:.36)+6)%6;points[i-1]-=36*Math.round((points[i-1]-P.x)/36);points[i+1]-=36*Math.round((points[i+1]-P.z)/36)};sparks.attributes.position.needsUpdate=true
-cameraPose();if(shake>0)C.position.x+=(rand()-.5)*shake
+cameraPose();shakeView()
 if(last!=Math.floor(t*8)){last=Math.floor(t*8);hud();if(npc)npc.visible=!!room()?.em;recommend();autoQuest();checkTasks();liveMenu()}R.render(S,C);lightLayer()}
 if(!dg){D.count=0;D.boss=false}wave()
 $('tasks').onclick=()=>menu(3);$('navigate').onclick=followTrail;goal.onclick=()=>{if(panel.hidden)menu(dg?5:4)};off();frame()

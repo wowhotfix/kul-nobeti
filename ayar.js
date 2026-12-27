@@ -3,7 +3,7 @@ const SHOWS={hit:['Verdiğim hasar','Vuruş, kritik, beceri, pet ve nöbetçi ha
 xp:['Kazanılan XP','Her canavardan gelen tecrübe, örneğin +50 XP',['xp']],gain:['Altın ve can','Toplanan altın ve yenilenen can',['info','heal']]}
 const shows=kind=>{for(let k in SHOWS)if(SHOWS[k][2].includes(kind))return D.show?.[k]!==false;return true}
 function setShow(k){D.show??={};D.show[k]=D.show[k]===false;save();menu(10)}
-function setAll(on){D.show={};if(!on)for(let k in SHOWS)D.show[k]=false;save();menu(10)}
+function setAll(on){D.show??={};for(let k in SHOWS)D.show[k]=on;save();menu(10)}
 // son 5 dakikalık oyun süresinde kazanılan tecrübeden seviye hızı
 let xpLog=[],xpFrom=0
 function xpSeen(n){if(!xpLog.length)xpFrom=t;xpLog.push([t,n]);while(xpLog[0][0]<t-300)xpLog.shift()}
@@ -11,7 +11,11 @@ function paceText(){if(D.lv>=60)return 'En üst seviyedesin.'
 let span=Math.min(300,t-xpFrom);if(!xpLog.length||span<60)return 'Bir dakika avlanınca burada görünür.'
 let per=xpLog.filter(x=>x[0]>=t-300).reduce((a,x)=>a+x[1],0)/span*60;if(per<1)return 'Son 5 dakikada XP kazanmadın.'
 return 'Dakikada '+Math.round(per).toLocaleString('tr')+' XP · bir seviye yaklaşık '+pctOf(need()/per)+' dakika'}
-function setPage(){return '<h2>Ekrandaki yazılar</h2>'+Object.keys(SHOWS).map(k=>{let on=D.show?.[k]!==false
-return '<div class="row"><div>'+SHOWS[k][0]+'<small>'+SHOWS[k][1]+'</small></div><button class="switch'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" aria-label="'+SHOWS[k][0]+'" onclick="setShow(\''+k+'\')"><i></i>'+(on?'Açık':'Kapalı')+'</button></div>'}).join('')
+// vuruş hissi: ses, sarsıntı ve titreşim (vurus.js okur)
+const FEELS={snd:['Vuruş sesleri','Kılıç, isabet ve beceri patlaması; AFK sırasında kısık çalar'],shk:['Ekran sarsıntısı','Kritik, beceri ve ölümcül vuruşta kamera sarsılır'],...(navigator.vibrate&&navigator.maxTouchPoints?{vib:['Titreşim','Kritikte ve becerilerde telefon titrer, AFK sırasında titremez']}:{})}
+const feels=k=>D.show?.[k]!==false
+function switches(SHOWS){return Object.keys(SHOWS).map(k=>{let on=D.show?.[k]!==false
+return '<div class="row"><div>'+SHOWS[k][0]+'<small>'+SHOWS[k][1]+'</small></div><button class="switch'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" aria-label="'+SHOWS[k][0]+'" onclick="setShow(\''+k+'\')"><i></i>'+(on?'Açık':'Kapalı')+'</button></div>'}).join('')}
+function setPage(){return (globalThis.fullRow?.()||'')+'<h2>Vuruş hissi</h2>'+switches(FEELS)+'<h2>Ekrandaki yazılar</h2>'+switches(SHOWS)
 +btn('Hepsini aç','setAll(true)')+' '+btn('Hepsini kapat','setAll(false)')+'<h2>Seviye hızın</h2><p>'+paceText()+'</p>'}
 $('setBtn').onclick=()=>menu(10)
