@@ -1,6 +1,7 @@
-// T2 (kurt başlı) ve T1 (pati armalı) kalkanlar. Kalkan takılınca iner; gelene kadar eski kalkan kolda kalır.
+// T2 (kurt başlı), T1 (pati armalı) ve T0 (yuvarlak bakır) kalkanlar. Kalkan takılınca iner; gelene kadar eski kalkan kolda kalır.
 // size boy çarpanı, out ve up koldan dışa ve yukarı kayma
-const WARDS={T1:{file:'kalkan1.bin',size:.8,out:.05,up:.03,mat:k=>steelMat('kalkan1-renk'+k,'kalkan1-metal'+k,'kalkan1-normal',1)},
+const WARDS={T0:{file:'kalkan0.bin',size:.8,out:.05,up:.03,mat:()=>steelMat('kalkan0-renk','kalkan0-metal','kalkan0-normal',1.1)},
+T1:{file:'kalkan1.bin',size:.8,out:.05,up:.03,mat:k=>steelMat('kalkan1-renk'+k,'kalkan1-metal'+k,'kalkan1-normal',1)},
 T2:{file:'kalkan.bin',size:.86,out:.05,up:.05,mat:k=>{let m=emberMat('kalkan-renk'+k,'kalkan-kor'+k,'kalkan-normal',.8);m.metalness=.4;m.envMapIntensity=1.3;return m}}}
 async function loadWard(w){w.asked=true;let p=await loadPack(w.file),mat=w.mat(LITE?'-k':'');await texReady()
 w.o=new T.Mesh(p.geo(p.info.meta[0]),mat);w.o.visible=false;rig.arm.add(w.o);gearIn()}

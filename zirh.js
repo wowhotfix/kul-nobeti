@@ -1,4 +1,4 @@
-// T1 ve T2 şövalye zırhları. Her takım tek ağdır; takılı parçalarının üçgenleri yan yana dizilir, takım başına tek çizimle gelir.
+// T0 bakır, T1 çelik ve T2 lav zırhları. Her takım tek ağdır; takılı parçalarının üçgenleri yan yana dizilir, takım başına tek çizimle gelir.
 // Model ve dokular ancak üstünde o takımdan kıyafet varken indirilir, gelene kadar eski görünüm kalır.
 const PLATE=[[HELM,'helm'],[VEST,'chest'],[PANTS,'pants'],[GLOVES,'gloves'],[BOOTS,'boots']]
 const emberTime={value:0}
@@ -7,7 +7,7 @@ function forgeSky(){let s=new T.Scene,box=(c,k,x,y,z,a,b,d)=>{let o=new T.Mesh(n
 box(0x1c2028,1,0,0,0,20,20,20);box(0xc8d8f0,7,0,8,0,9,.1,9);box(0xffb070,5,8,2,2,.1,5,7);box(0x9fb8e0,4,-8,3,-2,.1,6,6);box(0xffd8b0,3,0,3,8,7,3,.1);box(0xbfd0ec,3,0,4,-8,8,3,.1);box(0x3a1c10,1,0,-8,0,14,.1,14)
 let p=new T.PMREMGenerator(R),x=p.fromScene(s,.03).texture;p.dispose();s.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});return x}
 let forgeEnv=null
-// T1: parlamayan, sade çelik. data.g pürüz, data.b metal (lacivert kumaş metal gibi parlamaz)
+// T0 ve T1: parlamayan, sade metal. data.g pürüz, data.b metal (lacivert kumaş metal gibi parlamaz)
 function steelMat(col,data,normal,shine){let tex=skinTex(col),dat=skinTex(data),bump=skinTex(normal);dat.colorSpace=bump.colorSpace=T.NoColorSpace
 let m=new T.MeshStandardMaterial({map:tex,roughnessMap:dat,metalnessMap:dat,normalMap:bump,metalness:.5,roughness:1,envMap:forgeEnv??=forgeSky(),envMapIntensity:shine,side:T.DoubleSide});m.normalScale.set(1,-1);return m}
 function emberMat(col,ash,normal,heat){let tex=skinTex(col),kor=skinTex(ash),bump=skinTex(normal);kor.colorSpace=bump.colorSpace=T.NoColorSpace
@@ -15,7 +15,9 @@ let m=new T.MeshStandardMaterial({map:tex,roughnessMap:kor,normalMap:bump,metaln
 // kor.r parlama maskesi: 0,5 üstü lav çatlağı, altı kızgın kenar
 m.onBeforeCompile=s=>{s.uniforms.emberTime=emberTime;s.uniforms.emberHeat={value:heat};s.fragmentShader='uniform float emberTime,emberHeat;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','float kor=texture2D(roughnessMap,vRoughnessMapUv).r,nabiz=.82+.18*sin(emberTime*2.2+vRoughnessMapUv.x*23.+vRoughnessMapUv.y*17.);totalEmissiveRadiance+=(mix(vec3(1.5,.16,.02),vec3(3.6,1.05,.12),smoothstep(.35,.8,kor))*kor)*nabiz*emberHeat;')}
 return m}
-const PLATES={T1:{file:'zirh1.bin',mat:k=>steelMat('zirh1-renk'+k,'zirh1-metal'+k,'zirh1-normal',.8)},T2:{file:'zirh.bin',mat:k=>emberMat('zirh-renk'+k,'zirh-kor'+k,'zirh-normal',1)}}
+const PLATES={T0:{file:'zirh0.bin',mat:k=>steelMat('zirh0-renk'+k,'zirh0-metal','zirh0-normal',1.1)},
+T1:{file:'zirh1.bin',mat:k=>steelMat('zirh1-renk'+k,'zirh1-metal'+k,'zirh1-normal',.8)},
+T2:{file:'zirh.bin',mat:k=>emberMat('zirh-renk'+k,'zirh-kor'+k,'zirh-normal',1)}}
 // geç inen parça takılınca: ışık, gölge ve çanta resmi yenilenir
 function gearIn(){wearHero();if(mood)shade();if($('look')&&!panel.hidden)gearPicture()}
 async function loadPlate(s){s.asked=true;let p=await loadPack(s.file),g=p.geo(p.info.meta[0]),mat=s.mat(LITE?'-k':'');await texReady()
@@ -29,6 +31,8 @@ return on}
 function wearPlate(){if(!rig||D.role)return
 let on=[];for(let k in PLATES)on.push(...wearSet(k,PLATES[k]))
 let is=n=>on.includes(n),home=is('chest');rig.back.position.set(0,home?.13:.2,home?-.05:0);rig.cloak.scale.x=home?.4:.46;if(home)rig.cloak.material.color.multiplyScalar(.7)
+// açık kalan yüz zırhla aynı ışığı alsın, yanında kapkara kalmasın
+if(on.length&&!rig.lit){rig.lit=true;for(let k in rig.parts)if(/^(skin|hair|eyes)/.test(k)){let m=rig.parts[k].material;m.envMap=forgeEnv;m.envMapIntensity=.7;m.needsUpdate=true}}
 let hide=(...l)=>{for(let k of l)rig.parts[k].visible=false}
 if(is('helm'))hide('r_hood','hair_top','hair_beard','hair_brow','eyes','skin_head')
 if(is('chest'))hide('p_body','p_arms','r_body','r_pad','r_pad2','r_belt','skin_torso','skin_upperarm')
