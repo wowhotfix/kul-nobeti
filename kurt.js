@@ -1,16 +1,16 @@
 // Yoldaş köpekler: tek model, üç renk. Hareket kodla yapılır; ayak hızı gerçekten gidilen yola göre ayarlanır.
 let packWolf=null
-// görevine göre kürk rengi: altın getiren sarı, saldıran kızıl, can veren yeşil. Siyah yele, patiler ve bej burun boyanmaz
-// her kürkün gölge ve ışık tonu
-const COATS=[[0x8a4a08,0xffc23c],[0x7a1206,0xff7a2e],[0x146038,0x7fe08f]]
+// görevine göre kürk rengi: altın getiren sarı, saldıran kızıl, can veren beyaz. Siyah yele, patiler ve bej burun boyanmaz
+// her kürkün gölge ve ışık tonu; üçüncüsü mavi gök ışığının gölgede rengi bozmasını dengeler
+const COATS=[[0xb06a00,0xffd21c,[.2,.075,0]],[0x7a1206,0xff7a2e,[0,0,0]],[0x78848f,0xd3deee,[.18,.105,.04]]]
 function coat(c){let m=new T.MeshStandardMaterial({map:packWolf.tex,roughness:.85,metalness:0}),dark={value:new T.Color(c[0])},fur={value:new T.Color(c[1])}
-m.onBeforeCompile=s=>{s.uniforms.fur=fur;s.uniforms.dark=dark;s.fragmentShader='uniform vec3 fur,dark;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{vec3 q=diffuseColor.rgb;float hi=max(q.r,max(q.g,q.b)),lo=min(q.r,min(q.g,q.b)),k=smoothstep(.74,.92,(hi-lo)/max(hi,.001));diffuseColor.rgb=mix(q*1.6,mix(dark,fur,smoothstep(.0,.11,q.g))*(.95+hi*2.1),k);}')};return m}
+m.onBeforeCompile=s=>{s.uniforms.fur=fur;s.uniforms.dark=dark;s.uniforms.fill={value:new V(...c[2])};s.fragmentShader='uniform vec3 fur,dark,fill;float coatK;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{vec3 q=diffuseColor.rgb;float hi=max(q.r,max(q.g,q.b)),lo=min(q.r,min(q.g,q.b)),k=smoothstep(.74,.92,(hi-lo)/max(hi,.001));diffuseColor.rgb=mix(q*1.6,mix(dark,fur,smoothstep(.0,.11,q.g))*(.95+hi*2.1),k);coatK=k*(.5+hi*1.6);}').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=fill*coatK;')};return m}
 const WOLFSIZE=2.55,LEGS=['fl','fr','bl','br']
 // adım sırası (0-1) ve duruştaki bacağı ortalayan açı: arka bacaklar modelde kaçık durur
 const TROT=[0,.5,.5,0],GALLOP=[.08,0,.55,.47],CENTER=[0,.05,-.22,.2]
 async function loadWolf(){let p=await loadPack('kurt.bin'),g=p.geo(p.info.meta[LITE?1:0]),tex=skinTex('kurt'+(LITE?'-k':''));await texReady();packWolf={g,tex,bones:p.info.bones};pets.forEach(wearWolf);if(mood)shade()}
 function wearWolf(o,i){let r=makeRig(packWolf.bones),mat=coat(COATS[i])
-for(let n of o.children)if(n!==o.bar&&n.geometry?.type!='CircleGeometry'&&n.geometry?.type!='RingGeometry')n.visible=false;else if(n.geometry?.type=='RingGeometry')n.material.color.set(0x7dffa0)
+for(let n of o.children)if(n!==o.bar&&n.geometry?.type!='CircleGeometry'&&n.geometry?.type!='RingGeometry')n.visible=false;else if(n.geometry?.type=='RingGeometry')n.material.color.set(0xf4f8ff)
 if(o.bar)o.bar.position.y=1.78;r.skin(packWolf.g,mat);r.root.scale.setScalar(WOLFSIZE);o.add(r.root);o.wolf={r,step:rand(),run:0,pace:0,bite:9,cd:0,last:o.position.clone(),at:t,tilt:0}}
 function poseWolf(o,i){let w=o.wolf,b=w.r.b,dt=Math.min(.1,t-w.at);if(dt<=0)return
 w.at=t;let k=o.scale.x*WOLFSIZE,v=Math.min(16,Math.hypot(o.position.x-w.last.x,o.position.z-w.last.z)/dt);w.last.copy(o.position)

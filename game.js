@@ -559,7 +559,7 @@ showTerrain()}
 
 let tails=[],ears=[]
 for(let i of pet.children){if(i.isMesh&&i.position.z<-.8)tails.push(i);if(i.position.y>1.24)ears.push(i)}
-const petNames=['Kehribar tilki','Bozkurt','Ay kurdu'],petColors=[0xffc53a,0xff6a3c,0x5fdc7c]
+const petNames=['Kehribar tilki','Bozkurt','Ay kurdu'],petColors=[0xffd02e,0xff6a3c,0xf1f4f8]
 D.pack[D.petType]=D.pet
 if(D.until){if(Date.now()>=D.until){D.g+=[80,190,390][D.job]+20*D.rank[D.job];D.rank[D.job]++;if(D.job==0)collect(item(true))}else D.g+=[45,90,160][D.job];D.until=0}
 const pets=[pet,wolf(petColors[1]),wolf(petColors[2])]
