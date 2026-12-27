@@ -781,7 +781,7 @@ let src=R.domElement,l=Math.min(src.width,src.height*.95),ctx2=c.getContext('2d'
 hidden.forEach(o=>o.visible=true);pets.forEach((o,i)=>o.visible=team.includes(i)&&o.hp>0);[hero.rotation.y,body.rotation.x,body.rotation.y,sword.rotation.x,body.position.y]=prev
 cameraPose();R.render(S,C)}
 function menu(i){asking=false;panel.classList.remove('offer');if(tab!=i||panel.hidden)document.querySelector('article').scrollTop=0;tab=i;panel.hidden=false;hold=false;joy=[0,0];keys={};$('wealth').innerHTML=money()
-document.querySelector('nav').innerHTML='';document.querySelector('.title strong').textContent=['Karakter','Yetenek','Petler','Görevler','60 Yolu','Zindan','Nöbetçiler','Satıcı','Dünya haritası','Kül Kulesi','Ayarlar'][i];panel.classList.toggle('wide',i==8)
+document.querySelector('nav').innerHTML='';document.querySelector('.title strong').textContent=['Karakter','Yetenek','Petler','Görevler','60 Yolu','Zindan','Nöbetçiler','Satıcı','Harita','Kül Kulesi','Ayarlar'][i];panel.classList.toggle('wide',i==8)
 $('wealth').innerHTML=money()
 if(i!=0&&i!=7)undoSale=null
 let s=i==0?inventory():i==1?skills():i==2?kennel():i==3?journal():''

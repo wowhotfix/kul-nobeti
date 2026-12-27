@@ -1,0 +1,91 @@
+/* Boyama arayüz: dövme demir, altın kenar ve kor taşları. style.css'ten sonra yüklenir, yalnız görünüşü değiştirir. */
+:root{--iron:linear-gradient(155deg,#2b2c2ff7,#131417fb);--frame:url(tex/dugme.webp) 18/9px}
+x-i{display:inline-block;flex:none;background-repeat:no-repeat;vertical-align:middle}
+.eq{width:1.5em;height:1.5em;background-image:url(tex/ekipman-simge.webp);background-size:1100% 100%;background-position-x:calc(var(--n)*10%)}
+.art{width:30px;height:30px;border-radius:4px;box-shadow:0 0 0 1px #8a6c38,0 0 5px #000;background-image:url(tex/yetenek-simge.webp);background-size:1300% 100%;background-position-x:calc(var(--n)*100%/12)}
+.logo{background:url(tex/para.webp) calc(var(--n)*25%) 0/500% 100% no-repeat}
+
+/* düğmeler */
+button{border:0 solid transparent;border-image:var(--frame);border-radius:7px;background:var(--iron)}
+button.on,button:active{background:linear-gradient(#7a3413,#3a170b);color:#fff0cf}
+.dgHead button:first-of-type:not(:disabled),#drop button,.wearAll:not(:disabled){border-image:url(tex/dugme-kor.webp) 22 24 fill/11px 12px;background:none;box-shadow:0 3px 10px #0008;color:#ffe9bd;text-shadow:0 1px 3px #000}
+.dgHead button:first-of-type:not(:disabled):active,.wearAll:not(:disabled):active{filter:brightness(1.3)}
+.wearAll:disabled{background:var(--iron)}
+#bar button,.area,.node,.floors button,.gearSlot,.cell,.leaf{border-image:none}
+
+/* pencere */
+section{border:0;border-radius:6px;border-image:url(tex/pencere.webp) 44 fill/30px;background:none;padding:17px 16px;box-shadow:0 0 0 200vw #04050ac9}
+.title{position:relative;border:0 solid transparent;border-image:url(tex/baslik.webp) 20 42 fill/9px 21px/0 7px;padding:4px 10px 4px 18px;min-height:46px}
+.title strong{color:#ffdf9c;text-shadow:0 1px 3px #000}
+#closeBtn{min-height:36px;min-width:38px;padding:4px}
+@media(max-width:420px){.title{padding:4px 5px 4px 14px}#wealth .money{gap:5px}}
+.dgHead,.charSheet,.inspect,.setb{border:0;border-image:var(--frame);border-radius:7px}
+.row,.skillRow{border-top-color:#8a6c3859}
+.talent,.shopRow,.petcard,.areaRow,.leaf{border-radius:5px;background-color:#0c0d0f99}
+.talent>i{width:30px;line-height:1}.leaf i .art{width:42px;height:42px;margin-bottom:3px}.leaf i{opacity:1}.leaf:not(.has) .art{filter:grayscale(.75) brightness(.7)}
+.statGrid .talent>i{width:30px}@media(max-width:460px){.statGrid .talent>i,.statGrid .art{width:26px;height:26px}}
+.skillRow>i{border-radius:2px;border-color:#b08d4a}
+em{border:1px solid #7d6233;border-radius:2px;background:#050506}em i{background:linear-gradient(#ff8a63,#c8321f 45%,#7e1410)}
+
+/* görev kartı: yanık parşömen ve mühür */
+.task{position:relative;min-height:66px;border:0;border-radius:3px;border-image:url(tex/gorev.webp) 24 fill/14px;background:none;padding:12px 15px 11px 66px;color:#33190a}
+.task:before{content:'';position:absolute;left:14px;top:50%;width:42px;height:42px;margin-top:-21px;border-radius:50%;background:url(tex/muhur.webp) 0 0/100%}
+.task:after{content:'';position:absolute;left:23px;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9,transparent 38%),radial-gradient(circle at 50% 50%,var(--t) 30%,color-mix(in srgb,var(--t) 45%,#000) 85%);box-shadow:0 0 7px var(--t)}
+.task b{color:#3d1604;font:bold 15.5px Georgia}.task small{color:#3a2110;font-weight:600}.task .prize{color:#7a1d08;font-weight:700}
+.task.ok{opacity:1;filter:saturate(.55) brightness(.82)}.task.ok:after{content:'✓';display:grid;place-items:center;font:bold 17px system-ui;color:#fff;text-shadow:0 1px 2px #000}
+
+/* karakter: yuvaların metal çerçevesi eşya değerinin rengini alır */
+.gearSlot,.cell{border:0;border-radius:2px;background:url(tex/yuva.webp) center/100% 100% no-repeat,var(--t);background-blend-mode:multiply}
+.gearSlot{box-shadow:0 0 7px color-mix(in srgb,var(--t) 40%,transparent)}.gearSlot.none{--t:#76808a!important;box-shadow:none}
+.gearSlot .eq{width:33px;height:33px;margin-bottom:-3px;filter:drop-shadow(0 1px 2px #000)}.gearSlot.none .eq{opacity:.3}.gearSlot small{text-shadow:0 0 3px #000,0 1px 2px #000}
+@media(max-width:400px){.gearSlot .eq{width:27px;height:27px}}
+.cell{--t:#6d747b}.cell.empty{--t:#6d747b;border:0;opacity:.75;background:url(tex/yuva.webp) center/100% 100% no-repeat,var(--t)}.cell.lit{background:url(tex/yuva.webp) center/100% 100% no-repeat,#ffe3a0;box-shadow:0 0 9px #ffe3a0aa}
+.cell i{line-height:1}.cell .eq{width:29px;height:29px}.cell b,.cell u{top:4px;right:6px;text-shadow:0 0 3px #000,0 1px 2px #000}.cell u{right:auto;left:6px}.cell small{padding:0 4px;text-shadow:0 0 3px #000}
+.shopRow i{width:36px}.shopRow .eq{width:36px;height:36px}.charSheet{background:radial-gradient(ellipse at 30% 35%,#3a3a3d,#101113 78%);box-shadow:none}
+.shopFace{float:left;width:74px;height:74px;margin:0 10px 4px 0;border-radius:4px;box-shadow:0 0 0 1px #b08d4a}
+#feed .eq{width:26px;height:26px}#drop .eq{width:32px;height:32px}#feed>div,#drop{border-radius:4px!important}
+
+/* üst panel */
+header{border:0;border-image:var(--frame);border-radius:8px;background:var(--iron);padding:6px 7px}
+#portrait{width:38px;height:47px;border:0;clip-path:none;background:url(tex/arma.webp) center/100% 100% no-repeat;padding-bottom:4px;color:#ffe9bd;text-shadow:0 1px 3px #000}
+#info em{height:10px;margin:2px 0;border-color:#a37f40;box-shadow:0 0 0 1px #000}
+#auto{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 5px;font-size:10px;min-width:42px}#auto:before{width:25px;height:25px;--n:7}
+#auto.on{border-image-source:url(tex/dugme-parlak.webp);box-shadow:0 0 12px #ff7a2a99}#auto.on:before{animation:afkSpin 3s linear infinite}@keyframes afkSpin{50%{filter:brightness(1.6)}}
+#auto:before,#dock button:before,#tasks:before{content:'';display:block;border-radius:3px;background:url(tex/menu-simge.webp) calc(var(--n)*100%/7) 0/800% 100% no-repeat}
+#goal{border-image:url(tex/dugme-uzun.webp) 18 45 fill/10px 24px/0 6px;background:none;box-shadow:none;padding:6px 26px;min-height:46px}
+
+/* sağdaki menü */
+#dock svg{display:none}#dock #setBtn svg{display:block;position:absolute;left:50%;top:8px;width:27px;margin:0 0 0 -13.500px;stroke:#ffcf7a;filter:drop-shadow(0 0 4px #ff8a2a)}
+#dock button,#dock #dgBtn,#dock #ghBtn{border-width:0!important;border-image:var(--frame)!important;width:56px;height:56px;padding:0;border-radius:8px;background:#0c0d0f!important;color:#fff4df;font-size:10px;box-shadow:0 3px 9px #000a;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 4px #000}
+#dock button:before{position:absolute;inset:4px;z-index:-1}#dock button:not(#gmBtn){position:relative;z-index:0}#dock #setBtn:before{display:none}#dock button{display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px}
+#dock button:before{-webkit-mask:linear-gradient(#000 62%,#0007);mask:linear-gradient(#000 62%,#0007)}
+#dgBtn,#ghBtn{display:none!important}.deep #dgBtn,.ghosts #ghBtn{display:flex!important}
+#bag{--n:0}#skillBtn{--n:1}#petBtn{--n:2}#dgBtn{--n:3}#mapBtn{--n:4}#ghBtn{--n:5}#tasks{--n:6}
+#dock #skillBtn[data-n]:not([data-n=""]),#dock #bag[data-full=yes]{border-image-source:url(tex/dugme-parlak.webp)}
+#dock #gmBtn{height:36px;width:56px;align-items:center;padding:0}#dock #gmBtn:before{display:none}
+@media(min-height:531px) and (max-height:760px){#dock{gap:5px}#dock button,#dock #dgBtn,#dock #ghBtn{width:50px;height:50px}#dock #gmBtn{width:50px;height:32px}}
+@media(max-height:530px){#dock button,#dock #dgBtn,#dock #ghBtn{width:49px;height:48px;font-size:9px}}
+
+/* mini harita ve sol taraf */
+#compass{gap:6px}#compass button{background:var(--iron)}
+#compass #navigate{position:relative;padding:0 0 3px;background:none;border-image:none;box-shadow:none;text-shadow:0 0 3px #000,0 1px 2px #000}
+#radar{width:82%;margin:8px auto 9px;border:0;background:radial-gradient(#2b3a34,#0d1114 78%)}
+#navigate:before{content:'';position:absolute;left:0;right:0;top:0;aspect-ratio:279/294;background:url(tex/mini-harita.webp) center/100% 100% no-repeat;pointer-events:none}
+#tasks{display:flex;align-items:center;gap:4px}#tasks:before{width:28px;height:28px;flex:none}#compass #tasks{color:#ffdf9c;padding:4px 5px;font-size:10.5px}
+#extra button{border-radius:7px}
+@media(max-height:630px){#navigate:before{display:none}#compass #navigate{padding:4px;border-image:var(--frame);background:var(--iron)}}
+
+/* harita resimleri */
+.world{border:0;border-radius:4px;box-shadow:0 0 0 1px #000,0 0 0 2px #b08d4a}.world>img{display:block;width:100%;aspect-ratio:2/3;pointer-events:none}
+.area{border:1px solid transparent}.area.shut{background:radial-gradient(closest-side,#04060ca8 60%,transparent)}.area small{font-size:12px}
+.node{background:#0b0d12e6;box-shadow:0 0 0 2px #000a,0 2px 8px #000}.node.shut{opacity:1;background:#111216e6;color:#c9c9cf;border-color:#8b8b92}.node.big .eq{width:36px;height:36px}
+.node span,.area b,.area small,.mapName{text-shadow:0 0 3px #000,0 0 6px #000,0 1px 3px #000,0 0 10px #000}
+.mapWarn{border:0;border-radius:4px;border-image:url(tex/pencere.webp) 44 fill/24px;background:none}
+.mapName{padding:3px 12px;border-radius:5px;background:#07080bb8;top:11px;right:8px}
+/* eski mavi zeminler yerine demir */
+.whoStats span,.purse div,.miles span,.stats div{background:#0c0d0fcc;border-color:#8a6c3866;border-radius:4px}
+.bagTabs button:disabled{opacity:1;background:linear-gradient(#7a3413,#3a170b);color:#fff0cf}
+.inspect{background:#0e0f11f2;padding:9px 11px}
+#dock #skillBtn[data-n]:not([data-n=""]),#dock #bag[data-full=yes]{border-image:url(tex/dugme-parlak.webp) 18/9px!important}
+.toolrow button:last-child:not(:disabled){background:linear-gradient(#7a3413,#3a170b);color:#ffe9bd}
+@media(max-width:380px){#info .money{gap:4px}#info{font-size:10.5px}}
