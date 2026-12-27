@@ -1,6 +1,6 @@
 // Zindan kapıları: haritada durur, yanına yürüyünce açılır. İlk giriş kapıdan, sonrası Zindan menüsünden de olur.
 const GATES={lv:{c:0xb06bff,n:()=>DG.name,s:()=>D.lv<DG.lv?'Sv. '+DG.lv+' gerekli':'Zindan · Sv. '+dgTier()},
-next:{c:0x6dffb0,n:()=>area[D.z+1],s:()=>gateShut('next')?'Önce '+bosses[D.z]+' yenilmeli':'Sonraki bölge · '+levelText(D.z+1)},back:{c:0xffc46b,n:()=>'Yolun başı',s:()=>D.boss?'Boss yenilince açılır':'Bölgenin girişine dön'},exit:{c:0x8fd8ff,n:()=>'Çıkış',s:()=>''}}
+next:{c:0x6dffb0,n:()=>area[D.z+1],s:()=>gateShut('next')?'Önce '+bosses[D.z]+' yenilmeli':lvGap(D.z+1)?'Ölümcül · Sv. '+(D.z+1)*10+' gerekli':'Sonraki bölge · '+levelText(D.z+1)},back:{c:0xffc46b,n:()=>'Yolun başı',s:()=>D.boss?'Boss yenilince açılır':'Bölgenin girişine dön'},exit:{c:0x8fd8ff,n:()=>'Çıkış',s:()=>''}}
 const gateShut=k=>k=='lv'?D.lv<DG.lv:k=='next'?D.open<=D.z:k=='back'&&D.boss
 let gates={},gateKey='',atGate='',gateLeft='',swirlTex=null
 function sign(){let c=document.createElement('canvas');c.width=512;c.height=128;let tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace
@@ -26,7 +26,7 @@ for(let k in GATES){let o=gates[k]??=buildGate(k);o.visible=dg?k=='exit':k=='lv'
 let q=k=='exit'?new V(-2.7,0,2.6):gateSpot(k),face=k=='exit'||project(q);o.position.copy(q);o.rotation.y=k=='exit'?.75:Math.atan2(face.x-q.x,face.z-q.z)}}
 const gateFront=k=>gates[k].position.clone().add(new V(sin(gates[k].rotation.y),0,cos(gates[k].rotation.y)).multiplyScalar(1.35))
 const gateFound=k=>D.found[k]||D.dg.done>0
-function openGate(k){if(k=='next'){dest=target=null;if(gateShut(k))toast('Kapı kilitli · Önce '+bosses[D.z]+' yenilmeli');else if(danger(D.z+1)==3)toast(area[D.z+1]+' için gücün yetmiyor');else travel(D.z+1);return}
+function openGate(k){if(k=='next'){dest=target=null;if(gateShut(k))toast('Kapı kilitli · Önce '+bosses[D.z]+' yenilmeli');else{travel(D.z+1);if(lvGap())toast('Tehlikeli · Sv. '+D.z*10+' gerekli')}return}
 if(k=='back'){if(D.boss)toast('Önce '+bosses[D.z]+' yenilmeli');else roadStart();return}
 atGate=k;dest=target=null;menu(5)}
 function goGate(k){closeMenu();if(dg)return;manual();gateLeft='';dest=gateFront(k);toast(GATES[k].n()+' kapısına yürüyorsun')}
