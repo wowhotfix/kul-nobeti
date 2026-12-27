@@ -15,7 +15,7 @@ function addSkill(i){if(skPoints()<=0||!open_(i)||D.sk[i]>=SKMAX)return;D.sk[i]+
 function resetSkills(){D.sk={...SK0};save();menu(1)}
 let rage=0,hitKind='me'
 const open_=i=>D.lv>=SK[i].lv
-function skillHurt(e,n,i){hitKind='skill';hurt(e,n*skillMul()*lvMul(i));hitKind='me'}
+function skillHurt(e,n,i){hitKind='skill';hurt(e,n*skillMul()*magic()*lvMul(i));hitKind='me'}
 function castSkill(i,w){let c=0xffc366
 if(i==5){rage=8;D.h=Math.min(max(),D.h+max()*.1);burst(P,0xff5a3a,3.4);burst(P,0xffc24a,2.1);hit=.28;toast('Savaş narası · +%'+ragePct()+' hasar')}
 else{if(!w||!clearShot(P,w.position)||dist(w)>(i==4?7:range()+.8)){if(!afk)toast('Yakında hedef yok');return}
@@ -57,7 +57,7 @@ function wearAll(){let list=upgrades();if(!list.length)return;let prev=score()
 for(let [a,k] of list){let j=D.stash.indexOf(a),old=D.gear[k];D.gear[k]=a;if(old.v)D.stash[j]=old;else D.stash.splice(j,1)}
 $('drop').hidden=true;selected=chosenSlot=-1;finishGear(prev);bagNotice=list.length+' eşya kuşanıldı · Güç '+prev+' → '+score();menu(0)}
 function wearBar(){let n=upgrades().length;return '<button class="wearAll" '+(n?'':'disabled')+' onclick="wearAll()">'+(n?'▲ En iyileri kuşan · '+n+' parça':'En iyi parçalar üstünde')+'</button>'}
-function mainVal(a){let o=itemStats(a);return a.s==0?o.atk:a.s==3?o.block:a.s==4?Math.round(o.crit):a.s==9?o.atk:a.s==10?Math.round(o.pet):o.hp}
+function mainVal(a){let o=itemStats(a);return a.s==0?o.atk:a.s==3?o.block:a.s==4||a.s==9?o.atk:a.s==10?Math.round(o.pet):o.hp}
 
 // ganimet akışı: düşen her şey sağda kart olarak belirir
 // telefonda kart yerine küçük simge çıkar; aynı eşya yeni simge açmaz, sayısı artar
