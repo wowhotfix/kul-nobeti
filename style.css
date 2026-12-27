@@ -293,3 +293,5 @@ section:has(.charSheet){height:min(93%,860px)}
 /* tam ekran düğmesi ve ağır hasarda kızaran ekran kenarı */
 #extra #fullBtn{min-width:42px;padding:4px 9px;line-height:0}#fullBtn svg{width:20px;height:20px;fill:none;stroke:#ffda91;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#fullBtn.on svg{stroke:#82e8ba}#fullBtn[hidden]{display:none}
 #redEdge{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,#0000 52%,#c00d10b0 100%)}
+
+#loading button{margin-top:6px;padding:12px 26px;min-height:44px;font:bold 16px system-ui;letter-spacing:0;color:#ffe9bd;background:#5a2414;border:1px solid #cba36c;border-radius:10px}

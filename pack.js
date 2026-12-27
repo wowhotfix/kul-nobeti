@@ -1,7 +1,9 @@
 // Model paketleri: .bin içinde küçültülmüş ağlar, iskeletler ve hareketler. Kaynak: Quaternius ve KayKit (CC0), bkz. README
 const PV=53
-async function loadPack(f){let r=await fetch(f+'?v='+PV);if(!r.ok)throw f+' '+r.status
-let buf=await r.arrayBuffer(),len=new Uint32Array(buf,0,1)[0],info=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,len))),at=4+len
+async function loadPack(f){let buf
+// inmezse kısa aralarla iki kez daha dener
+for(let n=0;!buf;n++)try{let r=await fetch(f+'?v='+PV);if(!r.ok)throw f+' '+r.status;buf=await r.arrayBuffer()}catch(e){if(n>1)throw e;await new Promise(ok=>setTimeout(ok,1000*(n+1)))}
+let len=new Uint32Array(buf,0,1)[0],info=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,len))),at=4+len
 return{info,geo(m){let g=new T.BufferGeometry,n=m.n,p=new Int16Array(buf,at+m.p,n*3),q=new Float32Array(n*3);for(let i=0;i<n*3;i++)q[i]=p[i]/32767*m.e
 g.setAttribute('position',new T.BufferAttribute(q,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(buf,at+m.q,n*4),4,true))
 if(m.uv){let s=new Uint16Array(buf,at+m.u,n*2),d=new Float32Array(n*2);for(let i=0;i<n*2;i++)d[i]=s[i]/65535*m.uv[2+i%2]+m.uv[i%2];g.setAttribute('uv',new T.BufferAttribute(d,2))}
