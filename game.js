@@ -520,7 +520,7 @@ function atlas(){return road()}
 // haritanın seviyesi geçilince her seviyede yeniden sorulur; AFK'da yanıt gelmezse kendiliğinden geçilir ki tecrübe düşen haritada takılıp kalınmasın
 const askKey=()=>D.z*100+(fit(D.z)<1?D.lv:0),autoGo=j=>danger(j)<2||danger(j)==2&&fit(D.z)<1&&score()>=ratings[j]*.5
 function recommend(){let j=D.z+1;if(dg||!started||loot.length||D.boss||j>D.open||j>=area.length||lastAsked==askKey()||!panel.hidden||danger(D.z)!=0&&fit(D.z)==1||danger(j)>(fit(D.z)<1?2:1)||arriving>t)return
-lastAsked=askKey();asking=true;tab=-1;if(afk)setTimeout(()=>{if(asking&&afk&&panel.hidden==false&&!document.hidden){if(D.boss){lastAsked=-1;closeMenu()}else if(autoGo(j))travel(j);else closeMenu()}},15000);hold=false;keys={};joy=[0,0];panel.hidden=false;document.querySelector('nav').innerHTML='';$('wealth').innerHTML=scoreText()
+lastAsked=askKey();asking=true;tab=-1;if(afk)setTimeout(()=>{if(asking&&afk&&panel.hidden==false&&(!document.hidden||away.on)){if(D.boss){lastAsked=-1;closeMenu()}else if(autoGo(j))travel(j);else closeMenu()}},15000);hold=false;keys={};joy=[0,0];panel.hidden=false;document.querySelector('nav').innerHTML='';$('wealth').innerHTML=scoreText()
 document.querySelector('article').innerHTML='<h2>Burası sana kolay geliyor.</h2><p>'+area[j]+' bölgesine geçmek ister misin? Orada daha çok XP kazanır, daha güçlü ekipman bulursun.'+(fit(D.z)<1?' Seviyen bu bölgeyi aştı; burada tecrüben %'+Math.round(fit(D.z)*100)+' oranına düştü.':'')+'</p>'+guide(D.z)+guide(j)+'<p>'+(danger(j)==2?'İksirini hazır tut. ':'')+'Geçişte av sayacı sıfırlanır. Burada kalırsan Harita üzerinden daha sonra geçebilirsin.</p>'+(afk?'<p>15 saniye yanıt vermezsen '+(autoGo(j)?area[j]+' bölgesine geçilir.':'av burada devam eder.')+'</p>':'')+''+btn('Burada kal','closeMenu()')+btn(area[j]+' →','travel('+j+')');document.querySelector('article').scrollTop=0}
 function outfit(){
 for(let root of [ornaments,edge])for(let m of root.children.slice())remove(m)
@@ -980,20 +980,23 @@ if(mob){let [x,y]=pixel(mob.position,mob.scale.x*(mob.b?2.85:2.28)),label=mob.b?
 g.restore()
 }
 
-function frame(){requestAnimationFrame(frame);if(globalThis.skipFrame?.())return;let dt=timeFlow(Math.min(.25,clock.getDelta()));if((!panel.hidden&&last>=0&&!afk)||document.hidden||!$('mine').hidden)return;t+=dt
+function frame(){requestAnimationFrame(frame);if(globalThis.skipFrame?.())return;let dt=timeFlow(Math.min(.25,clock.getDelta()));if((!panel.hidden&&last>=0&&!afk)||document.hidden||!$('mine').hidden)return;step(dt)
+cameraPose();shakeView()
+if(last!=Math.floor(t*8)){last=Math.floor(t*8);hud();if(npc)npc.visible=!!room()?.em;chores();liveMenu()}R.render(S,C);lightLayer()}
+// oyunun bir adımı, çizim yok: ekranda frame, arka planda arkaplan.js çağırır
+function step(dt){t+=dt
 if(started&&t>=arriving){let n=Math.ceil(dt/.04);for(let i=0;i<n;i++)update(dt/n)}
 for(let a of fx.slice()){a.life-=dt;if(a.vel){a.vel.y-=11*dt;a.position.addScaledVector(a.vel,dt)}else{a.material.opacity=Math.max(0,a.life*3.5);a.scale.multiplyScalar(1+dt*.42)}if(a.life<=0){remove(a);fx.splice(fx.indexOf(a),1)}}
 lamps.forEach((l,i)=>{l.intensity=15+sin(t*13+i)*2;flames[i].scale.y=.84+sin(t*12+i)*.14})
-for(let i=1;i<points.length;i+=3){points[i]=(points[i]+dt*(D.z==3?-1:.36)+6)%6;points[i-1]-=36*Math.round((points[i-1]-P.x)/36);points[i+1]-=36*Math.round((points[i+1]-P.z)/36)};sparks.attributes.position.needsUpdate=true
-cameraPose();shakeView()
-if(last!=Math.floor(t*8)){last=Math.floor(t*8);hud();if(npc)npc.visible=!!room()?.em;recommend();autoQuest();checkTasks();liveMenu()}R.render(S,C);lightLayer()}
+for(let i=1;i<points.length;i+=3){points[i]=(points[i]+dt*(D.z==3?-1:.36)+6)%6;points[i-1]-=36*Math.round((points[i-1]-P.x)/36);points[i+1]-=36*Math.round((points[i+1]-P.z)/36)};sparks.attributes.position.needsUpdate=true}
+function chores(){recommend();autoQuest();checkTasks()}
 if(!dg){D.count=0;D.boss=false}wave()
 $('tasks').onclick=()=>menu(3);$('navigate').onclick=followTrail;goal.onclick=()=>{if(panel.hidden)menu(dg?5:4)};off();frame()
 setInterval(()=>{if(document.hidden)return;D.bank+=rate()/60;if(!panel.hidden&&tab==2&&$('collectCash')){$('collectCash').textContent='Topla '+Math.floor(D.bank);$('collectCash').disabled=D.bank<1}if(Date.now()-D.stamp>5000)save()},1000)
 
 function leave(){if(loot.length)undoSale=null;for(let a of loot){storeLoot(a);remove(a)}loot=[];save();hold=false;joy=[0,0];keys={}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(asking&&afk)closeMenu();leave()}else{clock.getDelta();if($('mine').hidden)off();else save()}})
-window.addEventListener('pagehide',()=>{if(!document.hidden)leave()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(away.start())return;if(asking&&afk)closeMenu();leave()}else{clock.getDelta();if(away.stop())return;if($('mine').hidden)off();else save()}})
+window.addEventListener('pagehide',()=>{if(!document.hidden||away.on)leave()})
 function makeRenderer(){
 let canvas=document.createElement('canvas')
 if(canvas.getContext('webgl2',{antialias:true}))try{return new T.WebGLRenderer({canvas,antialias:!LITE,powerPreference:LITE?'default':'high-performance'})}catch{}

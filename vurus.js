@@ -172,6 +172,7 @@ list.slice(0,LITE?6:12).forEach((p,i)=>bolt(p,i*.05));for(let i=0;i<few(8);i++){
 for(let i=0;i<few(34);i++){let a=rand()*pi*2,r=rr(1.5,6);dotFx(new V(P.x+sin(a)*r,.3,P.z+cos(a)*r),[cos(a)*9,rr(1,6),-sin(a)*9],i%3?c:gold,{life:rr(.5,1),size:.06,g:-1,drag:1.5,wait:rand()*.35})}
 lightUp(P,0x9fc4ff,85,.9);stop(.12);quakeCam(.58);play('storm');for(let i=0;i<4;i++)setTimeout(()=>play('bolt',.02),120+i*130);buzz([50,30,30,30,60])}
 // --- her kare
+globalThis.fxStep=()=>fxTick() // arka planda çizim yokken yerdeki cesetleri ve efektleri temizler
 let lastT=0
 function fxTick(){let d=Math.max(0,Math.min(.2,t-lastT));lastT=t
 if(!dots.o.visible&&!flats.o.visible&&t-epoch>60)epoch=t
