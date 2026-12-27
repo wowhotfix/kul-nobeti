@@ -1,8 +1,8 @@
 // Bölge yolu: başlangıçtan bossa kıvrılan patika, yol üstü kamplar ve çevresi. Zindanlar eski küçük alanı kullanır.
 const HALF=7.5 // yolun iki yanında yürünebilen genişlik
-let way=[],stops=[],wild=null,wildKey='',ribbon=null
+let way=[],stops=[],slots0=[],nextSlot=0,wild=null,wildKey='',ribbon=null
 // yolun boyu ve kamp sayısı: trail[0] başlangıç, 1..CAMPS kamplar, sonuncusu boss
-const ROAD=204,CAMPS=8,FIRST=15
+const ROAD=204,CAMPS=8,FIRST=24
 // her bölgenin yol şekli: [yön derecesi (0 ileri, 90 sağ, -90 sol), düz gidilen pay]. Yön hep 0'da biter; ters yöne dönen iki kol arasında pay en az 10 olsun ki kollar yaklaşmasın
 const SHAPES=[
 [[0,5],[42,8],[-42,14],[38,9],[90,20],[0,14],[-48,14],[0,4]],
@@ -18,10 +18,10 @@ let k=(ROAD-arc)/run,x=0,z=0,s=0;h=0;way=[{x,z,s,h}]
 let go2=(len,to)=>{let n=Math.ceil(len),from=h;for(let i=1;i<=n;i++){let mid=from+(to-from)*(i-.5)/n;x+=sin(mid)*len/n;z-=cos(mid)*len/n;s+=len/n;h=from+(to-from)*i/n;way.push({x,z,s,h})}}
 for(let [a,n] of list){a*=pi/180;if(a!=h)go2(Math.abs(a-h)*BEND,a);go2(n*k,a)}
 stops=[0];for(let i=0;i<CAMPS;i++)stops.push(FIRST+i*(ROAD-FIRST)/CAMPS);stops.push(ROAD)
-trail=stops.map(along);obstacles=[]
+trail=stops.map(along);obstacles=[];placeFoes()
 for(let i=0;i<=CAMPS;i++)for(let far of i%3==2?[1,0]:[0]){let p=beside(i,far?4.6:-4.6);obstacles.push({x:p.x,z:p.z,r:1.22+i%3*.25,id:(i+far*2)%5})}}
 // uzun yolda av seyrekleşir; tecrübe, altın ve eşya bu katsayıyla eski kazancı korur (AFK'da ölçüldü)
-const roadPay=()=>dg?1:1.4+D.lv/150
+const roadPay=()=>dg?1:1.29+D.lv/900
 const heading=s=>(way.find(q=>q.s>=s)||way.at(-1)).h
 // i. ara yolun ortasından yana kaydır; artı taraf ilerisi (kapılar orada, yüzü oyuncuya dönük)
 function beside(i,off,at=.5){let s=stops[i]+(stops[i+1]-stops[i])*at,q=along(s),h=heading(s),k=sin(h)>.01?-1:1
@@ -30,8 +30,21 @@ return new V(q.x+k*cos(h)*off,0,q.z+k*sin(h)*off)}
 function campSpot(i,x,z){let s=stops[i],h=heading(s),turn=heading(s+6)-heading(s-6),k=Math.abs(turn)<.1?(i%2?1:-1):turn>0?-1:1,o=group(land,trail[i].x+cos(h)*k*x-sin(h)*z,0,trail[i].z+sin(h)*k*x+cos(h)*z);o.rotation.y=-h;o.side=k;return o}
 // yol boyunca rastgele yer; iki uçtan da biraz taşar
 function roadside(){let s=rand()*(ROAD+36)-17,off=rand()*40-20,q=along(Math.max(0,Math.min(ROAD,s))),h=heading(s);return{x:q.x+cos(h)*off,z:q.z+sin(h)*off+(s<0?-s:s>ROAD?ROAD-s:0)}}
-// ölünce ya da oyuna dönünce son temizlenen kampta başlanır
-const lastCamp=()=>trail[Math.min(stage(),CAMPS)]
+// Düşman yerleri: her kampta 2-3, kampların arasındaki yolda ikişer düşman. LANDENDS: her kampın sonundaki toplam av, sonuncusu boss
+let LANDENDS=[]
+function placeFoes(){slots0=[];LANDENDS=[];for(let i=0;i<=CAMPS;i++){let gap=stops[i+1]-stops[i]
+for(let k=0;k<2;k++){let s=stops[i]+gap*(k?.7:.38),q=along(s),h=heading(s),off=((i+k)%2?1:-1)*1.3;slots0.push({s,camp:(i+k)%3==2?3:1,at:new V(q.x+cos(h)*off,0,q.z+sin(h)*off)})}
+if(i<CAMPS)for(let k=0;k<(i%2?2:3);k++)slots0.push({s:stops[i+1],camp:i%4,at:trail[i+1].clone().add(new V(sin(k*2.1)*1.1,0,cos(k*2.1)*1.1))})
+if(i<CAMPS-1)LANDENDS.push(slots0.length)}
+LANDENDS.push(slots0.length,slots0.length+1)}
+// yalnız sisin içinden görünecek kadar yakındaki düşmanlar doğar
+const sight=()=>LITE?27:33
+let slotNow=null
+function fillRoad(){if(!en.length)nextSlot=D.count
+let s=project(P).s;if(!D.count&&s>ROAD*.6)s=0
+while(nextSlot<slots0.length&&(!en.length||slots0[nextSlot].s<s+sight())){slotNow=slots0[nextSlot++];spawn(false,true);en.at(-1).s=slotNow.s}}
+// ölünce ya da zindandan dönünce sıradaki düşmanın gerisinde, kampın dışında başlanır
+function restSpot(){let s=D.boss?ROAD:Math.min(slots0[D.count]?.s??ROAD,...en.map(e=>e.s??ROAD));s-=16;for(let q of stops)if(q&&Math.abs(s-q)<6)s=q-7;return along(Math.max(0,s))}
 function project(p){let best={d:1e9};for(let i=1;i<way.length;i++){let a=way[i-1],b=way[i],x=b.x-a.x,z=b.z-a.z,u=Math.min(1,Math.max(0,((p.x-a.x)*x+(p.z-a.z)*z)/(x*x+z*z))),qx=a.x+x*u,qz=a.z+z*u,d=Math.hypot(p.x-qx,p.z-qz)
 if(d<best.d)best={d,x:qx,z:qz,s:a.s+(b.s-a.s)*u}}return best}
 function along(s){let i=way.findIndex(q=>q.s>=s);if(i<0)i=way.length-1;if(!i)return new V();let a=way[i-1],b=way[i],u=Math.max(0,(s-a.s)/(b.s-a.s));return new V(a.x+(b.x-a.x)*u,0,a.z+(b.z-a.z)*u)}

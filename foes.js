@@ -13,8 +13,15 @@ if(e.b){let n=bosses[D.z]||'',hit=SPECIAL[n]||LOOKS.find(l=>l[0].test(n))?.slice
 if(e.mini)return['rogue',0xff9ae0]
 if(e.camp%2)return e.camp==3?['warrior',0xc3b4da]:en.indexOf(e)%2?['rogue',BONE]:['minion',BONE]
 return dg?[['minion',BONE],['bat',0xb58cff]][e.camp/2]:null} // bölgelerdeki kurtlar kurt kalır
+// kurdun gövdesi ve bacakları tek parçaya kaynaşır: kurt başına onlarca çizim yerine birkaç tane (telefonu yormasın)
+const fusedGeo={};let fusedMat=null
+function fuse(box,key){let list=box.children.filter(o=>o.isMesh&&o.material.isMeshStandardMaterial);if(list.length<2)return
+let g=fusedGeo[key]??=(()=>{let pos=[],nor=[],col=[];for(let o of list){o.updateMatrix();let a=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(o.matrix),c=o.material.color
+for(let v of a.attributes.position.array)pos.push(v);for(let v of a.attributes.normal.array)nor.push(v);for(let i=0;i<a.attributes.position.count;i++)col.push(c.r,c.g,c.b)}
+let b=new T.BufferGeometry;b.setAttribute('position',new T.Float32BufferAttribute(pos,3));b.setAttribute('normal',new T.Float32BufferAttribute(nor,3));b.setAttribute('color',new T.Float32BufferAttribute(col,3));return b})()
+for(let o of list)o.removeFromParent();fusedMat??=new T.MeshStandardMaterial({vertexColors:true,roughness:.62,metalness:.06});box.add(new T.Mesh(g,fusedMat))}
 function dressFoe(e){if(!foeKit||e.rig)return
-let look=lookOf(e);if(!look)return
+let look=lookOf(e);if(!look){if(!dg&&!e.fused){e.fused=true;let k=D.z+'|'+e.camp;fuse(e,k);e.legs.forEach((l,i)=>fuse(l,k+'|'+i))}return}
 let [kind,tint]=look,k=foeKit[kind],r=makeRig(k.bones),high=e.b?2.3:1.95
 for(let o of e.children)if(o!=e.bar&&o.geometry?.type!='RingGeometry'&&o.geometry?.type!='CircleGeometry')o.visible=false
 r.skin(k.geo,foeMat(kind,tint));let s=(kind=='slime'?.42:kind=='dragon'?1.1:kind=='bat'?1.05:1)*high/(k.h-k.lo);r.root.scale.setScalar(s);r.root.position.y=-k.lo*s
@@ -29,7 +36,7 @@ else if(c.hit&&e.flash>0&&!e.b)playClip(e.rig,c.hit,(.13-e.flash)*2,.6,false)}
 let fallen=[]
 {let spawn0=spawn,mobs0=mobs,remove0=remove
 spawn=(b,initial)=>{spawn0(b,initial);dressFoe(en.at(-1))}
-mobs=d=>{mobs0(d);for(let e of en)if(e.rig)poseFoe(e,d)
+mobs=d=>{mobs0(d);for(let e of en){e.visible=!!dg||e.position.distanceTo(C.position)<S.fog.far+3;if(e.rig&&e.visible)poseFoe(e,d)} // sisin arkasındaki çizilmez
 for(let f of fallen.slice()){f.age+=d;playClip(f.rig,f.clip,f.age*1.3,1,false);if(f.age>1.1)f.box.position.y-=d*1.6;if(f.age>1.9){f.box.removeFromParent();f.rig.skel.dispose();fallen.splice(fallen.indexOf(f),1)}}}
 remove=o=>{if(o?.rig&&o.kit){if(o.hp<=0&&en.includes(o)){let box=group(S,o.position.x,0,o.position.z);box.rotation.y=o.rotation.y;box.scale.copy(o.scale);box.add(o.rig.root);fallen.push({box,rig:o.rig,clip:o.kit.clips.die,age:0})}else o.rig.skel.dispose()}remove0(o)}}
 // oyun başlamadan ve bölgeye girerken de nefes alıp verirler

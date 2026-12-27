@@ -5,7 +5,7 @@ const HUNT=[
 {name:'Köz toplama',item:'Köz parçası',need:20,xp:45},{name:'Ayaz avı',item:'Buz boynuzu',need:20,xp:45},
 {name:'Kül mühürleri',item:'Kül mührü',need:20,xp:45},{name:'Mercan avı',item:'Mercan pulu',need:20,xp:45}]
 // 2-3) Bölge görevleri: lider avı (Rare) ve bölge bitirme (Epic görev eşyası)
-const CHIEF=2,FINISH=17
+const CHIEF=2,FINISH=14
 const RELIC=[['Alfa Dişi',0],['Karakol Siperi',3],['Köz Göğüslüğü',1],['Ayaz Tacı',2],['Kül Yürüyüşü',7],['Gelgit Pençeleri',6]]
 let taskAt=0
 function questXP(){return Math.round(xpHere()*HUNT[D.z].xp*roadPay())}
