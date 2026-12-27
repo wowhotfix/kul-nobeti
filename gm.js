@@ -6,7 +6,7 @@ const realDamage=damage;damage=n=>{if(!god)realDamage(n)}
 function gmMenu(){tab=-1;panel.classList.remove('wide');asking=false;panel.hidden=false;hold=false;joy=[0,0];keys={}
 document.querySelector('.title strong').textContent='GM modu';document.querySelector('nav').innerHTML=''
 const b=(t,c)=>'<button onclick="'+c+'">'+t+'</button> '
-document.querySelector('article').innerHTML='<small>Burada yaptıkların normal kaydını değiştirmez. · Sürüm 66</small>'
+document.querySelector('article').innerHTML='<small>Burada yaptıkların normal kaydını değiştirmez. · Sürüm 67</small>'
 +'<h2>Seviye '+D.lv+'</h2>'+[1,10,20,30,40,50,60].map(n=>b(n,'gmLevel('+n+')')).join('')+b("Seviye atla (kutlamayla)","gmUp()")+b('Her şeyi fulle','gmFull()')
 +'<h2>Kıyafet · '+scoreText()+'</h2>'+b('Common giy','gmWear(0)')+b('Rare giy','gmWear(1)')+b('Epic giy','gmWear(2)')+TIERS.map(t=>b('Tier '+t[1]+' tam takım giy',"gmSet('"+t+"')")).join('')+TIERS.map(t=>b('Yalnız Tier '+t[1]+' takı giy',"gmJewel('"+t+"')")).join('')+TIERS.map(t=>b('Yalnız Tier '+t[1]+' silah ve kalkan giy',"gmWeapon('"+t+"')")).join('')+b('Hepsini çıkar','gmWear(-1)')
 +'<h2>T2 kılıç haresi</h2>'+Object.keys(HALOS).map(k=>b(HALOS[k].n,"haloInk='"+k+"';closeMenu()")).join('')
@@ -14,8 +14,8 @@ document.querySelector('article').innerHTML='<small>Burada yaptıkların normal 
 +'<h2>Hava</h2>'+b('Yağış başlat','wetForce=1;closeMenu()')+b('Yağışı durdur','wetForce=-1;closeMenu()')+b('Kendi haline bırak','wetForce=0;closeMenu()')
 +'<h2>Zindan</h2>'+b('Zindana gir','gmDungeon()')+b('Boss aşamasına atla','gmDgBoss()')+b('T0 bossuna git','gmT0()')+b('T1 bossuna git','gmT1()')+b('T2 set bossuna git',"gmT1('t2')")+b('T2 silah bossuna git',"gmT1('t2w')")+b('T2 takı bossuna git',"gmT1('t2j')")+b('Dünya haritası','openMap()')+b('Ruh bosslarının hepsini aç','SOULS.forEach((s,i)=>D[\'s\'+(i+1)]||=1);gmDone()')+b('Kül Kulesi','openTower()')+b('Kulenin bütün katlarını aç','D.kule=TOWN;gmDone()')+b('Günlük kule ödülünü yenile','D.kuleD.n=0;gmDone()')+b('Günlük AFK T2 hakkını yenile','D.t2D=null;gmDone()')+'<h2>Nöbetçi ve Tier 0</h2>'+b('6 nöbetçiyi fulle','gmGhosts()')+b('2 nöbetçi (donanımlı)','gmGhost2()')+b('Nöbetçileri sil','gmNoGhosts()')+b('+100 ruh özü','D.ess+=100;gmDone()')+b('+100 Kül Amblemi','D.em+=100;gmDone()')+b('+100 Kor Amblemi','D.em1+=100;gmDone()')+b('+100 Alev Amblemi','D.em2+=100;gmDone()')+b('Yan ve doğ','D.lv=60;burn();gmDone()')+b('Satıcı','menu(7)')+'<h2>Diğer</h2>'+b('+1000 altın','D.g+=1000;gmDone()')+b('+1 milyon altın','D.g+=1e6;gmDone()')+b('Boss çağır','gmBoss()')+b('Ölümsüzlük: '+(god?'açık':'kapalı'),'god=!god;gmMenu()')
 +'<hr>'+b('Sıfırla','gmReset()')+b('GM modunu kapat','location.reload()')}
-function gmDone(){syncPets();rally();D.h=max();styleHero();hud();gmMenu()}
-function gmLevel(n){D.lv=n;D.xp=0;if(talPoints()<0)D.tal=[0,0,0,0,0];if(statPoints()<0)D.st=ST0();if(skPoints()<0)D.sk={...SK0};gmDone()}
+function gmDone(){if(talPoints()<0)D.tal=TAL0();syncPets();rally();D.h=max();styleHero();hud();gmMenu()}
+function gmLevel(n){D.lv=n;D.xp=0;if(statPoints()<0)D.st=ST0();if(skPoints()<0)D.sk={...SK0};gmDone()}
 function gmUp(){if(D.lv<60){closeMenu();started=true;exp(need()-D.xp)}}
 function gmWear(r){D.gear=GEARS.map(j=>r<0?{s:typeOf(j),v:0,r:0,tier:1}:mkItem(r,typeOf(j),D.lv,1));gmDone()}
 function gmGo(z){if(dg)dgLeave();D.open=Math.max(D.open,z);const d=danger;danger=()=>0;if(z!=D.z){travel(z)}danger=d;gmDone()}
@@ -31,9 +31,9 @@ function gmT0(){if(dg)dgLeave();D.lv=60;D.t0=Math.max(1,D.t0);syncPets();gmNeed(
 function gmSet(t='T0'){D.lv=60;D.gear=GEARS.map(j=>setItem(t,typeOf(j)));gmDone()}
 function gmGhosts(){D.slots=6;D.births=Math.max(6,D.births);while(D.spirits.length<6)D.spirits.push({n:'Nöbetçi '+(D.spirits.length+1),gear:[]});for(let x of D.spirits)x.gear=GEARS.map(typeOf).map(s=>T0SET.some(q=>q.s==s)?t0Item(s):mkItem(2,s,60,1));syncGhosts();gmDone()}
 function gmNoGhosts(){D.slots=1;D.births=0;D.spirits=[];syncGhosts();gmDone()}
-function gmFull(){D.lv=60;D.xp=0;D.tal=[12,12,12,12,12];D.st=[15,15,0,15,15];for(let i in D.sk)D.sk[i]=SKMAX;D.pack=[60,60,60];gmSet()}
+function gmFull(){D.lv=60;D.xp=0;D.births=Math.max(6,D.births);D.tal=TAL.map(x=>x.m);D.st=[20,20,20,0,0];for(let i in D.sk)D.sk[i]=SKMAX;D.pack=[60,60,60];gmSet()}
 function gmDgBoss(){if(!dg)gmDungeon();gmBoss()}
 function gmBoss(){if(en.some(e=>e.b))return;for(let e of en){remove(e.warn);remove(e)}en=[];D.boss=true;D.count=campEnds().at(-2);wave();closeMenu()}
-function gmReset(){if(dg)dgLeave();SOULS.forEach((s,i)=>delete D['s'+(i+1)]);TOWBOSS.forEach((s,i)=>delete D['k'+(i+1)]);D.kule=0;D.kuleT={};D.kuleD={day:'',n:0};D.t2D=null;Object.assign(D,{lv:1,xp:0,g:0,up:0,stash:[],tal:[0,0,0,0,0],st:ST0(),sk:{...SK0},pack:[1,0,0],won:[0,0,0,0,0,0],qp:[0,0,0,0,0,0],tasks:{},dg:{day:'',n:0,run:null,done:0},incoming:{},em:0,em1:0,em2:0,t2:0,t2j:0,t2w:0,ess:0,t0:0,t1:0,spirits:[],slots:1,births:0,found:{}});syncGhosts();D.boss=false;D.count=0
+function gmReset(){if(dg)dgLeave();SOULS.forEach((s,i)=>delete D['s'+(i+1)]);TOWBOSS.forEach((s,i)=>delete D['k'+(i+1)]);D.kule=0;D.kuleT={};D.kuleD={day:'',n:0};D.t2D=null;Object.assign(D,{lv:1,xp:0,g:0,up:0,stash:[],tal:TAL0(),st:ST0(),sk:{...SK0},pack:[1,0,0],won:[0,0,0,0,0,0],qp:[0,0,0,0,0,0],tasks:{},dg:{day:'',n:0,run:null,done:0},incoming:{},em:0,em1:0,em2:0,t2:0,t2j:0,t2w:0,ess:0,t0:0,t1:0,spirits:[],slots:1,births:0,found:{}});syncGhosts();D.boss=false;D.count=0
 D.gear=freshGear();gmGo(0);D.open=0;gmDone()}
 gmBtn.onclick=()=>{if(!gm){save();gm=true;save=()=>{};gmBtn.classList.add('on')}started=true;gmMenu()}

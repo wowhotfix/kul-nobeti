@@ -3,22 +3,23 @@
 const MILES=[
 {lv:4,n:'Kılıç Dalgası',i:'❱❱',d:'Yeni beceri'},{lv:5,n:'Rare sandık',i:'🎁',gift:1},{lv:10,n:'Zindan ve yüzükler',i:'🚪',d:'Kül Mahzeni’nin kapısı haritada açıldı · Artık yüzük düşebilir'},
 {lv:12,n:'Savaş Narası',i:'📯',d:'Yeni beceri'},{lv:15,n:'Rare sandık',i:'🎁',gift:1},{lv:20,n:'Maden mesleği',i:'⛏',soon:1},
-{lv:22,n:'Kan Darbesi',i:'🩸',d:'Yeni beceri'},{lv:25,n:'Rare sandık',i:'🎁',gift:1},{lv:30,n:'Fırtına',i:'🌪',d:'Yeni skill · X'},
+{lv:22,n:'Kan Darbesi',i:'🩸',d:'Yeni beceri'},{lv:25,n:'Rare sandık',i:'🎁',gift:1},{lv:30,n:'Fırtına ve yetenek ağacı',i:'🌪',d:'Yeni skill · X · Her seviyede 1 yetenek puanı'},
 {lv:35,n:'Epic sandık',i:'🎁',gift:2},{lv:40,n:'Epic sandık',i:'🎁',gift:2},
 {lv:45,n:'Epic sandık',i:'🎁',gift:2},{lv:50,n:'Ulti: Fırtına II',i:'⚡',d:'Fırtına 2 kat vurur'},
 {lv:55,n:'Epic sandık',i:'🎁',gift:2},{lv:60,n:'Küllerinden doğuş ve Tier 0',i:'🔥',d:'Nöbetçiler ve Kül Tahtı açıldı'}]
 let gifts=[],dropTimer
 function reward(lv){let m=MILES.find(m=>m.lv==lv);if(m?.gift){let a=mkItem(m.gift,weakSlot(),lv,1);takeLoot(a);gifts.push(a)}}
+const ptText=from=>D.lv-from+' stat ve beceri'+(D.lv>TALLV?', '+(D.lv-Math.max(from,TALLV))+' yetenek':'')+' puanı'
 function levelUp(from){
-let miles=MILES.filter(m=>m.lv>from&&m.lv<=D.lv&&!m.soon),n=D.lv-from,got=gifts;gifts=[]
+let miles=MILES.filter(m=>m.lv>from&&m.lv<=D.lv&&!m.soon),got=gifts;gifts=[]
 if(!started){return}
-if(!panel.hidden){celebrate('Seviye '+D.lv,'+'+n+' stat, beceri ve yetenek puanı'+miles.map(m=>' · '+m.n+(m.gift?'':' açıldı')).join(''));return}
-let el=$('lvup');el.className='';el.innerHTML='<small>SEVİYE</small><strong>'+D.lv+'</strong><div>+'+(lifeBase(D.lv)-lifeBase(from))+' can　+'+(baseAtk(D.lv)-baseAtk(from))+' saldırı　+'+n+' stat, beceri ve yetenek puanı</div>'+miles.map(m=>'<div class="gift">'+m.i+' '+m.n+(m.gift?'':' açıldı')+(m.d?'<small style="letter-spacing:0">'+m.d+'</small>':'')+'</div>').join('')
+if(!panel.hidden){celebrate('Seviye '+D.lv,'+'+ptText(from)+miles.map(m=>' · '+m.n+(m.gift?'':' açıldı')).join(''));return}
+let el=$('lvup');el.className='';el.innerHTML='<small>SEVİYE</small><strong>'+D.lv+'</strong><div>+'+(lifeBase(D.lv)-lifeBase(from))+' can　+'+(baseAtk(D.lv)-baseAtk(from))+' saldırı　+'+ptText(from)+'</div>'+miles.map(m=>'<div class="gift">'+m.i+' '+m.n+(m.gift?'':' açıldı')+(m.d?'<small style="letter-spacing:0">'+m.d+'</small>':'')+'</div>').join('')
 void el.offsetWidth;el.className=miles.length?'big':'go'
 burst(P,0xffd76a,2.6);burst(P,0xfff2c0,1.3)
 let ray=glow(S,0xffe08a,P.x,2.2,P.z,.5,4.4,.5);ray.material.transparent=true;ray.life=.5;fx.push(ray)
 for(let a of got)lootCard(a)}
-function nextHud(){let pt=talPoints()+statPoints()+skPoints();$('skillBtn').dataset.n=pt>0?Math.min(99,pt):'';document.body.classList.toggle('deep',D.lv>=DG.lv||D.births>0);document.body.classList.toggle('ghosts',D.lv>=60||D.births>0);let el=$('next'),m=MILES.find(m=>m.lv>D.lv),done=D.lv>=60,p=done?100:Math.min(100,D.xp/need()*100)
+function nextHud(){let pt=(talOpen()?talPoints():0)+statPoints()+skPoints();$('skillBtn').dataset.n=pt>0?Math.min(99,pt):'';document.body.classList.toggle('deep',D.lv>=DG.lv||D.births>0);document.body.classList.toggle('ghosts',D.lv>=60||D.births>0);let el=$('next'),m=MILES.find(m=>m.lv>D.lv),done=D.lv>=60,p=done?100:Math.min(100,D.xp/need()*100)
 $('xpbar').innerHTML='<i style="width:'+p+'%"></i><span>'+(done?'Seviye 60 · En üst seviye':'Sv. '+D.lv+'　'+D.xp.toLocaleString('tr')+' / '+need().toLocaleString('tr')+' XP　%'+Math.floor(p)+(slotXp()>1?'　✦ '+slotXpText():''))+'</span>'
 el.hidden=!m;if(!m)return
 el.classList.toggle('near',m.lv-D.lv==1);el.innerHTML='<i>'+m.i+'</i><b>'+m.n+'</b><small>Seviye '+m.lv+(m.soon?' (yakında)':'')+'</small>'}

@@ -25,37 +25,59 @@ return [o.atk&&'⚔ '+o.atk,o.hp&&'♥ '+o.hp,o.block&&'⬟ '+o.block+' blok',o.
 function worth(a){let o=itemStats(a);return Math.round(o.atk*3+o.hp*.15+o.crit+o.block*5+o.pet)}
 function diffText(a,old=worn(a)){let d=worth(a)-worth(old);return d>0?'<u class="up">▲ '+d+' güç</u>':d<0?'<u class="down">▼ '+-d+' güç</u>':'Aynı güç'}
 
-// Yetenekler: her seviyede 1 puan, 5 yetenek x 12 = 60, yani 60. seviyede hepsi dolar
-const TAL=[
-{n:'Beceri Ustası',i:'✹',c:'#ff9d5c',t:r=>'Atıl, Deprem ve Fırtına +%'+r*5+' hasar · Deprem '+(5-r*.2).toFixed(1).replace('.',',')+' sn'},
-{n:'Bilge',i:'✦',c:'#ffd76a',t:r=>D.lv>=60?'60. seviyedesin: tecrübe yerine eşya düşme şansı +%'+r*2:'+%'+r*2+' tecrübe · 60’tan sonra eşya düşme şansına döner'},
-{n:'Boss Avcısı',i:'♛',c:'#ff7b86',t:r=>'Boss ve minibosslara +%'+r*4+' hasar'},
-{n:'Kıyım',i:'⚔',c:'#8fd0ff',t:r=>'Normal yaratıklara +%'+r*3+' hasar'},
-{n:'Yağmacı',i:'◆',c:'#8ff0c4',t:r=>'+%'+r*3+' altın · eşya düşme şansı +%'+r*3}],TMAX=12
-const skillMul=()=>1+D.tal[0]*.05,xpMul=()=>(1+D.tal[1]*.02)*slotXp(),foeMul=e=>(1+(e.b||e.mini?D.tal[2]*.04:D.tal[3]*.03))*(e.b?1+setBoss():1),lootMul=()=>1+D.tal[4]*.03,dropMul=()=>lootMul()+setDrop()+(D.lv>=60?D.tal[1]*.02:0)
-function talPoints(){return D.lv-D.tal.reduce((a,b)=>a+b,0)}
-function addTalent(j,n){n=Math.min(n,talPoints(),TMAX-D.tal[j]);if(n<=0)return;D.tal[j]+=n;save();menu(1)}
-function resetTalents(){D.tal=[0,0,0,0,0];save();menu(1)}
+// Yetenek ağacı: 30. seviyede açılır, 31-60 arası her seviye 1 puan verir (30 puan)
+// İlk beş küllerinden doğuş 1'er, altıncısı 5 puan ekler (10 puan); ikisi birlikte sekiz yeteneğin 40 puanını doldurur
+// D.tal sırası kayıtta durur, değiştirme. g: dal
+const TALLV=30,TAL=[
+{n:'Altın pençe',i:'◆',g:0,m:6,d:'Altın kasan pet',t:r=>'Altın petin bonusuna +%'+r*10+' altın'},
+{n:'Yırtıcı',i:'🐾',g:0,m:6,d:'Saldırı peti',t:r=>'Saldırı petinin hasarı +%'+r*10},
+{n:'Şifacı',i:'✚',g:0,m:6,d:'Şifa peti',t:r=>'Şifa petinin iyileştirmesi +%'+r*10},
+{n:'Canavar avcısı',i:'⚔',g:1,m:6,d:'Canavar hasarı',t:r=>'Senin vuruşların canavarlara +%'+r*10+' hasar'},
+{n:'Boss avcısı',i:'♛',g:1,m:6,d:'Boss hasarı',t:r=>'Boss ve minibosslara +%'+r*10+' hasar'},
+{n:'Kül bilgesi',i:'✦',g:2,m:6,d:'Doğuş tecrübesi',t:r=>'Küllerinden doğuşun tecrübe bonusu %'+r*20+' artar (şu an '+slotXpText()+')'},
+{n:'Altıncı yuva',i:'👻',g:2,m:1,d:'6. ruh yuvası',t:r=>r?'6. ruh yuvası Nöbetçiler sayfasında ruh özüyle açılabilir':'6. ruh yuvasının kilidini kaldırır'},
+{n:'Ruh efendisi',i:'✺',g:2,m:3,d:'Nöbetçi hasarı',t:r=>'Nöbetçilerin hasarı +%'+r*25}],TBRANCH=[['Pet','#8ff0c4'],['Savaş','#ff9d5c'],['Ruh','#c7a8ff']]
+const TAL0=()=>TAL.map(()=>0),talOpen=()=>D.lv>=TALLV||D.births>0
+const birthPts=()=>Math.min(5,D.births)+(D.births>5?5:0),talTotal=()=>Math.max(0,D.lv-TALLV)+birthPts()
+// eski beş yeteneğin ve savaş tarzının yeni ağaçta karşılığı olmayan gücü seviyeyle kendiliğinden gelir
+const grown=()=>D.lv/60,HEROK=1.6,HEALK=1.2
+const skillMul=()=>1+.6*grown(),quakeCd=()=>5-2.4*grown(),xpMul=()=>(1+.24*grown())*slotXp(),lootMul=()=>1+.36*grown(),dropMul=()=>lootMul()+setDrop()+(D.lv>=60?.24:0)
+// mine: oyuncunun kendi vuruşu (nöbetçiler onu tekrarladığı için onlara da geçer)
+const foeMul=(e,mine)=>e.b||e.mini?(1+D.tal[4]*.1)*(e.b?1+setBoss():1):mine?1+D.tal[3]*.1:1
+const goldTal=()=>D.tal[0]*.1,biteTal=()=>1+D.tal[1]*.1,healTal=()=>1+D.tal[2]*.1,rebornTal=()=>1+D.tal[5]*.2,soulTal=()=>1+D.tal[7]*.25
+function fixTalents(){if(D.tal?.length!=TAL.length){D.talNew=D.tal?.some(x=>x>0)||undefined;D.tal=TAL0()}delete D.path}
+const talPoints=()=>talTotal()-D.tal.reduce((a,b)=>a+b,0)
+function addTalent(j){if(!talOpen()||talPoints()<=0||D.tal[j]>=TAL[j].m)return;D.tal[j]++;delete D.talNew;talSel=j;save();menu(1)}
+function resetTalents(){D.tal=TAL0();save();menu(1)}
+let talSel=0
+function talPick(j){talSel=j;menu(1)}
+function treePage(){let left=talPoints(),open=talOpen(),x=TAL[talSel],r=D.tal[talSel],c=TBRANCH[x.g][1]
+return '<h2 class="split">Yetenek ağacı <b>'+(open?left+' puan':'🔒 Sv. '+TALLV)+'</b></h2>'+(D.talNew?'<small>Eski yetenekler ve savaş tarzı bu ağaçta birleşti. Eski güçleri artık seviyenle kendiliğinden geliyor.</small>':'')
++'<div class="tree'+(open?'':' shut')+'">'+TBRANCH.map(([n,c],g)=>'<div class="branch" style="--t:'+c+'"><h3>'+n+'</h3>'+TAL.map((x,j)=>x.g!=g?'':'<button class="leaf'+(D.tal[j]?' has':'')+(D.tal[j]>=x.m?' full':'')+(talSel==j?' sel':'')+'" onclick="talPick('+j+')"><i>'+x.i+'</i><b>'+x.n+'</b><small>'+x.d+'</small><span>'+D.tal[j]+'/'+x.m+'</span></button>').join('')+'</div>').join('')+'</div>'
++'<div class="talent" style="--t:'+c+'"><i>'+x.i+'</i><div><b>'+x.n+' <span>'+r+'/'+x.m+'</span></b><em><i style="width:'+r/x.m*100+'%"></i></em><small>'+x.t(r)+(r&&r<x.m?'<br>Sonraki: '+x.t(r+1):r?'':'<br>İlk puan: '+x.t(1))+'</small></div>'+holdBtn('+1','addTalent('+talSel+')',open&&left>0&&r<x.m)+'</div>'
++'<p>Ağaç '+TALLV+'. seviyede açılır, sonraki her seviye 1 puan verir: 60. seviyede 30 puan. İlk beş küllerinden doğuş 1’er, altıncısı 5 puan ekler ve 40 puanla ağacın tamamı dolar. Doğuş puanların kalıcıdır, 1. seviyede de kullanılır (şu an '+birthPts()+'/10).</p>'+btn('Puanları geri al (ücretsiz)','resetTalents()',D.tal.some(x=>x>0))}
 // petler puan istemez, seviyeyle kendiliğinden gelişir
 function syncPets(){D.ps=[(D.lv>=15?1:0)+(D.lv>=35?1:0),Math.min(6,Math.floor(D.lv/10)),Math.min(5,Math.floor(D.lv/12)),0]}
-function skills(){let left=talPoints(),pct=x=>'%'+(Math.round(x*1000)/10).toString().replace('.',',')
-let st=[['⚔ Saldırı',power()],['♥ Can',max()],['✧ Kritik',pct(crit())],['⬟ Blok',blockValue()],['➶ Hız','+'+pct(haste()-1)],['✺ Büyü gücü','+'+pct(magic()-1)],['🐾 Pet hasarı',petDamage()],['♛ Boss hasarı','+'+pct((1+D.tal[2]*.04)*(1+setBoss())-1)],[D.lv<60?'✦ Tecrübe':'✦ Drop','+'+pct(D.lv<60?D.tal[1]*.02:dropMul()-1)],['◆ Altın','+'+pct(petBonus()-1)]]
-return statPage()+'<h2>Toplam</h2><div class="stats">'+st.map(x=>'<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('')+'</div><small>Bunlara ek olarak her seviyede can ve saldırı kendiliğinden artar.</small>'+barPage()
-+'<h2 class="split">Yetenekler <b>'+left+' puan</b></h2>'+TAL.map((x,j)=>{let r=D.tal[j]
-return '<div class="talent" style="--t:'+x.c+'"><i>'+x.i+'</i><div><b>'+x.n+' <span>'+r+'/'+TMAX+'</span></b><em><i style="width:'+r/TMAX*100+'%"></i></em><small>'+x.t(r)+'</small></div>'+holdBtn('+1','addTalent('+j+',1)',left>0&&r<TMAX)+'</div>'}).join('')
-+'<p>Her seviyede 1 puan gelir. 60. seviyede beşi de dolar; önce hangisini açacağını sen seçersin.</p>'+btn('Puanları geri al (ücretsiz)','resetTalents()',left<D.lv)}
+let skTab=0
+function skTabs(){return '<div class="bagTabs">'+[['Stat',statPoints()],['Beceri',skPoints()],['Yetenek',talOpen()?talPoints():0]].map(([n,p],i)=>btn(n+(p>0?' · '+p:''),'skTab='+i+';menu(1)',skTab!=i)).join('')+'</div>'}
+function skills(){return skTabs()+[totalPage,barPage,treePage][skTab]()}
+function totalPage(){let pct=x=>'%'+(Math.round(x*1000)/10).toString().replace('.',',')
+let st=[['⚔ Saldırı',power()],['♥ Can',max()],['✧ Kritik',pct(crit())],['⬟ Blok',blockValue()],['➶ Hız','+'+pct(haste()-1)],['✺ Büyü gücü','+'+pct(magic()-1)],['🐾 Pet hasarı',petDamage()],['♛ Boss hasarı','+'+pct((1+D.tal[4]*.1)*(1+setBoss())-1)],[D.lv<60?'✦ Tecrübe':'✦ Drop','+'+pct((D.lv<60?xpMul():dropMul())-1)],['◆ Altın','+'+pct(petBonus()-1)]]
+return statPage()+'<h2>Toplam</h2><div class="stats">'+st.map(x=>'<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('')+'</div><small>Bunlara ek olarak her seviyede can, saldırı, beceri hasarı ve altın kendiliğinden artar.</small>'}
 // ganimet seçimi: kapatılan nadirlik yerden toplanınca satılır (özel adlı görev eşyaları hariç)
 function takeLoot(a){if(a.title||D.pick[a.r]!==false)return collect(a);give(price(a));D.autoSales=(D.autoSales||0)+1;return false}
 function togglePick(r){D.pick[r]=!D.pick[r];save();menu(0)}
 function pickBar(){return '<div class="pick"><small>Topla:</small>'+[0,1,2].map(r=>'<button style="--t:'+colors[r]+'" class="'+(D.pick[r]?'yes':'')+'" onclick="togglePick('+r+')">'+(D.pick[r]?'✓':'✕')+' '+rarity[r]+'</button>').join('')+'</div><small>Kapattığın tür çantaya girmez, sandık ve boss ödülü olsa bile hemen satılır.</small>'}
 
-// Stat puanı: her seviyede 1, 5 stat x 15 = 75 ama 60. seviyede 60 puan olur, yani yalnız 4'ü tam dolar
+// Stat puanı: her seviyede 1, 5 stat x 20 = 100 ama 60. seviyede 60 puan olur, yani yalnız 3'ü tam dolar
 // D.st sırası: güç, can, zırh, hız, büyü gücü. Büyü gücü her sınıfta beceri hasarı verir
 // Ana stat saldırı da verir, sınıfa göre değişir (D.role: Savaşçı, Mage, Okçu, Rogue): güç, büyü gücü, hız, hız
-const pct15=r=>String(r*1.5).replace('.',',')
+const pctOf=x=>String(Math.round(x*10)/10).replace('.',',')
+// Savaşçıda hız ve büyü gücünün hasar katkısı güçten yaklaşık %10 az olacak şekilde ölçüldü; diğer sınıflarda tam değer
+const HASTEK=()=>D.role?.015:.013,MAGICK=()=>D.role?.03:.021
 const MAINST=[0,4,3,3],mainAtk=()=>1+D.st[MAINST[D.role]]*.02
-const STAT=[{n:'Güç',i:'⚔',c:'#ff9d5c',t:()=>''},{n:'Can',i:'♥',c:'#ff7b86',t:r=>'+%'+r*3+' can'},{n:'Zırh',i:'⬟',c:'#8fd0ff',t:r=>'−%'+pct15(r)+' alınan hasar'},{n:'Hız',i:'➶',c:'#8ff0c4',t:r=>'+%'+pct15(r)+' vuruş ve koşu hızı'},{n:'Büyü gücü',i:'✺',c:'#c7a8ff',t:r=>'+%'+r*3+' beceri hasarı'}],SMAX=15
-const ST0=()=>STAT.map(()=>0),haste=()=>1+D.st[3]*.015,magic=()=>1+D.st[4]*.03+bonus(3)*.03
+const STAT=[{n:'Güç',i:'⚔',c:'#ff9d5c',t:()=>''},{n:'Can',i:'♥',c:'#ff7b86',t:r=>'+%'+r*3+' can'},{n:'Zırh',i:'⬟',c:'#8fd0ff',t:r=>'−%'+pctOf(r*1.5)+' alınan hasar'},{n:'Hız',i:'➶',c:'#8ff0c4',t:r=>'+%'+pctOf(r*100*HASTEK())+' vuruş, beceri ve koşu hızı'},{n:'Büyü gücü',i:'✺',c:'#c7a8ff',t:r=>'+%'+pctOf(r*100*MAGICK())+' beceri hasarı'}],SMAX=20
+const ST0=()=>STAT.map(()=>0),haste=()=>1+D.st[3]*HASTEK(),magic=()=>1+D.st[4]*MAGICK()+bonus(3)*.03
 // eski kayıt (hasar, can, kritik, zırh): kritik statı kalktı, puanları boşa çıkıp oyuncuya döner
 function fixStats(){let s=D.st;if(!s)D.st=ST0();else if(s.length==4){D.st=[s[0],s[1],s[3],0,0];D.critBack=s[2]}}
 function statPoints(){return D.lv-D.st.reduce((a,b)=>a+b,0)}
@@ -64,17 +86,12 @@ function resetStats(){D.st=ST0();D.h=Math.min(D.h,max());save();menu(1)}
 function statPage(){let left=statPoints()
 return '<h2 class="split">Stat puanı <b>'+left+' puan</b></h2>'+(D.critBack&&left?'<small>Kritik statı kalktı, '+D.critBack+' puanın geri döndü. Hız ve büyü gücü yeni statlar.</small>':'')+'<div class="statGrid">'+STAT.map((x,j)=>{let r=D.st[j]
 return '<div class="talent" style="--t:'+x.c+'"><i>'+x.i+'</i><div><b>'+x.n+' <span>'+r+'/'+SMAX+'</span></b><em><i style="width:'+r/SMAX*100+'%"></i></em><small>'+[MAINST[D.role]==j&&'+%'+r*2+' saldırı',x.t(r)].filter(Boolean).join(' · ')+'</small></div>'+holdBtn('+1','addStat('+j+')',left>0&&r<SMAX)+'</div>'}).join('')+'</div>'
-+'<small>Her seviyede 1 stat, 1 beceri, 1 yetenek puanı gelir. 60. seviyede beş stattan dördü tam dolar, birinden vazgeçersin. Kritik ihtimali yalnız kıyafetten gelir. Düğmeye basılı tutunca seri verir.</small> '+btn('Statları geri al (ücretsiz)','resetStats()',left<D.lv)}
++'<small>Her seviyede 1 stat ve 1 beceri puanı gelir. 60. seviyede beş stattan üçü tam dolar. Savaşçı için doğal seçim güç, can ve zırhtır; hız ve büyü gücü hasara güçten biraz az katkı verir. Kritik ihtimali yalnız kıyafetten gelir. Düğmeye basılı tutunca seri verir.</small> '+btn('Statları geri al (ücretsiz)','resetStats()',left<D.lv)}
 // pet eğitimi: bedel her 10 seviyede artar (3 pet x 10 seviye = yaklaşık 3-4 saat AFK altını)
 const PETCOST=[1200,9000,16000,25000,36000,50000]
 const petCost=lv=>lv<60?PETCOST[Math.floor(lv/10)]:1e6*2**Math.floor((lv-60)/10) // 60 sonrası lüks: 1 milyon, her 10 seviyede iki katı
 const gShort=n=>n>=1e6?String(n/1e6).replace('.',',')+' milyon':n.toLocaleString('tr')
 function trainBtn(i,lv){return holdBtn('Eğit · '+gShort(petCost(lv))+' ◆','train('+i+')',D.g>=petCost(lv))}
-// savaş tarzı: karakteri mi, petleri mi kasıyorsun
-const PATHS=[{n:'Denge',i:'⚖',me:1,pet:1,hp:1,heal:1,d:'Sen ve petlerin normal güçte'},{n:'Kahraman',i:'⚔',me:1.6,pet:.8,hp:1,heal:1.2,d:'Sen +%60 hasar, petler −%20 hasar, +%20 şifa'},{n:'Sürü Lideri',i:'🐾',me:.65,pet:1.8,hp:1.8,heal:1,d:'Petler +%80 hasar ve can, sen −%35 hasar'}]
-const path=()=>PATHS[D.path||0]
-function setPath(j){if(dg){toast('Zindanda değiştirilemez');return}D.path=j;rally();save();menu(2)}
-function pathPage(){return '<h2>Savaş tarzı</h2><div class="paths">'+PATHS.map((x,j)=>'<button class="'+((D.path||0)==j?'on':'')+'" onclick="setPath('+j+')"><i>'+x.i+'</i><b>'+x.n+'</b><small>'+x.d+'</small></button>').join('')+'</div>'}
 // basılı tutunca hızlanarak tekrarlanan düğme (dokunuş/tık bir kez çalışır)
 function holdBtn(txt,code,ok=true){return '<button '+(ok?'':'disabled')+' data-hold="'+code+'" onclick="'+code+'">'+txt+'</button>'}
 let holdTimer=0,held=false

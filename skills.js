@@ -1,11 +1,13 @@
 // Beceri barı, yeni beceriler, hasar sayıları ve toplu kuşanma
 const SK={
 1:{n:'Atıl',i:'➤',lv:1,cd:()=>2.25,d:'Baktığın yöne atılır, yolundakilere vurur'},
-2:{n:'Deprem',i:'✹',lv:1,cd:()=>5-D.tal[0]*.2,d:'Çevrendeki herkese 3 kat hasar'},
+2:{n:'Deprem',i:'✹',lv:1,cd:()=>quakeCd(),d:'Çevrendeki herkese 3 kat hasar'},
 4:{n:'Kılıç Dalgası',i:'❱❱',lv:4,cd:()=>7,d:'Önündeki hatta herkese 2,4 kat hasar'},
 5:{n:'Savaş Narası',i:'📯',lv:12,cd:()=>22,get d(){return '8 sn boyunca +%'+ragePct()+' hasar, canının %10’unu yeniler'}},
 6:{n:'Kan Darbesi',i:'🩸',lv:22,cd:()=>9,d:'Tek hedefe 4,5 kat hasar, canının %15’ini yeniler'},
 7:{n:'Fırtına',i:'🌪',lv:30,d:'Çevrendeki herkese 4,4 kat hasar, 50. seviyeden sonra 8,8 kat'}}
+// hız becerilerin bekleme süresini de kısaltır
+const cdOf=i=>SK[i].cd()/haste()
 const SKIDS=[1,2,4,5,6]
 // Beceri seviyesi: her karakter seviyesinde 1 puan, 6 beceri x 10 = 60, yani 60. seviyede hepsi dolar. Seviye başına +%5 (toplamalı)
 const SK0={1:0,2:0,4:0,5:0,6:0,7:0},SKMAX=10
@@ -24,7 +26,7 @@ if(i==4){let v=w.position.clone().sub(P);v.y=0;v.normalize()
 for(let k=1;k<5;k++)burst(P.clone().addScaledVector(v,k*1.6),k%2?0x9fe4ff:c,1.05+k*.1)
 for(let e of en.slice()){let r=e.position.clone().sub(P),along=r.dot(v);if(along>-.5&&along<7.4&&r.addScaledVector(v,-along).length()<1.5)skillHurt(e,power()*2.4,4)}}
 if(i==6){burst(w.position,0xff2f3f,1.9);skillHurt(w,power()*4.5,6);let h=max()*.15;D.h=Math.min(max(),D.h+h);float(P,'+'+Math.round(h),'#6dff9a','heal')}}
-cd[i]=SK[i].cd();shake=Math.max(shake,.1)}
+cd[i]=cdOf(i);shake=Math.max(shake,.1)}
 // AFK: bardaki hazır beceriyi kullan (Atıl hariç)
 function afkPick(){return D.bar.find(i=>i>1&&open_(i)&&!cd[i]&&!(i==5&&D.h>max()*.95&&en.length<2))||0}
 
@@ -36,12 +38,12 @@ b.onlostpointercapture=()=>{if(!k)hold=false}}
 function barHud(){barBtns.forEach((b,k)=>{let [ico,s,u]=[b.children[0],b.children[1],b.children[3]],id=k==0?0:k<6?D.bar[k-1]:3,left=0,total=1,lock=0,name
 if(k==7){ico.textContent='🌪';lock=D.lv<30?30:0;name='Fırtına';left=100-focus;total=100;s.textContent=lock||focus>=100?'':'%'+focus}
 else{if(k==0){ico.textContent='⚔';name='Vur'}else if(k==6){ico.textContent='✚';name='İksir'}else{ico.textContent=SK[id].i;name=SK[id].n;if(!open_(id))lock=SK[id].lv}
-left=k?cd[id]:0;total=k==6?16:k?SK[id].cd():1;s.textContent=left>0?left<1?left.toFixed(1):Math.ceil(left):''}
+left=k?cd[id]:0;total=k==6?16:k?cdOf(id):1;s.textContent=left>0?left<1?left.toFixed(1):Math.ceil(left):''}
 if(lock)s.textContent='Sv.'+lock;b.title=name;b.classList.toggle('lock',!!lock);b.classList.toggle('ready',k==7&&!lock&&focus>=100);b.classList.toggle('rage',id==5&&k>0&&k<6&&rage>0)
 b.style.setProperty('--cd',lock?0:Math.min(1,left/total)*100+'%');u.textContent=k==6?amount('flask'):'';b.classList.toggle('empty',k==6&&!amount('flask'))})}
 function assign(id,slot){let from=D.bar.indexOf(id);D.bar[from]=D.bar[slot];D.bar[slot]=id;save();menu(1);barHud()}
 function barPage(){let left=skPoints();return '<h2 class="split">Beceriler <b>'+left+' puan</b></h2>'+[...SKIDS,7].map(id=>{let x=SK[id],at=D.bar.indexOf(id),r=D.sk[id]
-return '<div class="skillRow'+(open_(id)?'':' shut')+'"><i>'+x.i+'</i><div><b>'+x.n+(open_(id)?' <span>'+r+'/'+SKMAX+'</span>':' · 🔒 Sv. '+x.lv)+'</b><small>'+x.d+(x.cd?' · '+String(Math.round(x.cd()*10)/10).replace('.',',')+' sn':'')+'</small><small class="gain">'+(id==5?'Nara gücü':'Hasar')+' +%'+r*5+(r<SKMAX?' · sonraki +%'+(r+1)*5:' · en üst seviye')+'</small></div><div class="ctl">'+holdBtn('+1','addSkill('+id+')',left>0&&open_(id)&&r<SKMAX)+'<span class="keys">'+(id==7?'<small>Tuş X</small>':[0,1,2,3,4].map(k=>'<button class="'+(k==at?'on':'')+'" onclick="assign('+id+','+k+')">'+(k+1)+'</button>').join(''))+'</span></div></div>'}).join('')+'<small>Her seviyede 1 beceri puanı gelir, her puan o beceriyi %5 güçlendirir. 60. seviyede altısı da dolar.</small> '+btn('Beceri puanlarını geri al (ücretsiz)','resetSkills()',left<D.lv)+'<br><small>Rakama basınca beceri o tuşa geçer, oradaki beceriyle yer değiştirir. İksir hep R, Fırtına hep X.</small>'}
+return '<div class="skillRow'+(open_(id)?'':' shut')+'"><i>'+x.i+'</i><div><b>'+x.n+(open_(id)?' <span>'+r+'/'+SKMAX+'</span>':' · 🔒 Sv. '+x.lv)+'</b><small>'+x.d+(x.cd?' · '+String(Math.round(cdOf(id)*10)/10).replace('.',',')+' sn':'')+'</small><small class="gain">'+(id==5?'Nara gücü':'Hasar')+' +%'+r*5+(r<SKMAX?' · sonraki +%'+(r+1)*5:' · en üst seviye')+'</small></div><div class="ctl">'+holdBtn('+1','addSkill('+id+')',left>0&&open_(id)&&r<SKMAX)+'<span class="keys">'+(id==7?'<small>Tuş X</small>':[0,1,2,3,4].map(k=>'<button class="'+(k==at?'on':'')+'" onclick="assign('+id+','+k+')">'+(k+1)+'</button>').join(''))+'</span></div></div>'}).join('')+'<small>Her seviyede 1 beceri puanı gelir, her puan o beceriyi %5 güçlendirir. 60. seviyede altısı da dolar.</small> '+btn('Beceri puanlarını geri al (ücretsiz)','resetSkills()',left<D.lv)+'<br><small>Rakama basınca beceri o tuşa geçer, oradaki beceriyle yer değiştirir. İksir hep R, Fırtına hep X.</small>'}
 
 // hasar sayıları: benim vuruşum sağda, petinki solda, yediğim hasar tam üstümde kırmızı
 let lane=0
