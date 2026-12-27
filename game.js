@@ -114,8 +114,8 @@ function walk(o,q,l){if(l>0)q=bend(o.position,q);let v=q.clone().sub(o.position)
 // denge: ilk karakter 1'den 60'a AFK ile yaklaşık 3 saatte çıkar, saatte ~20 seviye (oyunun kendi kodu hızlandırılıp ölçüldü)
 // haritanın ilk seviyesinde, o seviyenin eşyasıyla AFK ölünmeyecek ama can düşecek şekilde ölçüldü
 const HPZ=[45,190,540,1350,2900,5600],xpZone=z=>12+z*7
-// seviye başına XP ağırlığı: ilk 9 seviye hızlı (zindana ~10 dk), 23'e kadar yavaşlar, sonra sabit (ölçülen süre ~3-4 dk)
-const PACE=lv=>lv<10?.09+.059*lv:Math.min(2.8,1.35+.11*(lv-10))
+// seviye başına XP ağırlığı: ilk 9 seviye hızlı (zindana ~10 dk), 27'ye kadar yavaşlar, sonra sabit (ölçülen süre ~3 dk)
+const PACE=lv=>lv<10?.09+.059*lv:Math.min(2.5,1.35+.07*(lv-10))
 const NEED=lv=>Math.round(PACE(lv)*(lv<10?KPM*1.95:KPM*1.15)*xpZone(Math.floor((lv-1)/10)))
 const KPM=140,PRIZE=11 // KPM: PACE'i tecrübeye çeviren av hızı; kaç lider zaferinde bir epik ödül
 const WT=[1,2,1.4,.28,.45,1.3,.8,.8,.8,.3,.3];
@@ -517,9 +517,11 @@ function levelText(j){return 'Sv. '+levels[j]}
 function pill(j){let d=danger(j);return '<span style="color:'+tones[d]+'">'+labels[d]+(d==3?' · Sv. '+j*10+' gerekli':'')+'</span>'}
 function guide(j){return '<div class="route" style="--tone:'+tones[danger(j)]+';--ink:'+zoneInk[j]+'"><div><strong>'+area[j]+'</strong>　'+levelText(j)+'</div><div>'+pill(j)+' · Önerilen güç '+ratings[j]+'</div><small>'+forecast(j)+' / av</small><small>'+bosses[j]+' · '+D.won[j]+' zafer · Ödüle '+(PRIZE-D.won[j]%PRIZE)+' kaldı</small></div>'}
 function atlas(){return road()}
-function recommend(){let j=D.z+1;if(dg||!started||loot.length||D.boss||j>D.open||j>=area.length||lastAsked==D.z||!panel.hidden||danger(D.z)!=0&&fit(D.z)==1||danger(j)>(fit(D.z)<1?2:1)||arriving>t)return
-lastAsked=D.z;asking=true;tab=-1;if(afk)setTimeout(()=>{if(asking&&afk&&panel.hidden==false&&!document.hidden)closeMenu()},15000);hold=false;keys={};joy=[0,0];panel.hidden=false;document.querySelector('nav').innerHTML='';$('wealth').innerHTML=scoreText()
-document.querySelector('article').innerHTML='<h2>Burası sana kolay geliyor.</h2><p>'+area[j]+' bölgesine geçmek ister misin? Orada daha çok XP kazanır, daha güçlü ekipman bulursun.'+(fit(D.z)<1?' Seviyen bu bölgeyi aştı; burada tecrüben %'+Math.round(fit(D.z)*100)+' oranına düştü.':'')+'</p>'+guide(D.z)+guide(j)+'<p>'+(danger(j)==2?'İksirini hazır tut. ':'')+'Geçişte av sayacı sıfırlanır. Burada kalırsan Harita üzerinden daha sonra geçebilirsin.</p>'+(afk?'<p>15 saniye yanıt vermezsen av burada devam eder.</p>':'')+''+btn('Burada kal','closeMenu()')+btn(area[j]+' →','travel('+j+')');document.querySelector('article').scrollTop=0}
+// haritanın seviyesi geçilince her seviyede yeniden sorulur; AFK'da yanıt gelmezse kendiliğinden geçilir ki tecrübe düşen haritada takılıp kalınmasın
+const askKey=()=>D.z*100+(fit(D.z)<1?D.lv:0),autoGo=j=>danger(j)<2||danger(j)==2&&fit(D.z)<1&&score()>=ratings[j]*.5
+function recommend(){let j=D.z+1;if(dg||!started||loot.length||D.boss||j>D.open||j>=area.length||lastAsked==askKey()||!panel.hidden||danger(D.z)!=0&&fit(D.z)==1||danger(j)>(fit(D.z)<1?2:1)||arriving>t)return
+lastAsked=askKey();asking=true;tab=-1;if(afk)setTimeout(()=>{if(asking&&afk&&panel.hidden==false&&!document.hidden){if(D.boss){lastAsked=-1;closeMenu()}else if(autoGo(j))travel(j);else closeMenu()}},15000);hold=false;keys={};joy=[0,0];panel.hidden=false;document.querySelector('nav').innerHTML='';$('wealth').innerHTML=scoreText()
+document.querySelector('article').innerHTML='<h2>Burası sana kolay geliyor.</h2><p>'+area[j]+' bölgesine geçmek ister misin? Orada daha çok XP kazanır, daha güçlü ekipman bulursun.'+(fit(D.z)<1?' Seviyen bu bölgeyi aştı; burada tecrüben %'+Math.round(fit(D.z)*100)+' oranına düştü.':'')+'</p>'+guide(D.z)+guide(j)+'<p>'+(danger(j)==2?'İksirini hazır tut. ':'')+'Geçişte av sayacı sıfırlanır. Burada kalırsan Harita üzerinden daha sonra geçebilirsin.</p>'+(afk?'<p>15 saniye yanıt vermezsen '+(autoGo(j)?area[j]+' bölgesine geçilir.':'av burada devam eder.')+'</p>':'')+''+btn('Burada kal','closeMenu()')+btn(area[j]+' →','travel('+j+')');document.querySelector('article').scrollTop=0}
 function outfit(){
 for(let root of [ornaments,edge])for(let m of root.children.slice())remove(m)
 let [w,a,h,s,r]=D.gear
