@@ -991,12 +991,14 @@ lamps.forEach((l,i)=>{l.intensity=15+sin(t*13+i)*2;flames[i].scale.y=.84+sin(t*1
 for(let i=1;i<points.length;i+=3){points[i]=(points[i]+dt*(D.z==3?-1:.36)+6)%6;points[i-1]-=36*Math.round((points[i-1]-P.x)/36);points[i+1]-=36*Math.round((points[i+1]-P.z)/36)};sparks.attributes.position.needsUpdate=true}
 function chores(){recommend();autoQuest();checkTasks()}
 if(!dg){D.count=0;D.boss=false}wave()
-$('tasks').onclick=()=>menu(3);$('navigate').onclick=followTrail;goal.onclick=()=>{if(panel.hidden)menu(dg?5:4)};off();frame()
+$('tasks').onclick=()=>menu(3);$('navigate').onclick=followTrail;goal.onclick=()=>{if(panel.hidden)menu(dg?5:4)}
+// Oyunu başlatır. Son dosya (acilis.js) çağırır: nöbet raporu ve ilk kare, sonraki dosyalardaki işlevleri de kullanır
+function begin(){try{off()}catch(e){console.error('Nöbet raporu açılamadı',e)}
+frame()
 setInterval(()=>{if(document.hidden)return;D.bank+=rate()/60;if(!panel.hidden&&tab==2&&$('collectCash')){$('collectCash').textContent='Topla '+Math.floor(D.bank);$('collectCash').disabled=D.bank<1}if(Date.now()-D.stamp>5000)save()},1000)
-
-function leave(){if(loot.length)undoSale=null;for(let a of loot){storeLoot(a);remove(a)}loot=[];save();hold=false;joy=[0,0];keys={}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(away.start())return;if(asking&&afk)closeMenu();leave()}else{clock.getDelta();if(away.stop())return;if($('mine').hidden)off();else save()}})
-window.addEventListener('pagehide',()=>{if(!document.hidden||away.on)leave()})
+window.addEventListener('pagehide',()=>{if(!document.hidden||away.on)leave()})}
+function leave(){if(loot.length)undoSale=null;for(let a of loot){storeLoot(a);remove(a)}loot=[];save();hold=false;joy=[0,0];keys={}}
 function makeRenderer(){
 let canvas=document.createElement('canvas')
 if(canvas.getContext('webgl2',{antialias:true}))try{return new T.WebGLRenderer({canvas,antialias:!LITE,powerPreference:LITE?'default':'high-performance'})}catch{}
