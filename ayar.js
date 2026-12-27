@@ -1,0 +1,17 @@
+// Ayarlar: ekranda uçan yazılar tek tek açılıp kapanır, seçim kayıtta durur
+const SHOWS={hit:['Verdiğim hasar','Vuruş, kritik, beceri, pet ve nöbetçi hasarı',['me','crit','skill','pet']],hurt:['Aldığım hasar','Yediğin ve petinin engellediği hasar',['hurt','block']],
+xp:['Kazanılan XP','Her canavardan gelen tecrübe, örneğin +50 XP',['xp']],gain:['Altın ve can','Toplanan altın ve yenilenen can',['info','heal']]}
+const shows=kind=>{for(let k in SHOWS)if(SHOWS[k][2].includes(kind))return D.show?.[k]!==false;return true}
+function setShow(k){D.show??={};D.show[k]=D.show[k]===false;save();menu(10)}
+function setAll(on){D.show={};if(!on)for(let k in SHOWS)D.show[k]=false;save();menu(10)}
+// son 5 dakikalık oyun süresinde kazanılan tecrübeden seviye hızı
+let xpLog=[],xpFrom=0
+function xpSeen(n){if(!xpLog.length)xpFrom=t;xpLog.push([t,n]);while(xpLog[0][0]<t-300)xpLog.shift()}
+function paceText(){if(D.lv>=60)return 'En üst seviyedesin.'
+let span=Math.min(300,t-xpFrom);if(!xpLog.length||span<60)return 'Bir dakika avlanınca burada görünür.'
+let per=xpLog.filter(x=>x[0]>=t-300).reduce((a,x)=>a+x[1],0)/span*60;if(per<1)return 'Son 5 dakikada XP kazanmadın.'
+return 'Dakikada '+Math.round(per).toLocaleString('tr')+' XP · bir seviye yaklaşık '+pctOf(need()/per)+' dakika'}
+function setPage(){return '<h2>Ekrandaki yazılar</h2>'+Object.keys(SHOWS).map(k=>{let on=D.show?.[k]!==false
+return '<div class="row"><div>'+SHOWS[k][0]+'<small>'+SHOWS[k][1]+'</small></div><button class="switch'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" aria-label="'+SHOWS[k][0]+'" onclick="setShow(\''+k+'\')"><i></i>'+(on?'Açık':'Kapalı')+'</button></div>'}).join('')
++btn('Hepsini aç','setAll(true)')+' '+btn('Hepsini kapat','setAll(false)')+'<h2>Seviye hızın</h2><p>'+paceText()+'</p>'}
+$('setBtn').onclick=()=>menu(10)

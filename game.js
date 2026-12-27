@@ -111,12 +111,12 @@ let pet=wolf(0xf5bd63);pet.scale.setScalar(.65);pet.position.set(1.2,0,1)
 function toast(s){msg.textContent=s;clearTimeout(timer);timer=setTimeout(()=>msg.textContent='',1800)}
 function float(p,s,c='#fff',kind){popNumber(p,s,c,kind)}
 function walk(o,q,l){if(l>0)q=bend(o.position,q);let v=q.clone().sub(o.position);v.y=0;if(v.length()<.02)return;o.rotation.y=Math.atan2(v.x,v.z);o.position.addScaledVector(v.normalize(),Math.min(l,o.position.distanceTo(q)))}
-// denge: ilk karakter 1'den 60'a AFK ile yaklaşık 3 saatte çıkar, saatte ~20 seviye (oyunun kendi kodu hızlandırılıp ölçüldü)
+// denge: ilk karakter 1'den 60'a AFK ile en çok 3 saatte çıkar, 30 dakikada ~10 seviye (oyunun kendi kodu hızlandırılıp ölçüldü)
 // haritanın ilk seviyesinde, o seviyenin eşyasıyla AFK ölünmeyecek ama can düşecek şekilde ölçüldü
-const HPZ=[45,190,540,1350,2900,5600],xpZone=z=>12+z*7
-// seviye başına XP ağırlığı: ilk 9 seviye hızlı (zindana ~10 dk), 27'ye kadar yavaşlar, sonra sabit (ölçülen süre ~3 dk)
+const HPZ=[45,190,540,1350,2900,5600],XPZ=[12,24,38,46,54,63],xpZone=z=>XPZ[z]??12+z*7 // av başına tecrübe
+// seviye başına XP ağırlığı: ilk 9 seviye hızlı (zindana ~10 dk), 27'ye kadar yavaşlar, sonra sabit (AFK'da ölçülen süre ~2,5 dk, menü ve ölümle ~3 dk)
 const PACE=lv=>lv<10?.09+.059*lv:Math.min(2.5,1.35+.07*(lv-10))
-const NEED=lv=>Math.round(PACE(lv)*(lv<10?KPM*1.95:KPM*1.15)*xpZone(Math.floor((lv-1)/10)))
+const NEED=lv=>Math.round(PACE(lv)*(lv<10?KPM*1.95:KPM*1.15)*(12+7*Math.floor((lv-1)/10)))
 const KPM=140,PRIZE=11 // KPM: PACE'i tecrübeye çeviren av hızı; kaç lider zaferinde bir epik ödül
 const WT=[1,2,1.4,.28,.45,1.3,.8,.8,.8,.3,.3];
 // Yuvalar: 0-10 eşya türüyle aynı, 11 ikinci yüzük, 12 ikinci küpe
@@ -742,7 +742,7 @@ let retreat=false // seviyesi yetmeyen haritada ölen kendi haritasına döner
 function goHome(){retreat=false;if(dg||!lvGap())return;let z=D.z;go(homeZone());celebrate(area[z]+' için Sv. '+z*10+' gerekli',area[D.z]+' haritasına döndün')}
 function fit(z){let over=D.lv-(z+1)*10;return over<=0?1:Math.max(.1,1-.3*over)} // seviyesi geçilen bölgede tecrübe azalır
 function xpHere(){return Math.max(1,xpZone(D.z)*fit(D.z)*xpMul())}
-function exp(n){if(D.lv>=60){D.xp=0;return}D.xp+=n;let from=D.lv;while(D.lv<60&&D.xp>=need()){D.xp-=need();D.lv++;syncPets();reward(D.lv)}if(D.lv>=60)D.xp=0;if(D.lv>from){rally();D.h=max();levelUp(from)}}
+function exp(n){if(D.lv>=60){D.xp=0;return}xpSeen(n);D.xp+=n;let from=D.lv;while(D.lv<60&&D.xp>=need()){D.xp-=need();D.lv++;syncPets();reward(D.lv)}if(D.lv>=60)D.xp=0;if(D.lv>from){rally();D.h=max();levelUp(from)}}
 function mapTier(z){return Math.min(6,z+1)}
 const itemBase=lv=>3+.6*lv+.0065*lv*lv // eşya değeri seviyeyle artar
 function itemLv(){return Math.min(D.lv,dg?60:(D.z+1)*10)}
@@ -781,7 +781,7 @@ let src=R.domElement,l=Math.min(src.width,src.height*.95),ctx2=c.getContext('2d'
 hidden.forEach(o=>o.visible=true);pets.forEach((o,i)=>o.visible=team.includes(i)&&o.hp>0);[hero.rotation.y,body.rotation.x,body.rotation.y,sword.rotation.x,body.position.y]=prev
 cameraPose();R.render(S,C)}
 function menu(i){asking=false;panel.classList.remove('offer');if(tab!=i||panel.hidden)document.querySelector('article').scrollTop=0;tab=i;panel.hidden=false;hold=false;joy=[0,0];keys={};$('wealth').innerHTML=money()
-document.querySelector('nav').innerHTML='';document.querySelector('.title strong').textContent=['Karakter','Yetenek','Petler','Görevler','60 Yolu','Zindan','Nöbetçiler','Satıcı','Dünya haritası','Kül Kulesi'][i];panel.classList.toggle('wide',i==8)
+document.querySelector('nav').innerHTML='';document.querySelector('.title strong').textContent=['Karakter','Yetenek','Petler','Görevler','60 Yolu','Zindan','Nöbetçiler','Satıcı','Dünya haritası','Kül Kulesi','Ayarlar'][i];panel.classList.toggle('wide',i==8)
 $('wealth').innerHTML=money()
 if(i!=0&&i!=7)undoSale=null
 let s=i==0?inventory():i==1?skills():i==2?kennel():i==3?journal():''
@@ -803,6 +803,7 @@ if(i==6)s=ghostPage()
 if(i==7)s=shopPage()
 if(i==8)s=mapPage()
 if(i==9)s=towerPage()
+if(i==10)s=setPage()
 document.querySelector('article').innerHTML=s;if(i==0)gearPicture();if(i==4&&D.z>=3)document.querySelectorAll('.zone')[D.z]?.scrollIntoView({block:'start'})}
 function closeMenu(){atGate='';undoSale=null;document.querySelector('.title strong').textContent='KÜL NÖBETİ';asking=false;panel.hidden=true;panel.classList.remove('wide','offer');save();hud()}
 $('closeBtn').onclick=closeMenu;bag.onclick=()=>panel.hidden?openBag():closeMenu();$('skillBtn').onclick=()=>menu(1);$('petBtn').onclick=()=>menu(2)
@@ -846,7 +847,7 @@ if(e.hp>0)return
 let a=group();a.position.copy(e.position);let prize=e.b&&(D.won[D.z]+1)%PRIZE===0
 a.i=dg?dgLoot(e):prize||rand()<(e.b?.95:drop[0]*roadPay())*dropMul()*slotRate()?item(e.b,prize):null;a.money=(7+D.z*6+Math.floor(rand()*6))*(e.b?dg?6:10:1);a.money=Math.round(a.money*(t-combatTime<3?1.3:1)*income[D.mode]*petBonus()*roadPay());a.extra=e.camp===0&&!dg?'fang':rand()<.18?'food':null;a.age=0;a.flask=e.b?2:rand()<.14?1:0;if(a.flask){glow(a,0xeb3546,.32,.24,0,.34,.38,.34,rock);glow(a,gold,.32,.49,0,.16,.18,.16)}
 glow(a,a.i?inkOf(a.i):0xffc032,0,.3,0,.36,a.i?.8:.36,.36,rock);if(a.i){let beam=glow(a,inkOf(a.i),0,.95+a.i.r*.8,0,.08+a.i.r*.05,1.9+a.i.r*1.6,.08+a.i.r*.05);beam.material.transparent=true;beam.material.opacity=.5}loot.push(a)
-remove(e.warn);remove(e);en.splice(en.indexOf(e),1);if(target==e){target=dest=null}D.k++;exp(dg?dgXp(e):Math.round(xpHere()*(e.b?4:1)*roadPay()*(t-combatTime<3?1.3:1)))
+remove(e.warn);remove(e);en.splice(en.indexOf(e),1);if(target==e){target=dest=null}D.k++;{let n=dg?dgXp(e):Math.round(xpHere()*(e.b?4:1)*roadPay()*(t-combatTime<3?1.3:1));if(n&&D.lv<60)float(a.position,'+'+n.toLocaleString('tr')+' XP','#b9e4ff','xp');exp(n)}
 if(dg&&e.b)dgWin()
 else if(e.b){D.won[D.z]++;D.boss=false;D.count=0;D.open=Math.min(ZONES-1,Math.max(D.open,D.z+1));if(D.z>=ZONES-1)toast(bosses[D.z]+' yenildi');else{toast(area[D.z+1]+' kapısı açık');if(D.won[D.z]==1){celebrate(area[D.z+1]+' açıldı','Bossun arkasındaki kapıdan geç');burst(gates.next.position,GATES.next.c,2.6)}}}
 else if(!D.boss&&++D.count>=campEnds().at(-2)){D.boss=true;toast(bosses[D.z]+' ortaya çıktı!')}
