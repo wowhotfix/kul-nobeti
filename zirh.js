@@ -30,7 +30,7 @@ let g=s.o.geometry;g.index.array.length==a.length?(g.index.array.set(a),g.index.
 return on}
 function wearPlate(){if(!rig||D.role)return
 let on=[];for(let k in PLATES)on.push(...wearSet(k,PLATES[k]))
-let is=n=>on.includes(n),home=is('chest');rig.back.position.set(0,home?.13:.2,home?-.05:0);rig.cloak.scale.x=home?.4:.46;if(home)rig.cloak.material.color.multiplyScalar(.7)
+let is=n=>on.includes(n)
 // açık kalan yüz zırhla aynı ışığı alsın, yanında kapkara kalmasın
 if(on.length&&!rig.lit){rig.lit=true;for(let k in rig.parts)if(/^(skin|hair|eyes)/.test(k)){let m=rig.parts[k].material;m.envMap=forgeEnv;m.envMapIntensity=.7;m.needsUpdate=true}}
 let hide=(...l)=>{for(let k of l)rig.parts[k].visible=false}

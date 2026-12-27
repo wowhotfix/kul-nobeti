@@ -20,8 +20,7 @@ let arm=group(b.lowerarm_l,.09,-.17,.02);arm.rotation.y=pi/2
 let dish=shell([[0,.09],[.12,.085],[.25,.04],[.3,0],[0,-.01]],28)
 let face=own(arm,0x869cb1,0,0,0,1,1,1,dish);face.rotation.x=pi/2
 let rim=own(arm,gold,0,0,.005,1,1,1,new T.TorusGeometry(.3,.02,8,32)),boss=own(arm,gold,0,0,.085,.13,.13,.08,roundGem),gem=glow(arm,0xffffff,0,0,.125,.05,.07,.04,cut)
-let cloak=new T.Mesh(silk,cape.material.clone());cloak.position.set(0,-.45,-.17);cloak.scale.set(.46,1.02,.09);let back=group(b.spine_03,0,.2,0);back.add(cloak)
-return{hand,arm,back,cloak,blades,core,hilt,face,rim,boss,gem}}
+return{hand,arm,blades,core,hilt,face,rim,boss,gem}}
 function wearHero(){
 if(!rig)return
 let on=!D.role;rig.root.visible=on;oldBody.visible=!on;if(!on)return
@@ -38,8 +37,7 @@ let w=g[0],s=g[GUARD],wi=w.set?rankOf(w)+3:w.r;rig.hand.visible=!!w.v;rig.arm.vi
 rig.hand.scale.set(1+.07*wi,.86+.055*wi,1+.07*wi);for(let o of rig.blades)o.material.color.set(w.set?inkOf(w):0xdfeaf5)
 rig.core.visible=w.set||w.r>0||D.up>4;rig.core.material.color.set(D.up>=8?'#ff6332':inkOf(w))
 rig.arm.scale.setScalar(.82+.05*(s.set?rankOf(s)+3:s.r));rig.face.material.color.set(s.v?inkOf(s):'#869cb1').multiplyScalar(.75);rig.gem.material.color.set(s.set?'#fff3c8':'#9fe9ff')
-if(rig.blade){dyeGear(rig.blade,w);dyeGear(rig.ward,s)}
-rig.back.visible=!!g[VEST].set;if(g[VEST].set)rig.cloak.material.color.set(inkOf(g[VEST])).multiplyScalar(.42)}
+if(rig.blade){dyeGear(rig.blade,w);dyeGear(rig.ward,s)}}
 // Paketteki kılıç ve kalkan. Harita paketiyle gelir, gelene kadar eski kılıç ve kalkan elde kalır
 function gearMesh(name,parent,steel){let o=group(parent);for(let m of worldKit[name]){let mat=dyeable(new T.MeshStandardMaterial({map:skinTex(m.key.replace('_Vertex','')),vertexColors:/_Vertex/.test(m.key),roughness:.45,metalness:.35}));o.add(new T.Mesh(m.geo,mat))}return o}
 function armPack(){if(!rig||!worldKit||rig.blade)return
@@ -64,8 +62,7 @@ if(spin>.21)playClip(rig,c.jump,.4,.8)
 if(slash<.52){playClip(rig,c.atk,ATK[0]+(ATK[1]-ATK[0])*slash/.52,Math.min(1,slash/.05,(.52-slash)/.12),false,gait>.3?upper:null)
 // kalkan kolu vuruşta da gardını korur, gövde yere kapanmaz
 playClip(rig,c.guard,t,.6*Math.min(1,slash/.05,(.52-slash)/.12),true,n=>/spine|neck|Head/.test(n))
-playClip(rig,c.guard,t,.85*Math.min(1,slash/.05,(.52-slash)/.12),true,shieldArm)}
-rig.back.rotation.x=.1+gait*.5+.04*sin(t*3)}
+playClip(rig,c.guard,t,.85*Math.min(1,slash/.05,(.52-slash)/.12),true,shieldArm)}}
 const ATK=[.12,1.05] // kılıç hareketinin kullanılan aralığı (sn)
 // Külbaz ve nöbetçiler aynı gövdenin tek parça hafif halini kullanır (nöbetçiler ruh.js'te)
 function lowBody(parent,mat,s){let r=makeRig(rig.bonesInfo);r.skin(rig.low,mat);r.root.scale.setScalar(s);parent.add(r.root);return r}
