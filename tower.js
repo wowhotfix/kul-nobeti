@@ -36,6 +36,13 @@ if(l>D.kule){D.kule=l;if(l<TOWN)won.push('Kat '+(l+1)+' açıldı')}
 return won}
 // sıralama: önce en yüksek kat, eşitlikte en iyi süre
 const towRank=()=>Object.keys(D.kuleT).flatMap(l=>D.kuleT[l].map(x=>({l:+l,...x}))).sort((a,b)=>b.l-a.l||a.t-b.t).slice(0,10)
+// AFK tırmanışı: kat kesilince sıradaki kata çıkılır. Bir katta iki kez ölünür ya da 5 dakikada kesilemezse alt kata inilir ve güç artana dek orada kasılır
+const TOWGIVE=300
+let towStuck={l:0,p:0}
+function towGo(l){let back=dg.back,open=panel.hidden?-1:tab,box=document.querySelector('article'),y=box.scrollTop
+dgGo('k'+l,{count:10,boss:true,lvl:60,budget:0});dg.back=back;save();if(open>=0){menu(open);box.scrollTop=y}}
+function towNext(l){if(l>=TOWN||towStuck.l==l+1&&score()<=towStuck.p)return false;towGo(l+1);return true}
+function towFall(l){towStuck={l,p:score()};towGo(l-1);toast('Kat '+l+' için gücün yetmedi · Kat '+(l-1)+'’de kasılıyor')}
 let towSel=0
 function openTower(l){towSel=l||Math.min(TOWN,D.kule+1);menu(9)}
 function towPick(l){let y=document.querySelector('article').scrollTop;towSel=l;menu(9);document.querySelector('article').scrollTop=y}
@@ -45,7 +52,7 @@ if(dg)return '<div class="dgHead"><strong>'+area[D.z]+'</strong><p>Kuleye girmek
 let l=towSel,k='k'+l,R=ROOM[k],lock=roomLock(k),best=D.kuleT[l]?.[0],rank=towRank(),top=D.kuleT[D.kule]?.[0]
 return '<div class="dgHead t0 t2"><strong>Kül Kulesi</strong><h2 style="justify-content:center">'+(D.kule?'En yüksek kat '+D.kule+(top?' · '+clockText(top.t):''):'Henüz kat geçilmedi')+'</h2><small>'+TOWN+' kat · giriş sınırsız · her katta bir boss · 60. seviye gerekli</small></div>'
 +'<div class="floors">'+TOWBOSS.map((_,i)=>{let f=i+1;return '<button class="'+(f<=D.kule?'won ':f==D.kule+1?'new ':'shut ')+(f==l?'sel':'')+'" style="--t:'+ROOM['k'+f].ink+'" aria-label="Kat '+f+'" onclick="towPick('+f+')">'+f+'</button>'}).join('')+'</div>'
-+'<div class="dgHead ghost"><strong>Kat '+l+' · '+R.boss+'</strong><p>Ödül: <b>'+R.gold.toLocaleString('tr')+' altın</b>'+(R.souls?' ve <b>'+R.souls+' ruh özü</b>':'')+'<br>İlk kesiş her zaman ödüllü'+(D[k]?' (alındı)':'')+'. Bugün kalan ödüllü tekrar: <b>'+towLeft()+' / '+TOWDAILY+'</b><br>Önerilen: <b>'+towStep(l).set+' ve 3 aktif nöbetçi</b> (şu an '+ghostOn().length+')<br>'+clockText(R.rage).slice(0,4)+' içinde kesemezsen öfkelenir, ölürsen canı ve süre sıfırlanır.<br>'+(D[k]?D[k]+' kez yenildi · en iyi '+clockText(best.t):'Henüz yenilmedi')+'</p>'+btn(lock||'Kata çık',"roomEnter('"+k+"')",!lock)
++'<div class="dgHead ghost"><strong>Kat '+l+' · '+R.boss+'</strong><p>Ödül: <b>'+R.gold.toLocaleString('tr')+' altın</b>'+(R.souls?' ve <b>'+R.souls+' ruh özü</b>':'')+'<br>İlk kesiş her zaman ödüllü'+(D[k]?' (alındı)':'')+'. Bugün kalan ödüllü tekrar: <b>'+towLeft()+' / '+TOWDAILY+'</b><br>Önerilen: <b>'+towStep(l).set+' ve 3 aktif nöbetçi</b> (şu an '+ghostOn().length+')<br>'+clockText(R.rage).slice(0,4)+' içinde kesemezsen öfkelenir, ölürsen canı ve süre sıfırlanır.<br>'+(D[k]?D[k]+' kez yenildi · en iyi '+clockText(best.t):'Henüz yenilmedi')+'<br>AFK açıkken kat bitince sıradaki kata kendiliğinden çıkılır. 5 dakikada kesemezsen bir alt katta kasılır.</p>'+btn(lock||'Kata çık',"roomEnter('"+k+"')",!lock)
 +((D.path||0)==1?'':' '+btn('Kahraman tarzına geç','towHero()')+'<br><small>Şu an '+path().n+' tarzındasın. Kule Kahraman tarzına göre ayarlı, diğerleri daha yavaş keser.</small>')+'</div>'
 +'<h2>Sıralama</h2>'+(rank.length?rank.map((x,i)=>row((i+1)+'. Kat '+x.l+' · '+clockText(x.t),x.d+' · '+x.s+' · '+x.g+' nöbetçi')).join(''):'<p>Henüz süre yok.</p>')
 +'<small>Önce en yüksek kat, eşitlikte en iyi süre sayılır. Süre ilk vuruşta başlar. Şimdilik yalnız bu cihazdaki kendi sürelerin görünür.</small>'}
