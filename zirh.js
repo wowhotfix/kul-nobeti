@@ -10,10 +10,11 @@ let forgeEnv=null
 // T0 ve T1: parlamayan, sade metal. data.g pürüz, data.b metal (lacivert kumaş metal gibi parlamaz)
 function steelMat(col,data,normal,shine){let tex=skinTex(col),dat=skinTex(data),bump=skinTex(normal);dat.colorSpace=bump.colorSpace=T.NoColorSpace
 let m=new T.MeshStandardMaterial({map:tex,roughnessMap:dat,metalnessMap:dat,normalMap:bump,metalness:.5,roughness:1,envMap:forgeEnv??=forgeSky(),envMapIntensity:shine,side:T.DoubleSide});m.normalScale.set(1,-1);return m}
-function emberMat(col,ash,normal,heat){let tex=skinTex(col),kor=skinTex(ash),bump=skinTex(normal);kor.colorSpace=bump.colorSpace=T.NoColorSpace
+function emberMat(col,ash,normal,heat,ink='vec3(1.5,.16,.02),vec3(3.6,1.05,.12)'){let tex=skinTex(col),kor=skinTex(ash),bump=skinTex(normal);kor.colorSpace=bump.colorSpace=T.NoColorSpace
 let m=new T.MeshStandardMaterial({map:tex,roughnessMap:kor,normalMap:bump,metalness:.72,roughness:.82,envMap:forgeEnv??=forgeSky(),envMapIntensity:.9,side:T.DoubleSide});m.normalScale.set(1,-1)
 // kor.r parlama maskesi: 0,5 üstü lav çatlağı, altı kızgın kenar
-m.onBeforeCompile=s=>{s.uniforms.emberTime=emberTime;s.uniforms.emberHeat={value:heat};s.fragmentShader='uniform float emberTime,emberHeat;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','float kor=texture2D(roughnessMap,vRoughnessMapUv).r,nabiz=.82+.18*sin(emberTime*2.2+vRoughnessMapUv.x*23.+vRoughnessMapUv.y*17.);totalEmissiveRadiance+=(mix(vec3(1.5,.16,.02),vec3(3.6,1.05,.12),smoothstep(.35,.8,kor))*kor)*nabiz*emberHeat;')}
+m.onBeforeCompile=s=>{s.uniforms.emberTime=emberTime;s.uniforms.emberHeat={value:heat};s.fragmentShader='uniform float emberTime,emberHeat;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','float kor=texture2D(roughnessMap,vRoughnessMapUv).r,nabiz=.82+.18*sin(emberTime*2.2+vRoughnessMapUv.x*23.+vRoughnessMapUv.y*17.);totalEmissiveRadiance+=(mix('+ink+',smoothstep(.35,.8,kor))*kor)*nabiz*emberHeat;')}
+m.customProgramCacheKey=()=>ink
 return m}
 const PLATES={T0:{file:'zirh0.bin',mat:k=>steelMat('zirh0-renk'+k,'zirh0-metal','zirh0-normal',1.1)},
 T1:{file:'zirh1.bin',mat:k=>steelMat('zirh1-renk'+k,'zirh1-metal'+k,'zirh1-normal',.8)},

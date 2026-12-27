@@ -87,17 +87,17 @@ return undo}
 const TRAIL=30,TRAILT=.17,trailMat=new T.ShaderMaterial({...glsl,uniforms:{tN:u0.tN,head:{value:0},fade:{value:1},ink:{value:new V},wide:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
 fragmentShader:`varying vec2 u;uniform float head,fade;uniform vec3 ink;${NOISE}void main(){float x=head-u.x;if(x<0.)discard;float tail=smoothstep(.95,.0,x),v=u.y,n=ns(vec2(v*26.,u.x*5.-head*3.));float e=tail*tail*pow(v,2.4)*(.45+.75*n)*smoothstep(1.,.93,v)*fade;float rim=smoothstep(.8,.95,v)*smoothstep(1.,.95,v)*tail*fade;gl_FragColor=vec4(ink*e*.8+(ink+.35)*rim*rim*.9,e*.12);}`})
 let trails=[],trailOn=null,trailAge=9
-function bakeTrail(kind){let g=new T.BufferGeometry,pos=[],uv=[],ix=[],a=new V,b=new V,keep=body.rotation.y,ky=body.position.y
+function bakeTrail(kind,long){let g=new T.BufferGeometry,pos=[],uv=[],ix=[],a=new V,b=new V,keep=body.rotation.y,ky=body.position.y
 body.position.y=0
 for(let i=0;i<=TRAIL;i++){let s=(kind==2?.26:TRAILT)*i/TRAIL;playClip(rig,rig.clips.guard,0);playClip(rig,rig.clips.atk,swingAt(kind,s),1,false);body.rotation.y=kind==2?swingTurn(s):0;hero.updateMatrixWorld(true)
 rig.hand.localToWorld(a.set(0,.1,0));rig.hand.localToWorld(b.set(0,1,0));hero.worldToLocal(a);hero.worldToLocal(b);b.sub(a).normalize();let y=kind==2?.55:1;b.y*=y
-pos.push(a.x+b.x*.25,a.y+b.y*.25,a.z+b.z*.25);b.multiplyScalar(kind==2?1.75:1.5).add(a);pos.push(b.x,Math.max(.2,b.y),b.z);uv.push(i/TRAIL,0,i/TRAIL,1);if(i<TRAIL){let q=i*2;ix.push(q,q+1,q+2,q+1,q+3,q+2)}}
+pos.push(a.x+b.x*.25,a.y+b.y*.25,a.z+b.z*.25);b.multiplyScalar((kind==2?1.75:1.5)*(long?1.35:1)).add(a);pos.push(b.x,Math.max(.2,b.y),b.z);uv.push(i/TRAIL,0,i/TRAIL,1);if(i<TRAIL){let q=i*2;ix.push(q,q+1,q+2,q+1,q+3,q+2)}}
 for(let n=0;n<12;n++){let q=pos.slice();for(let i=6;i<pos.length-6;i++)pos[i]=(q[i-6]+q[i]*2+q[i+6])/4}
 body.rotation.y=keep;body.position.y=ky;g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);let o=new T.Mesh(g,trailMat);o.frustumCulled=false;o.visible=false;o.renderOrder=3;hero.add(o);return o}
-const EDGE={T0:[1.5,.5,.1],T1:[.42,.68,1.15],T2:[.1,.6,1.7]},edgeInk=()=>rage>0?[1.7,.26,.04]:EDGE[D.gear[0].set]||(D.gear[0].r>1?rgb(inkOf(D.gear[0]),1.1):[.95,.8,.55])
+const EDGE={T0:[1.5,.5,.1],T1:[.42,.68,1.15],T2:[1.7,.16,.06]},edgeInk=()=>rage>0?[1.7,.26,.04]:EDGE[D.gear[0].set]||(D.gear[0].r>1?rgb(inkOf(D.gear[0]),1.1):[.95,.8,.55])
 function swingFx(kind,big){if(trailOn)trailOn.visible=false;trailOn=null;if(!rig||D.role||!D.gear[0].v)return
-trailOn=trails[kind]??=bakeTrail(kind);trailAge=0;trailOn.visible=true;let c=edgeInk();trailMat.uniforms.ink.value.set(...c).multiplyScalar(big?1.35:1)}
-function trailTick(d){if(!trailOn)return;trailAge+=d;let len=trailOn===trails[2]?.26:TRAILT;if(trailAge>len+.13){trailOn.visible=false;trailOn=null;return}trailMat.uniforms.head.value=Math.min(1,trailAge/len+.12)+Math.max(0,trailAge-len)*3;trailMat.uniforms.fade.value=1-Math.max(0,trailAge-len)/.13}
+let long=holdsScythe();trailOn=trails[kind+(long?3:0)]??=bakeTrail(kind,long);trailAge=0;trailOn.visible=true;let c=edgeInk();trailMat.uniforms.ink.value.set(...c).multiplyScalar(big?1.35:1)}
+function trailTick(d){if(!trailOn)return;trailAge+=d;let len=trailOn===trails[2]||trailOn===trails[5]?.26:TRAILT;if(trailAge>len+.13){trailOn.visible=false;trailOn=null;return}trailMat.uniforms.head.value=Math.min(1,trailAge/len+.12)+Math.max(0,trailAge-len)*3;trailMat.uniforms.fade.value=1-Math.max(0,trailAge-len)/.13}
 // --- isabet
 let lastKind='',quiet=false,blows=0
 const dirTo=e=>{let v=e.position.clone().sub(P);v.y=0;return v.lengthSq()<.001?new V(sin(hero.rotation.y),0,cos(hero.rotation.y)):v.normalize()}

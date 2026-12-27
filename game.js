@@ -134,6 +134,7 @@ fillGear(D.gear);D.role=0
 D.quest??={ore:0,wolves:0,chief:0,dust:0,done:[]}
 let Q=D.quest,chosenSlot=-1
 const contracts=[['ore',8,'8 demir cevheri topla','Ocağın Kalbi',1],['wolves',6,'6 Bozkurt kes · 1. kamp','Kurt Dişi',0],['dust',5,'5 yıldız tozu çıkar','Ay Mührü',4],['chief',2,'2 bölüm lideri yen','Sancaktar',2]]
+const iconOf=a=>a.set=='T2'&&!a.s?'<x-i class="eq scythe"></x-i>':symbols[a.s] // T2 silahı tırpandır
 const symbols=[
 '<path d="M20.500 2L21.800 3.500L11 16L8 13Z"/><path d="M5.500 12.500L11.500 18.500L10 20L4 14ZM6 16.500L7.700 18.200L4 22L2 20Z" opacity=".7"/>',
 '<path d="M7 3L10 5Q12 6.500 14 5L17 3L22 6L20 11L18 10.500V16L12 21.500L6 16V10.500L4 11L2 6Z"/><path d="M12 8V19M8 12H16" stroke="#0009" stroke-width="1.300"/>',
@@ -239,7 +240,7 @@ function bagView(page,j=-1){bagNotice='';selected=page?-1:j;if(page)chosenSlot=c
 function openBag(){chosenSlot=-1;bagView(0)}
 function packTile(a,j){
 if(!a)return '<span class="cell empty"></span>'
-let meta=goods[a.kind],label=meta?meta[0]:a.title||slots[a.s],icon=meta?meta[1]:symbols[a.s],c=meta?meta[2]:inkOf(a)
+let meta=goods[a.kind],label=meta?meta[0]:a.title||slots[a.s],icon=meta?meta[1]:iconOf(a),c=meta?meta[2]:inkOf(a)
 return '<button class="cell '+(selected===j?'lit ':'')+(chosenSlot>=0?!meta&&a.s===typeOf(chosenSlot)?'fits':'dim':'')+'" style="--t:'+c+'" aria-label="'+label+'"'+(meta?'':' data-tip="s:'+j+'"')+' onclick="bagView(0,'+j+')"><i>'+icon+'</i><small>'+label+'</small><b>'+(meta?'×'+a.qty:'+'+mainVal(a))+'</b>'+(a.lock||a.title?'<u>⚑</u>':!meta&&canWear(a)&&worth(a)>worth(worn(a))?'<u>↑</u>':'')+'</button>'}
 function details(j){
 let a=D.stash[j]
@@ -259,7 +260,7 @@ function dollSlot(j){
 if(j===null)return '<span></span>'
 if(j==='set'){let k=setCount(D.gear,'T2')?2:setCount(D.gear,'T1')?1:0;return '<span class="setTag '+(k?'t'+k:'')+'">Tier '+k+'<b>'+setCount(D.gear,'T'+k)+'/5</b></span>'}
 let o=D.gear[j],k=typeOf(j)
-return '<button class="gearSlot '+(o.v?'':'none ')+(chosenSlot===j?'lit':'')+'" style="--t:'+(o.v?inkOf(o):'#5d7280')+'" data-tip="g:'+j+'" aria-label="'+slots[k]+'" onclick="bagView(1,'+j+')">'+symbols[k]+'<small>'+slots[k]+'</small>'+(o.gem?'<u style="color:'+goods[gems[o.gem]][2]+'">♦</u>':'')+'</button>'}
+return '<button class="gearSlot '+(o.v?'':'none ')+(chosenSlot===j?'lit':'')+'" style="--t:'+(o.v?inkOf(o):'#5d7280')+'" data-tip="g:'+j+'" aria-label="'+slots[k]+'" onclick="bagView(1,'+j+')">'+(o.v?iconOf(o):symbols[k])+'<small>'+(o.v&&o.set=='T2'&&!k?'Tırpan':slots[k])+'</small>'+(o.gem?'<u style="color:'+goods[gems[o.gem]][2]+'">♦</u>':'')+'</button>'}
 function charSheet(){return '<div class="charSheet"><div class="who"><canvas id="look" width="448" height="448"></canvas><h2>'+scoreText()+'</h2><small>'+classes[D.role]+' · Sv. '+D.lv+'</small><div class="whoStats"><span>⚔ '+power()+'</span><span>♥ '+max()+'</span><span>⬟ '+blockValue()+'</span><span>✧ %'+Math.round(crit()*100)+'</span><span>🐾 '+petDamage()+'</span></div></div><div class="doll">'+DOLL.map(dollSlot).join('')+'</div></div>'}
 function inventory(){
 let n=D.stash.length,weak=D.stash.filter(weaker).length
