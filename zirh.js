@@ -16,8 +16,17 @@ let m=new T.MeshStandardMaterial({map:tex,roughnessMap:kor,normalMap:bump,metaln
 m.onBeforeCompile=s=>{s.uniforms.emberTime=emberTime;s.uniforms.emberHeat={value:heat};s.fragmentShader='uniform float emberTime,emberHeat;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','float kor=texture2D(roughnessMap,vRoughnessMapUv).r,vurgu=pow(.5+.5*sin(emberTime*2.8+vRoughnessMapUv.x*2.2+vRoughnessMapUv.y*1.6),1.6),nabiz=.08+2.*vurgu;diffuseColor.rgb*=mix(1.,.16+.84*vurgu,smoothstep(.06,.35,kor));totalEmissiveRadiance+=(mix('+ink+',smoothstep(.35,.8,kor))*kor)*nabiz*emberHeat;')}
 m.customProgramCacheKey=()=>ink
 return m}
+// T1: altın kenarlarda yukarıdan aşağı gezen ince ışıltı (3,6 sn'de bir) ve pati armasında yavaş nabız. Altın, dokunun renginden bulunur; ek resim gerekmez
+// from, to: ışıltının modeldeki yolu, mark: armanın yeri (x, y, yarıçap), skin: kaskın içindeki yüz (y alt, y üst) ışıldamaz
+function gildMat(m,{from,to,wide,mark,skin=[9,9]}){let f=x=>x.toFixed(3)
+m.onBeforeCompile=s=>{s.uniforms.emberTime=emberTime;s.vertexShader='varying vec3 vRest;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRest=position;')
+s.fragmentShader='uniform float emberTime;varying vec3 vRest;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`vec3 ton=sqrt(diffuseColor.rgb);float altin=smoothstep(.2,.36,(ton.r-ton.b)/max(ton.r,.05))*smoothstep(.3,.5,ton.r);
+if(abs(vRest.x)<.05&&vRest.y>${f(skin[0])}&&vRest.y<${f(skin[1])})altin=0.;
+float yol=mix(${f(from)},${f(to)},fract(emberTime/3.6)/.4),uzak=(vRest.y+vRest.x*.3-yol)/${f(wide)},isilti=exp(-uzak*uzak),arma=smoothstep(${f(mark[2])},${f(mark[2]*.85)},distance(vRest.xy,vec2(${f(mark[0])},${f(mark[1])})))*step(0.,vRest.z);
+totalEmissiveRadiance+=vec3(1.9,1.3,.5)*isilti*(altin+.05)+vec3(1.25,.72,.16)*altin*arma*pow(.5+.5*sin(emberTime*1.75),1.5);`)}
+m.customProgramCacheKey=()=>'altin'+[from,to,wide,...mark,...skin];return m}
 const PLATES={T0:{file:'zirh0.bin',mat:k=>steelMat('zirh0-renk'+k,'zirh0-metal','zirh0-normal',1.1)},
-T1:{file:'zirh1.bin',mat:k=>steelMat('zirh1-renk'+k,'zirh1-metal'+k,'zirh1-normal',.8)},
+T1:{file:'zirh1.bin',mat:k=>gildMat(steelMat('zirh1-renk'+k,'zirh1-metal'+k,'zirh1-normal',.8),{from:2,to:-.2,wide:.075,mark:[0,1.385,.045],skin:[1.53,1.66]})},
 T2:{file:'zirh.bin',mat:k=>emberMat('zirh-renk'+k,'zirh-kor'+k,'zirh-normal',1)}}
 // geç inen parça takılınca: ışık, gölge ve çanta resmi yenilenir
 function gearIn(){wearHero();if(mood)shade();if($('look')&&!panel.hidden)gearPicture()}
