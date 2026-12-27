@@ -731,7 +731,7 @@ let rimLight=new T.DirectionalLight(0x97ccff,1.12);rimLight.position.set(4,5,-7)
 rally();styleHero();biome();scenery()
 function give(n){D.g+=n;runGold+=n;D.earned+=n}
 function fit(z){let over=D.lv-(z+1)*10;return over<=0?1:Math.max(.1,1-.3*over)} // seviyesi geçilen bölgede tecrübe azalır
-function xpHere(){return Math.max(1,xpZone(D.z)*fit(D.z)*xpMul()*rebornXp())}
+function xpHere(){return Math.max(1,xpZone(D.z)*fit(D.z)*xpMul())}
 function exp(n){if(D.lv>=60){D.xp=0;return}D.xp+=n;let from=D.lv;while(D.lv<60&&D.xp>=need()){D.xp-=need();D.lv++;syncPets();reward(D.lv)}if(D.lv>=60)D.xp=0;if(D.lv>from){rally();D.h=max();levelUp(from)}}
 function mapTier(z){return Math.min(6,z+1)}
 const itemBase=lv=>3+.6*lv+.0065*lv*lv // eşya değeri seviyeyle artar

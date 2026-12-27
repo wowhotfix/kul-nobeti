@@ -77,7 +77,8 @@ function ghostHit(x){return Math.max(1,Math.round((baseAtk(60)+x.gear.reduce((n,
 // Nöbetçi, sen vururken verdiğin hasarın payını tekrarlar: ilk beşi %50, altıncısı %100. Kendi donanımının vuruşu daha büyükse (seviye atlarken) o geçerli
 const ghostShare=i=>i==5?1:.5
 function ghostStrike(o,i,x,foe){let own=ghostHit(x),n=o.echo*ghostShare(i);o.echo=0;if(n>own*foeMul(foe)*(1+.8*crit()))hurt(foe,n,'e');else hurt(foe,own,'g')}
-const rebornXp=()=>1+.25*Math.min(D.births,ghostOn().length)
+// Açılan her yuva tecrübeye kalıcı +%100 ekler; bedava gelen ilk yuva ilk doğuştan sonra sayılır
+const slotXp=()=>D.slots+(D.births>0?1:0),slotXpText=()=>'+%'+(slotXp()-1)*100
 let ghosts=[],ghostMat=null
 function syncGhosts(){let want=ghostOn();while(ghosts.length>want.length)remove(ghosts.pop())
 ghostMat??=new T.MeshStandardMaterial({color:0x8fb8ff,emissive:0x4a5cff,emissiveIntensity:.55,transparent:true,opacity:.5,roughness:.4,depthWrite:false})
@@ -93,12 +94,12 @@ if(o.position.distanceTo(P)>12)o.position.copy(P);if(o.position.distanceTo(aim)>
 o.sword.rotation.x=o.cd>1?1.6:.5
 if(!fight)o.echo=0;else if(o.position.distanceTo(foe.position)<2.1&&o.cd<=0){o.cd=1.3;walk(o,foe.position,0);ghostStrike(o,i,list[i],foe);foe=nearest()}})}
 function slotOk(){return D.slots<5||D.slots==5&&D.tal[1]>=TMAX}
-function buySlot(){let p=SLOTP[D.slots];if(D.slots>=6||D.ess<p||!slotOk())return;D.ess-=p;D.slots++;syncGhosts();save();menu(6)}
+function buySlot(){let p=SLOTP[D.slots];if(D.slots>=6||D.ess<p||!slotOk())return;D.ess-=p;D.slots++;syncGhosts();save();hud();menu(6);celebrate(D.slots+'. yuva açıldı','Kalıcı tecrübe bonusun: '+slotXpText())}
 function ghostFirst(i){let [x]=D.spirits.splice(i,1);D.spirits.unshift(x);syncGhosts();save();menu(6)}
 // çantadaki en iyi parçaları nöbetçiye tak; çıkanlar çantaya döner
 function ghostDress(i){let x=D.spirits[i],n=0;for(let a of D.stash.slice()){if(a.kind)continue;let k=slotFor(a,x.gear),old=x.gear[k];if(worth(a)<=worth(old))continue;let j=D.stash.indexOf(a);x.gear[k]=a;if(old.v)D.stash[j]=old;else D.stash.splice(j,1);n++}
 if(n)celebrate(x.n,n+' parça takıldı');save();menu(6)}
-function burnAsk(){menu(6);document.querySelector('article').innerHTML='<div class="dgHead burn"><strong>🔥 Küllerinden doğ</strong><p>Savaşçın <b>üstündeki eşyalarla</b> yanar ve nöbetçin olur. Sen 1. seviyeden yeni bir savaşçıyla başlarsın.</p><p><b>Kalır:</b> altın, amblem, ruh özü, petler, çantandaki eşyalar, nöbetçiler<br><b>Sıfırlanır:</b> seviye, stat, beceri, yetenek, haritalar ve bölge görevleri</p><small>Bu geri alınamaz. Her aktif nöbetçi +%25 tecrübe verir.</small><br>'+btn('Vazgeç','menu(6)')+' '+btn('Yan ve doğ','burn()')+'</div>'}
+function burnAsk(){menu(6);document.querySelector('article').innerHTML='<div class="dgHead burn"><strong>🔥 Küllerinden doğ</strong><p>Savaşçın <b>üstündeki eşyalarla</b> yanar ve nöbetçin olur. Sen 1. seviyeden yeni bir savaşçıyla başlarsın.</p><p><b>Kalır:</b> altın, amblem, ruh özü, petler, çantandaki eşyalar, nöbetçiler<br><b>Sıfırlanır:</b> seviye, stat, beceri, yetenek, haritalar ve bölge görevleri</p><small>Bu geri alınamaz. Doğduktan sonra tecrübe bonusun: <b>+%'+D.slots*100+'</b>. Açtığın her yuva +%100 ekler ve hiç sıfırlanmaz.</small><br>'+btn('Vazgeç','menu(6)')+' '+btn('Yan ve doğ','burn()')+'</div>'}
 function burn(){if(D.lv<60||dg)return
 D.births++;D.spirits.push({n:'Nöbetçi '+D.births,gear:D.gear});D.gear=freshGear()
 Object.assign(D,{lv:1,xp:0,tal:[0,0,0,0,0],st:[0,0,0,0],sk:{...SK0},won:D.won.map(()=>0),qp:[0,0,0,0,0,0],tasks:{},open:0,incoming:{}});D.dg.run=null
@@ -108,7 +109,8 @@ for(let k=0;k<5;k++)burst(P,[0xff5a1a,0xffb03a,0xfff0b0,0xc7a8ff,0xff7a2a][k],1.
 function ghostPage(){let p=SLOTP[D.slots],on=ghostOn().length
 return '<div class="dgHead ghost"><strong>Nöbetçiler</strong><h2 style="justify-content:center">'+logo('ess')+'&nbsp;'+D.ess+' ruh özü</h2><small>En çok Dünya haritasındaki (M) ruh bosslarından gelir. Sv. 60 zindanı günde 3 öz verir, boss odaları da düşürür.</small></div>'
 +'<div class="slotRow">'+[0,1,2,3,4,5].map(i=>'<div class="'+(i<D.slots?'open':'')+'">'+(i<D.slots?(D.spirits[i]?'👻':'○'):'🔒')+'<small>'+(i<D.slots?(D.spirits[i]?D.spirits[i].n.replace('Nöbetçi','N.'):'Boş'):SLOTP[i]+' '+logo('ess'))+'</small></div>').join('')+'</div>'
-+(D.slots<6?row((D.slots+1)+'. yuva',p+' ruh özü'+(D.slots==5?' ve 12/12 Bilge yeteneği':''),btn('Aç · '+p+' '+logo('ess'),'buySlot()',D.ess>=p&&slotOk())):'<p>Altı yuva da açık.</p>')
++row('✦ Tecrübe bonusu: '+slotXpText(),'Açtığın her yuva kalıcı +%100 tecrübe verir, küllerinden doğunca sıfırlanmaz.'+(D.births?'':' Baştan açık olan ilk yuvanın bonusu ilk doğuşunda başlar.'),'')
++(D.slots<6?row((D.slots+1)+'. yuva',p+' ruh özü'+(D.slots==5?' ve 12/12 Bilge yeteneği':'')+' · +%100 tecrübe',btn('Aç · '+p+' '+logo('ess'),'buySlot()',D.ess>=p&&slotOk())):'<p>Altı yuva da açık.</p>')
 +(D.lv>=60?'<div class="dgHead burn"><strong>🔥 Küllerinden doğ</strong><p>60. seviyedesin: yanıp nöbetçi bırakabilirsin. Kül Adası 1, Kor Adası 2, Alev Adası 3 aktif nöbetçi ister.</p>'+btn('Yanmaya hazırım','burnAsk()')+'</div>':'<p>60. seviyede savaşçın yanıp nöbetçi olabilir.</p>')
 +D.spirits.map((x,i)=>'<div class="talent" style="--t:#c7a8ff"><i>👻</i><div><b>'+x.n+' <span>'+(i<D.slots?'Yanında':'Yedekte')+'</span></b><small>⚔ '+(i<D.slots?'Senin hasarının %'+ghostShare(i)*100+'’'+(i==5?'ü':'si'):'Yedekte vurmaz')+' · Set '+setCount(x.gear)+'/5</small><small>'+x.gear.map((a,s)=>a.v?'<span style="color:'+inkOf(a)+'">'+symbols[typeOf(s)]+'</span>':'<span style="opacity:.3">'+symbols[typeOf(s)]+'</span>').join(' ')+'</small></div>'+btn('Donat','ghostDress('+i+')')+(i?btn('Öne al','ghostFirst('+i+')'):'')+'</div>').join('')
 +(D.spirits.length?'<small>“Donat” çantandaki en iyi parçaları nöbetçiye takar. İlk 5 nöbetçinin her biri senin hasarının %50’si, altıncısı %100’ü kadar vurur; sen güçlendikçe onlar da güçlenir. Seviye atlarken kendi donanımları daha güçlüyse onunla vururlar.</small>':'')}
