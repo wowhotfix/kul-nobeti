@@ -1039,4 +1039,4 @@ g.globalAlpha=1;let shade=g.createRadialGradient(cx,cy,Math.min(cx,cy)*.58,cx,cy
 }}
 }
 globalThis.terrainArt=new Image();terrainArt.onload=()=>scenery();terrainArt.src='atlas.webp'
-$('next').onclick=()=>{if(panel.hidden)menu(4)};$('dgBtn').onclick=()=>{atGate='';menu(5)};$('dgTip').onclick=dgOffer;$('ghBtn').onclick=()=>menu(6);$('mapBtn').onclick=openMap;buildNpc();syncGhosts()
+$('next').onclick=()=>{if(panel.hidden)menu(4)};$('dgBtn').onclick=()=>{atGate='';menu(5)};$('dgTip').onclick=dgOffer;$('ghBtn').onclick=()=>menu(6);$('mapBtn').onclick=()=>openMap();buildNpc();syncGhosts()
