@@ -1,5 +1,5 @@
 // Model paketleri: .bin içinde küçültülmüş ağlar, iskeletler ve hareketler. Kaynak: Quaternius ve KayKit (CC0), bkz. README
-const PV=49
+const PV=50
 async function loadPack(f){let r=await fetch(f+'?v='+PV);if(!r.ok)throw f+' '+r.status
 let buf=await r.arrayBuffer(),len=new Uint32Array(buf,0,1)[0],info=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,len))),at=4+len
 return{info,geo(m){let g=new T.BufferGeometry,n=m.n,p=new Int16Array(buf,at+m.p,n*3),q=new Float32Array(n*3);for(let i=0;i<n*3;i++)q[i]=p[i]/32767*m.e
@@ -10,6 +10,11 @@ if(m.j!==undefined){g.setAttribute('skinIndex',new T.BufferAttribute(new Uint8Ar
 g.setIndex(new T.BufferAttribute(new Uint16Array(buf,at+m.x,m.i),1));g.computeBoundingSphere();return g},
 // hareket, kemik adına göre saklanır: aynı iskeleti kullanan modeller paylaşır
 clips(list,bones){let o={};for(let k in list){let c=list[k],q={},v={},s={};for(let [i,a] of c.q)q[bones[i][0]]=new Int16Array(buf,at+a,c.n*4);for(let [i,a] of c.t)v[bones[i][0]]=new Float32Array(buf,at+a,c.n*3);for(let [i,a] of c.s)s[bones[i][0]]=new Float32Array(buf,at+a,c.n*3);o[k]={n:c.n,fps:c.fps,dur:(c.n-1)/c.fps,q,v,s}}return o}}}
+// telefon ve tablet: hafif çizim (telefon.js)
+const LITE=Math.min(innerWidth,innerHeight)<600||navigator.maxTouchPoints>1&&innerWidth<1100
+// alev ve sis için hazır gürültü dokusu; her noktada hesaplamaktan çok daha ucuz
+const noiseTex=(()=>{let d=new Uint8Array(4096);for(let i=0;i<4096;i++)d[i]=rand()*256;let x=new T.DataTexture(d,64,64,T.RedFormat);x.wrapS=x.wrapT=T.RepeatWrapping;x.magFilter=x.minFilter=T.LinearFilter;x.needsUpdate=true;return x})()
+const NOISE='uniform sampler2D tN;float ns(vec2 p){return texture2D(tN,p/64.).r;}'
 const texCache={},texWait=[] // dokular inmeden model gösterilmez, yoksa bir an siyah görünür
 function skinTex(f){return texCache[f]??=(()=>{let x;texWait.push(new Promise(ok=>{x=new T.TextureLoader().load('tex/'+f+'.webp?v='+PV,ok,undefined,ok)}));x.colorSpace=T.SRGBColorSpace;x.flipY=false;x.wrapS=x.wrapT=T.RepeatWrapping;x.anisotropy=4;return x})()}
 const texReady=()=>Promise.all(texWait)

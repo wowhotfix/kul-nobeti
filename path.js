@@ -37,7 +37,7 @@ wild=plant()}
 function pathSkin(){let c=document.createElement('canvas');c.width=256;c.height=512;let g=c.getContext('2d')
 for(let i=0;i<5200;i++){let u=(rand()+rand()+rand())/3,y=rand()*512;g.globalAlpha=.16+rand()*.3;g.fillStyle=i%5?'#fff':'#8a8a8a';for(let o of [-512,0,512]){g.beginPath();g.ellipse(18+u*220,y+o,5+rand()*9,3+rand()*6,rand()*3,0,7);g.fill()}}
 let x=new T.CanvasTexture(c);x.wrapT=T.RepeatWrapping;x.anisotropy=4;x.colorSpace=T.SRGBColorSpace;return x}
-function layRibbon(tone){ribbon??=new T.Mesh(new T.BufferGeometry(),new T.MeshStandardMaterial({map:pathSkin(),transparent:true,depthWrite:false,roughness:.95,side:T.DoubleSide}))
+function layRibbon(tone){ribbon??=new T.Mesh(new T.BufferGeometry(),new T.MeshLambertMaterial({map:pathSkin(),transparent:true,depthWrite:false,side:T.DoubleSide}))
 let pos=[],nor=[],uv=[],idx=[];way.forEach((q,i)=>{let a=way[Math.max(0,i-1)],b=way[Math.min(way.length-1,i+1)],x=b.x-a.x,z=b.z-a.z,l=Math.hypot(x,z)
 for(let s of [-1,1]){pos.push(q.x-z/l*s*2.1,.014,q.z+x/l*s*2.1);nor.push(0,1,0);uv.push((s+1)/2,q.s/8)}if(i){let k=i*2;idx.push(k-2,k-1,k,k-1,k+1,k)}})
 let g=ribbon.geometry;g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeBoundingSphere();ribbon.material.color.set(tone);S.add(ribbon)}
