@@ -1,3 +1,5 @@
+// telefon ve tablet: hafif çizim (telefon.js)
+const LITE=Math.min(innerWidth,innerHeight)<600||navigator.maxTouchPoints>1&&innerWidth<1100
 const T=THREE,R=makeRenderer(),S=new T.Scene,C=new T.PerspectiveCamera(52,1,.15,110),V=T.Vector3,rand=Math.random,pi=Math.PI,sin=Math.sin,cos=Math.cos
 document.body.append(R.domElement)
 function bevel(){
@@ -931,7 +933,7 @@ barHud()}
 let clock=new T.Clock(),last=-1
 const aura=$('aura'),brush=aura.getContext('2d')
 let cacheW=0,cacheH=0
-function lightLayer(){
+function lightLayer(){if(LITE&&R.isWebGLRenderer){aura.hidden=!D.mine?.core;if(aura.hidden)return} // telefonda tam ekran ışık katmanı yalnız maden çekirdeği varken çizilir
 let w=innerWidth,h=innerHeight,g=brush,u=h/(radius*.976)
 if(cacheW!=w||cacheH!=h){let r=Math.min(devicePixelRatio,globalThis.phoneRatio?1.5:2);cacheW=w;cacheH=h;aura.width=w*r;aura.height=h*r;aura.style.width=w+"px";aura.style.height=h+"px";g.setTransform(r,0,0,r,0,0)}
 g.clearRect(0,0,w,h);g.globalCompositeOperation='lighter'
@@ -979,7 +981,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(asking&
 window.addEventListener('pagehide',()=>{if(!document.hidden)leave()})
 function makeRenderer(){
 let canvas=document.createElement('canvas')
-if(canvas.getContext('webgl2',{antialias:true}))try{return new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})}catch{}
+if(canvas.getContext('webgl2',{antialias:true}))try{return new T.WebGLRenderer({canvas,antialias:!LITE,powerPreference:LITE?'default':'high-performance'})}catch{}
 canvas=document.createElement('canvas')
 let g=canvas.getContext('2d'),ratio=1,lastBiome=-1,back=document.createElement('canvas'),bg=back.getContext('2d')
 back.width=2200;back.height=1556

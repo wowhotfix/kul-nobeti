@@ -24,7 +24,7 @@ const screenQuad=new T.Mesh(new T.PlaneGeometry(2,2)),flatCam=new T.Orthographic
 const pass=(frag,uniforms)=>new T.ShaderMaterial({vertexShader:VERT,fragmentShader:frag,uniforms,depthTest:false,depthWrite:false,toneMapped:false})
 const WORLD='uniform sampler2D tD;uniform mat4 unproject;vec3 worldAt(vec2 u){vec4 p=unproject*vec4(vec3(u,texture2D(tD,u).r)*2.-1.,1.);return p.xyz/p.w;}\n'
 C.layers.enable(1);let shots3=null
-function makeShots(){let half={type:T.HalfFloatType,depthBuffer:false},full=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:LITE?2:4});full.depthTexture=new T.DepthTexture(4,4,T.UnsignedIntType)
+function makeShots(){let half={type:T.HalfFloatType,depthBuffer:false},full=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:LITE?0:4});full.depthTexture=new T.DepthTexture(4,4,T.UnsignedIntType)
 let a=new T.WebGLRenderTarget(4,4,half),b=new T.WebGLRenderTarget(4,4,half),un={value:new T.Matrix4},eye={value:C.position},time={value:0},glowC={value:new V},sunDir={value:new V}
 return{full,a,b,un,time,glowC,sunDir,
 // rgb: parlak yerler, a: gölge haritasından geçen ışık huzmesi
@@ -33,7 +33,9 @@ pick:pass(WORLD+'#include <packing>\nvarying vec2 u;uniform sampler2D tC,tS;unif
 {tC:{value:full.texture},tD:{value:full.depthTexture},tS:{value:null},unproject:un,eye,toSun:{value:sun.shadow.matrix},px:{value:new T.Vector2}}),
 blur:pass('varying vec2 u;uniform sampler2D tA;uniform vec2 px;void main(){vec4 c=texture2D(tA,u)*.2;c+=(texture2D(tA,u+px*1.4)+texture2D(tA,u-px*1.4))*.2;c+=(texture2D(tA,u+px*3.3)+texture2D(tA,u-px*3.3))*.13;c+=(texture2D(tA,u+px*5.3)+texture2D(tA,u-px*5.3))*.07;gl_FragColor=c;}',{tA:{value:null},px:{value:new T.Vector2}}),
 mix:pass(WORLD+'varying vec2 u;uniform sampler2D tC,tB;uniform vec3 eye,fogC,glowC,sunDir,mid;uniform float time;\nfloat h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}'+NOISE+'\n'
-+'vec3 film(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}void main(){vec3 c=texture2D(tC,u).rgb;vec4 b=texture2D(tB,u);vec3 w=worldAt(u),d=w-eye;float n=length(d),far=length(w.xz-mid.xz);d/=n;'
++'vec3 film(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}void main(){vec3 c=texture2D(tC,u).rgb;'
+// telefonda ucuz kenar yumuşatma: yalnız sert parlaklık geçişlerinde komşularla karışır
++(LITE?'{vec2 q=.75/vec2(textureSize(tC,0));vec3 e0=texture2D(tC,u+q).rgb,e1=texture2D(tC,u-q).rgb,e2=texture2D(tC,u+vec2(q.x,-q.y)).rgb,e3=texture2D(tC,u+vec2(-q.x,q.y)).rgb,l=vec3(.3,.59,.11);vec4 k=vec4(dot(e0,l),dot(e1,l),dot(e2,l),dot(e3,l));k=k/(k+.35);float hi=max(max(k.x,k.y),max(k.z,k.w)),lo=min(min(k.x,k.y),min(k.z,k.w));c=mix(c,(min(e0,2.)+min(e1,2.)+min(e2,2.)+min(e3,2.))*.25,smoothstep(.06,.2,hi-lo)*.8);}':'')+'vec4 b=texture2D(tB,u);vec3 w=worldAt(u),d=w-eye;float n=length(d),far=length(w.xz-mid.xz);d/=n;'
 +'float mist=ns(w.xz*.16+time*.12)*.65+ns(w.xz*.45-time*.17)*.35;float low=exp(-max(w.y,0.)*.75)*smoothstep(4.,16.,far)*smoothstep(.25,.85,mist)*.62;float deep=smoothstep(9.,30.,far)*.8;float sunny=pow(max(dot(d,sunDir),0.),3.);'
 +'vec3 air=mix(fogC,glowC*.36,sunny*.12);c=mix(c,air*1.15,clamp(max(low,deep),0.,.96));c+=glowC*max(b.a-.07,0.)*(.1+.5*sunny)*smoothstep(7.,28.,far);c+=b.rgb*.95;'
 +'c=film(c*1.06);float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.14);c=mix(c*vec3(.9,1.,1.07),c*vec3(1.06,1.,.92),smoothstep(.12,.6,l));vec2 v=u-.5;c*=1.-dot(v,v)*.62;gl_FragColor=linearToOutputTexel(vec4(c,1.));gl_FragColor.rgb+=(h(gl_FragCoord.xy)-.5)/255.;}',
@@ -57,7 +59,7 @@ if(moodLit!==!!want){moodLit=!!want;R.shadowMap.enabled=!!want;R.shadowMap.type=
 S.traverse(o=>{if(o.material&&!o.material.isShaderMaterial)o.material.needsUpdate=true})
 if(!want){sun.position.copy(sunHome[0]);sun.target.position.set(0,0,0);sun.target.updateMatrixWorld();sun.intensity=sunHome[1];sky.color.copy(sunHome[2]);sky.groundColor.copy(sunHome[3]);sky.intensity=sunHome[4];campLight.removeFromParent();bladeLight.removeFromParent();S.fog.far=radius+23}}
 if(!want){for(let o of signs)o.material.opacity=1;return}
-if(!shots3){shots3=makeShots();let c=sun.shadow.camera;let w=LITE?14:19;c.left=c.bottom=-w;c.right=c.top=w;c.near=1;c.far=70;c.updateProjectionMatrix();sun.shadow.mapSize.setScalar(LITE?1024:2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.035;sun.shadow.radius=LITE?2:3;S.add(sun.target)}
+if(!shots3){shots3=makeShots();let c=sun.shadow.camera;let w=LITE?14:19;c.left=c.bottom=-w;c.right=c.top=w;c.near=1;c.far=70;c.updateProjectionMatrix();sun.shadow.mapSize.setScalar(LITE?768:2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.035;sun.shadow.radius=LITE?2:3;S.add(sun.target)}
 let m=want,k=shots3;sun.color.set(m.sun);sun.intensity=m.power;sky.color.set(m.sky);sky.groundColor.set(m.earth);sky.intensity=m.fill;S.background.set(m.back);S.fog.color.copy(S.background)
 k.mix.uniforms.fogC.value.set(...m.fog);k.glowC.value.set(...m.glow);k.sunDir.value.set(...m.from).normalize()
 S.add(campLight);if(LITE)lamps.forEach(l=>l.visible=false);else S.add(bladeLight);{let f=new T.Color(m.fire),q=c=>Math.pow(c,1.3);flameMat.uniforms.edge.value.set(q(f.r)*2.6,q(f.g)*2.2,q(f.b)*2.6);flameMat.uniforms.core.value.set(.35+f.r*3.6,.5+f.g*5,.1+f.b*3.8).clampScalar(0,4.4)}campLight.color.set(m.fire);lamps.forEach(l=>{l.color.set(m.fire);torches.push(flameAt(S,l.position.x,1.42,l.position.z,.62))})
@@ -72,7 +74,7 @@ spawn=mark(spawn0);dress=mark(dress0);syncGhosts=mark(sync0)
 gearPicture=()=>{plain=true;try{pic0()}finally{plain=false}}
 // güneş oyuncuyu izler; adım adım kayması gölgenin titremesini önler
 cameraPose=()=>{pose0();if(!mood)return;let q=(LITE?28:38)/sun.shadow.mapSize.x*8,x=Math.round(P.x/q)*q,z=Math.round((P.z-3)/q)*q;sun.target.position.set(x,0,z);sun.position.set(x,0,z).addScaledVector(shots3.sunDir.value,34);sun.target.updateMatrixWorld()
-S.fog.near=radius+12;S.fog.far=radius+27
+S.fog.near=radius+(LITE?9:12);S.fog.far=radius+(LITE?21:27)
 for(let o of signs)o.material.opacity=Math.min(1,Math.max(0,(radius+20-va.setFromMatrixPosition(o.matrixWorld).distanceTo(C.position))/7))
 let near=campFires.reduce((a,b)=>!a||b.distanceTo(P)<a.distanceTo(P)?b:a,null);if(near){campLight.position.set(near.x,near.y||1.1,near.z);campLight.intensity=(26+4*sin(t*11)+3*sin(t*17.3))*(near.y>1.5?.4:1)}else campLight.intensity=0}
 R.render=(s,c)=>{if(!mood||s!==S||plain)return render0(s,c)

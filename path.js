@@ -45,7 +45,7 @@ let g=ribbon.geometry;g.setAttribute('position',new T.Float32BufferAttribute(pos
 function pitchCamps(tone){for(let i=1;i<5;i++){let k=trail[i].x>0?1:-1,o=group(land,trail[i].x+k*2.7,0,trail[i].z-1.2)
 for(let j=0;j<6;j++)part(o,0x5b6266,sin(j*1.047)*.55,.08,cos(j*1.047)*.55,.3,.24,.3,rock)
 part(o,0x4a3020,0,.16,0,.9,.15,.17).rotation.y=.7;part(o,0x4a3020,0,.2,0,.9,.15,.17).rotation.y=-.7;glow(o,0xff8a2a,0,.5,0,.38,.75,.38,cone);glow(o,0xffd76a,0,.4,0,.2,.45,.2,cone)
-let e=group(land,trail[i].x+k*4.7,0,trail[i].z-2.6);part(e,0x7a6347,0,1,0,2.7,2,2.7,cone);part(e,0x2a2119,-k*.55,.55,.75,.6,1.1,.5,cone);glow(e,tone,0,2.1,0,.17,.3,.17,rock)}}
+let e=group(land,trail[i].x+k*4.7,0,trail[i].z-2.6);part(e,0x7a6347,0,1,0,2.7,2,2.7,cone);part(e,0x2a2119,-k*.55,.55,.75,.6,1.1,.5,cone);part(e,0x4a3020,0,2.12,0,.05,.42,.05)}}
 // zindana girince eski alan, bölgede yol görünür
 function dressLand(theme){let open=!dg;arena.list.forEach(o=>o.visible=!open);if(open){growWild();layRibbon(theme[2]);pitchCamps(theme[3])}else ribbon?.removeFromParent()
 wild?.list.forEach(o=>o.visible=open);screens=open?wild.masks:arena.masks}

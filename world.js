@@ -36,10 +36,10 @@ function treeAt(n,x,z,k=1){return thing(n,x,z,TALL[n]*k*(.8+rand()*.45)/modelHig
 // telefonda ağaç ve ot sayısı azalır
 function lushWild(){if(wildKey==='yeni'+D.z)return;wildKey='yeni'+D.z;for(let o of wild?.list||[]){S.remove(o);o.dispose()}
 let p=palette(),end=trail[5].z,small=Math.min(innerWidth,innerHeight)<600,list=[],tall=[],spot=()=>({x:rand()*46-23,z:17+rand()*(end-36)})
-for(let i=0;i<1500&&tall.length<(small?64:84);i++){let {x,z}=spot(),r=project({x,z}).d;if(r<9.6||r>17||tall.some(a=>Math.hypot(a.x-x,a.z-z)<(r<12?2.5:3.2)))continue;tall.push(treeAt(p.tree[tall.length%p.tree.length],x,z,r>13?1.2:1))}
+for(let i=0;i<1500&&tall.length<(small?54:84);i++){let {x,z}=spot(),r=project({x,z}).d;if(r<9.6||r>17||tall.some(a=>Math.hypot(a.x-x,a.z-z)<(r<12?2.5:3.2)))continue;tall.push(treeAt(p.tree[tall.length%p.tree.length],x,z,r>13?1.2:1))}
 for(let i=0,n=0;i<900&&n<78;i++){let {x,z}=spot(),r=project({x,z}).d;if(r<3||r>14)continue;n++;let k=pickOf(p.low);list.push(thing(k,x,z,({Bush_Common:.62,Fern_1:.55,Flower_3_Group:.55,Mushroom_Common:1.5,Plant_1_Big:.42}[k])*(.7+rand()*.6)))}
 for(let i=0,n=0;i<900&&n<46;i++){let {x,z}=spot(),r=project({x,z}).d;if(r<8.3||r>15)continue;n++;list.push(thing(pickOf(STONES),x,z,.3+rand()*.7))}
-for(let i=0,n=0;i<3000&&n<(small?260:400);i++){let {x,z}=spot(),r=project({x,z}).d;if(r<2.3||r>13)continue;n++;list.push(thing(n%3?'Grass_Common_Short':'Grass_Wispy_Short',x,z,.4+rand()*.45))}
+for(let i=0,n=0;i<3000&&n<(small?150:400);i++){let {x,z}=spot(),r=project({x,z}).d;if(r<2.3||r>13)continue;n++;list.push(thing(n%3?'Grass_Common_Short':'Grass_Wispy_Short',x,z,.4+rand()*.45))}
 // boss alanını sancaklar ve taşlar çevreler, başlangıçta üç sancak durur
 for(let j=0;j<12;j++){let boss=j<7,a=boss?(j-3)*.52:pi+(j-9)*.6,x=sin(a)*9.2,z=(boss?end:0)-cos(a)*9.2;list.push(j%2?{n:'Banner_1',x,z,s:1.15,r:-a}:{...thing(STONES[j%3],x,z,.95),h:1.5})}
 wild=scatter(tall.concat(list))}
@@ -69,8 +69,33 @@ woodland=theme=>{woodland0(theme);if(worldKit){tintLand();lushDecor();lushStones
 dressLand=theme=>{dressLand0(theme);if(!worldKit)return
 if(dg){lushArena();screens=hall.masks}else lushCamps()
 arena.list.forEach(o=>o.visible=false);hall?.list.forEach(o=>o.visible=!!dg)}}
+// Kristalli kalıntılar: Kül Kalesi'nde yıkık taş sütun, Köz Madeni'nde kor damarı, Ayaz Sırtı'nda buz. Hepsi iki çizim çağrısı.
+const SHARDS={2:[[.5,.05,.01],[1.9,.5,.06]],3:[[.1,.32,.6],[.7,1.3,1.7]],4:[[.2,.06,.5],[1.15,.5,2]]},shardGeo={}
+let crystalMat=null
+// parçaları tek geometride toplar; köşeler keskin kalsın diye üçgenler ayrıdır
+function joined(list,ink){let pos=[],uv=[],col=[],nor=[],a=new V,b=new V,c=new V,n=new V,sun3=new V(-.4,.7,.6).normalize()
+for(let g0 of list){let g=g0.index?g0.toNonIndexed():g0,p=g.attributes.position;for(let i=0;i<p.count;i+=3){a.fromBufferAttribute(p,i);b.fromBufferAttribute(p,i+1);c.fromBufferAttribute(p,i+2);n.copy(c).sub(b).cross(va.copy(a).sub(b)).normalize()
+for(let q of [a,b,c]){pos.push(q.x,q.y,q.z);nor.push(n.x,n.y,n.z);uv.push((Math.abs(n.y)>.7?q.x:q.x*Math.abs(n.z)+q.z*Math.abs(n.x))*.55,(Math.abs(n.y)>.7?q.z:q.y)*.55)
+if(ink){let k=Math.min(1,Math.max(0,(q.y-g0.low)/g0.tall)),l=.45+.75*Math.max(0,n.dot(sun3));k=.12+.88*k*k;for(let j=0;j<3;j++)col.push((ink[0][j]+(ink[1][j]-ink[0][j])*k)*l)}}}}
+let o=new T.BufferGeometry;o.setAttribute('position',new T.Float32BufferAttribute(pos,3));o.setAttribute('normal',new T.Float32BufferAttribute(nor,3));o.setAttribute('uv',new T.Float32BufferAttribute(uv,2));if(ink)o.setAttribute('color',new T.Float32BufferAttribute(col,3));o.computeBoundingSphere();return o}
+function shard(x,y,z,r,h,tilt,turn){let g=new T.CylinderGeometry(r*.82,r*.6,h*.68,6,1).translate(0,h*.34,0),tip=new T.ConeGeometry(r*.82,h*.32,6,1,true).translate(0,h*.84,0)
+return[g,tip].map(q=>{q.rotateZ(tilt).rotateY(turn).translate(x,y,z);q.low=y;q.tall=h;return q})}
+// taşı yontulmuş ve aşınmış gösterir: aynı yerdeki köşeler aynı yöne kayar
+function chipped(g,k){let p=g.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i),f=s=>(Math.abs(sin(Math.round(x*50)*12.9+Math.round(y*50)*78.2+Math.round(z*50)*37.7+s)*43758.5)%1-.5)*k;p.setXYZ(i,x+f(1),y+f(2),z+f(3))}return g}
+function shardRock(z){return shardGeo[z]??=(()=>{let stone=[],gems=[],drum=(r,h,y,x=0,q=0,turn=0)=>stone.push(chipped(new T.CylinderGeometry(r*.96,r,h,9,2),.07).rotateY(turn).translate(x,y+h/2,q))
+if(z==4){stone.push(chipped(new T.BoxGeometry(1.15,.24,1.15,3,1,3),.08).translate(0,.12,0));drum(.5,.14,.24);drum(.4,.62,.37,0,0,.2);drum(.385,.56,.98,.03,-.02,.9)
+let top=chipped(new T.CylinderGeometry(.36,.38,.62,9,3),.07),p=top.attributes.position;for(let i=0;i<p.count;i++)if(p.getY(i)>.05)p.setY(i,p.getY(i)-.3*(p.getX(i)+.36)*(p.getY(i)>.2?1.3:.5));stone.push(top.translate(0,1.84,.02))
+stone.push(chipped(new T.CylinderGeometry(.33,.35,.5,9,2),.08).rotateZ(1.5).rotateY(.7).translate(.82,.3,.42));for(let [x,q,r] of [[-.7,.45,.2],[.55,-.7,.16],[-.45,-.68,.13]])stone.push(chipped(new T.IcosahedronGeometry(r,1),.05).translate(x,r*.5,q))
+gems.push(...shard(-.08,1.78,.02,.15,.95,.1,0),...shard(.12,1.72,.1,.1,.66,-.42,.5),...shard(-.17,1.82,-.1,.09,.6,.5,.7),...shard(.36,.25,.4,.09,.5,-.45,-.6),...shard(-.42,.22,.36,.08,.42,.5,-.5),...shard(.3,.98,.24,.06,.3,-1,-.7))}
+else{for(let [x,y,q,r] of [[0,.12,0,.72],[.62,.06,.25,.44],[-.6,.05,.2,.46],[.1,.05,.6,.4],[-.2,.04,-.6,.42]])stone.push(chipped(new T.IcosahedronGeometry(r,1),r*.24).scale(1,.72,1).translate(x,y,q))
+gems.push(...shard(0,.25,0,.24,2.1,.08,0),...shard(.24,.2,.12,.18,1.45,-.4,.2),...shard(-.26,.2,.05,.19,1.6,.38,-.2),...shard(.05,.2,.32,.13,.95,.45,-1.6),...shard(-.1,.2,-.3,.14,1.05,.4,1.5),...shard(.6,.12,.3,.09,.6,-.5,-.4),...shard(-.6,.12,.3,.08,.52,.55,.4))}
+return[joined(stone),joined(gems,SHARDS[z])]})()}
+function ruinShards(){let z=SHARDS[D.z]?D.z:4,old=land.children.filter(o=>/^(221c34|322b34|c9e7ff)$/.test(o.children[0]?.material?.color?.getHexString()));if(!old.length||dg)return
+crystalMat??=new T.MeshBasicMaterial({vertexColors:true});let set=shardRock(z).map((g,i)=>new T.InstancedMesh(g,i?crystalMat:worldMat('Rocks'),old.length)),m=new T.Matrix4,q=new T.Quaternion,up=new V(0,1,0)
+old.forEach((o,i)=>{let s=(z==4?1.05:.8)*(.85+.3*((i*7)%5)/4);m.compose(o.position,q.setFromAxisAngle(up,i*2.4),va.set(s,s*(i%3==1?.8:1),s));for(let a of set)a.setMatrixAt(i,m);remove(o)})
+for(let o of set){o.computeBoundingSphere();land.add(o)}}
 // yol kenarındaki eski mantar ve tabela şekilleri
-function lushDecor(){if(D.z>1)return;land.children.slice().forEach((o,i)=>{let old=o.children[0]?.material?.color?.getHex();if(old!==0xe8d29d&&old!==0x512f24)return
+function lushDecor(){if(D.z>1)return ruinShards();land.children.slice().forEach((o,i)=>{let old=o.children[0]?.material?.color?.getHex();if(old!==0xe8d29d&&old!==0x512f24)return
 for(let c of o.children.slice())remove(c);o.scale.setScalar(1)
 if(D.z==0){prop('Mushroom_Common',o,0,0,0,2.1,i);prop('Mushroom_Common',o,.5,0,.3,1.4,i*2);prop('Fern_1',o,-.4,0,-.3,.5,i)}
 else{prop(i%2?'Banner_1':'WeaponStand',o,0,0,0,1.15,i%2?0:.4);prop('Barrel',o,.95,0,.2,.75,i)}})}
