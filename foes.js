@@ -32,14 +32,14 @@ if(e.cd>e.cdWas+.3){e.act=0;e.slow=!!e.warn}e.cdWas=e.cd;e.act+=d
 playClip(e.rig,c.idle,e.age);if(c.walk)playClip(e.rig,c.walk,e.path*1.25,e.pace)
 // alan saldırısında hareket uyarı süresine yayılır, yakın vuruşta kısalır
 let long=e.slow?1.05:.7;if(e.act<long)playClip(e.rig,c.atk,c.atk.dur*e.act/long,Math.min(1,e.act/.08,(long-e.act)/.15),false)
-else if(c.hit&&f?.reel>0)playClip(e.rig,c.hit,(.36-f.reel)*1.4,Math.min(1,f.reel/.14)*f.jerk,false)
+else if(c.hit&&f?.reel>0)playClip(e.rig,c.hit,Math.max(0,.36-f.reel)*1.4,Math.min(1,f.reel/.14)*f.jerk,false)
 else if(c.hit&&e.flash>0&&!e.b&&!e.kick)playClip(e.rig,c.hit,(.24-e.flash)*1.3,Math.min(1,e.flash/.08)*.9,false)}
 // ölen düşman kısa süre yerde kalır, sonra toprağa karışır
 let fallen=[]
 {let spawn0=spawn,mobs0=mobs,remove0=remove
 spawn=(b,initial)=>{spawn0(b,initial);dressFoe(en.at(-1))}
 mobs=d=>{mobs0(d);for(let e of en){e.visible=!!dg||e.position.distanceTo(C.position)<S.fog.far+3;if(e.rig&&e.visible)poseFoe(e,globalThis.foeHeld?.(e)?0:d)} // sisin arkasındaki çizilmez
-for(let f of fallen.slice()){f.age+=d;playClip(f.rig,f.clip,f.age*(f.fast||1.3),1,false);if(f.age>1.1)f.box.position.y-=d*1.6;if(f.age>1.9){f.box.removeFromParent();f.rig.skel.dispose();fallen.splice(fallen.indexOf(f),1)}}}
+for(let f of fallen.slice()){if(f.wait>0){f.wait-=d;continue}f.age+=d;playClip(f.rig,f.clip,f.age*(f.fast||1.3),1,false);if(f.age>1.1)f.box.position.y-=d*1.6;if(f.age>1.9){f.box.removeFromParent();f.rig.skel.dispose();fallen.splice(fallen.indexOf(f),1)}}}
 remove=o=>{if(o?.rig&&o.kit){if(o.hp<=0&&en.includes(o)){let box=group(S,o.position.x,0,o.position.z);box.rotation.y=o.rotation.y;box.scale.copy(o.scale);box.add(o.rig.root);fallen.push({box,rig:o.rig,clip:o.kit.clips.die,age:0})}else o.rig.skel.dispose()}remove0(o)}}
 // oyun başlamadan ve bölgeye girerken de nefes alıp verirler
 {let pose0=cameraPose,seen=0;cameraPose=()=>{pose0();if(started&&t>=arriving||t==seen)return;let d=Math.min(.1,Math.max(0,t-seen));seen=t;for(let e of en)if(e.rig)poseFoe(e,d);poseHero(false)}}

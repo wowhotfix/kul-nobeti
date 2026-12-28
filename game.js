@@ -866,12 +866,12 @@ function vector(){return afk?flee():new V(joy[0]+(keys.KeyD||0)-(keys.KeyA||0),0
 // kind: 0 omuzdan çapraz, 1 ters kesiş, 5 yatay biçme, 2 kombo sonunda yere, 3 nara, 4 kılıç dalgası. Değme, vuruş süresinin (0,44 sn) %40'ındadır
 const CONTACT=[.176,.176,.176,0,.176,.176],COMBO=[0,1,5,2]
 // 4 vuruşluk kombonun çarpanları eski 3 vuruşluk kombonun (1, 1, 1,65) ortalamasına eşittir; hasar dengesi değişmez (arkadakine yalnız bitirici değer: 1,65/3 yerine 2,2/4)
-const COMBO_POW=[1,1,1,4*3.65/3-3],comboLen=()=>D.role?3:4,comboEnd=()=>streak==comboLen()-1
-let blow=null,stroke=0,strokeNo=0,struck=()=>{},wish=0
+const COMBO_POW=[1,1,1,4*3.65/3-3].map(x=>x*HIT.even),comboLen=()=>D.role?3:4,comboEnd=()=>streak==comboLen()-1
+let tapAt=-9,wasDown=false,blow=null,stroke=0,strokeNo=0,struck=()=>{},wish=0
 // kılıç daha değmeden yeni vuruş başlamaz: bekler, beklediği süre bekleme süresinden düşülür (saldırı sıklığı değişmez)
 const heldAt={};function holdOff(i){heldAt[i]??=runTime;if(i>3||i==2)wish=i}
 function owed(i){let w=heldAt[i]===undefined?0:runTime-heldAt[i];delete heldAt[i];return w>.35?0:w}
-function swingOut(kind,run){hitNow();let k=Math.max(1,haste());stroke=kind;strokeNo++;hit=.28;blow={kind,run,rate:k,left:(D.role?kind==2?.17:.07:CONTACT[kind])/k}}
+function swingOut(kind,run,pace){hitNow();let k=Math.max(1,haste());stroke=kind;strokeNo++;hit=.28;let lead=D.role?kind==2?.17:.07:pace??CONTACT[kind];blow={kind,run,rate:k,lead,left:lead/k}}
 function hitNow(){let b=blow;if(!b)return;blow=null;struck(b.kind);b.run()}
 function attack(i){if(cd[i]>0||!panel.hidden&&!afk||spin>0||dash>0)return
 if(i==3){if(!amount('flask')){if(!afk)toast("İksir kalmadı");return}if(D.h<max()){take('flask');refill();D.h=Math.min(max(),D.h+max()*.45);cd[3]=16;save();burst(P,0x64ffab,1.2);float(P,'+ Can','#66ff98','heal')}return}
@@ -884,8 +884,11 @@ if(i==1){dash=.23;dir=v.length()?v.normalize():new V(sin(hero.rotation.y),0,cos(
 if(i==2&&D.role){special(w);return}
 if(!i&&(D.role==1||D.role==2)){if(w&&clearShot(P,w.position)&&dist(w)<range()+.6){hit=.19;fire(w,power()*(D.role==1?1.45:1),roleColor(),D.role==1?1.7:0)}else cd[0]=.1;return}
 if(i==2){spin=.62;skillHit=false;return}
-streak=combo>0?(streak+1)%comboLen():0;combo=1.25;let end=comboEnd(),pow=D.role?end?1.45:.84:COMBO_POW[streak];burst(P,end?0xff9735:roleColor(),2.55,!end)
-swingOut(D.role?streak:COMBO[streak],()=>{for(let e of en.slice()){let front=e.position.clone().sub(P).dot(new V(sin(hero.rotation.y),0,cos(hero.rotation.y)))>=-.2;if(e==w&&dist(e)<3.1||dist(e)<2.65&&(end||front))hurt(e,power()*(end&&!front&&!D.role?2.2:pow))}})}
+streak=combo>0?(streak+1)%comboLen():0;combo=1.25;
+// kombo ritmi: iki değme arasındaki süre HIT.gap'ten gelir; başlangıçlar arası, iki vuruşun kalkış farkı kadar kayar
+if(!D.role)cd[0]+=(HIT.lead[streak]+HIT.gap[streak]-HIT.lead[(streak+1)%4]-.44)/haste();
+let end=comboEnd(),pow=D.role?end?1.45:.84:COMBO_POW[streak];burst(P,end?0xff9735:roleColor(),2.55,!end)
+swingOut(D.role?streak:COMBO[streak],()=>{for(let e of en.slice()){let front=e.position.clone().sub(P).dot(new V(sin(hero.rotation.y),0,cos(hero.rotation.y)))>=-.2;if(e==w&&dist(e)<3.1||dist(e)<2.65&&(end||front))hurt(e,power()*(end&&!front&&!D.role?2.2*HIT.even:pow))}},D.role?undefined:HIT.lead[streak])}
 function manual(){started=true;afk=false;auto.classList.remove('on');dest=target=null}
 auto.onclick=()=>{started=true;afk=!afk;auto.classList.toggle('on',afk);dest=target=null;toast(afk?'Otomatik av başladı':'Manuel kontrol')}
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);manual();pad.onpointermove(e)}
@@ -946,7 +949,8 @@ if(afk)newLap();followCam(d);if(!dg&&!D.boss)fillRoad()
 bound(P)
 if(afk){if(D.h<max()*.5)attack(3);if(v.length()&&!cd[1])attack(1);if(focus>=100&&D.lv>=30&&w&&dist(w)<9&&clearShot(P,w.position))ultimate()}
 if(w&&clearShot(P,w.position)&&dist(w)<range())attack(afk?afkPick():0)
-if(hold||keys.Space)attack(0)
+// beklerken basılan vuruş kaybolmaz: süre dolunca çıkar
+let down=!!(hold||keys.Space);if(down&&!wasDown)tapAt=runTime;wasDown=down;if(down||!D.role&&runTime-tapAt<.45){let n=strokeNo;attack(0);if(strokeNo!=n)tapAt=-9}
 let moving=old.distanceTo(P)>.01
 body.position.y=spin>.21?sin((spin-.21)/.41*pi)*1.56:dash>0?sin(dash/.23*pi)*.6:Math.abs(sin(t*11))*(moving?.12:.018)
 body.rotation.y=spin>0?spin*10:hit>0&&(D.role==0||D.role==3)?(hit*8-1.1)*(streak==1?-1:1):0;body.rotation.x=dash>0?.64:0;sword.rotation.x=spin>.21?-.6:hit>0?1.73:.78;cape.rotation.x=moving?.94+sin(t*14)*.1:.32

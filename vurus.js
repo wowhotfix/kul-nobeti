@@ -26,7 +26,7 @@ function dotFx(p,v,c,{kind=0,life=.35,size=.05,g=9,drag=2,wait=0}={}){dots.add(t
 // koni biçiminde saçılma; dir verilmezse her yöne
 function spray(p,n,c,{dir,wide=.7,fast=7,up=2.5,...o}={}){for(let i=0;i<few(n);i++){let a=dir?Math.atan2(dir.x,dir.z)+rr(-wide,wide):rand()*pi*2,f=fast*rr(.35,1);dotFx(p,[sin(a)*f,up*rr(-.25,1.25),cos(a)*f],c,{...o,life:(o.life||.35)*rr(.6,1.2),size:(o.size||.05)*rr(.6,1.3)})}}
 // --- düzlemler. face: 0 dünyada ax/ay eksenlerine yatar, 1 kameraya döner, 2 dik durur ve kameraya döner
-const RINGW=0,CRACK=1,STAR=2,CUT=3,WAVE=4,BOLT=5,VORTEX=6,BALL=7,GLOW=8,COLUMN=9
+const RINGW=0,CRACK=1,STAR=2,CUT=3,WAVE=4,BOLT=5,VORTEX=6,BALL=7,GLOW=8,COLUMN=9,LINE=10
 const crackTex=(()=>{let c=document.createElement('canvas');c.width=c.height=512;let g=c.getContext('2d'),seed=11,q=()=>(seed=seed*16807%2147483647)/2147483647;g.fillStyle='#000';g.fillRect(0,0,512,512);g.lineCap='round';g.lineJoin='round'
 let lines=[],grow=(x,y,a,l,w)=>{let pts=[[x,y]];while(l>0){let s=9+q()*17;a+=(q()-.5)*.95;x+=cos(a)*s;y+=sin(a)*s;l-=s;pts.push([x,y]);if(w>1.6&&q()<.3)grow(x,y,a+(q()<.5?-1:1)*(.5+q()*.6),l*.6,w*.55)}lines.push([pts,w])}
 for(let i=0;i<11;i++)grow(256,256,i/11*pi*2+q()*.35,150+q()*85,5.5)
@@ -37,7 +37,7 @@ const flatMat=new T.ShaderMaterial({...glsl,vertexShader:`attribute float born,l
 void main(){a=now-born;k=a/life;if(k<0.||k>=1.){gl_Position=vec4(2.,2.,2.,1.);return;}u=position.xy;K=kind;c=ink;s=form.w;float z=mix(form.x,form.y,1.-pow(1.-k,3.));vec3 p=at+vel*a;vec4 m;
 if(form.z<.5)m=viewMatrix*vec4(p+(ax*u.x+ay*u.y)*z,1.);
 else{m=viewMatrix*vec4(p,1.);if(form.z<1.5){float r=ax.z;m.xy+=mat2(cos(r),sin(r),-sin(r),cos(r))*(u*vec2(ax.x,ay.y))*z;m.z+=.7;}else{vec3 up=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;m.xyz+=vec3(1.,0.,0.)*u.x*ax.x*z+up*u.y*ay.y;}}
-at3=m.xyz;low3=(viewMatrix*vec4(hero+vec3(0.,.25,0.),1.)).xyz;top3=(viewMatrix*vec4(hero+vec3(0.,1.65,0.),1.)).xyz;gl_Position=projectionMatrix*m;}`,
+at3=m.xyz;if(kind>9.5){gl_Position=projectionMatrix*m;gl_Position.z=-gl_Position.w*.99;return;}low3=(viewMatrix*vec4(hero+vec3(0.,.25,0.),1.)).xyz;top3=(viewMatrix*vec4(hero+vec3(0.,1.65,0.),1.)).xyz;gl_Position=projectionMatrix*m;}`,
 fragmentShader:`varying vec2 u;varying float k,K,s,a;varying vec3 c,at3,low3,top3;uniform sampler2D tC;uniform float calm;${NOISE}
 void main(){float r=length(u),q=1.-k,e=0.,h=0.,o=0.;vec3 hot=c*1.25+.26;
 if(K<.5){float w=mix(.42,.1,k);e=smoothstep(.95-w,.93,r)*smoothstep(1.,.95,r)*(.35+1.1*ns(u*9.+s*30.));h=smoothstep(.86,.95,r)*q;e*=q*sqrt(q);}
@@ -49,8 +49,9 @@ else if(K<5.5){float f=floor(a*22.)+s*31.,b=smoothstep(-1.,-.5,u.y),x=((ns(vec2(
 else if(K<6.5){float g=atan(u.y,u.x),v=sin(g*3.+r*9.-a*17.)*.5+.5;e=pow(v,7.)*.8*smoothstep(.12,.5,r)*smoothstep(1.,.72,r)*(.35+ns(u*8.-a*3.))*smoothstep(0.,.35,q)*smoothstep(0.,.1,k);h=e*.35;}
 else if(K<7.5){float n=ns(u*2.6+s*50.-vec2(0.,a*2.))*.65+ns(u*7.+s*20.)*.35,b=smoothstep(1.,.3,r+(n-.4)*1.05);float f=smoothstep(.55,0.,k+r*.25-n*.18);e=b*f;h=f*f*b;float w=mix(.3,1.,smoothstep(.1,.75,r));e*=w;h*=w;o=b*smoothstep(0.,.55,q)*.5*w;}
 else if(K<8.5){e=max(exp(-r*r*4.2)-.02,0.)*q*mix(.4,1.,smoothstep(0.,.5,r));}
+else if(K>9.5){float w=mix(1.,.15,k)*(1.-u.x*u.x*.8),n=ns(vec2(u.x*26.+s*40.,s*9.));e=smoothstep(w,w*.45,abs(u.y))*smoothstep(k*1.5-.62,k*1.5-.5,n);h=e;}
 else{float y=u.y*.5+.5,n=ns(vec2(u.x*3.+s*9.,y*5.-a*5.))*.65+ns(vec2(u.x*8.,y*10.-a*9.))*.35;e=smoothstep(.95,.1,abs(u.x)*(1.1+y*.5)+n*.75)*pow(1.-y,.8)*smoothstep(0.,.06,y)*q*1.6;h=e*e*.45;}
-if(K<2.5||K>5.5){vec2 f=at3.xy/-at3.z,b=low3.xy/-low3.z,g=top3.xy/-top3.z-b;float d=length(f-b-g*clamp(dot(f-b,g)/dot(g,g),0.,1.))*-low3.z,w=mix(.25,1.,smoothstep(.28,.7,d));e*=w*calm;o*=w;}
+if(K<2.5||K>5.5&&K<9.5){vec2 f=at3.xy/-at3.z,b=low3.xy/-low3.z,g=top3.xy/-top3.z-b;float d=length(f-b-g*clamp(dot(f-b,g)/dot(g,g),0.,1.))*-low3.z,w=mix(.25,1.,smoothstep(.28,.7,d));e*=w*calm;o*=w;}
 gl_FragColor=vec4(mix(c,hot,clamp(h,0.,1.)*.7)*e,clamp(o,0.,1.));}`})
 const flats=pool(FLATS,[['born',1],['life',1],['at',3],['vel',3],['ink',3],['kind',1],['form',4],['ax',3],['ay',3]],flatMat)
 const X1=[1,0,0],Z1=[0,0,1]
@@ -73,8 +74,8 @@ const holdFor=s=>stopOn?s/Math.max(1,haste()):0
 function stop(s){strikeHold=Math.max(strikeHold,holdFor(s))} // aynı anda çok hedef vurulsa da birikmez
 // --- kamera tepkisi: tek ve yönlü bir itme, 80-140 ms'de tamamen söner. Düz vuruşta, pet vuruşunda ve AFK'da yoktur; yazılar ve düğmeler hiç oynamaz
 let push=null
-function quakeCam(a,dir){if(afk||!feels('shk'))return;a=Math.min(.6,a);let now=performance.now(),old=push&&now-push.at<push.len?push.a*(1-(now-push.at)/push.len):0;if(a<old)return
-push={a,at:now,len:80+60*Math.min(1,a/.4),x:dir?dir.x*.5:0,y:dir?-.25:-.6,z:dir?dir.z*.5:0}}
+function quakeCam(a,dir,len){if(afk||!feels('shk'))return;a=Math.min(.6,a);let now=performance.now(),old=push&&now-push.at<push.len?push.a*(1-(now-push.at)/push.len):0;if(a<old)return
+push={a,at:now,len:len*1000||80+60*Math.min(1,a/.4),x:dir?dir.x*.5:0,y:dir?-.25:-.6,z:dir?dir.z*.5:0}}
 function buzz(ms){if(!afk&&feels('vib')&&navigator.vibrate&&LITE)try{navigator.vibrate(ms)}catch{}}
 shakeView=()=>{if(!push)return;let x=(performance.now()-push.at)/push.len;if(x>=1){push=null;return}
 let k=push.a*radius/14*(x<.2?ease(x/.2):(1-(x-.2)/.8)**2);C.position.x+=push.x*k;C.position.y+=push.y*k;C.position.z+=push.z*k;C.updateMatrixWorld()}
@@ -84,19 +85,20 @@ const hotMats=new WeakMap,hotOf=(m,k)=>{let q=hotMats.get(m);if(!q)hotMats.set(m
 const cutLean={0:-.85,1:.35,5:.08,4:.05,2:1.45}
 const SIDE={0:1,1:-1,5:1,4:1,2:0},bulk=e=>e.b?.22:e.mini||e.kind=='dragon'?.55:1
 function blowWay(dir,kind){let s=SIDE[kind]??0,a=hero.rotation.y,x=cos(a)*s,z=-sin(a)*s;return s?new V(dir.x*.45+x,0,dir.z*.45+z).normalize():dir}
-function kick(e,dir,a,hold=0,kind=-1){let way=blowWay(dir,kind),down=kind==2?1:0;e.kick={x:way.x,z:way.z,side:SIDE[kind]||0,down,a:Math.min(1.1,a)*bulk(e),at:t,hold,shown:false,legs:e.rig?null:e.legs?.map(o=>o.rotation.x)}}
+function kick(e,dir,a,hold=0,kind=-1){if(kind==2){let y=Math.atan2(dir.x,dir.z);e.kick={x:dir.x,z:dir.z,side:0,down:0,a:bulk(e),at:t,hold,shown:true,heavy:true,legs:e.rig?null:e.legs?.map(o=>o.rotation.x)};return}
+let way=blowWay(dir,kind),down=kind==2?1:0;e.kick={x:way.x,z:way.z,side:SIDE[kind]||0,down,a:Math.min(1.1,a)*bulk(e),at:t,hold,shown:false,legs:e.rig?null:e.legs?.map(o=>o.rotation.x)}}
 const BACKT=.13,SPINES=['spine','chest','Body','Neck'],HEADS=['head','Head'],bendAx=new V,twistQ=new T.Quaternion
 globalThis.feelSwitch=(k,v)=>k=='stop'?stopOn=v:trailShow=v
 globalThis.foeHeld=e=>e.kick&&t-e.kick.at<e.kick.hold
 let corpses=[]
 function reactions(){let undo=[],now=performance.now()
-for(let e of en){let q=e.kick;if(!q)continue;let a=t-q.at;if(a>q.hold+BACKT){e.kick=null;continue}
+for(let e of en){let q=e.kick;if(!q)continue;let a=t-q.at,backT=q.heavy?e.b?HIT.heavy.boss.life:HIT.heavy.foe.back:BACKT;if(a>q.hold+backT){e.kick=null;continue}
 // değdiği karede savrulur, donma boyunca orada kalır, sonra hafif yaylanıp toparlanır
-let x=Math.max(0,a-q.hold)/BACKT,k=q.a*(a<.014?.7:1)*(x?(1-x)**1.8*cos(x*2.7):1),p=e.position,shiver=a<q.hold?sin(now*.09)*.025*q.a:0,old=[p.x,p.z,e.rotation.x,e.rotation.z,e.scale.x,e.scale.y,e.scale.z],y=e.rotation.y,lx=q.x*cos(y)-q.z*sin(y),lz=q.x*sin(y)+q.z*cos(y),lean=(e.rig?.2:.42)*(1-q.down*.6)
+let x=Math.max(0,a-q.hold)/backT,k=q.a*(a<.014?.7:1)*(!x?1:q.heavy?1-ease(x):(1-x)**1.8*cos(x*2.7)),p=e.position,shiver=q.heavy&&e.b?sin(now*.09)*HIT.heavy.boss.shake*(1-x):a<q.hold?sin(now*.09)*.025*q.a:0,old=[p.x,p.z,e.rotation.x,e.rotation.z,e.scale.x,e.scale.y,e.scale.z],y=e.rotation.y,lx=q.x*cos(y)-q.z*sin(y),lz=q.x*sin(y)+q.z*cos(y),lean=q.heavy?HIT.heavy.foe.lean*(e.rig?.7:1):(e.rig?.2:.42)*(1-q.down*.6)
 p.x+=q.x*k*.16+q.z*shiver;p.z+=q.z*k*.16-q.x*shiver;e.rotation.order='YXZ';e.rotation.x=k*lean*lz;e.rotation.z=-k*lean*lx;if(q.down){let s=Math.max(-.1,k);e.scale.set(old[4]*(1+s*.1),old[5]*(1-s*.24),old[6]*(1+s*.1))}
 if(q.legs&&a<q.hold)e.legs.forEach((o,i)=>o.rotation.x=q.legs[i])
 let bones=[];if(e.rig){let turnBone=(o,f)=>{if(!o)return;bones.push([o,o.quaternion.clone()]);if(q.down)bendAx.set(1,0,0);else bendAx.set(lz,0,-lx);o.quaternion.premultiply(twistQ.setFromAxisAngle(bendAx,f*k));if(q.side)o.quaternion.premultiply(twistQ.setFromAxisAngle(bendAx.set(0,1,0),f*k*.7*q.side*-1))};for(let n of SPINES)turnBone(e.rig.b[n],.3);for(let n of HEADS)turnBone(e.rig.b[n],.5)}
-let mats=[];if(a<.036||!q.shown){q.shown=true;e.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial){mats.push([o,o.material]);o.material=hotOf(o.material,(a<.022?2:0)+(e.b?1:0))}})}
+let mats=[];if(!q.heavy&&(a<.036||!q.shown)){q.shown=true;e.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial){mats.push([o,o.material]);o.material=hotOf(o.material,(a<.022?2:0)+(e.b?1:0))}})}
 undo.push(()=>{p.x=old[0];p.z=old[1];e.rotation.order='XYZ';e.rotation.x=old[2];e.rotation.z=old[3];e.scale.set(old[4],old[5],old[6]);for(let [o,m] of mats)o.material=m;for(let [o,r] of bones)o.quaternion.copy(r)})}
 return undo}
 // --- kılıç izi: kılıcın kabzası ve ucu her karede ölçülür, kareler arası aynı duruş hesabıyla doldurulur; şerit tek ağdır, bellek yeniden ayrılmaz
@@ -146,10 +148,22 @@ const clamp01=x=>Math.max(0,Math.min(1,x))
 const STUFF={warrior:'metal',minion:'bone',rogue:'bone',mage:'bone',slime:'flesh',dragon:'flesh',bat:'flesh'};let thudT=-1,thuds=0
 function thud(e,crit){if(thudT!=t){thudT=t;thuds=0}if(thuds++>1)return;let n=STUFF[e.kind]||'hit',k=thuds>1?.55:1;if(crit)play('crit',.05,k);play(n,.05,crit?k*.55:k)}
 const edgeHex=c=>new T.Color(...c.map(x=>Math.min(1,x)))
+// --- ağır vuruş (kombonun 4.sü): değerler vurusayar.js'te
+
+const redInk=new T.MeshBasicMaterial({color:HIT.heavy.red.ink}),reds=[]
+function redden(o){o.traverse(m=>{if(m.isMesh&&m.material.isMeshStandardMaterial){reds.push([m,m.material,t+HIT.heavy.red.life/Math.max(1,haste())]);m.material=redInk}})}
+function unRed(all){for(let i=reds.length;i--;){let [m,was,end]=reds[i];if(all||t>=end){if(m.material==redInk)m.material=was;reds.splice(i,1)}}}
+// kılıcın ucunun ekranda indiği yön
+function cutAngle(){pathAt(.32);let a=tipA.clone().project(C);pathAt(.4);let b=tipA.clone().project(C);return Math.atan2(b.y-a.y,(b.x-a.x)*C.aspect)}
+function heavyLine(){let e=target&&en.includes(target)?target:nearest();if(!e||dist(e)>3.1)return
+let h=HIT.heavy.line,was=hitting;hitting=2;let p=contactOf(e,dirTo(e));hitting=was;let r=C.position.distanceTo(p)*1.5
+flat(LINE,p,h.ink,{face:1,from:r,to:r,life:h.life/Math.max(1,haste()),ax:[1,0,-cutAngle()],ay:[0,h.wide/1.5,0],full:true})}
+function heavySparks(p,dir){let h=HIT.heavy.sparks,c=edgeInk(),n=h.n[0]+rand()*(h.n[1]-h.n[0])|0;spray(p,n,c,{dir,wide:.55,fast:h.fast,up:h.up,life:(h.life[0]+h.life[1])/2,size:.05,g:h.g,drag:h.drag})}
 function impact(e,dir,kind){let p=contactOf(e,dir),way=blowWay(dir,hitting),crit=kind=='crit',strong=crit||kind=='skill',c=crit?[1.9,.85,.1]:edgeInk(),many=t==blowAt,k=(e.b?1.35:1)*(crit?1.35:1)*(many?.8:1);blowAt=t // aynı anda çok düşmana değince ekran beyaza boğulmasın
 let lean=cutLean[hitting]!==undefined?cutLean[hitting]+rr(-.12,.12):(blows++%2?1:-1)*rr(.35,.95)
 flat(STAR,p,c.map(x=>x*(many?.5:1)),{from:.75*k,to:.85*k,life:crit?.06:.04,face:1,ax:[1,0,rand()],ay:[0,1,0],full:true});flat(CUT,p,c,{face:1,from:.8*k,to:1.5*k,life:crit?.2:.13,ax:[1,0,lean],ay:[0,crit?.11:.05,0]})
 if(crit){flat(CUT,p,[1.9,.6,.06],{face:1,from:.5*k,to:1.1*k,life:.18,wait:.02,ax:[1,0,lean+1.4],ay:[0,.06,0]});if(!many)lightUp(p,0xffb45a,24,.12)}
+if(hitting==2&&!many){heavySparks(p,dir);return}
 spray(p,many?4:strong?8+rand()*7|0:4+rand()*5|0,c,{dir:way,wide:crit?.5:.38,fast:crit?14:11,up:2.4,life:crit?.34:.26,size:crit?.055:.045,g:13,drag:3})}
 function deathFx(e,dir){let p=new V(e.position.x,.7,e.position.z),c=dg?[1.2,.5,2]:rgb(zoneInk[D.z],.9)
 if(e.b){bossDeath(p);return}
@@ -163,17 +177,18 @@ const inkHit={g:[.5,.3,1.6],e:[.5,.3,1.6]}
 {let hurt0=hurt,pop0=popNumber,damage0=damage
 popNumber=(p,s,c,kind)=>{lastKind=kind;pop0(p,s,c,kind)}
 hurt=(e,n,petHit=false)=>{if(!en.includes(e))return hurt0(e,n,petHit)
-let was=e.hp,dir=dirTo(e),falls=fallen.length,noisy=e.position.distanceTo(P)<14;lastKind='';hurt0(e,n,petHit);if(e.hp>=was||!noisy)return
+let was=e.hp,dir=dirTo(e),falls=fallen.length,noisy=e.position.distanceTo(P)<14;lastKind='';let heavy=hitting==2&&!petHit;if(heavy)numberBig=HIT.heavy.number;try{hurt0(e,n,petHit)}finally{numberBig=1}if(e.hp>=was||!noisy)return
 let dead=e.hp<=0,kind=lastKind=='pet'?petHit?'pet':'me':[ 'crit','skill'].includes(lastKind)?lastKind:'me'
 if(lastKind==''||lastKind=='xp'||lastKind=='info')kind=petHit?'pet':hitKind=='skill'?'skill':'me'
 if(petHit){let p=midOf(e,dir);spray(p,3,inkHit[petHit]||[1.3,.7,.2],{fast:5,up:2.6,life:.24,size:.04});if(!e.kick)kick(e,dir,.14);play('pet',.12)}
-else{impact(e,dir,kind);let end=hitting==2,hold=kind=='skill'?.09:end?.072:kind=='crit'?.058:.038;kick(e,dir,kind=='crit'?end?1.1:.85:kind=='skill'?.95:end?.95:.6,holdFor(hold),hitting);if(hitting>=0)stop(hold)
-thud(e,kind=='crit');if(kind=='crit'){quakeCam(.13,blowWay(dir,hitting));buzz(18)}}
+else{impact(e,dir,kind);let end=hitting==2,hold=kind=='skill'?.09:end?dead?HIT.heavy.killStop:HIT.heavy.stop:kind=='crit'?.058:.038;kick(e,dir,kind=='crit'?end?1.1:.85:kind=='skill'?.95:end?.95:.6,holdFor(hold),hitting);if(hitting>=0)stop(hold)
+if(end)redden(dead&&e.rig&&fallen.length>falls?fallen.at(-1).box:e)
+thud(e,kind=='crit'&&!end);if(kind=='crit'&&!end){quakeCam(.13,blowWay(dir,hitting));buzz(18)}}
 if(!dead)return
 deathFx(e,dir);if(e.b)slowFlow=.45;play('kill',.07)
 let f=fallen.length>falls?fallen.at(-1):null,push=e.b?1.2:petHit?2.5:6.5
-let way=petHit?dir:blowWay(dir,hitting);if(hitting==2)push*=.45
-if(f){f.push=[way.x*push,way.z*push];if(!petHit){f.turn=turnBy(f.box.rotation.y,Math.atan2(-way.x,-way.z));f.fast=hitting==2?1.9:1.45}}else if(!e.rig){e.kick=null;if(e.bar)e.bar.visible=false;S.add(e);e.visible=true;corpses.push({o:e,age:0,push:[way.x*push,way.z*push],side:-(Math.sign(way.x*cos(e.rotation.y)-way.z*sin(e.rotation.y))||1)})}}
+let way=petHit?dir:blowWay(dir,hitting);let wait=hitting==2&&!petHit?holdFor(HIT.heavy.killStop):0;if(wait)push*=1.15
+if(f){f.wait=wait;f.push=[way.x*push,way.z*push];if(!petHit){f.turn=turnBy(f.box.rotation.y,Math.atan2(-way.x,-way.z));f.fast=hitting==2?1.9:1.45}}else if(!e.rig){e.kick=null;if(e.bar)e.bar.visible=false;S.add(e);e.visible=true;corpses.push({o:e,age:0,wait,push:[way.x*push,way.z*push],side:-(Math.sign(way.x*cos(e.rotation.y)-way.z*sin(e.rotation.y))||1)})}}
 damage=n=>{let was=D.h;damage0(n);let lost=was-D.h;if(lost<=0)return;shake=0
 let big=lost>max()*.1;spray(new V(P.x,1.1,P.z),big?12:5,[1.7,.08,.04],{fast:5,up:3,life:.35,size:.05});if(big)quakeCam(.2);play('hurt',.12);if(big){redEdge();buzz(35)}}}
 const red=document.createElement('div');red.id='redEdge';document.body.append(red)
@@ -207,7 +222,7 @@ function groundFx(){let a=hero.rotation.y,f=[sin(a),cos(a)],p=new V(P.x+f[0]*1.7
 for(let i=0;i<2;i++)flat(WAVE,p.clone().setY(.16+i*.1),c.map(x=>x*(i?.3:.55)),{from:.7,to:1.5-i*.3,life:.17,wait:i*.03,vel:[f[0]*8,0,f[1]*8],ax:[f[1],0,-f[0]],ay:[f[0]*.7,0,f[1]*.7]}) // şok dalgası darbenin gittiği yöne
 for(let i=0;i<few(3);i++){let s=(i-1)*.5;flat(COLUMN,new V(p.x+f[1]*s+f[0]*rr(0,.5),.6,p.z-f[0]*s+f[1]*rr(0,.5)),fire,{face:2,from:.34,to:.18,life:rr(.25,.38),ax:X1,ay:[0,rr(.55,.8),0]})}
 spray(p,9,c,{dir:new V(f[0],0,f[1]),wide:.8,fast:9,up:5,life:.4,size:.05,g:16,drag:1.5});spray(p,9,[.22,.17,.13],{dir:new V(f[0],0,f[1]),wide:1.2,fast:6,up:1,kind:2,life:.6,size:.65,g:0,drag:2.6})
-for(let i=0;i<few(6);i++)dotFx(p,[rr(-3,3)+f[0]*2,rr(4,7),rr(-3,3)+f[1]*2],[.2,.15,.12],{kind:3,life:rr(.5,.8),size:rr(.08,.16),g:20,drag:.6});lightUp(p,0xff8a3a,14,.35);quakeCam(.26,new V(f[0]*.6,0,f[1]*.6));play('ground');buzz(22)}
+for(let i=0;i<few(6);i++)dotFx(p,[rr(-3,3)+f[0]*2,rr(4,7),rr(-3,3)+f[1]*2],[.2,.15,.12],{kind:3,life:rr(.5,.8),size:rr(.08,.16),g:20,drag:.6});lightUp(p,0xff8a3a,14,.35);quakeCam(HIT.heavy.cam.push,new V(f[0],0,f[1]),HIT.heavy.cam.life/Math.max(1,haste()));play('thump');buzz(22)}
 // Kılıç Dalgası: öne uçan ışık hilali, ardında yarılan zemin
 function waveFx(to){let v=to.sub(P);v.y=0;v.normalize();let side=[v.z,0,-v.x],c=edgeInk().map(x=>x*1.15),go=v.clone().multiplyScalar(27),ay=[v.x*.95,0,v.z*.95];
 for(let [y,s,w] of [[.75,1.75,0],[1.05,1.45,.02],[.4,1.5,.045]])flat(WAVE,new V(P.x+v.x*.5,y,P.z+v.z*.5),w?c.map(x=>x*.6):c,{from:s*.75,to:s*1.15,life:.28,wait:w,vel:[go.x,0,go.z],ax:side,ay})
@@ -237,10 +252,11 @@ u0.now.value=t-epoch;u0.hero.value.copy(P);glare*=Math.exp(-d/.3);u0.calm.value+
 if(blast){let k=(t-blastAt)/blastLen;blast.intensity=k<1?blastPow*(1-k)**2:0}
 if(dash>0&&dashFrom&&t>dashSpark){dashSpark=t+.016;let b=dir;for(let i=0;i<2;i++){let s=rr(-.45,.45);flat(CUT,new V(P.x-b.x*.7+b.z*s,rr(.35,1.7),P.z-b.z*.7-b.x*s),[.25,.8,1.5],{from:1,to:1.5,life:.24,ax:[b.x,0,b.z],ay:[0,.045,0]})}}
 if(rage>0&&t>auraAt){auraAt=t+(LITE?.12:.06);let a=rand()*pi*2;dotFx(new V(P.x+sin(a)*.6,.15,P.z+cos(a)*.6),[0,rr(1.6,3),0],[1.6,.25,.03],{kind:rand()<.5?1:0,life:.8,size:.09,g:-1,drag:.6});if(rand()<.12)glowFx(P,[.35,.05,.01],1.5,.6)}
-for(let f of fallen)if(f.push){if(f.turn){let r=f.turn*Math.min(1,d*14);f.box.rotation.y+=r;f.turn-=r}let k=Math.exp(-d*6);f.box.position.x+=f.push[0]*d;f.box.position.z+=f.push[1]*d;f.push[0]*=k;f.push[1]*=k}
-for(let f of corpses.slice()){f.age+=d;let k=Math.exp(-d*6),o=f.o;o.position.x+=f.push[0]*d;o.position.z+=f.push[1]*d;f.push[0]*=k;f.push[1]*=k;o.rotation.z=f.side*1.5*Math.min(1,f.age/.28)**2;o.position.y=f.age<.28?sin(f.age/.28*pi)*.35+.2:f.age>1?.2-(f.age-1)*1.6:.2;if(f.age>1.6){o.removeFromParent();corpses.splice(corpses.indexOf(f),1)}}}
+unRed();if(blow&&blow.kind==2&&!D.role&&!blow.line&&blow.left*blow.rate<=HIT.heavy.line.at){blow.line=true;heavyLine()}
+for(let f of fallen)if(f.push&&!(f.wait>0)){if(f.turn){let r=f.turn*Math.min(1,d*14);f.box.rotation.y+=r;f.turn-=r}let k=Math.exp(-d*6);f.box.position.x+=f.push[0]*d;f.box.position.z+=f.push[1]*d;f.push[0]*=k;f.push[1]*=k}
+for(let f of corpses.slice()){if(f.wait>0){f.wait-=d;continue}f.age+=d;let k=Math.exp(-d*6),o=f.o;o.position.x+=f.push[0]*d;o.position.z+=f.push[1]*d;f.push[0]*=k;f.push[1]*=k;o.rotation.z=f.side*1.5*Math.min(1,f.age/.28)**2;o.position.y=f.age<.28?sin(f.age/.28*pi)*.35+.2:f.age>1?.2-(f.age-1)*1.6:.2;if(f.age>1.6){o.removeFromParent();corpses.splice(corpses.indexOf(f),1)}}}
 {let render0=R.render.bind(R),pic0=gearPicture,still=false,go0=go
 gearPicture=()=>{still=true;let l=[dots.o,flats.o,trailOn,...corpses.map(f=>f.o)].filter(Boolean),v=l.map(o=>o.visible);l.forEach(o=>o.visible=false);try{pic0()}finally{still=false;l.forEach((o,i)=>o.visible=v[i])}}
-go=(...a)=>{for(let f of corpses)f.o.removeFromParent();corpses=[];slowFlow=debt=0;trailN=0;return go0(...a)}
+go=(...a)=>{unRed(true);for(let f of corpses)f.o.removeFromParent();corpses=[];slowFlow=debt=0;trailN=0;return go0(...a)}
 R.render=(s,c)=>{if(s!==S||still)return render0(s,c);fxTick();let undo=reactions();try{render0(s,c)}finally{for(let f of undo)f()}}}
 }

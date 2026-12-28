@@ -3,11 +3,13 @@
 {const SLIDE=9,near=2.8
 // A: yanlara, B: geriye dolaşma payı (m), run: geri dönüş hızı (m/sn), far: en çok ne kadar kayar
 const GAIT={mob:{A:.3,B:.2,run:2.1,far:.75,beat:1.9},boss:{A:.34,B:.1,run:.9,far:.42,beat:1}}
-function stepFoe(e,d){let f=e.foot??={x:0,z:0,vx:0,vz:0,ux:0,uz:1,go:0,walk:0,beat:e.id%7,rest:0,reel:0,lunge:0,seen:null,cd:e.cd,face:e.rotation.y},g=e.b?GAIT.boss:GAIT.mob
+function stepFoe(e,d){if(e.dummy)return // kukla yerinde kalır, yalnız yaylanır
+let f=e.foot??={x:0,z:0,vx:0,vz:0,ux:0,uz:1,go:0,walk:0,beat:e.id%7,rest:0,reel:0,lunge:0,seen:null,cd:e.cd,face:e.rotation.y},g=e.b?GAIT.boss:GAIT.mob
 let x=P.x-e.position.x,z=P.z-e.position.z,l=Math.hypot(x,z),fight=started&&l<near&&l>.05,q=e.kick;if(l>.05){f.ux=x/l;f.uz=z/l}
 // saldırı anı: bekleme sayacı yeniden kurulduğunda öne atılır, hemen öncesinde geriye yaslanır
 if(e.cd>f.cd+.3&&!e.warn&&fight)f.lunge=e.b?.3:.45;f.cd=e.cd
-if(q&&q!==f.seen){f.seen=q;let a=q.a*.55*SLIDE;f.vx=(q.x*.6-f.ux*.7)*a;f.vz=(q.z*.6-f.uz*.7)*a;f.rest=.1+.16*q.a;if(q.a>.3&&!e.b){f.reel=.36;f.jerk=Math.min(.85,q.a)}}
+if(q&&q!==f.seen&&q.heavy){f.seen=q;let h=HIT.heavy.foe,a=e.b?0:h.push*(e.mini||e.kind=='dragon'?.55:1);f.vx=-f.ux*a*SLIDE;f.vz=-f.uz*a*SLIDE;f.rest=h.back;if(!e.b){f.reel=h.back;f.jerk=.7}}
+else if(q&&q!==f.seen){f.seen=q;let a=q.a*.55*SLIDE;f.vx=(q.x*.6-f.ux*.7)*a;f.vz=(q.z*.6-f.uz*.7)*a;f.rest=.1+.16*q.a;if(q.a>.3&&!e.b){f.reel=.36;f.jerk=Math.min(.85,q.a)}}
 if(globalThis.foeHeld?.(e)){f.go=0;return}
 let ox=f.x,oz=f.z,k=Math.exp(-SLIDE*d);f.x+=f.vx*(1-k)/SLIDE;f.z+=f.vz*(1-k)/SLIDE;f.vx*=k;f.vz*=k;f.rest-=d;f.reel-=d;f.beat+=d*g.beat
 if(f.rest<=0){let s=0,r=0;if(fight&&!e.warn){s=sin(f.beat)*g.A;r=(.5+.5*sin(f.beat*.63+1))*g.B}

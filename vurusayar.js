@@ -1,0 +1,21 @@
+// Vuruş ayarları: ritim, duraksama, kamera ve efekt değerleri tek yerde. Süreler sn, uzunluklar m; saldırı hızı arttıkça süreler aynı oranda kısalır.
+const HIT={
+// değme anları arası: 1→2, 2→3, 3→4 ve ağır vuruştan sonraki toparlanma
+gap:[.35,.35,.55,.45],
+// tuşa basıldıktan sonra kılıcın değmesine kadar geçen süre
+lead:[.16,.176,.176,.36],
+// döngü 1,76 sn'den 1,70 sn'ye indi: vuruş başına hasar da kısılır (sondaki çarpan ölçülerek bulundu), saniyedeki hasar değişmez
+even:1.7/1.76*.987,
+heavy:{
+slowAt:.25,slow:.4,fastAt:.07,fast:2.2, // değmeden önce kılıcın hızı
+stop:.11,killStop:.16,pose:.18, // vuran ve vurulan donar, sonra bitiş pozu tutulur
+line:{at:.03,life:.2,wide:.008,ink:[.95,.95,1]}, // ekranı kesen beyaz çizgi
+red:{life:.17,ink:0xd3161b}, // hedefin düz kırmızı kaldığı süre
+cam:{push:.42,life:.25},
+sparks:{n:[28,38],life:[.6,.9],fast:10,up:5.5,g:13,drag:1.1},
+foe:{push:.6,back:.45,lean:.5}, // geri itilme, doğrulma süresi, bükülme
+boss:{shake:.07,life:.2},
+number:1.4}}
+// ağır vuruşta kılıcın saati: k = değmeye kadar geçen sürenin oranı (0-1). Kalkar, tepede yavaşlar, hızla iner
+const heavyClock=(()=>{let h=HIT.heavy,L=HIT.lead[3],a=L-h.slowAt,b=h.slowAt-h.fastAt,all=a+b*h.slow+h.fastAt*h.fast
+return k=>{let x=Math.max(0,Math.min(1,k))*L;return(Math.min(x,a)+Math.max(0,Math.min(b,x-a))*h.slow+Math.max(0,x-a-b)*h.fast)/all}})()

@@ -1,7 +1,8 @@
 // Dövüş animasyonu: kılıç vuruşları hazır klipten değil, burada anlatılan duruşlardan her karede hesaplanır.
 // Ayaklar yere basılı kalır (bacaklar ayağa göre bükülür); güç kalçadan omuza, omuzdan kola geçer. Birimler iskeletin kendi ölçüsüdür, açılar derece.
 // SWING_T: bir vuruşun haste 1 iken süresi. %25 hazırlık, %15 hızlanma, %5 değme, %30 devam, %25 toparlanma
-const SWING_T=.44,REST_T=.32,PH=[.25,.4,.45,.75]
+const SWING_T=.44,REST_T=.32,LIGHT_PH=[.25,.4,.45,.75],HEAVY_PH=[.15,.4,.45,.75]
+let PH=LIGHT_PH
 // body: kalça x y z, kalça dönüş/eğim/yatış, bel dönüş/eğim/yatış, kalkan eli x y z (göğse göre), sol/sağ topuk, sağ ayak yönü
 const GUARD_POSE=[.03,-.15,-.09, -14,4,0, -14,6,0, .2,-.13,.31, 0,14,-42]
 // tilt: kesiş düzleminin eğimi (0 yatay, 90 dikey); blade/arm: o düzlemde kılıcın ve kolun açısı (0 tam karşı); O: kolun merkezi; dört değer: hazırlık, değme, devam, bitiş
@@ -43,7 +44,7 @@ const xa=new V,xb=new V
 const inPlane=(o,deg,tilt)=>{let a=deg*D2R,c=tilt*D2R,s=sin(a);return o.set(s*cos(c),-s*sin(c),cos(a))}
 function turnTo(o,a,b,k){o.copy(a).lerp(b,k);if(o.lengthSq()<.04)o.y+=.3;let l=a.length()*(1-k)+b.length()*k;return o.setLength(l)}
 // kind vuruşunun u anındaki (0-1) duruşu; torso: yalnız kol ve gövde (iz için yeter)
-function strokePose(kind,u,o,torso){let S=STROKES[kind],lead=.05*sin(pi*clamp01(u))
+function strokePose(kind,u,o,torso){PH=kind==2?HEAVY_PH:LIGHT_PH;let S=STROKES[kind],lead=.05*sin(pi*clamp01(u))
 for(let part=0;part<3;part++){segment(part==0?u+lead:part==1?u+lead*.5:u);let [i0,i1]=[[0,6],[6,9],[9,15]][part],a=segNo?S.body[segNo-1]:fromPose.n,b=S.body[segNo];for(let i=i0;i<i1;i++)o.n[i]=a[i]+(b[i]-a[i])*segAt}
 if(!segNo){turnTo(o.dir,fromPose.dir,inPlane(xa,S.blade[0],S.tilt),segAt);xb.set(...S.O).addScaledVector(inPlane(xa,S.arm[0],S.tilt),S.R);turnTo(o.hand,fromPose.hand,xb,segAt)
 inPlane(xa,S.blade[0]+90,S.tilt).multiplyScalar(S.blade[1]>S.blade[0]?1:-1);turnTo(o.edge,fromPose.edge,xa,segAt)}
@@ -94,11 +95,13 @@ for(let i=0;i<2;i++){let s=i?'_r':'_l',q=i*3,yawF=(i?n[14]:-4)*D2R,h=n[12+i]*D2R
 // topuk kalkarsa parmak ucu yerinde kalır
 let rise=sin(h)*ball,back=ball*(1-cos(h));pS.copy(b['thigh'+s].home).applyQuaternion(qPel).add(pPel);pH.set(o.feet[q]+sin(yawF)*back,.045+o.feet[q+1]+rise,o.feet[q+2]+cos(yawF)*back);pole.set(sin(yawF)*.8+(i?-.12:.12),0,1);limb('thigh'+s,'calf'+s,'foot'+s,pS,pH,FORE_Z);setBone('thigh'+s,qPel,qW1,lw);setBone('calf'+s,qW1,qW2,lw);yawPitchRoll(qc,yawF/D2R,h/D2R,0);setBone('foot'+s,qW2,qc,lw);b['ball'+s].quaternion.slerp(qOut.setFromAxisAngle(ax.set(1,0,0),-h*.85),lw)}}
 // --- vuruş saati: slash 0-SWING_T vuruş, sonra REST_T boyunca gard. Duraksama yalnız bu saati durdurur, oyun akar; kaybı devam bölümünde kapanır
-let swingOn=false,swingW=0,resting=false,strikeHold=0,strikeLag=0
+let swingOn=false,swingW=0,resting=false,strikeHold=0,strikeLag=0,heavyFor=0 // heavyFor: ağır vuruş değdikten sonra geçen süre
 function beginStroke(){if(swingKind==3){swingOn=false;return}
-if(swingOn&&swingW>.6)copyPose(fromPose,nowPose);else copyPose(fromPose,restPose);swingOn=true;resting=false;strikeHold=strikeLag=0}
+if(swingOn&&swingW>.6)copyPose(fromPose,nowPose);else copyPose(fromPose,restPose);swingOn=true;resting=false;strikeHold=strikeLag=heavyFor=0}
 function swingClock(dt){let run=dt*Math.max(1,haste());if(strikeHold>0){let k=Math.min(dt,strikeHold)/Math.max(dt,1e-6);strikeHold-=dt;strikeLag+=run*k*.96;run*=1-k*.96}
-if(strikeLag>0&&strikeHold<=0){let back=Math.min(strikeLag,run*.6);strikeLag-=back;run+=back}return run}
+if(strikeLag>0&&strikeHold<=0){let back=Math.min(strikeLag,run*.6);strikeLag-=back;run+=back}
+// ağır vuruşun bitiş duruşu, duraksamadan sonra HIT.heavy.pose kadar tutulur
+if(swingKind==2&&slash<SWING_T){heavyFor+=dt*Math.max(1,haste());if(heavyFor<HIT.heavy.stop+HIT.heavy.pose)run=Math.max(0,Math.min(run,SWING_T*.75-slash));else strikeLag=0}return run}
 function poseSwing(dt,moving){if(!swingOn){swingW=0;return}
 let u=slash/SWING_T
 if(u<1){swingW+=(1-swingW)*Math.min(1,dt*Math.max(1,haste())*22+(slash<=0?0:.05));strokePose(swingKind,u,nowPose)}

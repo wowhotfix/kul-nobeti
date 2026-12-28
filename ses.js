@@ -1,6 +1,6 @@
 // Vuruş sesleri: ElevenLabs ile üretildi, hepsi ses.bin içinde art arda duran küçük mp3'ler. Ayarlar'dan kapanır, AFK sırasında kısılır.
 // Sayılar ses.bin içindeki dosya boylarıdır; bir adın birden çok sesi varsa sırayla değil, aynısı üst üste gelmeden rastgele çalar.
-const PACKED={swing:[5642,5642,5642,5642],heavy:[9090,9090,9090],hit:[5955,5955,5955,5955],crit:[10344,10344,10344],pet:[2821,2821],kill:[7836,7836,7836],hurt:[4388,4388],dash:[5642,5642],quake:[21315,21315],slam:[12852,12852],wave:[12852,12852],roar:[17240,17554],blood:[15046,15046],storm:[30720],bolt:[6896,6896],boss:[36675,33854],metal:[6269,6269,6269],bone:[5642,5642,5642],flesh:[5955,5955,5955]}
+const PACKED={swing:[5642,5642,5642,5642],heavy:[9090,9090,9090],hit:[5955,5955,5955,5955],crit:[10344,10344,10344],pet:[2821,2821],kill:[7836,7836,7836],hurt:[4388,4388],dash:[5642,5642],quake:[21315,21315],slam:[12852,12852],wave:[12852,12852],roar:[17240,17554],blood:[15046,15046],storm:[30720],bolt:[6896,6896],boss:[36675,33854],metal:[6269,6269,6269],bone:[5642,5642,5642],flesh:[5955,5955,5955],thump:[7940,7940,7940]}
 const SOUNDS={},BORROW={leap:['dash',.72,.7],ground:['quake',1.3,.6]}
 let sound=null,master=null,soundFile=null,ready=false
 const heardAt={},lastTake={}
@@ -10,14 +10,14 @@ if(!ready){ready=true;loadSounds(sound).catch(e=>{ready=false;console.warn('ses'
 if(sound.state=='suspended')sound.resume().catch(()=>{})}
 // Üst üste binen vuruşlar patlamasın diye en sonda bir sınırlayıcı durur
 function buildSound(x){let press=x.createDynamicsCompressor();press.threshold.value=-9;press.ratio.value=8;press.attack.value=.002;press.release.value=.12;master=x.createGain();master.connect(press);press.connect(x.destination)}
-function fetchSounds(){return soundFile||=fetch('ses.bin?v=93').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).catch(e=>{soundFile=null;throw e})}
+function fetchSounds(){return soundFile||=fetch('ses.bin?v=96').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).catch(e=>{soundFile=null;throw e})}
 async function loadSounds(x){let all=await fetchSounds(),at=0,jobs=[];for(let n in PACKED){SOUNDS[n]=[];PACKED[n].forEach((size,i)=>{let part=all.slice(at,at+=size);jobs.push(new Promise((ok,no)=>x.decodeAudioData(part,ok,no)).then(b=>SOUNDS[n][i]=b))})}
 await Promise.all(jobs)}
 addEventListener('load',()=>{if(feels('snd'))setTimeout(()=>fetchSounds().catch(()=>{}),1500)})
 for(let n of ['pointerdown','keydown','touchend'])addEventListener(n,()=>{if(feels('snd'))wakeSound()},{capture:true,passive:true})
 document.addEventListener('visibilitychange',()=>{if(document.hidden)sound?.suspend().catch(()=>{});else if(sound&&feels('snd'))sound.resume().catch(()=>{})})
 // Darbe sesi gecikmesin: dosyanın başındaki hazırlık kısmı atlanır, ses tam vurduğu yerden başlar
-const PUNCH=new Set(['hit','crit','pet','hurt','quake','slam','blood','metal','bone','flesh'])
+const PUNCH=new Set(['hit','crit','pet','hurt','quake','slam','blood','metal','bone','flesh','thump'])
 function leadOf(b,punch){let d=b.getChannelData(0),w=b.sampleRate/500|0,env=[];for(let i=0;i+w<d.length&&i<b.sampleRate*.4;i+=w){let e=0;for(let j=0;j<w;j++)e+=d[i+j]**2;env.push(Math.sqrt(e/w))}
 let top=Math.max(...env)*(punch?.45:.06);return Math.max(0,env.findIndex(e=>e>=top)*w/b.sampleRate-.003)}
 function voice(n,loud=1,speed=1){let [from,rate,vol]=BORROW[n]||[n,1,1],takes=(SOUNDS[from]||[]).filter(Boolean);if(!takes.length)return
