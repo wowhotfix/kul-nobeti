@@ -26,7 +26,7 @@ walk(hero,w.position,0);streak=comboLen()-1;let to=w.position.clone(),boss=w.b
 if(i==4)swingOut(4,()=>{skillFx(4,to,boss);let v=w.position.clone().sub(P);v.y=0;v.normalize()
 for(let k=1;k<5;k++)burst(P.clone().addScaledVector(v,k*1.6),k%2?0x9fe4ff:c,1.05+k*.1)
 for(let e of en.slice()){let r=e.position.clone().sub(P),along=r.dot(v);if(along>-.5&&along<7.4&&r.addScaledVector(v,-along).length()<1.5)skillHurt(e,power()*2.4,4)}})
-if(i==6)swingOut(0,()=>{skillFx(6,to,boss);burst(w.position,0xff2f3f,1.9);skillHurt(w,power()*4.5,6);let h=max()*.15;D.h=Math.min(max(),D.h+h);float(P,'+'+Math.round(h),'#6dff9a','heal')})}
+if(i==6)swingOut(6,()=>{skillFx(6,to,boss);burst(w.position,0xff2f3f,1.9);skillHurt(w,power()*4.5,6);let h=max()*.15;D.h=Math.min(max(),D.h+h);float(P,'+'+Math.round(h),'#6dff9a','heal')},windUp(HIT.drain))}
 cd[i]=cdOf(i);shake=Math.max(shake,.1)}
 // AFK: bardaki hazır beceriyi kullan (Atıl hariç)
 function afkPick(){return D.bar.find(i=>i>1&&open_(i)&&!cd[i]&&!(i==5&&D.h>max()*.95&&en.length<2))||0}
@@ -56,10 +56,10 @@ let lane=0
 const KIND={me:[26,-8],crit:[58,-44],skill:[70,-20],pet:[-44,-6],hurt:[0,-46],block:[-6,6],heal:[0,-24],info:[0,40],xp:[0,60]}
 // boy (px), en iri anındaki kat, yükseliş (px), süre (ms). Tecrübe, altın ve görev yazıları alttan başlar, hasarın üstüne binmez
 const POP={me:[19,1.3,46,850],crit:[34,1.45,56,1100],skill:[24,1.3,48,950],pet:[13,1.12,30,700],hurt:[30,1.35,44,1200],block:[12,1.1,30,800],heal:[19,1.2,40,1200],info:[15,1.08,14,1300],xp:[16,1.08,14,1300]}
-let numberBig=1 // ağır vuruşta sayı büyür
+let numberBig=1,numberFor=null // ağır vuruşta sayı büyür; düşmana ait sayı isminin üstünden başlar
 const numbers=[];let numberNo=0 // kutular bir kez açılır, sırayla yeniden kullanılır
-function popNumber(p,s,c,kind='info'){if(document.hidden||!panel.hidden||!shows(kind))return;let v=p.clone();v.y+=1.6;v.project(C);let [x,y]=KIND[kind],[size0,big,rise,life]=POP[kind],size=size0*numberBig,low=kind=='info'||kind=='xp',now=performance.now(),text=typeof s=='number'?s.toLocaleString('tr'):String(s);lane=(lane+1)%3
-let X=(v.x+1)*innerWidth/2+x+(low||kind=='hurt'?0:lane*8),Y=(1-v.y)*innerHeight/2+y,w=text.length*size*.6,h=size*1.1
+function popNumber(p,s,c,kind='info'){if(document.hidden||!panel.hidden||!shows(kind))return;let e0=numberFor,over=e0&&kind!='info'&&kind!='xp',v=p.clone();if(over){v.x+=e0.foot?.x||0;v.z+=e0.foot?.z||0;v.y+=e0.scale.y*(e0.b?2.85:2.28)}else v.y+=1.6;v.project(C);let [x,y]=over?[kind=='pet'?-42:(lane-1)*34,0]:KIND[kind],[size0,big,rise,life]=POP[kind],size=size0*numberBig,low=kind=='info'||kind=='xp',now=performance.now(),text=typeof s=='number'?s.toLocaleString('tr'):String(s);lane=(lane+1)%3
+let w=text.length*size*.6,h=size*1.1,X=(v.x+1)*innerWidth/2+x+(low||over||kind=='hurt'?0:lane*8),Y=(1-v.y)*innerHeight/2+y;if(over)Y=Math.max(110,Y-16-h/2)
 // ekranda duran yazıya denk gelirse yanına kayar: hasar yukarı, diğerleri aşağı
 for(let i=0;i<8;i++){let n=numbers.find(n=>now<n.till&&Math.abs(X-n.x)<(w+n.w)/2&&Math.abs(Y-n.y+n.rise*(now-n.born)/n.life)<(h+n.h)/2-1);if(!n)break;Y=n.y-n.rise*(now-n.born)/n.life+(low?1:-1)*(h+n.h)/2}
 let k=numberNo++%(LITE?24:40),n=numbers[k];if(!n){n=numbers[k]={e:document.createElement('div')};document.body.append(n.e)}

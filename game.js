@@ -863,17 +863,20 @@ if(D.h<=0){D.h=max();P.copy(dg?new V:restSpot());for(let e of en){remove(e.warn)
 function flee(){for(let e of en)if(e.warn&&P.distanceTo(e.warn.position)<3.6){let v=P.clone().sub(e.warn.position);v.y=0;if(v.length()<.1)v.set(1,0,0);return v.normalize()}return new V()}
 function vector(){return afk?flee():new V(joy[0]+(keys.KeyD||0)-(keys.KeyA||0),0,joy[1]+(keys.KeyS||0)-(keys.KeyW||0)).applyAxisAngle(new V(0,1,0),yaw)}
 // Vuruş: tuşa basınca kılıç kalkar, hasar ve bütün etkiler kılıcın hedefe değdiği anda (CONTACT) işler.
-// kind: 0 omuzdan çapraz, 1 ters kesiş, 5 yatay biçme, 2 kombo sonunda yere, 3 nara, 4 kılıç dalgası. Değme, vuruş süresinin (0,44 sn) %40'ındadır
-const CONTACT=[.176,.176,.176,0,.176,.176],COMBO=[0,1,5,2]
+// kind: 0 omuzdan çapraz, 1 ters kesiş, 5 yatay biçme, 2 kombo sonunda yere, 3 nara, 4 kılıç dalgası, 6 Kan Darbesi, 7 Fırtına. Değme, vuruş süresinin (0,44 sn) %40'ındadır
+const CONTACT=[.176,.176,.176,0,.176,.176,.176,.176],COMBO=[0,1,5,2]
 // 4 vuruşluk kombonun çarpanları eski 3 vuruşluk kombonun (1, 1, 1,65) ortalamasına eşittir; hasar dengesi değişmez (arkadakine yalnız bitirici değer: 1,65/3 yerine 2,2/4)
 const COMBO_POW=[1,1,1,4*3.65/3-3].map(x=>x*HIT.even),comboLen=()=>D.role?3:4,comboEnd=()=>streak==comboLen()-1
 let tapAt=-9,wasDown=false,blow=null,stroke=0,strokeNo=0,struck=()=>{},wish=0
 // kılıç daha değmeden yeni vuruş başlamaz: bekler, beklediği süre bekleme süresinden düşülür (saldırı sıklığı değişmez)
 const heldAt={};function holdOff(i){heldAt[i]??=runTime;if(i>3||i==2)wish=i}
 function owed(i){let w=heldAt[i]===undefined?0:runTime-heldAt[i];delete heldAt[i];return w>.35?0:w}
+// ağır becerinin uzun kalkışı AFK'da kısalır: kendi kendine savaşırken denge eskisiyle aynı kalsın
+const windUp=x=>afk?CONTACT[0]:x
 function swingOut(kind,run,pace){hitNow();let k=Math.max(1,haste());stroke=kind;strokeNo++;hit=.28;let lead=D.role?kind==2?.17:.07:pace??CONTACT[kind];blow={kind,run,rate:k,lead,left:lead/k}}
 function hitNow(){let b=blow;if(!b)return;blow=null;struck(b.kind);b.run()}
-function attack(i){if(cd[i]>0||!panel.hidden&&!afk||spin>0||dash>0)return
+function attack(i){if(!afk&&!D.role&&(i==2||i>3)&&cd[i]<=0&&panel.hidden&&(spin>0||dash>0)){wish=i;return} // sıçrarken basılan beceri kaybolmaz
+if(cd[i]>0||!panel.hidden&&!afk||spin>0||dash>0)return
 if(i==3){if(!amount('flask')){if(!afk)toast("İksir kalmadı");return}if(D.h<max()){take('flask');refill();D.h=Math.min(max(),D.h+max()*.45);cd[3]=16;save();burst(P,0x64ffab,1.2);float(P,'+ Can','#66ff98','heal')}return}
 if(i&&!open_(i)){if(!afk)toast(SK[i].n+' '+SK[i].lv+'. seviyede açılır');return}
 if(blow&&!D.role&&i!=1){holdOff(i);return}
@@ -883,7 +886,7 @@ cd[i]=(i?cdOf(i):[.44,.64,.41,.29][D.role]/haste())-owed(i)
 if(i==1){dash=.23;dir=v.length()?v.normalize():new V(sin(hero.rotation.y),0,cos(hero.rotation.y));if(!v.length()&&D.role==2)dir.negate();if(D.role==1){burst(P,roleColor(),1.2);P.addScaledVector(dir,3);bound(P);dash=.09;burst(P,roleColor(),1.45)}hero.rotation.y=Math.atan2(dir.x,dir.z);for(let e of en)e.cut=false;return}
 if(i==2&&D.role){special(w);return}
 if(!i&&(D.role==1||D.role==2)){if(w&&clearShot(P,w.position)&&dist(w)<range()+.6){hit=.19;fire(w,power()*(D.role==1?1.45:1),roleColor(),D.role==1?1.7:0)}else cd[0]=.1;return}
-if(i==2){spin=.62;skillHit=false;return}
+if(i==2){spin=.62;skillHit=false;stroke=2;strokeNo++;return}
 streak=combo>0?(streak+1)%comboLen():0;combo=1.25;
 // kombo ritmi: iki değme arasındaki süre HIT.gap'ten gelir; başlangıçlar arası, iki vuruşun kalkış farkı kadar kayar
 if(!D.role)cd[0]+=(HIT.lead[streak]+HIT.gap[streak]-HIT.lead[(streak+1)%4]-.44)/haste();
@@ -937,9 +940,11 @@ else if(l>1.32)walk(e,P,d*(e.b?2.6:Math.min(4,1.6+D.z*.2)));else if(e.cd<=0){dam
 else if(e.position.distanceTo(e.home)>.15)walk(e,e.home,d*2);bound(e.position);for(let b of en)if(b!=e&&b.position.distanceTo(e.position)<1)e.position.addScaledVector(e.position.clone().sub(b.position).normalize(),d*1.4)
 e.bar.rotation.y=yaw-e.rotation.y;e.bar.scale.x=e.hp/e.max;e.legs.forEach((o,i)=>o.rotation.x=started&&l<6&&l>1.25?sin(t*12+i*3)*.62:0)}
 }
+// Deprem sıçrayışı: hızla yükselir, tepede asılı kalır, son 70 ms'de iner (x: başlangıçtan beri geçen süre, değme .41'de)
+const leapAt=x=>x<.16?sin(x/.16*pi/2):x<.34?1-.06*(x-.16)/.18:Math.max(0,.94*(1-((x-.34)/.07)**2))
 function update(d){if(retreat)goHome();runTime+=d;storm-=d;missiles(d);if(!dest||P.distanceTo(dest)<.22)aimRing.visible=false;aimRing.scale.setScalar(.85+.12*sin(t*8));cd=cd.map(x=>Math.max(0,x-d));spin-=d;dash-=d;rage-=d;hit-=d;regen-=d;combo-=d;shake-=d;petTime-=d
 if(blow&&(blow.left-=d)<=d/2)hitNow()
-if(wish&&!blow){let i=wish;wish=0;attack(i)}
+if(wish&&!blow&&spin<=0&&dash<=0){let i=wish;wish=0;attack(i)}
 let v=vector(),w=afk?nearest():target,q=w?w.position:dest,old=P.clone()
 if(dash>0){P.addScaledVector(dir,d*18);for(let e of en.slice())if(!e.cut&&dist(e)<1.8){e.cut=true;skillHurt(e,power()*1.5,1)}}
 else if(spin>0){if(spin<.21&&!skillHit){skillHit=true;shake=.19;quakeFx();for(let e of en.slice())if(dist(e)<3.8)skillHurt(e,power()*3,2)}}
@@ -952,8 +957,8 @@ if(w&&clearShot(P,w.position)&&dist(w)<range())attack(afk?afkPick():0)
 // beklerken basılan vuruş kaybolmaz: süre dolunca çıkar
 let down=!!(hold||keys.Space);if(down&&!wasDown)tapAt=runTime;wasDown=down;if(down||!D.role&&runTime-tapAt<.45){let n=strokeNo;attack(0);if(strokeNo!=n)tapAt=-9}
 let moving=old.distanceTo(P)>.01
-body.position.y=spin>.21?sin((spin-.21)/.41*pi)*1.56:dash>0?sin(dash/.23*pi)*.6:Math.abs(sin(t*11))*(moving?.12:.018)
-body.rotation.y=spin>0?spin*10:hit>0&&(D.role==0||D.role==3)?(hit*8-1.1)*(streak==1?-1:1):0;body.rotation.x=dash>0?.64:0;sword.rotation.x=spin>.21?-.6:hit>0?1.73:.78;cape.rotation.x=moving?.94+sin(t*14)*.1:.32
+body.position.y=spin>.21?leapAt(.62-spin)*1.56:dash>0?sin(dash/.23*pi)*.6:Math.abs(sin(t*11))*(moving?.12:.018)
+body.rotation.y=spin>0?spin>.42?(spin-.42)/.2*2*pi:0:hit>0&&(D.role==0||D.role==3)?(hit*8-1.1)*(streak==1?-1:1):0;body.rotation.x=dash>0?.64:0;sword.rotation.x=spin>.21?-.6:hit>0?1.73:.78;cape.rotation.x=moving?.94+sin(t*14)*.1:.32
 flutter(moving);boots.forEach((o,i)=>o.rotation.x=moving?sin(t*14+i*pi)*.57:0);cape.rotation.z=.06*sin(t*5);atelier.rotation.z=moving?.035*sin(t*14):0
 mobs(d);if(regen<=0)D.h=Math.min(max(),D.h+d*max()*.045)
 for(let a of loot){a.age+=d;a.position.y=Math.max(0,sin(Math.min(1,a.age*2)*pi))*.77;a.rotation.y=t*4}
@@ -995,7 +1000,7 @@ if(D.role==1)dot(...pixel(new V(P.x-.58*cos(hero.rotation.y),0,P.z+.58*sin(hero.
 g.globalAlpha=1;g.globalCompositeOperation='source-over'
 g.save();g.font='bold 11px system-ui';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#09121c';g.fillStyle='#ffe0af'
 let mob=en.filter(o=>dist(o)<7).sort((a,b)=>a.position.z-b.position.z)[0]
-if(mob){let [x,y]=pixel(mob.position,mob.scale.x*(mob.b?2.85:2.28)),label=mob.dummy||(mob.b?bosses[D.z]:campName(mob.camp));g.strokeText(label,x,y);g.fillText(label,x,y)}
+if(mob){let [x,y]=pixel({x:mob.position.x+(mob.foot?.x||0),z:mob.position.z+(mob.foot?.z||0)},mob.scale.x*(mob.b?2.85:2.28)),label=mob.dummy||(mob.b?bosses[D.z]:campName(mob.camp));g.strokeText(label,x,y);g.fillText(label,x,y)}
 g.restore()
 }
 

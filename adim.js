@@ -9,7 +9,7 @@ let x=P.x-e.position.x,z=P.z-e.position.z,l=Math.hypot(x,z),fight=started&&l<nea
 // saldırı anı: bekleme sayacı yeniden kurulduğunda öne atılır, hemen öncesinde geriye yaslanır
 if(e.cd>f.cd+.3&&!e.warn&&fight)f.lunge=e.b?.3:.45;f.cd=e.cd
 if(q&&q!==f.seen&&q.heavy){f.seen=q;let h=HIT.heavy.foe,a=e.b?0:h.push*(e.mini||e.kind=='dragon'?.55:1);f.vx=-f.ux*a*SLIDE;f.vz=-f.uz*a*SLIDE;f.rest=h.back;if(!e.b){f.reel=h.back;f.jerk=.7}}
-else if(q&&q!==f.seen){f.seen=q;let a=q.a*.55*SLIDE;f.vx=(q.x*.6-f.ux*.7)*a;f.vz=(q.z*.6-f.uz*.7)*a;f.rest=.1+.16*q.a;if(q.a>.3&&!e.b){f.reel=.36;f.jerk=Math.min(.85,q.a)}}
+else if(q&&q!==f.seen){f.seen=q;let x1=q.x*.6-f.ux*.7,z1=q.z*.6-f.uz*.7,a=e.b?0:HIT.light.push*Math.min(1,q.a/.5)*SLIDE/(Math.hypot(x1,z1)||1);f.vx=x1*a;f.vz=z1*a;f.rest=HIT.light.back*.5;if(q.a>.3&&!e.b){f.reel=.36;f.jerk=Math.min(.85,q.a)}}
 if(globalThis.foeHeld?.(e)){f.go=0;return}
 let ox=f.x,oz=f.z,k=Math.exp(-SLIDE*d);f.x+=f.vx*(1-k)/SLIDE;f.z+=f.vz*(1-k)/SLIDE;f.vx*=k;f.vz*=k;f.rest-=d;f.reel-=d;f.beat+=d*g.beat
 if(f.rest<=0){let s=0,r=0;if(fight&&!e.warn){s=sin(f.beat)*g.A;r=(.5+.5*sin(f.beat*.63+1))*g.B}

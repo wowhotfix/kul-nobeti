@@ -15,7 +15,16 @@ cam:{push:.42,life:.25},
 sparks:{n:[28,38],life:[.6,.9],fast:10,up:5.5,g:13,drag:1.1},
 foe:{push:.6,back:.45,lean:.5}, // geri itilme, doğrulma süresi, bükülme
 boss:{shake:.07,life:.2},
-number:1.4}}
+number:1.4},
+// hafif vuruş ve öldüren vuruş
+light:{push:.15,back:.2,loud:.708}, // loud: 3 dB kısık
+kill:{stop:.16,push:7.5,lift:.38,air:.32},
+// Fırtına: kılıç kalkar, yere saplanır, ilk yıldırım o anda düşer
+drain:.36, // Kan Darbesi: basıştan temasa
+storm:{lead:.36,pose:.3},
+fade:.6, // Fırtına ve Kan Darbesi halkalarının opaklığı
+blood:{light:2,heavy:6,ink:[.34,.012,.016],stain:3}, // damla sayısı, renk, silahta kalma süresi
+calm:{cam:.35,line:.4,light:.4,area:.6}} // "Sarsıntı ve parlamayı azalt" açıkken çarpanlar
 // ağır vuruşta kılıcın saati: k = değmeye kadar geçen sürenin oranı (0-1). Kalkar, tepede yavaşlar, hızla iner
 const heavyClock=(()=>{let h=HIT.heavy,L=HIT.lead[3],a=L-h.slowAt,b=h.slowAt-h.fastAt,all=a+b*h.slow+h.fastAt*h.fast
 return k=>{let x=Math.max(0,Math.min(1,k))*L;return(Math.min(x,a)+Math.max(0,Math.min(b,x-a))*h.slow+Math.max(0,x-a-b)*h.fast)/all}})()

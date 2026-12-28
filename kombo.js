@@ -27,7 +27,14 @@ const STROKES={
 [.02,-.29,.14, 8,13,0, 6,30,0, .31,-.2,.12, 0,38,-16],
 [.03,-.37,.17, 14,16,0, 12,40,2, .36,-.26,-.02, 0,52,-8],
 [.03,-.34,.15, 12,15,0, 10,35,2, .35,-.25,0, 0,48,-10]]}}
-STROKES[4]=STROKES[5]
+STROKES[4]=STROKES[5];STROKES[6]=STROKES[0]
+// Fırtına: kılıç iki omuz arasında yukarı kalkar, diz çökerken yere saplanır
+STROKES[7]={tilt:89,R:.46,O:[.02,.02,.05],blade:[-96,80,84,83],arm:[-84,38,42,41],feet:[.22,.36,-.2,-.26],lift:.1,body:[
+[0,.02,-.05, -6,-6,0, -6,-16,0, .24,.05,.34, 16,16,-34],
+[.01,-.36,.08, 4,12,0, 4,30,0, .34,-.18,.16, 0,44,-16],
+[.01,-.42,.09, 4,14,0, 4,36,0, .36,-.22,.1, 0,52,-12],
+[.01,-.4,.09, 4,14,0, 4,34,0, .36,-.21,.1, 0,50,-12]]}
+const HEAVY_KIND={2:1,6:1,7:1}
 const GUARD_HAND=new V(-.27,-.3,.2),GUARD_EDGE=new V(-.25,.75,.6).normalize(),GUARD_FEET=[.213,0,.135,-.184,0,-.319]
 const D2R=pi/180,clamp01=k=>k<0?0:k>1?1:k,ease=k=>{k=clamp01(k);return k*k*(3-2*k)}
 const swordPose=()=>({n:GUARD_POSE.slice(),hand:GUARD_HAND.clone(),dir:GUARD_EDGE.clone(),edge:new V(0,0,1),feet:GUARD_FEET.slice()})
@@ -44,7 +51,7 @@ const xa=new V,xb=new V
 const inPlane=(o,deg,tilt)=>{let a=deg*D2R,c=tilt*D2R,s=sin(a);return o.set(s*cos(c),-s*sin(c),cos(a))}
 function turnTo(o,a,b,k){o.copy(a).lerp(b,k);if(o.lengthSq()<.04)o.y+=.3;let l=a.length()*(1-k)+b.length()*k;return o.setLength(l)}
 // kind vuruşunun u anındaki (0-1) duruşu; torso: yalnız kol ve gövde (iz için yeter)
-function strokePose(kind,u,o,torso){PH=kind==2?HEAVY_PH:LIGHT_PH;let S=STROKES[kind],lead=.05*sin(pi*clamp01(u))
+function strokePose(kind,u,o,torso){PH=HEAVY_KIND[kind]?HEAVY_PH:LIGHT_PH;let S=STROKES[kind],lead=.05*sin(pi*clamp01(u))
 for(let part=0;part<3;part++){segment(part==0?u+lead:part==1?u+lead*.5:u);let [i0,i1]=[[0,6],[6,9],[9,15]][part],a=segNo?S.body[segNo-1]:fromPose.n,b=S.body[segNo];for(let i=i0;i<i1;i++)o.n[i]=a[i]+(b[i]-a[i])*segAt}
 if(!segNo){turnTo(o.dir,fromPose.dir,inPlane(xa,S.blade[0],S.tilt),segAt);xb.set(...S.O).addScaledVector(inPlane(xa,S.arm[0],S.tilt),S.R);turnTo(o.hand,fromPose.hand,xb,segAt)
 inPlane(xa,S.blade[0]+90,S.tilt).multiplyScalar(S.blade[1]>S.blade[0]?1:-1);turnTo(o.edge,fromPose.edge,xa,segAt)}
@@ -101,9 +108,9 @@ if(swingOn&&swingW>.6)copyPose(fromPose,nowPose);else copyPose(fromPose,restPose
 function swingClock(dt){let run=dt*Math.max(1,haste());if(strikeHold>0){let k=Math.min(dt,strikeHold)/Math.max(dt,1e-6);strikeHold-=dt;strikeLag+=run*k*.96;run*=1-k*.96}
 if(strikeLag>0&&strikeHold<=0){let back=Math.min(strikeLag,run*.6);strikeLag-=back;run+=back}
 // ağır vuruşun bitiş duruşu, duraksamadan sonra HIT.heavy.pose kadar tutulur
-if(swingKind==2&&slash<SWING_T){heavyFor+=dt*Math.max(1,haste());if(heavyFor<HIT.heavy.stop+HIT.heavy.pose)run=Math.max(0,Math.min(run,SWING_T*.75-slash));else strikeLag=0}return run}
+if(HEAVY_KIND[swingKind]&&slash<SWING_T){heavyFor+=dt*Math.max(1,haste());if(heavyFor<HIT.heavy.stop+(swingKind==7?HIT.storm:HIT.heavy).pose)run=Math.max(0,Math.min(run,SWING_T*.75-slash));else strikeLag=0}return run}
 function poseSwing(dt,moving){if(!swingOn){swingW=0;return}
 let u=slash/SWING_T
 if(u<1){swingW+=(1-swingW)*Math.min(1,dt*Math.max(1,haste())*22+(slash<=0?0:.05));strokePose(swingKind,u,nowPose)}
 else{if(!resting){resting=true;copyPose(fromPose,nowPose)}let k=(slash-SWING_T)/REST_T;if(k>=1||moving&&k>.6){swingOn=false;swingW=0;return}restTo(k*1.35,nowPose);swingW=1-ease((k-.45)/.55)}
-solvePose(nowPose,swingW,1-clamp01(gait*1.6))}
+solvePose(nowPose,swingW,spin>.21?0:1-clamp01(gait*1.6))}

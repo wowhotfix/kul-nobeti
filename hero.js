@@ -52,16 +52,17 @@ let gait=0,slash=9,seenStroke=0,aimed=null,poseAt=0,runAt=0
 function poseHero(moving){if(!rig||D.role)return
 let dt=Math.min(.1,Math.max(0,t-poseAt));poseAt=t;gait+=((moving?1:0)-gait)*Math.min(1,dt*11+.02)
 // kılıcın yeri vuruşun kalan süresinden okunur: hasarın işlediği karede kılıç tam değme noktasındadır
-if(strokeNo!=seenStroke){seenStroke=strokeNo;slash=0;swingKind=stroke;aimed=blow;beginStroke()}else if(!aimed)slash+=swingClock(dt)
-if(aimed){if(blow==aimed){let k=1-blow.left*blow.rate/blow.lead;slash=CONTACT[swingKind]*(swingKind==2?heavyClock(k):Math.max(0,k))}else{slash=CONTACT[swingKind];aimed=null}}
+if(strokeNo!=seenStroke){seenStroke=strokeNo;slash=0;swingKind=stroke;aimed=blow;beginStroke()}else if(spin>.21&&swingKind==2)slash=CONTACT[2]*heavyClock(1-(spin-.21)/HIT.lead[3]) // Deprem: kılıç havada kalkar, yere inerken vurur
+else if(!aimed){if(spin>0&&swingKind==2)slash=Math.max(slash,CONTACT[2]);slash+=swingClock(dt)}
+if(aimed){if(blow==aimed){let k=1-blow.left*blow.rate/blow.lead;slash=CONTACT[swingKind]*(HEAVY_KIND[swingKind]?heavyClock(k):Math.max(0,k))}else{slash=CONTACT[swingKind];aimed=null}}
 let c=rig.clips,fast=moving&&stride()>1,near=en.some(e=>dist(e)<8);runAt+=dt*(fast?1.5:1.35)
 if(spin<=0&&dash<=0)body.position.y=0
-if(spin<=0)body.rotation.y=0
+if(spin<=.21)body.rotation.y=0
 if(dash>0)body.rotation.x=.25
 playClip(rig,near?c.guard:c.idle,t)
 playClip(rig,fast?c.sprint:c.run,runAt,gait)
 if(spin>.21)playClip(rig,c.jump,.4,.8)
-if(spin>0||dash>0)swingOn=false
+if(dash>0)swingOn=false
 // nara hazır kliptir, bütün kılıç vuruşları kombo.js'te hesaplanır
 if(swingKind==3&&slash<.52){playClip(rig,c.cast,slash,Math.min(1,slash/.03,(.52-slash)/.14),false,gait>.3?upper:null);playClip(rig,c.guard,t,.85*Math.min(1,slash/.05,(.52-slash)/.12),true,shieldArm)}
 poseSwing(dt,moving)}
