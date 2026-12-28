@@ -19,7 +19,7 @@ let o=new T.Group;o.add(new T.Mesh(p.geo(p.info.meta[0]),mat),burnMesh(p.info.ed
 const REACH=new V,PALM=new V(.034,-.095,.02),mA=new T.Matrix4,vb=new V,vc=new V,vd=new V,vu=new V,vf=new V,qc=new T.Quaternion,qd=new T.Quaternion,qh=new T.Quaternion
 // gövdeye göre yönler. HOLD: sapın ve ağzın yönü, FORE: ön kolun yönü
 const HOLD={rest:[[-.1,1,.08],[-.8,0,.6]],run:[[-.3,1,-.42],[-.75,0,.65]],spin:[[-1,.12,0],[0,0,-1]]},FORE={rest:[-.34,-.38,.86],run:[-.36,-.2,.9],spin:[-.4,-.1,.9]}
-const CUTS=[[.8,0,.6],[-.5,.9,-.5],[1,0,0]] // vuruşta ağzın baktığı yön: yukarıdan aşağı, aşağıdan yukarı, tam dönüş
+const CUTS=[[.8,0,.6],[-.5,.9,-.5],[.3,-1,.3],[.8,0,.6],[1,0,0]] // vuruşta ağzın baktığı yön: yukarıdan aşağı, aşağıdan yukarı, yere, nara, tam dönüş
 // kemiği, axis ekseni dir yönüne bakacak kadar w oranında çevirir
 function aimBone(b,axis,dir,w){b.getWorldQuaternion(qb);vc.copy(axis).applyQuaternion(qb);qc.setFromUnitVectors(vc,dir).multiply(qb);b.parent.getWorldQuaternion(qd);b.quaternion.slerp(qd.invert().multiply(qc),w)}
 function holdScythe(){let cut=slash<.52?Math.min(1,slash/.05,(.52-slash)/.2):0,whirl=spin>.05,k=whirl?'spin':gait>.4?'run':'rest'

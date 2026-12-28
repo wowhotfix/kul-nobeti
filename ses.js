@@ -1,7 +1,7 @@
 // Vuruş sesleri: ElevenLabs ile üretildi, hepsi ses.bin içinde art arda duran küçük mp3'ler. Ayarlar'dan kapanır, AFK sırasında kısılır.
 // Sayılar ses.bin içindeki dosya boylarıdır; bir adın birden çok sesi varsa sırayla değil, aynısı üst üste gelmeden rastgele çalar.
 const PACKED={swing:[5642,5642,5642,5642],heavy:[9090,9090,9090],hit:[5955,5955,5955,5955],crit:[10344,10344,10344],pet:[2821,2821],kill:[7836,7836,7836],hurt:[4388,4388],dash:[5642,5642],quake:[21315,21315],slam:[12852,12852],wave:[12852,12852],roar:[17240,17554],blood:[15046,15046],storm:[30720],bolt:[6896,6896],boss:[36675,33854]}
-const SOUNDS={},BORROW={leap:['dash',.72,.7]}
+const SOUNDS={},BORROW={leap:['dash',.72,.7],ground:['quake',1.3,.6]}
 let sound=null,master=null,soundFile=null,ready=false
 const heardAt={},lastTake={}
 function wakeSound(){if(!sound){let A=globalThis.AudioContext||globalThis.webkitAudioContext;if(!A)return
@@ -16,8 +16,12 @@ await Promise.all(jobs)}
 addEventListener('load',()=>{if(feels('snd'))setTimeout(()=>fetchSounds().catch(()=>{}),1500)})
 for(let n of ['pointerdown','keydown','touchend'])addEventListener(n,()=>{if(feels('snd'))wakeSound()},{capture:true,passive:true})
 document.addEventListener('visibilitychange',()=>{if(document.hidden)sound?.suspend().catch(()=>{});else if(sound&&feels('snd'))sound.resume().catch(()=>{})})
+// Darbe sesi gecikmesin: dosyanın başındaki hazırlık kısmı atlanır, ses tam vurduğu yerden başlar
+const PUNCH=new Set(['hit','crit','pet','hurt','quake','slam','blood'])
+function leadOf(b,punch){let d=b.getChannelData(0),w=b.sampleRate/500|0,env=[];for(let i=0;i+w<d.length&&i<b.sampleRate*.4;i+=w){let e=0;for(let j=0;j<w;j++)e+=d[i+j]**2;env.push(Math.sqrt(e/w))}
+let top=Math.max(...env)*(punch?.45:.06);return Math.max(0,env.findIndex(e=>e>=top)*w/b.sampleRate-.003)}
 function voice(n){let [from,rate,vol]=BORROW[n]||[n,1,1],takes=(SOUNDS[from]||[]).filter(Boolean);if(!takes.length)return
 let i=rand()*takes.length|0;if(takes.length>1&&i==lastTake[n])i=(i+1)%takes.length;lastTake[n]=i
-let s=sound.createBufferSource(),g=sound.createGain();s.buffer=takes[i];s.playbackRate.value=rate*(.95+rand()*.1);g.gain.value=vol*(.9+rand()*.2);s.connect(g).connect(master);s.start()}
+let b=takes[i],s=sound.createBufferSource(),g=sound.createGain();s.buffer=b;s.playbackRate.value=rate*(.95+rand()*.1);g.gain.value=vol*(.9+rand()*.2);s.connect(g).connect(master);s.start(0,b.lead??=leadOf(b,PUNCH.has(from)))}
 function play(n,gap=.05){if(!sound||sound.state!='running'||!feels('snd')||document.hidden||!panel.hidden)return
 let now=sound.currentTime;if(now-(heardAt[n]??-9)<gap)return;heardAt[n]=now;master.gain.setTargetAtTime(afk?.4:1,now,.01);voice(n)}

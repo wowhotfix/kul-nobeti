@@ -422,7 +422,7 @@ part(costume,ink,0,1.58,.31,.51,.23,.16)}
 dress();$('classBtn').innerHTML=icons[D.role]+' '+classes[D.role]
 $('packBtn').textContent=D.hunt?'🐾 Avda':'🐾 Pasif';$('packBtn').classList.toggle('on',D.hunt)
 }
-function pickRole(j){for(let b of shots)remove(b.o);shots=[];D.role=j;dest=target=null;spin=dash=hit=0;styleHero();save();menu(1)}
+function pickRole(j){blow=null;for(let b of shots)remove(b.o);shots=[];D.role=j;dest=target=null;spin=dash=hit=0;styleHero();save();menu(1)}
 function roleMenu(){return '';return '<div class="roles">'+classes.map((x,i)=>'<button class="'+(D.role==i?'on':'')+'" onclick="pickRole('+i+')">'+icons[i]+'<small>'+x+'</small></button>').join('')+'</div><p>'+['Yakın dövüş ve alan hasarı','Uzaktan patlayan büyü ve meteor','Uzun menzil ve çoklu ok','Hızlı çift hançer ve gölge saldırısı'][D.role]+' · '+acts[D.role][4]+' (X)</p>'}
 function fire(e,n,c,rad=0){
 let o=glow(S,c,P.x,1.26,P.z,.17,.17,D.role==2?1.15:.48,D.role==2?box:rock)
@@ -834,7 +834,7 @@ w.b=b;w.mini=dgMini(b,camp);w.hp=w.max=dg?dgHp(w):HPZ[D.z]*(b?7:1);w.cd=b?1.3:1;
 if(w.mini){w.scale.setScalar(1.3);ring(w,0xff4fd0,.94)}
 en.push(w)}
 function travel(j){if(dg||j==D.z||j>D.open)return;go(j)}
-function go(j,count=0,boss=false){globalThis.showGate?.(j);lastAsked=-1;arriving=t+1.6;for(let e of en){remove(e.warn);remove(e)}en=[];for(let a of loot)pickup(a);loot=[];P.set(0,0,0);pets.forEach((o,i)=>o.position.set(i-1,0,1));D.z=j;for(let b of shots)remove(b.o);shots=[];aimRing.visible=false;D.boss=boss;D.count=count;target=dest=null;dash=spin=hit=0;for(let o of fx)remove(o);fx=[];biome();scenery();yaw=0;if(!dg&&count){P.copy(restSpot());pets.forEach((o,i)=>o.position.set(P.x+i-1,0,P.z+1))}wave();closeMenu();msg.textContent='';let el=$('entry');el.innerHTML='<small>'+(dg?'ZİNDAN':'BÖLGE '+String(j+1).padStart(2,'0'))+'　·　'+levelText(j)+'</small>'+area[j]+'<small>'+(dg?bosses[j]:forecast(j))+'</small>';el.style.color=zoneInk[j];el.getAnimations().forEach(a=>a.cancel());el.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,offset:.17},{opacity:1,offset:.76},{opacity:0}],{duration:1750})}
+function go(j,count=0,boss=false){globalThis.showGate?.(j);lastAsked=-1;blow=null;arriving=t+1.6;for(let e of en){remove(e.warn);remove(e)}en=[];for(let a of loot)pickup(a);loot=[];P.set(0,0,0);pets.forEach((o,i)=>o.position.set(i-1,0,1));D.z=j;for(let b of shots)remove(b.o);shots=[];aimRing.visible=false;D.boss=boss;D.count=count;target=dest=null;dash=spin=hit=0;for(let o of fx)remove(o);fx=[];biome();scenery();yaw=0;if(!dg&&count){P.copy(restSpot());pets.forEach((o,i)=>o.position.set(P.x+i-1,0,P.z+1))}wave();closeMenu();msg.textContent='';let el=$('entry');el.innerHTML='<small>'+(dg?'ZİNDAN':'BÖLGE '+String(j+1).padStart(2,'0'))+'　·　'+levelText(j)+'</small>'+area[j]+'<small>'+(dg?bosses[j]:forecast(j))+'</small>';el.style.color=zoneInk[j];el.getAnimations().forEach(a=>a.cancel());el.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,offset:.17},{opacity:1,offset:.76},{opacity:0}],{duration:1750})}
 let dist=e=>P.distanceTo(e.position),nearest=()=>en.slice().sort((a,b)=>dist(a)-dist(b))[0]
 function burst(p,c,r=1,arc=false){let g=new T.RingGeometry(.84,1,44,1,arc?.2:0,arc?pi-.4:pi*2),o=glow(S,c,p.x,arc?.8:.15,p.z,r,r,1,g);o.rotation.order='YXZ';o.rotation.x=pi/2;o.rotation.y=hero.rotation.y;o.material.side=T.DoubleSide;o.material.transparent=true;o.life=.28;fx.push(o)
 for(let j=0;j<7;j++){let a=glow(S,c,p.x,.6,p.z,.08,.16,.08,rock);a.vel=new V(rand()*6-3,rand()*5,rand()*6-3);a.life=.36;fx.push(a)}}
@@ -845,7 +845,7 @@ give(a.money);deposit('flask',a.flask)
 if(a.extra==='fang')D.qp[D.z]++;else if(a.extra)deposit(a.extra)
 return a.i?takeLoot(a.i):false}
 function pickup(a,o=pet){let kept=storeLoot(a);float(o.position,'+'+a.money+' ◆','#ffd15f');feedLoot(a,kept);if(kept)lootCard(a.i);remove(a)}
-function hurt(e,n,petHit=false){if(!en.includes(e)||!clearShot(P,e.position))return;if(!petHit){combatTime=t;if(storm<=0)focus=Math.min(100,focus+11)}let big=rand()<crit();n=petHit=='e'?Math.round(n):Math.round(n*(petHit?1:HEROK*setHero())*(big?1.8:1)*foeMul(e,!petHit)*(!petHit&&rage>0?rageMul():1)/(petHit=='e'?1:foeTough()));if(!petHit)for(let o of ghosts)o.echo+=n;float(e.position,n,petHit==='g'||petHit==='e'?'#c9b0ff':petHit?'#6ff0d2':big?'#ffd23f':hitKind=='skill'?'#ff9f45':'#ffffff',petHit?'pet':big?'crit':hitKind);e.hp-=n;e.flash=.13
+function hurt(e,n,petHit=false){if(!en.includes(e)||!clearShot(P,e.position))return;if(!petHit){combatTime=t;if(storm<=0)focus=Math.min(100,focus+11)}let big=rand()<crit();n=petHit=='e'?Math.round(n):Math.round(n*(petHit?1:HEROK*setHero())*(big?1.8:1)*foeMul(e,!petHit)*(!petHit&&rage>0?rageMul():1)/(petHit=='e'?1:foeTough()));if(!petHit)for(let o of ghosts)o.echo+=n;float(e.position,n,petHit==='g'||petHit==='e'?'#c9b0ff':petHit?'#6ff0d2':big?'#ffd23f':hitKind=='skill'?'#ff9f45':'#ffffff',petHit?'pet':big?'crit':hitKind);e.hp-=n;e.flash=.24
 if(e.hp>0)return
 let a=group();a.position.copy(e.position);let prize=e.b&&(D.won[D.z]+1)%PRIZE===0
 a.i=dg?dgLoot(e):prize||rand()<(e.b?.95:drop[0]*roadPay())*dropMul()*slotRate()?item(e.b,prize):null;a.money=(7+D.z*6+Math.floor(rand()*6))*(e.b?dg?6:10:1);a.money=Math.round(a.money*(t-combatTime<3?1.3:1)*income[D.mode]*petBonus()*roadPay());a.extra=e.camp===0&&!dg?'fang':rand()<.18?'food':null;a.age=0;a.flask=e.b?2:rand()<.14?1:0;if(a.flask){glow(a,0xeb3546,.32,.24,0,.34,.38,.34,rock);glow(a,gold,.32,.49,0,.16,.18,.16)}
@@ -862,18 +862,24 @@ if(D.h<=0){D.h=max();P.copy(dg?new V:restSpot());for(let e of en){remove(e.warn)
 // AFK'da kırmızı alandan dışarı kaçan yön; alan yoksa sıfır
 function flee(){for(let e of en)if(e.warn&&P.distanceTo(e.warn.position)<3.6){let v=P.clone().sub(e.warn.position);v.y=0;if(v.length()<.1)v.set(1,0,0);return v.normalize()}return new V()}
 function vector(){return afk?flee():new V(joy[0]+(keys.KeyD||0)-(keys.KeyA||0),0,joy[1]+(keys.KeyS||0)-(keys.KeyW||0)).applyAxisAngle(new V(0,1,0),yaw)}
+// Vuruş: tuşa basınca kılıç kalkar, hasar ve bütün etkiler kılıcın hedefe değdiği anda (CONTACT) işler.
+// kind: 0 yukarıdan, 1 ters yönden, 2 kombo sonunda yere, 3 nara, 4 dönerek
+const CONTACT=[.07,.07,.17,0,.18]
+let blow=null,stroke=0,strokeNo=0,struck=()=>{}
+function swingOut(kind,run){hitNow();let k=Math.max(1,haste());stroke=kind;strokeNo++;hit=.28;blow={kind,run,rate:k,left:CONTACT[kind]/k}}
+function hitNow(){let b=blow;if(!b)return;blow=null;struck(b.kind);b.run()}
 function attack(i){if(cd[i]>0||!panel.hidden&&!afk||spin>0||dash>0)return
 if(i==3){if(!amount('flask')){if(!afk)toast("İksir kalmadı");return}if(D.h<max()){take('flask');refill();D.h=Math.min(max(),D.h+max()*.45);cd[3]=16;save();burst(P,0x64ffab,1.2);float(P,'+ Can','#66ff98','heal')}return}
 if(i&&!open_(i)){if(!afk)toast(SK[i].n+' '+SK[i].lv+'. seviyede açılır');return}
 if(i>3){castSkill(i,target||nearest());return}
-let w=target||nearest(),v=vector();if(w&&(i!=1||!v.length()))walk(hero,w.position,0)
+hitNow();let w=target||nearest(),v=vector();if(w&&(i!=1||!v.length()))walk(hero,w.position,0)
 cd[i]=i?cdOf(i):[.44,.64,.41,.29][D.role]/haste()
 if(i==1){dash=.23;dir=v.length()?v.normalize():new V(sin(hero.rotation.y),0,cos(hero.rotation.y));if(!v.length()&&D.role==2)dir.negate();if(D.role==1){burst(P,roleColor(),1.2);P.addScaledVector(dir,3);bound(P);dash=.09;burst(P,roleColor(),1.45)}hero.rotation.y=Math.atan2(dir.x,dir.z);for(let e of en)e.cut=false;return}
 if(i==2&&D.role){special(w);return}
 if(!i&&(D.role==1||D.role==2)){if(w&&clearShot(P,w.position)&&dist(w)<range()+.6){hit=.19;fire(w,power()*(D.role==1?1.45:1),roleColor(),D.role==1?1.7:0)}else cd[0]=.1;return}
 if(i==2){spin=.62;skillHit=false;return}
-hit=.28;streak=combo>0?(streak+1)%3:0;combo=1.25;burst(P,streak==2?0xff9735:roleColor(),2.55,streak!=2)
-for(let e of en.slice())if(dist(e)<2.65&&(streak==2||e.position.clone().sub(P).dot(new V(sin(hero.rotation.y),0,cos(hero.rotation.y)))>=-.2))hurt(e,power()*(D.role==3?(streak==2?1.45:.84):(streak==2?1.65:1)))}
+streak=combo>0?(streak+1)%3:0;combo=1.25;let end=streak==2;burst(P,streak==2?0xff9735:roleColor(),2.55,streak!=2)
+swingOut(streak,()=>{for(let e of en.slice())if(e==w&&dist(e)<3.1||dist(e)<2.65&&(end||e.position.clone().sub(P).dot(new V(sin(hero.rotation.y),0,cos(hero.rotation.y)))>=-.2))hurt(e,power()*(D.role==3?(end?1.45:.84):(end?1.65:1)))})}
 function manual(){started=true;afk=false;auto.classList.remove('on');dest=target=null}
 auto.onclick=()=>{started=true;afk=!afk;auto.classList.toggle('on',afk);dest=target=null;toast(afk?'Otomatik av başladı':'Manuel kontrol')}
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);manual();pad.onpointermove(e)}
@@ -915,7 +921,7 @@ $('packBtn').onclick=()=>{if(!panel.hidden)return;D.hunt=!D.hunt;started=true;co
 $('classBtn').onclick=()=>menu(1)
 function mobs(d){
 
-for(let e of en.slice()){let l=dist(e);e.cd-=d;e.flash=(e.flash||0)-d;e.rotation.z=e.flash>0?.19:0
+for(let e of en.slice()){let l=dist(e);e.cd-=d;e.flash=(e.flash||0)-d;e.rotation.z=e.flash>.11?.19:0
 if(e.warn){e.warn.scale.setScalar(1+(.85-e.cd)*2.4);if(e.cd<=0){let pos=e.warn.position;slamFx(pos);if(P.distanceTo(pos)<3.25)damage(dg?dgHit(.27):FOEHIT[D.z]*foeHard());remove(e.warn);e.warn=null;e.cd=2.9}}
 else if(l<5.2&&clearShot(P,e.position)&&P.distanceTo(e.home)<6){if((e.b||e.mini)&&l<(D.z>0?5:3.1)&&e.cd<=0){e.cd=.85;e.warn=ring(S,0xff3d24,1);e.warn.position.copy(D.z>0?P:e.position);e.warn.position.y=.09;let disk=glow(e.warn,0xff2100,0,0,0,1,1,1,new T.CircleGeometry(1,40));disk.material.transparent=true;disk.material.opacity=.28;disk.material.side=T.DoubleSide}
 else if(l>1.32)walk(e,P,d*(e.b?2.6:Math.min(4,1.6+D.z*.2)));else if(e.cd<=0){damage(dg?dgHit(.055):FOEBITE[D.z]*foeHard());e.cd=1.65}}
@@ -923,6 +929,7 @@ else if(e.position.distanceTo(e.home)>.15)walk(e,e.home,d*2);bound(e.position);f
 e.bar.rotation.y=yaw-e.rotation.y;e.bar.scale.x=e.hp/e.max;e.legs.forEach((o,i)=>o.rotation.x=started&&l<6&&l>1.25?sin(t*12+i*3)*.62:0)}
 }
 function update(d){if(retreat)goHome();runTime+=d;storm-=d;missiles(d);if(!dest||P.distanceTo(dest)<.22)aimRing.visible=false;aimRing.scale.setScalar(.85+.12*sin(t*8));cd=cd.map(x=>Math.max(0,x-d));spin-=d;dash-=d;rage-=d;hit-=d;regen-=d;combo-=d;shake-=d;petTime-=d
+if(blow&&(blow.left-=d)<=d/2)hitNow()
 let v=vector(),w=afk?nearest():target,q=w?w.position:dest,old=P.clone()
 if(dash>0){P.addScaledVector(dir,d*18);for(let e of en.slice())if(!e.cut&&dist(e)<1.8){e.cut=true;skillHurt(e,power()*1.5,1)}}
 else if(spin>0){if(spin<.21&&!skillHit){skillHit=true;shake=.19;quakeFx();for(let e of en.slice())if(dist(e)<3.8)skillHurt(e,power()*3,2)}}

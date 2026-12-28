@@ -31,7 +31,7 @@ if(e.cd>e.cdWas+.3){e.act=0;e.slow=!!e.warn}e.cdWas=e.cd;e.act+=d
 playClip(e.rig,c.idle,e.age);if(c.walk)playClip(e.rig,c.walk,e.age*1.25,e.pace)
 // alan saldırısında hareket uyarı süresine yayılır, yakın vuruşta kısalır
 let long=e.slow?1.05:.7;if(e.act<long)playClip(e.rig,c.atk,c.atk.dur*e.act/long,Math.min(1,e.act/.08,(long-e.act)/.15),false)
-else if(c.hit&&e.flash>0&&!e.b)playClip(e.rig,c.hit,(.13-e.flash)*2,.6,false)}
+else if(c.hit&&e.flash>0&&!e.b)playClip(e.rig,c.hit,(.24-e.flash)*1.3,Math.min(1,e.flash/.08)*.9,false)}
 // ölen düşman kısa süre yerde kalır, sonra toprağa karışır
 let fallen=[]
 {let spawn0=spawn,mobs0=mobs,remove0=remove
