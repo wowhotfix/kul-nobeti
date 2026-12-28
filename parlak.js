@@ -8,8 +8,8 @@ if(!LITE&&R.isWebGLRenderer){
 const PUDDLE='float puddle(vec2 p,float s){float n=ns(p*.42+7.)*.62+ns(p*1.35)*.28+ns(p*3.1)*.1;return smoothstep(.8-.22*s,.86-.22*s,n)*min(1.,s*8.);}'
 const wetU={tN:{value:noiseTex},soak:{value:0}},data=f=>{let x=skinTex(f);x.colorSpace=T.NoColorSpace;x.anisotropy=8;return x}
 // dokular inmeden zemin değişmez, yoksa yol bir an siyah görünür
-let ready=false,asked=false
-function fetchSkins(){asked=true;let from=texWait.length;skinTex('yol-tas');data('yol-tas-n');data('toprak-n');Promise.all(texWait.slice(from)).then(()=>ready=true)}
+globalThis.hqReady=false;let asked=false
+function fetchSkins(){asked=true;let from=texWait.length;skinTex('yol-tas');data('yol-tas-n');data('toprak-n');Promise.all(texWait.slice(from)).then(()=>globalThis.hqReady=true)}
 let wetGround=null,wetPath=null,plainPath=null
 function wetMat(road){let m=new T.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0,envMapIntensity:road?.22:.1,transparent:road,depthWrite:!road}),stone=skinTex('yol-tas');stone.anisotropy=8
 let tint={value:new T.Color}
@@ -23,7 +23,7 @@ gP=puddle(vG.xz,soak*1.12)*smoothstep(.78,.42,gH.b);gP=max(gP,puddle(vG.xz,soak)
 .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>\nreflectedLight.directSpecular*=mix(${road?.16:.03},.13,gP);`).replace('#include <normal_fragment_maps>',`{vec2 g=(gH.rg*2.-1.)*mix(${road?'1.15':'.95'},.04,gP);normal=normalize((viewMatrix*vec4(g.x,1.,-g.y,0.)).xyz);}`)}
 return m}
 // karakterlerin (oyuncu, düşman, pet) arkadan vuran kenar ışığı; süsler başka malzeme kullandığı için etkilenmez
-const rimInk=new Float32Array(4)
+const rimInk=globalThis.rimInk=new Float32Array(4)
 for(let k of ['physical','standard'])if(T.ShaderLib[k]&&!T.ShaderLib[k].uniforms.rimInk){let s=T.ShaderLib[k];s.uniforms.rimInk={value:rimInk};if(!s.fragmentShader.includes('uniform vec4 rimInk'))s.fragmentShader='uniform vec4 rimInk;\n'+s.fragmentShader.replace('#include <opaque_fragment>','\n#if defined(USE_MAP)||defined(USE_COLOR)\nif(rimInk.a>0.){float q=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);vec3 up=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;outgoingLight+=rimInk.rgb*q*q*q*smoothstep(-.35,.7,dot(normal,up)+normal.x*.35)*(.35+diffuseColor.rgb)+diffuseColor.rgb*rimInk.a;}\n#endif\n#include <opaque_fragment>')}
 // --- ekran geçişleri: yarı çözünürlükte yansıma (rgb) ve köşe gölgesi (a), bir de geniş parlama
 const HALF={type:T.HalfFloatType,depthBuffer:false},aux=new T.WebGLRenderTarget(4,4,HALF),wideA=new T.WebGLRenderTarget(4,4,HALF),wideB=new T.WebGLRenderTarget(4,4,HALF),toClip={value:new T.Matrix4}
@@ -37,13 +37,13 @@ if(hit>0.){vec2 v=smoothstep(vec2(0.),vec2(.08),h)*smoothstep(vec2(1.),vec2(.9),
 gl_FragColor=vec4(c,ao);}`,{tC:{value:shots3.full.texture},tD:{value:shots3.full.depthTexture},tN:{value:noiseTex},unproject:shots3.un,eye:{value:C.position},air:{value:new V},toClip,px:{value:new T.Vector2}})
 const size=new T.Vector2,mixU=()=>shots3.mix.uniforms
 // light.js her karede çağırır: draw(malzeme, hedef)
-globalThis.hqPasses=draw=>{let on=hqOn()&&ready,U=mixU();U.hq.value=on?1:0;if(!on)return
+globalThis.hqPasses=draw=>{let on=hqOn()&&hqReady,U=mixU();U.hq.value=on?1:0;if(!on)return
 R.getDrawingBufferSize(size);let w=Math.min(1100,Math.ceil(size.x/2)),h=Math.ceil(w*size.y/size.x);if(aux.width!=w||aux.height!=h){aux.setSize(w,h);wideA.setSize(w>>3,h>>3);wideB.setSize(w>>3,h>>3)}
 let L=lookPass();L.uniforms.px.value.set(1/w,1/h);let f=U.fogC.value;L.uniforms.air.value.set(f.x*1.25+.01,f.y*1.25+.012,f.z*1.25+.018);toClip.value.multiplyMatrices(C.projectionMatrix,C.matrixWorldInverse);draw(L,aux)
 U.tL.value=aux.texture;U.tW.value=wideA.texture;U.lp.value.set(1/w,1/h);U.soak.value=soak;U.rain.value=wet}
-globalThis.hqWide=draw=>{if(!hqOn()||!ready)return;let b=shots3.blur.uniforms;b.tA.value=shots3.a.texture;b.px.value.set(1.6/wideA.width,0);draw(shots3.blur,wideB);for(let k of [1.2,2.2]){b.tA.value=wideB.texture;b.px.value.set(0,k/wideA.height);draw(shots3.blur,wideA);if(k<2){b.tA.value=wideA.texture;b.px.value.set(2.2/wideA.width,0);draw(shots3.blur,wideB)}}}
+globalThis.hqWide=draw=>{if(!hqOn()||!hqReady)return;let b=shots3.blur.uniforms;b.tA.value=shots3.a.texture;b.px.value.set(1.6/wideA.width,0);draw(shots3.blur,wideB);for(let k of [1.2,2.2]){b.tA.value=wideB.texture;b.px.value.set(0,k/wideA.height);draw(shots3.blur,wideA);if(k<2){b.tA.value=wideA.texture;b.px.value.set(2.2/wideA.width,0);draw(shots3.blur,wideB)}}}
 // malzemeleri haritaya göre değiştir
-function dressHq(){let on=hqOn()&&!!mood&&ready
+function dressHq(){let on=hqOn()&&!!mood&&hqReady
 if(on){wetGround??=wetMat(false);wetPath??=wetMat(true);if(wetGround.map!==groundMat.map){wetGround.map=groundMat.map;wetGround.needsUpdate=true}ground.material=wetGround
 if(ribbon){if(ribbon.material!==wetPath)plainPath=ribbon.material;wetPath.map=plainPath.map;wetPath.userData.tint.value.copy(plainPath.color);ribbon.material=wetPath}
 rimInk.set([1.1,1.45,1.95,.05])}
@@ -51,7 +51,7 @@ else{ground.material=groundMat;if(ribbon&&plainPath)ribbon.material=plainPath;ri
 let was=null,pose0=cameraPose,seen=0,avg=0,slow=0,at=0
 {let lay0=layRibbon;layRibbon=tone=>{if(ribbon&&plainPath)ribbon.material=plainPath;lay0(tone)}
 let set0=setMood;setMood=()=>{set0();was=null}}
-cameraPose=()=>{pose0();if(!asked&&mood&&hqOn())fetchSkins();let on=hqOn()&&!!mood&&ready,key=on+'|'+D.z+'|'+groundMat.map?.uuid;if(key!==was){was=key;dressHq()}
+cameraPose=()=>{pose0();if(!asked&&mood&&hqOn())fetchSkins();let on=hqOn()&&!!mood&&hqReady,key=on+'|'+D.z+'|'+groundMat.map?.uuid;if(key!==was){was=key;dressHq()}
 let d=Math.min(.2,Math.max(0,t-seen));seen=t
 // yağmur dinince zemin 26 saniyede kurur
 soak+=Math.max(-d/26,Math.min(d/7,wet-soak));wetU.soak.value=soak;if(!on)return
