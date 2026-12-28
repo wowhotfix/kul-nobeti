@@ -4,8 +4,6 @@ const HQZONES=[0]
 let hqTired=false,soak=0
 const hqOn=()=>!LITE&&R.isWebGLRenderer&&!hqTired&&!dg&&HQZONES.includes(D.z)&&feels('hq')
 if(!LITE&&R.isWebGLRenderer){
-// ıslaklık ve birikinti: zemin boyası ile yansıma aynı hesabı kullanır, o yüzden kenarları tutar
-const PUDDLE='float puddle(vec2 p,float s){float n=ns(p*.42+7.)*.62+ns(p*1.35)*.28+ns(p*3.1)*.1;return smoothstep(.8-.22*s,.86-.22*s,n)*min(1.,s*8.);}'
 const wetU={tN:{value:noiseTex},soak:{value:0}},data=f=>{let x=skinTex(f);x.colorSpace=T.NoColorSpace;x.anisotropy=8;return x}
 // dokular inmeden zemin değişmez, yoksa yol bir an siyah görünür
 globalThis.hqReady=false;let asked=false
@@ -49,13 +47,21 @@ if(ribbon){if(ribbon.material!==wetPath)plainPath=ribbon.material;wetPath.map=pl
 rimInk.set([1.1,1.45,1.95,.05])}
 else{ground.material=groundMat;if(ribbon&&plainPath)ribbon.material=plainPath;rimInk.fill(0)}}
 let was=null,pose0=cameraPose,seen=0,avg=0,slow=0,at=0
+// akıcılık: 50 karenin altında kalınca çözünürlük basamak basamak iner. İnmek hızlandırmıyorsa (tarayıcı kareyi kendi sınırlıyordur) geri çıkar ve bir daha denemez
+const SCALES=[1,.87,.76,.66];let step3=0,heavy=0,easy=0,trial=null,fixed=false
+const sharpness=on=>{let k=on?SCALES[step3]:1;if((globalThis.hqScale||1)!==k){globalThis.hqScale=k;resize()}}
+function tune(gap){if(trial){trial.left-=gap;if(trial.left>0)return
+let q=trial;trial=null;if(q.down&&avg>q.was*.93){step3--;fixed=true}else if(!q.down&&avg>21){step3++;fixed=true}heavy=easy=0;return}
+if(fixed)return
+if(avg>21){heavy+=gap;easy=0}else{heavy=0;easy+=gap}
+if(heavy>2000&&step3<SCALES.length-1){trial={down:true,was:avg,left:3000};step3++}else if(easy>90000&&step3){trial={left:3000};step3--}}
 {let lay0=layRibbon;layRibbon=tone=>{if(ribbon&&plainPath)ribbon.material=plainPath;lay0(tone)}
 let set0=setMood;setMood=()=>{set0();was=null}}
 cameraPose=()=>{pose0();if(!asked&&mood&&hqOn())fetchSkins();let on=hqOn()&&!!mood&&hqReady,key=on+'|'+D.z+'|'+groundMat.map?.uuid;if(key!==was){was=key;dressHq()}
 let d=Math.min(.2,Math.max(0,t-seen));seen=t
 // yağmur dinince zemin 26 saniyede kurur
-soak+=Math.max(-d/26,Math.min(d/7,wet-soak));wetU.soak.value=soak;if(!on)return
+soak+=Math.max(-d/26,Math.min(d/7,wet-soak));wetU.soak.value=soak;sharpness(on);if(!on)return
 // 6 saniye boyunca saniyede 28 kareyi bulamayan bilgisayarda kendini kapatır
-let now=performance.now(),gap=now-at;at=now;if(gap>400||document.hidden){avg=0;return}avg=avg?avg*.95+gap*.05:gap;slow=avg>36?slow+gap:0
+let now=performance.now(),gap=now-at;at=now;if(gap>400||document.hidden){avg=0;return}avg=avg?avg*.95+gap*.05:gap;tune(gap);slow=avg>36?slow+gap:0
 if(slow>6000){hqTired=true;toast('Oyun akıcı kalsın diye yüksek grafik kapandı')}}
 }

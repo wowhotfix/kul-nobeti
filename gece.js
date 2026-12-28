@@ -1,5 +1,5 @@
 // Gece-gündüz döngüsü: yüksek grafikle birlikte açılır, yani yalnız bilgisayarda ve NIGHTS içindeki haritalarda. Gece yol boyu sokak lambaları, ışığın siste dağılması ve ıslak zeminde uzayan yansıma.
-// Işık huzmesi, uzak lambaların aydınlatması ve yansıma light.js'teki son geçişte, lampP listesinden hesaplanır.
+// Işık huzmesi, uzak lambaların aydınlatması ve yansıma üçte bir çözünürlükte tek geçişte hesaplanır; light.js'teki son geçiş yalnız sonucu ekler.
 const NIGHTS={0:{sun:0x93a0e6,power:1.35,from:[-.62,.62,-.48],sky:0x6a64a6,earth:0x33231f,fill:.9,fog:[.026,.017,.036],glow:[.5,.46,.85],back:0x120d19,fire:0xff8a35}}
 // bir tur 10 dakika: gündüz 5, akşam yarım, gece 4, sabah yarım dakika. Saat gerçek zamandan okunur, menüde de ilerler
 const DAY=300,TURN=30,NIGHT=240
@@ -10,11 +10,25 @@ const nightOn=()=>!!globalThis.hqReady&&hqOn()&&!!NIGHTS[D.z]&&!moodOff
 // light.js bölgenin rengini seçerken sorar
 globalThis.nightMood=()=>null
 if(!LITE&&R.isWebGLRenderer){
-const LAMPGAP=12.5,REAL=4,U=()=>shots3.mix.uniforms
+const LAMPGAP=12.5,LAMPS=12,U=()=>shots3.mix.uniforms
 let posts=null,heads=[],shown=false,dark=null,seen=0,live={}
 const ironMat=new T.MeshLambertMaterial({color:0x24232a}),glassMat=new T.MeshBasicMaterial({color:new T.Color(5.2,2.9,1.05)})
-// yalnız oyuncuya en yakın lambalar gerçek ışık verir; ışıklar yol boyunca lambadan lambaya geçer
-const beams=Array.from({length:REAL},()=>new T.PointLight(0xff8f38,0,13,1.5))
+// gerçek ışık pahalı olduğu için yenisi eklenmez: başlangıçtaki dört meşale ışığı, oyuncuya en yakın dört meşale ya da lambaya geçer
+const homes=lamps.map(l=>l.userData.home=l.position.clone()),REAL=lamps.length
+function sendHome(){lamps.forEach((l,i)=>{l.position.copy(homes[i]);l.distance=6;l.decay=2;l.color.set(MOODS[0].fire)})}
+// r: siste dağılan ışık, g: ıslak zeminde uzayan yansıma, b: gerçek ışığı olmayan lambaların aydınlatması
+const spill=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,depthBuffer:false}),spillU={tD:{value:null},tN:{value:noiseTex},unproject:{value:null},eye:{value:C.position},soak:{value:0},rain:{value:0},lampP:{value:Array.from({length:LAMPS},()=>new T.Vector4(0,-50,0,0))},lampK:{value:new Float32Array(LAMPS)}}
+let spillMat=null,lit=0
+const spillPass=()=>spillMat??=(spillU.tD.value=shots3.full.depthTexture,spillU.unproject=shots3.un,pass(WORLD+NOISE+PUDDLE+`varying vec2 u;uniform vec3 eye;uniform float soak,rain;uniform vec4 lampP[${LAMPS}];uniform float lampK[${LAMPS}];
+void main(){vec3 w=worldAt(u),d=w-eye,o=vec3(0.);float n=length(d);d/=n;bool wetHere=w.y<.05&&n<40.&&soak>.01;float p=0.,g=0.,tr=0.;vec2 hd=vec2(0.,1.);if(wetHere){p=puddle(w.xz,soak);g=ns(w.xz*2.7);hd=normalize(d.xz);tr=atan(-d.y,length(d.xz));}
+for(int i=0;i<${LAMPS};i++){float k=lampP[i].w;if(k<=0.)continue;
+vec3 q=lampP[i].xyz-eye,v=lampP[i].xyz-w;float b=dot(q,d),e=sqrt(max(dot(q,q)-b*b,0.)+.07),l=length(q);o.r+=k*(atan((min(n,90.)-b)/e)+atan(b/e))/e*exp(-l*.018)*smoothstep(1.,11.,l);
+if(n<70.)o.b+=lampK[i]*smoothstep(11.,0.,length(v))/(1.+dot(v,v)*.09);
+if(wetHere){float al=dot(hd,v.xz);if(al>.05){float la=v.x*hd.y-v.z*hd.x+(g-.5)*mix(.5,.1,p),up=atan(v.y,al)-tr,wd=mix(.11,.035,p)+al*.01;o.g+=k*exp(-la*la/wd)*exp(-up*up*mix(2.6,6.,p))/(1.+al*.06);}}}
+o.r*=.034+.014*rain;o.g*=soak*mix(.85*g*g+.05,1.15,p)*(.5+.5*pow(1.+d.y,2.));gl_FragColor=vec4(o,1.);}`,spillU))
+const size=new T.Vector2
+globalThis.lampPass=draw=>{if(!shown||lit<=0)return;R.getDrawingBufferSize(size);let w=Math.min(800,Math.ceil(size.x/3)),h=Math.ceil(w*size.y/size.x);if(spill.width!==w||spill.height!==h)spill.setSize(w,h)
+spillU.soak.value=soak;spillU.rain.value=wet;draw(spillPass(),spill);U().tG.value=spill.texture}
 // demir direk, yola uzanan kol ve asılı fener; kol +x yönüne bakar
 function postShape(){let cyl=(a,b,h,x,y,n=8)=>new T.CylinderGeometry(a,b,h,n,1).translate(x,y,0),box=(w,h,d,x,y,z=0)=>new T.BoxGeometry(w,h,d).translate(x,y,z)
 let iron=[cyl(.2,.27,.2,0,.1),cyl(.11,.17,.32,0,.36),cyl(.055,.08,2.75,0,1.8),cyl(.1,.1,.07,0,1.25),cyl(.1,.07,.09,0,3.2),cyl(0,.07,.24,0,3.36),box(.86,.06,.06,.42,3.02),new T.BoxGeometry(.6,.045,.045).rotateZ(.72).translate(.24,2.78,0),cyl(.012,.012,.16,.78,2.93,5),
@@ -35,7 +49,7 @@ function mixMood(k){let a=MOODS[D.z],b=NIGHTS[D.z],red=4*k*(1-k);Object.assign(l
 for(let q of ['fog','glow'])live[q]=line(a[q],b[q],k);live.fog=line(live.fog,[.12,.062,.06],red*.45);for(let q of ['power','fill'])live[q]=a[q]+(b[q]-a[q])*k;return live}
 function applyMood(){sun.color.set(live.sun);sky.color.set(live.sky);sky.groundColor.set(live.earth);sky.intensity=live.fill;S.background.set(live.back);S.fog.color.copy(S.background);U().fogC.value.set(...live.fog);shots3.glowC.value.set(...live.glow)}
 globalThis.nightMood=()=>nightOn()?mixMood(dark??=nightGoal()):null
-let set0=setMood;setMood=()=>{let on=nightOn()&&!!worldKit;shown=on;if(on){plantPosts();for(let l of beams)S.add(l)}else{posts?.forEach(o=>o.removeFromParent());for(let l of beams)l.removeFromParent()}
+let set0=setMood;setMood=()=>{let on=nightOn()&&!!worldKit;if(shown||on)sendHome();shown=on;if(on)plantPosts();else posts?.forEach(o=>o.removeFromParent())
 set0();if(shots3&&!on)U().night.value=0}
 const smooth=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)}
 let pose0=cameraPose
@@ -44,14 +58,15 @@ cameraPose=()=>{if((nightOn()&&!!worldKit)!==shown)setMood()
 let gap=t-seen;seen=t;if(!shown||gap>5||gap<0)dark=nightGoal();else dark+=Math.max(-gap/TURN,Math.min(gap/TURN,nightGoal()-dark))
 if(shown)mixMood(dark)
 pose0();if(!shown||!mood||!shots3)return
-applyMood();let on=smooth(.3,.75,dark);glassMat.color.copy(glassDay).lerp(glassNight,on)
-let u=U(),far=a=>Math.hypot(a.x-P.x,a.z-P.z),near=heads.map(a=>({a,d:far(a),k:1})).sort((a,b)=>a.d-b.d),edge=near[REAL]?.d??99
+applyMood();let on=lit=smooth(.3,.75,dark);glassMat.color.copy(glassDay).lerp(glassNight,on)
+let u=U(),far=a=>Math.hypot(a.x-P.x,a.z-P.z),near=homes.map(a=>({a,d:far(a),k:0,f:1})).concat(on>0?heads.map(a=>({a,d:far(a),k:1})):[]).sort((a,b)=>a.d-b.d),edge=near[REAL]?.d??99
 // sıradan çıkan lamba sönerek çıkar, ışık bir anda atlamaz; söndüğü kadarını son geçişteki ucuz aydınlatma tamamlar
-beams.forEach((l,i)=>{let n=near[i];if(!n){l.intensity=0;return}let w=smooth(0,5,edge-n.d);n.k=1-w;l.position.copy(n.a);l.position.y-=.3;l.intensity=36*w*on*(1+.03*sin(t*9+n.a.x))})
+lamps.forEach((l,i)=>{let n=near[i];if(!n){l.intensity=0;return}let w=smooth(0,5,edge-n.d);l.position.copy(n.a);l.distance=n.f?6:13;l.decay=n.f?2:1.5;l.color.set(n.f?live.fire:0xff8f38);if(n.f)n.k=.4*(1-w)
+if(n.f)l.intensity=(15+sin(t*13+i)*2)*w;else{n.k=1-w;l.position.y-=.3;l.intensity=36*w*on*(1+.03*sin(t*9+n.a.x))}})
 let fires=campFires.map(a=>({a:{x:a.x,y:.75,z:a.z},d:far(a),k:.6,f:1})).sort((a,b)=>a.d-b.d);if(fires[0])fires[0].k=0
-let all=near.concat(fires,lamps.map(l=>({a:{x:l.position.x,y:1.75,z:l.position.z},d:far(l.position),k:0,f:1}))).sort((a,b)=>a.d-b.d),n=u.lampP.value.length
-for(let i=0;i<n;i++){let q=all[i];if(!q){u.lampP.value[i].set(0,-50,0,0);u.lampK.value[i]=0;continue}
-let w=on*smooth(46,32,q.d)*(all[n]?smooth(0,3,all[n].d-q.d):1);u.lampP.value[i].set(q.a.x,q.a.y,q.a.z,w*(q.f?.6+.08*sin(t*11+q.a.x):1));u.lampK.value[i]=q.k*w}
+let all=near.concat(fires).sort((a,b)=>a.d-b.d),n=LAMPS
+for(let i=0;i<n;i++){let q=all[i];if(!q){spillU.lampP.value[i].set(0,-50,0,0);spillU.lampK.value[i]=0;continue}
+let w=on*smooth(46,32,q.d)*(all[n]?smooth(0,3,all[n].d-q.d):1);spillU.lampP.value[i].set(q.a.x,q.a.y,q.a.z,w*(q.f?.6+.08*sin(t*11+q.a.x):1));spillU.lampK.value[i]=q.k*w}
 u.night.value=on;rimInk.set([1.1+.4*dark,1.45,1.95+.35*dark,.05+.15*dark])
 // yağmur damlaları lamba ışığını alır
 if(sleet?.visible){let r=sleet.material.uniforms;r.c.value.lerp(DAYRAIN.set(0xd8c8d8),on);r.c2.value.lerp(DAYRAIN.set(0xffc58a),on);r.alpha.value+=(.5-r.alpha.value)*on}}

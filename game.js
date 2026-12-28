@@ -56,7 +56,7 @@ o.visible=!(d>.5&&d<radius&&Math.abs(v.x*cos(yaw)-v.z*sin(yaw))<1.8&&d*Math.tan(
 }
 function resize(){C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()
 
-R.setPixelRatio(globalThis.phoneRatio?.()||Math.min(2.5,Math.max(1.25,devicePixelRatio),Math.sqrt(3550000/(innerWidth*innerHeight))));R.setSize(innerWidth,innerHeight)}
+R.setPixelRatio(globalThis.phoneRatio?.()||Math.min(2.5,Math.max(1.25,devicePixelRatio),Math.sqrt(3550000/(innerWidth*innerHeight)))*(globalThis.hqScale||1));R.setSize(innerWidth,innerHeight)}
 onresize=resize;resize()
 S.background=new T.Color(0x213945);S.fog=new T.Fog(0x213945,34,47)
 S.add(new T.HemisphereLight(0xd6edff,0x898078,1.6))
@@ -975,7 +975,7 @@ if(D.mine?.core){for(let i=0;i<=D.mine.core;i++)for(let j=0;j<9;j++){
 let a=t*2.5+i*2*pi/(D.mine.core+1)-j*.055,x=w/2+cos(a)*u*.87,y=h/2+(.36*sin(a)-.56)*u
 dot(x,y,'#49f4ff',j?4:16,j?.6-j*.06:.72);if(!j)dot(x,y,'#fffefe',5,1)}g.globalAlpha=1}
 function pixel(p,y=0){let a=new V(p.x,y,p.z).project(C);return a.z>1||a.z< -1?[-500,-500]:[(1+a.x)*w/2,(1-a.y)*h/2]}
-for(let l of lamps)dot(...pixel(l.position,1.75),zoneInk[D.z],u*1.3,.31+.08*sin(t*12))
+for(let l of lamps)dot(...pixel(l.userData.home||l.position,1.75),zoneInk[D.z],u*1.3,.31+.08*sin(t*12))
 for(let {o} of shots)dot(...pixel(o.position,o.position.y),'#'+o.material.color.getHexString(),u*.6,.67)
 for(let o of loot)if(o.i)dot(...pixel(o.position,.4),inkOf(o.i),u*.85,.37)
 for(let i=0;i<(globalThis.phoneRatio?16:42);i++){
