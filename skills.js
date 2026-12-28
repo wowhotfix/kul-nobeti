@@ -26,7 +26,7 @@ walk(hero,w.position,0);streak=comboLen()-1;let to=w.position.clone(),boss=w.b
 if(i==4)swingOut(4,()=>{skillFx(4,to,boss);let v=w.position.clone().sub(P);v.y=0;v.normalize()
 for(let k=1;k<5;k++)burst(P.clone().addScaledVector(v,k*1.6),k%2?0x9fe4ff:c,1.05+k*.1)
 for(let e of en.slice()){let r=e.position.clone().sub(P),along=r.dot(v);if(along>-.5&&along<7.4&&r.addScaledVector(v,-along).length()<1.5)skillHurt(e,power()*2.4,4)}})
-if(i==6)swingOut(6,()=>{skillFx(6,to,boss);burst(w.position,0xff2f3f,1.9);skillHurt(w,power()*4.5,6);let h=max()*.15;D.h=Math.min(max(),D.h+h);float(P,'+'+Math.round(h),'#6dff9a','heal')},windUp(HIT.drain))}
+if(i==6)swingOut(6,()=>{skillFx(6,to,boss);burst(w.position,0xff2f3f,1.9);skillHurt(w,power()*4.5,6);let h=max()*.15;D.h=Math.min(max(),D.h+h);float(P,'+'+Math.round(h),'#6dff9a','heal');if(!afk){let s=Math.max(0,(HIT.heavy.stop+HIT.heavy.pose)/haste()-cd[0]);cd[0]+=s;cd[6]-=s}},windUp(HIT.drain))} // bitiş pozu kadar düz vuruş bekler, becerinin beklemesi o kadar kısalır
 cd[i]=cdOf(i);shake=Math.max(shake,.1)}
 // AFK: bardaki hazır beceriyi kullan (Atıl hariç)
 function afkPick(){return D.bar.find(i=>i>1&&open_(i)&&!cd[i]&&!(i==5&&D.h>max()*.95&&en.length<2))||0}
