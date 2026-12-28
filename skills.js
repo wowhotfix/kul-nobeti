@@ -53,10 +53,19 @@ return '<div class="skillRow'+(open_(id)?'':' shut')+'" data-tip="k:'+id+'"><i s
 
 // hasar sayıları: benim vuruşum sağda, petinki solda, yediğim hasar tam üstümde kırmızı
 let lane=0
-const KIND={me:[26,8],crit:[62,-34],skill:[74,-6],pet:[-44,6],hurt:[0,-34],block:[-6,18],heal:[0,-12],info:[0,44],xp:[0,-52]}
-function popNumber(p,s,c,kind='info'){if(document.hidden||!panel.hidden||!shows(kind))return;let v=p.clone();v.y+=1.6;v.project(C);let [x,y]=KIND[kind];lane=(lane+1)%5
-let e=document.createElement('div');e.className='num '+kind;e.style.cssText='left:'+((v.x+1)*50)+'%;top:'+((1-v.y)*50)+'%;color:'+c+';margin:'+(y-(kind=='info'||kind=='xp'?0:lane*17))+'px 0 0 '+(x+(kind=='info'||kind=='hurt'||kind=='xp'?0:lane%2*12))+'px'
-e.textContent=typeof s=='number'?s.toLocaleString('tr'):s;document.body.append(e);setTimeout(()=>e.remove(),1900)}
+const KIND={me:[26,-8],crit:[58,-44],skill:[70,-20],pet:[-44,-6],hurt:[0,-46],block:[-6,6],heal:[0,-24],info:[0,40],xp:[0,60]}
+// boy (px), en iri anındaki kat, yükseliş (px), süre (ms). Tecrübe, altın ve görev yazıları alttan başlar, hasarın üstüne binmez
+const POP={me:[19,1.3,46,850],crit:[34,1.45,56,1100],skill:[24,1.3,48,950],pet:[13,1.12,30,700],hurt:[30,1.35,44,1200],block:[12,1.1,30,800],heal:[19,1.2,40,1200],info:[15,1.08,14,1300],xp:[16,1.08,14,1300]}
+const numbers=[];let numberNo=0 // kutular bir kez açılır, sırayla yeniden kullanılır
+function popNumber(p,s,c,kind='info'){if(document.hidden||!panel.hidden||!shows(kind))return;let v=p.clone();v.y+=1.6;v.project(C);let [x,y]=KIND[kind],[size,big,rise,life]=POP[kind],low=kind=='info'||kind=='xp',now=performance.now(),text=typeof s=='number'?s.toLocaleString('tr'):String(s);lane=(lane+1)%3
+let X=(v.x+1)*innerWidth/2+x+(low||kind=='hurt'?0:lane*8),Y=(1-v.y)*innerHeight/2+y,w=text.length*size*.6,h=size*1.1
+// ekranda duran yazıya denk gelirse yanına kayar: hasar yukarı, diğerleri aşağı
+for(let i=0;i<8;i++){let n=numbers.find(n=>now<n.till&&Math.abs(X-n.x)<(w+n.w)/2&&Math.abs(Y-n.y+n.rise*(now-n.born)/n.life)<(h+n.h)/2-1);if(!n)break;Y=n.y-n.rise*(now-n.born)/n.life+(low?1:-1)*(h+n.h)/2}
+let k=numberNo++%(LITE?24:40),n=numbers[k];if(!n){n=numbers[k]={e:document.createElement('div')};document.body.append(n.e)}
+let e=n.e;n.move?.cancel();Object.assign(n,{x:X,y:Y,w,h,rise,life,born:now,till:now+life*.75});e.hidden=false;e.className='num '+kind;e.style.left=X+'px';e.style.top=Y+'px';e.style.color=c;e.textContent=text
+// ilk 70 ms'de küçükten büyüğe patlar, normal boya oturur, hafifçe yükselip silinir
+let at=(up,z,opacity,offset)=>({transform:'translate(-50%,-50%) translateY('+-up+'px) scale('+z+')',opacity,offset}),a=70/life,o=kind=='block'?.8:1
+n.move=e.animate([at(0,.35,.3,0),at(2,big,o,a),at(5,1,o,a*2.3),at(rise*.6,1,o,.62),at(rise,.94,0,1)],{duration:life});n.move.onfinish=()=>e.hidden=true}
 
 // en iyileri tek tuşla kuşan
 // [eşya, yuva] listesi; çift yuvalara en iyi iki parça gider
