@@ -140,7 +140,7 @@ function contactOf(e,dir){let big=Math.max(1,e.scale.y*.85),r=(e.b?.6:.36)*big,h
 if(hitting>=0&&hitting!=3&&hitting!=4&&rig&&!D.role&&D.gear[0].v){let [a,b]=touchBlade;if(touchT!=t){touchT=t;pathAt(CONTACT[swingKind]/SWING_T);a.copy(hiltA);b.copy(tipA)}
 let q=e.position,x=b.x-a.x,z=b.z-a.z,s=clamp01(((q.x-a.x)*x+(q.z-a.z)*z)/(x*x+z*z||1)),bx=a.x+x*s-q.x,bz=a.z+z*s-q.z,l=Math.hypot(bx,bz);if(l>r*.3){p.x=(p.x+bx/l*r)/2;p.z=(p.z+bz/l*r)/2}
 p.y=Math.max(h*.45,Math.min(h*1.5,a.y+(b.y-a.y)*s))}
-p.x+=e.position.x;p.z+=e.position.z;return p}
+p.x+=e.position.x+(e.foot?.x||0);p.z+=e.position.z+(e.foot?.z||0);return p}
 const clamp01=x=>Math.max(0,Math.min(1,x))
 // Darbe sesi hedefin malzemesine göre: zırh, kemik, yaratık; kurtlarda deri
 const STUFF={warrior:'metal',minion:'bone',rogue:'bone',mage:'bone',slime:'flesh',dragon:'flesh',bat:'flesh'};let thudT=-1,thuds=0
