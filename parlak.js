@@ -1,12 +1,12 @@
 // Yüksek grafik denemesi: yalnız bilgisayarda ve HQZONES içindeki haritalarda. Taş yol, kabartmalı zemin, yağmur birikintisi, yansıma, köşe gölgesi, geniş parlama ve karakter ışığı.
 // Ayarlar'dan kapanır; bilgisayar zorlanırsa kendiliğinden kapanır. Yeni harita eklemek için numarasını HQZONES'a yazmak yeter.
 const HQZONES=[0]
-let hqTired=false,soak=.45
+let hqTired=false,soak=0
 const hqOn=()=>!LITE&&R.isWebGLRenderer&&!hqTired&&!dg&&HQZONES.includes(D.z)&&feels('hq')
 if(!LITE&&R.isWebGLRenderer){
 // ıslaklık ve birikinti: zemin boyası ile yansıma aynı hesabı kullanır, o yüzden kenarları tutar
-const PUDDLE='float puddle(vec2 p,float s){float n=ns(p*.42+7.)*.62+ns(p*1.35)*.28+ns(p*3.1)*.1;return smoothstep(.7-.12*s,.76-.12*s,n);}'
-const wetU={tN:{value:noiseTex},soak:{value:.45}},data=f=>{let x=skinTex(f);x.colorSpace=T.NoColorSpace;x.anisotropy=8;return x}
+const PUDDLE='float puddle(vec2 p,float s){float n=ns(p*.42+7.)*.62+ns(p*1.35)*.28+ns(p*3.1)*.1;return smoothstep(.8-.22*s,.86-.22*s,n)*min(1.,s*8.);}'
+const wetU={tN:{value:noiseTex},soak:{value:0}},data=f=>{let x=skinTex(f);x.colorSpace=T.NoColorSpace;x.anisotropy=8;return x}
 // dokular inmeden zemin değişmez, yoksa yol bir an siyah görünür
 let ready=false,asked=false
 function fetchSkins(){asked=true;let from=texWait.length;skinTex('yol-tas');data('yol-tas-n');data('toprak-n');Promise.all(texWait.slice(from)).then(()=>ready=true)}
@@ -17,7 +17,7 @@ m.userData.tint=tint;m.onBeforeCompile=s=>{Object.assign(s.uniforms,wetU,{tH:{va
 s.vertexShader='varying vec3 vG;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvG=(modelMatrix*vec4(position,1.)).xyz;')
 s.fragmentShader='varying vec3 vG;uniform float soak;uniform sampler2D tH,tS;uniform vec3 tint;'+NOISE+PUDDLE+'vec4 gH;float gP;\n'+s.fragmentShader
 .replace('rimInk.a>0.','false').replace('#include <map_fragment>',road?`{float side=1.-abs(vMapUv.x*2.-1.);vec2 q=vG.xz/3.1;gH=texture2D(tH,q);vec3 c=texture2D(tS,q).rgb;c=mix(c,c*tint*2.1,.35)*(.75+.5*ns(vG.xz*.6));
-gP=puddle(vG.xz,soak+.12)*smoothstep(.78,.42,gH.b);gP=max(gP,puddle(vG.xz,soak)*.8);float e=side*3.4+(gH.b-.45)*1.5+(ns(vG.xz*1.8)-.5)*1.1;diffuseColor=vec4(c,smoothstep(.35,.75,e));}`
+gP=puddle(vG.xz,soak*1.12)*smoothstep(.78,.42,gH.b);gP=max(gP,puddle(vG.xz,soak)*.8);float e=side*3.4+(gH.b-.45)*1.5+(ns(vG.xz*1.8)-.5)*1.1;diffuseColor=vec4(c,smoothstep(.35,.75,e));}`
 :`#include <map_fragment>\n{gH=mix(texture2D(tH,vG.xz/2.3),texture2D(tH,vG.zx/5.7),.35);gP=puddle(vG.xz,soak);vec3 c=diffuseColor.rgb;float l=dot(c,vec3(.3,.59,.11));c=max(mix(vec3(l),c,1.12)*(.62+.8*gH.b),0.);diffuseColor.rgb=c;}`)
 .replace('#include <roughnessmap_fragment>',`float roughnessFactor=mix(1.,.86,soak);{float w=soak*.55;diffuseColor.rgb*=mix(1.,.62,w);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.3,.34,.36),gP);roughnessFactor=mix(roughnessFactor-${road?.3:.1}*soak*gH.b,.36,gP);}`)
 .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>\nreflectedLight.directSpecular*=mix(${road?.16:.03},.13,gP);`).replace('#include <normal_fragment_maps>',`{vec2 g=(gH.rg*2.-1.)*mix(${road?'1.15':'.95'},.04,gP);normal=normalize((viewMatrix*vec4(g.x,1.,-g.y,0.)).xyz);}`)}
@@ -52,8 +52,9 @@ let was=null,pose0=cameraPose,seen=0,avg=0,slow=0,at=0
 {let lay0=layRibbon;layRibbon=tone=>{if(ribbon&&plainPath)ribbon.material=plainPath;lay0(tone)}
 let set0=setMood;setMood=()=>{set0();was=null}}
 cameraPose=()=>{pose0();if(!asked&&mood&&hqOn())fetchSkins();let on=hqOn()&&!!mood&&ready,key=on+'|'+D.z+'|'+groundMat.map?.uuid;if(key!==was){was=key;dressHq()}
-let d=Math.min(.2,Math.max(0,t-seen));seen=t;if(!on)return
-soak+=Math.max(-d/70,Math.min(d/7,.45+.55*wet-soak));wetU.soak.value=soak
+let d=Math.min(.2,Math.max(0,t-seen));seen=t
+// yağmur dinince zemin 26 saniyede kurur
+soak+=Math.max(-d/26,Math.min(d/7,wet-soak));wetU.soak.value=soak;if(!on)return
 // 6 saniye boyunca saniyede 28 kareyi bulamayan bilgisayarda kendini kapatır
 let now=performance.now(),gap=now-at;at=now;if(gap>400||document.hidden){avg=0;return}avg=avg?avg*.95+gap*.05:gap;slow=avg>36?slow+gap:0
 if(slow>6000){hqTired=true;toast('Oyun akıcı kalsın diye yüksek grafik kapandı')}}
