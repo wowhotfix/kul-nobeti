@@ -46,15 +46,14 @@ document.querySelector('article').innerHTML='<div class="dgHead"><strong>'+(run?
 function dgEnter(){if(dg||D.lv<DG.lv)return
 if(!D.dg.run?.lvl){if(dgLeft()<=0)return;D.dg.n++;D.dg.run={count:0,boss:false,lvl:dgTier(),budget:dgBudget()}}
 dgGo('lv',D.dg.run)}
-function roomEnter(k){if(roomLock(k))return;if(room())dgLeave();if(dg)return;towStuck={l:0,p:0};dgGo(k,{count:10,boss:true,lvl:60,budget:0})}
+function roomEnter(k){if(roomLock(k))return;if(room())dgLeave();if(dg)return;stuck={k:'',p:0};dgGo(k,{count:10,boss:true,lvl:60,budget:0})}
 // boss kesilince odada kalınır ve boss yeniden doğar; AFK böylece aynı bosta döner
-function roomAgain(){Object.assign(dg,{done:false,auto:false,rage:false,time:0});D.boss=true;D.count=10;wave();save()}
+function roomAgain(){Object.assign(dg,{done:false,ask:0,auto:false,rage:false,time:0});D.boss=true;D.count=10;wave();save()}
 // rage süresi olan boss o sürede kesilmezse öfkelenir; ölürsen canı dolar
-function dgTick(d){let R=room();if(R?.floor>1&&afk&&!dg.done&&(dg.falls>1||dg.time>TOWGIVE)){towFall(R.floor);return}if(!R?.rage||dg.done||!en.length)return;let e=en[0];if(e.hp<e.max){dg.time+=d;if(afk)dg.auto=true}if(dg.time>R.rage&&!dg.rage){dg.rage=true;celebrate(R.boss+' öfkelendi','Hasarı 6 katına çıktı');burst(e.position,0xff2200,5)}}
+function dgTick(d){let R=room();if(dg?.ask&&panel.hidden){if(dg.ask==1)askNext();else roomAgain();return}if(R&&afk&&!dg.done&&(dg.falls>1||dg.time>TOWGIVE)&&stepRoom(dg.kind,-1)){roomFall();return}if(!R?.rage||dg.done||!en.length)return;let e=en[0];if(e.hp<e.max){dg.time+=d;if(afk)dg.auto=true}if(dg.time>R.rage&&!dg.rage){dg.rage=true;celebrate(R.boss+' öfkelendi','Hasarı 6 katına çıktı');burst(e.position,0xff2200,5)}}
 function dgDeath(){if(room()?.rage){dg.time=0;dg.rage=false;if(afk)dg.falls=(dg.falls||0)+1;for(let e of en)e.hp=e.max;return 'Girişe döndün · Boss iyileşti'}return dg?'Girişe döndün · Kaldığın yerden sürdür':'Kampa döndün · Düşmanlar iyileşti'}
 function dgLeave(){let b=dg.back;for(let a of loot)pickup(a);loot=[];if(dg.kind=='lv')D.dg.run=null;dg=null;go(b.z,b.count,b.boss);save()}
 function dgWin(){let mine=dg,R=room(),k=dg.kind,name=bosses[D.z],top=dg.run.lvl==60,won=[],from=dg.from;dg.done=true;D.boss=false;D.count=0
-let next=R?.floor<TOWN?'k'+(R.floor+1):R?.soul<15?'s'+(R.soul+1):''
 if(R?.floor)won=towerWin(R,dg.time)
 else if(R?.soul){D[k]=(D[k]||0)+1;D.ess+=R.souls;won.push('Ruh özü ×'+R.souls);feed(logo('ess'),'Ruh özü ×'+R.souls,'Toplam '+D.ess,'#c7a8ff',true)
 if(D[k]==1&&R.soul<15)won.push(ROOM['s'+(R.soul+1)].boss+' açıldı')}
@@ -63,10 +62,10 @@ if(rand()<R.ess){D.ess++;won.push('Ruh özü ×1');feed(logo('ess'),'Ruh özü �
 else{let bonus=Math.round(dg.run.budget*.4*xpMul());D.dg.done++;exp(bonus);if(bonus)won.push('+'+bonus.toLocaleString('tr')+' XP')
 if(top){D.ess++;D.em+=5;won.push('Ruh özü ×1',EM[0]+' ×5');feed(logo('ess'),'Ruh özü ×1','Toplam '+D.ess,'#c7a8ff',true);feed(logo('em'),EM[0]+' ×5','Toplam '+D.em,'#ffd54a',true)}}
 celebrate(name+' yenildi',won.join(' · '));save()
-setTimeout(()=>{if(dg!==mine)return;if(R?.floor&&afk&&towNext(R.floor))return;if(R)roomAgain();else dgLeave();if(afk||!panel.hidden)return;menu(5);document.querySelector('article').innerHTML='<div class="dgHead"><strong>'+(R?name+' yenildi':'Zindan tamamlandı')+'</strong>'+(D.lv>from?'<h2 style="justify-content:center">Sv. '+from+' → '+D.lv+'</h2>':'')+'<p>'+won.join('<br>')+'</p>'
-+(R?btn('Tekrar savaş','closeMenu()')+' '+(next&&!roomLock(next)?btn((R.floor?'Kat '+(R.floor+1):'Sıradaki')+' · '+ROOM[next].boss,"roomEnter('"+next+"')")+' ':'')+(R.em?btn('Satıcıya bak · '+D[R.em]+' '+logo(R.em),'menu(7)')+' ':'')+btn(R.floor?'Kuleye dön':'Haritaya dön','dgLeave();'+(R.floor?'openTower()':'openMap(\''+(R.soul?'ruh':'taht')+'\')')):'<small>Bugün kalan giriş: '+dgLeft()+'</small>')+(R?'':'<br>'+btn('Devam et','closeMenu()'))+'</div>'},R?2000:2800)}
+setTimeout(()=>{if(dg!==mine)return;if(R?.floor||R?.soul){dg.won=won;if(D.after=='up'&&roomUp())return;if(D.after)roomAgain();else dg.ask=1;return}if(R)roomAgain();else dgLeave();if(afk||!panel.hidden)return;menu(5);document.querySelector('article').innerHTML='<div class="dgHead"><strong>'+(R?name+' yenildi':'Zindan tamamlandı')+'</strong>'+(D.lv>from?'<h2 style="justify-content:center">Sv. '+from+' → '+D.lv+'</h2>':'')+'<p>'+won.join('<br>')+'</p>'
++(R?btn('Tekrar savaş','closeMenu()')+' '+(R.em?btn('Satıcıya bak · '+D[R.em]+' '+logo(R.em),'menu(7)')+' ':'')+btn('Haritaya dön',"dgLeave();openMap('taht')"):'<small>Bugün kalan giriş: '+dgLeft()+'</small>')+(R?'':'<br>'+btn('Devam et','closeMenu()'))+'</div>'},R?2000:2800)}
 function dgPage(){let left=dgLeft(),run=D.dg.run?.lvl?D.dg.run:null,L=run?run.lvl:dgTier(),next=L<60?L+10:0
-if(dg)return '<div class="dgHead"><strong>'+area[D.z]+'</strong><p>Şu an içeridesin.'+(dg.kind=='lv'?' Çıkarsan bu giriş yanar.':'')+'</p>'+btn('Devam et','closeMenu()')+' '+btn('Çık','dgLeave()')+'</div>'
+if(dg)return '<div class="dgHead"><strong>'+area[D.z]+'</strong><p>Şu an içeridesin.'+(dg.kind=='lv'?' Çıkarsan bu giriş yanar.':'')+'</p>'+btn('Devam et','closeMenu()')+' '+btn('Çık','dgLeave()')+'</div>'+(room()?.floor||room()?.soul?afterRows():'')
 let steps=[['3 kamp','8 yaratık'],[DG.mini,'Miniboss ve bir muhafız'],[DG.boss,'Rare ya da Epic eşya kesin'],L==60?['Ödül','1 ruh özü ve 5 '+EM[0]]:['Zindan görevi','Boss ölünce tamamlanır, toplamda yaklaşık 2 seviye']]
 return '<div class="dgHead"><strong>'+DG.name+' · Sv. '+L+'</strong><div class="keys">'+'🗝'.repeat(left)+'<span style="opacity:.25">'+'🗝'.repeat(DG.daily-left)+'</span></div><small>Bugün kalan giriş: '+left+' / '+DG.daily+' · Gece yarısı yenilenir</small><br>'
 +(D.lv<DG.lv?btn(DG.lv+'. seviyede açılır','',false):run?'<p>Yarım kalan girişin var.</p>'+enterBtn('lv','Kaldığın yerden devam et','dgEnter()',true):enterBtn('lv',left?'Zindana gir':'Bugünlük bitti','dgEnter()',left>0))+'</div>'

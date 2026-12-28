@@ -48,7 +48,7 @@ return '<div class="dgHead zoneHead" style="--ink:'+zoneInk[j]+'"><strong>'+area
 function mapCard(k){let R=ROOM[k],lock=roomLock(k),n=D[k]||0
 if(!R.soul)return roomCard(k)
 let t=SOULBAND[bandOf(R.soul)].set,c=Math.min(5,setCount(D.gear,t))
-return '<div class="dgHead ghost"><strong>'+R.boss+'</strong><small>Sv. '+R.soul+' ruh bossu · giriş sınırsız</small><p>Her kesişte <b>'+R.souls+' ruh özü</b> verir. Önerilen: tam Tier '+t[1]+' set (şu an '+c+'/5)'+(R.ghosts?' ve 2 aktif nöbetçi':'')+'.<br>'+R.rage/60+' dakikada kesemezsen öfkelenir, ölürsen canı dolar.<br>'+(n?n+' kez yenildi':'Henüz yenilmedi')+'</p>'+btn(lock||'Savaşa gir',"roomEnter('"+k+"')",!lock)+'</div>'}
+return '<div class="dgHead ghost"><strong>'+R.boss+'</strong><small>Sv. '+R.soul+' ruh bossu · giriş sınırsız</small><p>Her kesişte <b>'+R.souls+' ruh özü</b> verir. Önerilen: tam Tier '+t[1]+' set (şu an '+c+'/5)'+(R.ghosts?' ve 2 aktif nöbetçi':'')+'.<br>'+R.rage/60+' dakikada kesemezsen öfkelenir, ölürsen canı dolar.<br>'+(n?n+' kez yenildi':'Henüz yenilmedi')+'</p>'+btn(lock||'Savaşa gir',"roomEnter('"+k+"')",!lock)+'</div>'+afterRows()}
 function mapPage(){
 if(dg)return '<div class="dgHead"><strong>'+area[D.z]+'</strong><p>İçerideyken haritadan yolculuk edilmez.</p>'+btn('Devam et','closeMenu()')+' '+btn('Çık','dgLeave()')+'</div>'
 let A=AREAS[mapArea],W=AREAS[mapWarn],keys=Object.keys(ROOM).filter(k=>ROOM[k].map&&!!ROOM[k].soul==(mapArea=='ruh'))
