@@ -25,3 +25,15 @@ let i=rand()*takes.length|0;if(takes.length>1&&i==lastTake[n])i=(i+1)%takes.leng
 let b=takes[i],s=sound.createBufferSource(),g=sound.createGain();s.buffer=b;s.playbackRate.value=rate*(.95+rand()*.1);g.gain.value=vol*(.9+rand()*.2);s.connect(g).connect(master);s.start(0,b.lead??=leadOf(b,PUNCH.has(from)))}
 function play(n,gap=.05){if(!sound||sound.state!='running'||!feels('snd')||document.hidden||!panel.hidden)return
 let now=sound.currentTime;if(now-(heardAt[n]??-9)<gap)return;heardAt[n]=now;master.gain.setTargetAtTime(afk?.4:1,now,.01);voice(n)}
+// Yağmur sesi: yagmur.mp3 dikişsiz döner, yağmurun şiddetiyle yükselip alçalır. İlk yağmurda iner.
+let rainBuf=null,rainAsk=false,rainNode=null,rainGain=null,rainWant=0,rainHush=0,rainLevel=0
+function rainSound(level){rainLevel=level;if(!sound||sound.state!='running')return
+let on=level>0&&feels('snd');if(!rainBuf){if(on&&!rainAsk){rainAsk=true;fetch('yagmur.mp3?v=90').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>sound.decodeAudioData(b,ok,no))).then(b=>rainBuf=b).catch(e=>{console.warn('yağmur sesi',e);setTimeout(()=>rainAsk=false,20000)})}return}
+let now=sound.currentTime
+if(on&&!rainNode){rainGain=sound.createGain();rainGain.gain.value=0;rainGain.connect(sound.destination);rainNode=sound.createBufferSource();rainNode.buffer=rainBuf;rainNode.loop=true;rainNode.loopStart=.2;rainNode.loopEnd=.2+13;rainNode.connect(rainGain);rainNode.start(0,.2+rand()*12);rainWant=0}
+if(!rainNode)return
+let want=on?.4*level*(afk?.4:1)*(panel.hidden?1:.5):0;if(want)rainHush=now
+if(Math.abs(want-rainWant)>.004||!want&&rainWant){rainWant=want;rainGain.gain.setTargetAtTime(want,now,.35)}
+if(!want&&now-rainHush>3){rainNode.stop();rainNode.disconnect();rainGain.disconnect();rainNode=null}}
+// Menü açıkken oyun durur; ses ayarı ve kısılma yine hemen işlesin
+setInterval(()=>{if(rainNode&&!panel.hidden)rainSound(rainLevel)},250)
