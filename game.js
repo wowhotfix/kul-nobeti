@@ -863,23 +863,29 @@ if(D.h<=0){D.h=max();P.copy(dg?new V:restSpot());for(let e of en){remove(e.warn)
 function flee(){for(let e of en)if(e.warn&&P.distanceTo(e.warn.position)<3.6){let v=P.clone().sub(e.warn.position);v.y=0;if(v.length()<.1)v.set(1,0,0);return v.normalize()}return new V()}
 function vector(){return afk?flee():new V(joy[0]+(keys.KeyD||0)-(keys.KeyA||0),0,joy[1]+(keys.KeyS||0)-(keys.KeyW||0)).applyAxisAngle(new V(0,1,0),yaw)}
 // Vuruş: tuşa basınca kılıç kalkar, hasar ve bütün etkiler kılıcın hedefe değdiği anda (CONTACT) işler.
-// kind: 0 yukarıdan, 1 ters yönden, 2 kombo sonunda yere, 3 nara, 4 dönerek
-const CONTACT=[.07,.07,.17,0,.18]
-let blow=null,stroke=0,strokeNo=0,struck=()=>{}
-function swingOut(kind,run){hitNow();let k=Math.max(1,haste());stroke=kind;strokeNo++;hit=.28;blow={kind,run,rate:k,left:CONTACT[kind]/k}}
+// kind: 0 omuzdan çapraz, 1 ters kesiş, 5 yatay biçme, 2 kombo sonunda yere, 3 nara, 4 kılıç dalgası. Değme, vuruş süresinin (0,44 sn) %40'ındadır
+const CONTACT=[.176,.176,.176,0,.176,.176],COMBO=[0,1,5,2]
+// 4 vuruşluk kombonun çarpanları eski 3 vuruşluk kombonun (1, 1, 1,65) ortalamasına eşittir; hasar dengesi değişmez (arkadakine yalnız bitirici değer: 1,65/3 yerine 2,2/4)
+const COMBO_POW=[1,1,1,4*3.65/3-3],comboLen=()=>D.role?3:4,comboEnd=()=>streak==comboLen()-1
+let blow=null,stroke=0,strokeNo=0,struck=()=>{},wish=0
+// kılıç daha değmeden yeni vuruş başlamaz: bekler, beklediği süre bekleme süresinden düşülür (saldırı sıklığı değişmez)
+const heldAt={};function holdOff(i){heldAt[i]??=runTime;if(i>3||i==2)wish=i}
+function owed(i){let w=heldAt[i]===undefined?0:runTime-heldAt[i];delete heldAt[i];return w>.35?0:w}
+function swingOut(kind,run){hitNow();let k=Math.max(1,haste());stroke=kind;strokeNo++;hit=.28;blow={kind,run,rate:k,left:(D.role?kind==2?.17:.07:CONTACT[kind])/k}}
 function hitNow(){let b=blow;if(!b)return;blow=null;struck(b.kind);b.run()}
 function attack(i){if(cd[i]>0||!panel.hidden&&!afk||spin>0||dash>0)return
 if(i==3){if(!amount('flask')){if(!afk)toast("İksir kalmadı");return}if(D.h<max()){take('flask');refill();D.h=Math.min(max(),D.h+max()*.45);cd[3]=16;save();burst(P,0x64ffab,1.2);float(P,'+ Can','#66ff98','heal')}return}
 if(i&&!open_(i)){if(!afk)toast(SK[i].n+' '+SK[i].lv+'. seviyede açılır');return}
-if(i>3){castSkill(i,target||nearest());return}
+if(blow&&!D.role&&i!=1){holdOff(i);return}
+if(i>3){let was=cd[i];castSkill(i,target||nearest());let w=owed(i);if(cd[i]>was)cd[i]-=w;return}
 hitNow();let w=target||nearest(),v=vector();if(w&&(i!=1||!v.length()))walk(hero,w.position,0)
-cd[i]=i?cdOf(i):[.44,.64,.41,.29][D.role]/haste()
+cd[i]=(i?cdOf(i):[.44,.64,.41,.29][D.role]/haste())-owed(i)
 if(i==1){dash=.23;dir=v.length()?v.normalize():new V(sin(hero.rotation.y),0,cos(hero.rotation.y));if(!v.length()&&D.role==2)dir.negate();if(D.role==1){burst(P,roleColor(),1.2);P.addScaledVector(dir,3);bound(P);dash=.09;burst(P,roleColor(),1.45)}hero.rotation.y=Math.atan2(dir.x,dir.z);for(let e of en)e.cut=false;return}
 if(i==2&&D.role){special(w);return}
 if(!i&&(D.role==1||D.role==2)){if(w&&clearShot(P,w.position)&&dist(w)<range()+.6){hit=.19;fire(w,power()*(D.role==1?1.45:1),roleColor(),D.role==1?1.7:0)}else cd[0]=.1;return}
 if(i==2){spin=.62;skillHit=false;return}
-streak=combo>0?(streak+1)%3:0;combo=1.25;let end=streak==2;burst(P,streak==2?0xff9735:roleColor(),2.55,streak!=2)
-swingOut(streak,()=>{for(let e of en.slice())if(e==w&&dist(e)<3.1||dist(e)<2.65&&(end||e.position.clone().sub(P).dot(new V(sin(hero.rotation.y),0,cos(hero.rotation.y)))>=-.2))hurt(e,power()*(D.role==3?(end?1.45:.84):(end?1.65:1)))})}
+streak=combo>0?(streak+1)%comboLen():0;combo=1.25;let end=comboEnd(),pow=D.role?end?1.45:.84:COMBO_POW[streak];burst(P,end?0xff9735:roleColor(),2.55,!end)
+swingOut(D.role?streak:COMBO[streak],()=>{for(let e of en.slice()){let front=e.position.clone().sub(P).dot(new V(sin(hero.rotation.y),0,cos(hero.rotation.y)))>=-.2;if(e==w&&dist(e)<3.1||dist(e)<2.65&&(end||front))hurt(e,power()*(end&&!front&&!D.role?2.2:pow))}})}
 function manual(){started=true;afk=false;auto.classList.remove('on');dest=target=null}
 auto.onclick=()=>{started=true;afk=!afk;auto.classList.toggle('on',afk);dest=target=null;toast(afk?'Otomatik av başladı':'Manuel kontrol')}
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);manual();pad.onpointermove(e)}
@@ -930,6 +936,7 @@ e.bar.rotation.y=yaw-e.rotation.y;e.bar.scale.x=e.hp/e.max;e.legs.forEach((o,i)=
 }
 function update(d){if(retreat)goHome();runTime+=d;storm-=d;missiles(d);if(!dest||P.distanceTo(dest)<.22)aimRing.visible=false;aimRing.scale.setScalar(.85+.12*sin(t*8));cd=cd.map(x=>Math.max(0,x-d));spin-=d;dash-=d;rage-=d;hit-=d;regen-=d;combo-=d;shake-=d;petTime-=d
 if(blow&&(blow.left-=d)<=d/2)hitNow()
+if(wish&&!blow){let i=wish;wish=0;attack(i)}
 let v=vector(),w=afk?nearest():target,q=w?w.position:dest,old=P.clone()
 if(dash>0){P.addScaledVector(dir,d*18);for(let e of en.slice())if(!e.cut&&dist(e)<1.8){e.cut=true;skillHurt(e,power()*1.5,1)}}
 else if(spin>0){if(spin<.21&&!skillHit){skillHit=true;shake=.19;quakeFx();for(let e of en.slice())if(dist(e)<3.8)skillHurt(e,power()*3,2)}}
@@ -951,7 +958,7 @@ companions(d);ghostUpdate(d);dgTick(d);gateTick(d);if(shopWalk&&P.distanceTo(npc
 
 }
 function hud(){routeHUD();$('bag').dataset.full=D.stash.length===32?'yes':'no';let b=en.find(e=>e.b);$('portrait').textContent=D.lv;$('info').innerHTML='<span class="hpLine">♥ '+Math.ceil(D.h).toLocaleString('tr')+' / '+max().toLocaleString('tr')+'<b>'+scoreText()+'</b></span><em><i style="width:'+D.h/max()*100+'%"></i></em>'+money();nextHud()
-goal.innerHTML=b?bosses[D.z]+'<em><i style="width:'+b.hp/b.max*100+'%"></i></em><small>'+(b.warn?'Kırmızı alandan kaç!':room()?.floor?'⏱ '+clockText(dg.time)+' / '+clockText(TOWRAGE).slice(0,4):'Bölge lideri')+'</small>':'<span style="color:'+tones[danger(D.z)]+'">●</span> '+area[D.z]+(dg?'':' · '+levelText(D.z))+' ▾<small>'+(started?campName(stage())+' · '+(campEnds()[stage()]-D.count)+' kaldı':'Sürükle · Kamera　 Dokun · Yürü')+'</small>'
+goal.innerHTML=b?(b.dummy||bosses[D.z])+'<em><i style="width:'+b.hp/b.max*100+'%"></i></em><small>'+(b.warn?'Kırmızı alandan kaç!':room()?.floor?'⏱ '+clockText(dg.time)+' / '+clockText(TOWRAGE).slice(0,4):'Bölge lideri')+'</small>':'<span style="color:'+tones[danger(D.z)]+'">●</span> '+area[D.z]+(dg?'':' · '+levelText(D.z))+' ▾<small>'+(started?campName(stage())+' · '+(campEnds()[stage()]-D.count)+' kaldı':'Sürükle · Kamera　 Dokun · Yürü')+'</small>'
 barHud()}
 let clock=new T.Clock(),last=-1
 const aura=$('aura'),brush=aura.getContext('2d')
@@ -984,7 +991,7 @@ if(D.role==1)dot(...pixel(new V(P.x-.58*cos(hero.rotation.y),0,P.z+.58*sin(hero.
 g.globalAlpha=1;g.globalCompositeOperation='source-over'
 g.save();g.font='bold 11px system-ui';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#09121c';g.fillStyle='#ffe0af'
 let mob=en.filter(o=>dist(o)<7).sort((a,b)=>a.position.z-b.position.z)[0]
-if(mob){let [x,y]=pixel(mob.position,mob.scale.x*(mob.b?2.85:2.28)),label=mob.b?bosses[D.z]:campName(mob.camp);g.strokeText(label,x,y);g.fillText(label,x,y)}
+if(mob){let [x,y]=pixel(mob.position,mob.scale.x*(mob.b?2.85:2.28)),label=mob.dummy||(mob.b?bosses[D.z]:campName(mob.camp));g.strokeText(label,x,y);g.fillText(label,x,y)}
 g.restore()
 }
 

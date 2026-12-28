@@ -9,6 +9,7 @@ function foeMat(kind,tint){return foeMats[kind+tint]??=new T.MeshStandardMateria
 const BONE=0xffffff,LOOKS=[[/Gölge|Avcı|Gece|Sis|Kefen|Hazine/,'rogue',0xb9a6e8],[/Cadı|Rahip|Kehanet|Lordu|Efendi|Bey|Kral|Fener|Ağıt|Fısıltı/,'mage',0xffb49a],[/Fırtına|Hükümdar|Buzdiş|Boynuz|Yutan|Yiyen|Tazı|Ejder/,'dragon',0xff7a4d],[/Pençe|Kanat|Yankı|Boşluk/,'bat',0xb58cff],[/Balçık|Gelgit|Sessizlik|Çamur/,'slime',0x5fd6c0]]
 const SPECIAL={'Kızıl Alfa':['warrior',0xff8a78],'Köz Devriyesi':['rogue',0xffa05c],'Buzdiş':['dragon',0x9adcff],'Gelgit Pençesi':['slime',0x4fd8d0],'Kor Hükümdarı':['dragon',0xff6a3a],'Alev Hükümdarı':['dragon',0xffa23a],'Alev Demircisi':['warrior',0xffa05c]}
 function lookOf(e){
+if(e.look)return e.look
 if(e.b){let n=bosses[D.z]||'',hit=SPECIAL[n]||LOOKS.find(l=>l[0].test(n))?.slice(1);return hit||[['warrior','mage','rogue'][n.length%3],[0xffb08a,0xc9b0ff,0x9fe0ff][n.length%3]]}
 if(e.mini)return['rogue',0xff9ae0]
 if(e.camp%2)return e.camp==3?['warrior',0xc3b4da]:en.indexOf(e)%2?['rogue',BONE]:['minion',BONE]
@@ -31,13 +32,13 @@ if(e.cd>e.cdWas+.3){e.act=0;e.slow=!!e.warn}e.cdWas=e.cd;e.act+=d
 playClip(e.rig,c.idle,e.age);if(c.walk)playClip(e.rig,c.walk,e.age*1.25,e.pace)
 // alan saldırısında hareket uyarı süresine yayılır, yakın vuruşta kısalır
 let long=e.slow?1.05:.7;if(e.act<long)playClip(e.rig,c.atk,c.atk.dur*e.act/long,Math.min(1,e.act/.08,(long-e.act)/.15),false)
-else if(c.hit&&e.flash>0&&!e.b)playClip(e.rig,c.hit,(.24-e.flash)*1.3,Math.min(1,e.flash/.08)*.9,false)}
+else if(c.hit&&e.flash>0&&!e.b&&!e.kick)playClip(e.rig,c.hit,(.24-e.flash)*1.3,Math.min(1,e.flash/.08)*.9,false)}
 // ölen düşman kısa süre yerde kalır, sonra toprağa karışır
 let fallen=[]
 {let spawn0=spawn,mobs0=mobs,remove0=remove
 spawn=(b,initial)=>{spawn0(b,initial);dressFoe(en.at(-1))}
-mobs=d=>{mobs0(d);for(let e of en){e.visible=!!dg||e.position.distanceTo(C.position)<S.fog.far+3;if(e.rig&&e.visible)poseFoe(e,d)} // sisin arkasındaki çizilmez
-for(let f of fallen.slice()){f.age+=d;playClip(f.rig,f.clip,f.age*1.3,1,false);if(f.age>1.1)f.box.position.y-=d*1.6;if(f.age>1.9){f.box.removeFromParent();f.rig.skel.dispose();fallen.splice(fallen.indexOf(f),1)}}}
+mobs=d=>{mobs0(d);for(let e of en){e.visible=!!dg||e.position.distanceTo(C.position)<S.fog.far+3;if(e.rig&&e.visible)poseFoe(e,globalThis.foeHeld?.(e)?0:d)} // sisin arkasındaki çizilmez
+for(let f of fallen.slice()){f.age+=d;playClip(f.rig,f.clip,f.age*(f.fast||1.3),1,false);if(f.age>1.1)f.box.position.y-=d*1.6;if(f.age>1.9){f.box.removeFromParent();f.rig.skel.dispose();fallen.splice(fallen.indexOf(f),1)}}}
 remove=o=>{if(o?.rig&&o.kit){if(o.hp<=0&&en.includes(o)){let box=group(S,o.position.x,0,o.position.z);box.rotation.y=o.rotation.y;box.scale.copy(o.scale);box.add(o.rig.root);fallen.push({box,rig:o.rig,clip:o.kit.clips.die,age:0})}else o.rig.skel.dispose()}remove0(o)}}
 // oyun başlamadan ve bölgeye girerken de nefes alıp verirler
 {let pose0=cameraPose,seen=0;cameraPose=()=>{pose0();if(started&&t>=arriving||t==seen)return;let d=Math.min(.1,Math.max(0,t-seen));seen=t;for(let e of en)if(e.rig)poseFoe(e,d);poseHero(false)}}

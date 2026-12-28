@@ -296,3 +296,4 @@ section:has(.charSheet){height:min(93%,860px)}
 
 #loading button{margin-top:6px;padding:12px 26px;min-height:44px;font:bold 16px system-ui;letter-spacing:0;color:#ffe9bd;background:#5a2414;border:1px solid #cba36c;border-radius:10px}
 #tip b{color:#ffe2a6}#tip .up{color:#8ff0c4}#tip .warn{color:#ffb45e}#tip .lore{border-top:1px solid #cba36c55;padding-top:6px;margin-bottom:0;font-size:12px;color:#cfc6e8}
+#dummyBox{position:fixed;left:50%;bottom:calc(var(--bottom,20px) + 96px);transform:translateX(-50%);padding:5px 12px;border-radius:9px;background:#0a131dc9;color:#cfe0ea;font-size:13px;pointer-events:none;z-index:4;white-space:nowrap}#dummyBox b{color:#ffd98a}

@@ -14,16 +14,15 @@ edge.forEach(([x,y],i)=>{let a=edge[Math.max(0,i-1)],b=edge[Math.min(n-1,i+1)],d
 O.forEach((o,j)=>{let q=p.length/3;p.push(x,y,0);w.push(dy/l,-dx/l);sd.push(i/(n-1),o);if(i<n-1&&j<4)ix.push(q,q+1,q+5,q+1,q+6,q+5)})})
 g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('way',new T.Float32BufferAttribute(w,2));g.setAttribute('side',new T.Float32BufferAttribute(sd,2));g.setIndex(ix);let o=new T.Mesh(g,burnMat);o.frustumCulled=false;o.renderOrder=2;return o}
 async function loadScythe(){scytheAsked=true;let p=await loadPack('tirpan-2.bin'),mat=emberMat(SCYTHE.file+'-renk',SCYTHE.file+'-kor',SCYTHE.file+'-normal',1,'vec3(1.1,.03,.02),vec3(2.4,.16,.06)');mat.metalness=.45;mat.envMapIntensity=1.5;await texReady()
-let o=new T.Group;o.add(new T.Mesh(p.geo(p.info.meta[0]),mat),burnMesh(p.info.edge));o.userData.mid=p.info.edge[p.info.edge.length*.55|0];o.visible=false;o.scale.setScalar(SCYTHE.len);rig.b.hand_r.add(o);scythe=o;gearIn()}
+let o=new T.Group;o.add(new T.Mesh(p.geo(p.info.meta[0]),mat),burnMesh(p.info.edge));o.userData.edge=p.info.edge;o.userData.mid=p.info.edge[p.info.edge.length*.55|0];o.visible=false;o.scale.setScalar(SCYTHE.len);rig.b.hand_r.add(o);scythe=o;gearIn()}
 // Sap her zaman yumruğun içinden geçer: elin z ekseni sapın yönüdür. Dururken dirsek öne kırılır ve bilek sapa göre döner, vuruşta sap elin hareketini izler.
 const REACH=new V,PALM=new V(.034,-.095,.02),mA=new T.Matrix4,vb=new V,vc=new V,vd=new V,vu=new V,vf=new V,qc=new T.Quaternion,qd=new T.Quaternion,qh=new T.Quaternion
 // gövdeye göre yönler. HOLD: sapın ve ağzın yönü, FORE: ön kolun yönü
 const HOLD={rest:[[-.1,1,.08],[-.8,0,.6]],run:[[-.3,1,-.42],[-.75,0,.65]],spin:[[-1,.12,0],[0,0,-1]]},FORE={rest:[-.34,-.38,.86],run:[-.36,-.2,.9],spin:[-.4,-.1,.9]}
-const CUTS=[[.8,0,.6],[-.5,.9,-.5],[.3,-1,.3],[.8,0,.6],[1,0,0]] // vuruşta ağzın baktığı yön: yukarıdan aşağı, aşağıdan yukarı, yere, nara, tam dönüş
 // kemiği, axis ekseni dir yönüne bakacak kadar w oranında çevirir
 function aimBone(b,axis,dir,w){b.getWorldQuaternion(qb);vc.copy(axis).applyQuaternion(qb);qc.setFromUnitVectors(vc,dir).multiply(qb);b.parent.getWorldQuaternion(qd);b.quaternion.slerp(qd.invert().multiply(qc),w)}
-function holdScythe(){let cut=slash<.52?Math.min(1,slash/.05,(.52-slash)/.2):0,whirl=spin>.05,k=whirl?'spin':gait>.4?'run':'rest'
-if(swingKind==3)cut*=.6;let w=whirl?1:1-Math.max(0,cut),b=rig.b,hand=b.hand_r
+function holdScythe(){let cut=swingKind==3?slash<.52?Math.min(1,slash/.05,(.52-slash)/.2)*.6:0:swingW,whirl=spin>.05,k=whirl?'spin':gait>.4?'run':'rest'
+let w=whirl?1:1-Math.max(0,cut),b=rig.b,hand=b.hand_r
 hero.updateMatrixWorld(true);body.getWorldQuaternion(qa)
 vf.set(...FORE[k]).normalize().applyQuaternion(qa);if(w>.01){aimBone(b.lowerarm_r,REACH.copy(hand.home).normalize(),vf,w*.85);hero.updateMatrixWorld(true)}
 // vuruştaki el: sap yönü elin z ekseni, baş toprağa gömülmez
@@ -32,7 +31,7 @@ hand.getWorldQuaternion(qh);vb.set(0,0,1).applyQuaternion(qh);vu.copy(vb);if(vu.
 vb.set(...HOLD[k][0]).normalize().applyQuaternion(qa);vc.copy(vf).negate();vc.addScaledVector(vb,-vc.dot(vb)).normalize();vd.crossVectors(vc,vb);qh.slerp(qc.setFromRotationMatrix(mA.makeBasis(vd,vc,vb)),w)
 hand.parent.getWorldQuaternion(qd);hand.quaternion.copy(qd.invert()).multiply(qh)
 // ağız: taşırken yana, vuruşta savruluş yönüne
-vb.set(0,0,1).applyQuaternion(qh);vc.set(...HOLD[k][1]).multiplyScalar(w);vd.set(...(CUTS[swingKind]||CUTS[0]));vc.addScaledVector(vd,1-w).applyQuaternion(qa);vc.addScaledVector(vb,-vc.dot(vb)).normalize();vd.crossVectors(vc,vb)
+vb.set(0,0,1).applyQuaternion(qh);vc.set(...HOLD[k][1]).multiplyScalar(w);if(swingKind==3)vd.set(.8,0,.6);else vd.copy(nowPose.edge);vc.addScaledVector(vd,1-w).applyQuaternion(qa);vc.addScaledVector(vb,-vc.dot(vb)).normalize();vd.crossVectors(vc,vb)
 scythe.quaternion.setFromRotationMatrix(mA.makeBasis(vc,vb,vd)).premultiply(qh.invert())
 scythe.position.copy(PALM);scythe.position.z-=(SCYTHE.strike+(SCYTHE.rest-SCYTHE.strike)*w)*SCYTHE.len}
 async function loadBlade(b){b.asked=true;let p=await loadPack(b.file+'.bin'),mat=b.mat();await texReady()

@@ -52,7 +52,7 @@ let gait=0,slash=9,seenStroke=0,aimed=null,poseAt=0,runAt=0
 function poseHero(moving){if(!rig||D.role)return
 let dt=Math.min(.1,Math.max(0,t-poseAt));poseAt=t;gait+=((moving?1:0)-gait)*Math.min(1,dt*11+.02)
 // kılıcın yeri vuruşun kalan süresinden okunur: hasarın işlediği karede kılıç tam değme noktasındadır
-if(strokeNo!=seenStroke){seenStroke=strokeNo;slash=0;swingKind=stroke;aimed=blow}else slash+=dt*Math.max(1,haste())
+if(strokeNo!=seenStroke){seenStroke=strokeNo;slash=0;swingKind=stroke;aimed=blow;beginStroke()}else if(!aimed)slash+=swingClock(dt)
 if(aimed){if(blow==aimed)slash=Math.max(0,CONTACT[swingKind]-blow.left*blow.rate);else{slash=CONTACT[swingKind];aimed=null}}
 let c=rig.clips,fast=moving&&stride()>1,near=en.some(e=>dist(e)<8);runAt+=dt*(fast?1.5:1.35)
 if(spin<=0&&dash<=0)body.position.y=0
@@ -61,21 +61,12 @@ if(dash>0)body.rotation.x=.25
 playClip(rig,near?c.guard:c.idle,t)
 playClip(rig,fast?c.sprint:c.run,runAt,gait)
 if(spin>.21)playClip(rig,c.jump,.4,.8)
-if(slash<.52){let w=Math.min(1,slash/.03,(.52-slash)/.14),roar=swingKind==3
-playClip(rig,roar?c.cast:c.atk,roar?slash:swingAt(swingKind,slash),w,false,gait>.3?upper:null);if(spin<=0){body.rotation.y=swingTurn(swingKind,slash);if(dash<=0)body.position.y=swingHop(swingKind,slash)}
-// kalkan kolu vuruşta da gardını korur, gövde yere kapanmaz
-playClip(rig,c.guard,t,.6*Math.min(1,slash/.05,(.52-slash)/.12),true,n=>/spine|neck|Head/.test(n))
-playClip(rig,c.guard,t,.85*Math.min(1,slash/.05,(.52-slash)/.12),true,shieldArm)}}
-// Vuruş eğrisi: kılıç 0,07 sn'de hedefe iner, sonra yavaşça toplanır. 0 yukarıdan aşağı, 1 ters yönde aşağıdan yukarı, 2 tam dönüşle biçme, 3 nara
+if(spin>0||dash>0)swingOn=false
+// nara hazır kliptir, bütün kılıç vuruşları kombo.js'te hesaplanır
+if(swingKind==3&&slash<.52){playClip(rig,c.cast,slash,Math.min(1,slash/.03,(.52-slash)/.14),false,gait>.3?upper:null);playClip(rig,c.guard,t,.85*Math.min(1,slash/.05,(.52-slash)/.12),true,shieldArm)}
+poseSwing(dt,moving)}
 const ATK=[.12,1.05] // nöbetçilerin kılıç hareketinde kullanılan aralık (sn), ruh.js
 let swingKind=0
-const SWING=[[0,.26],[.07,.445],[.12,.55],[.3,.7],[.52,1.05]],BACK=[[0,.6],[.07,.44],[.12,.34],[.3,.27],[.52,.16]]
-// kombo sonu: dönerek yükselir, kılıç 0,17 sn'de önündeki toprağa iner ve orada kalır
-const SLAM=[[0,.24],[.06,.31],[.12,.36],[.15,.42],[.17,.49],[.34,.52],[.52,.8]]
-function swingAt(kind,s){let c=kind==1?BACK:kind==2?SLAM:SWING,i=c.findIndex(q=>q[0]>=s);if(i<1)return i?c.at(-1)[1]:c[0][1];let [a,x]=c[i-1],[b,y]=c[i];return x+(y-x)*(s-a)/(b-a)}
-const ease=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)}
-const swingTurn=(kind,s)=>{if(kind==4){let k=Math.min(1,s/.24);return pi*2*(1-(1-k)*(1-k))}return kind==2?ease(s/.15)*pi*2-.12*ease((s-.1)/.07)*(1-ease((s-.34)/.18)):0}
-const swingHop=(kind,s)=>kind==2&&s<.17?sin(s/.17*pi)*.42:0
 // Külbaz ve nöbetçiler aynı gövdenin tek parça hafif halini kullanır (nöbetçiler ruh.js'te)
 function lowBody(parent,mat,s){let r=makeRig(rig.bonesInfo);r.skin(rig.low,mat);r.root.scale.setScalar(s);parent.add(r.root);return r}
 function dressNpc(){if(!rig||!npc)return
@@ -91,6 +82,6 @@ body.add(oldBody)
 {let dress0=dress,flutter0=flutter,pic0=gearPicture
 dress=()=>{dress0();wearHero()}
 flutter=m=>{flutter0(m);poseHero(m)}
-gearPicture=()=>{if(rig&&!D.role){let k=[hit,spin,dash];hit=spin=dash=0;gait=0;let b=aimed;aimed=null;slash=9;poseHero(false);[hit,spin,dash]=k;aimed=b}pic0()}}
+gearPicture=()=>{if(rig&&!D.role){let k=[hit,spin,dash];hit=spin=dash=0;gait=0;let b=aimed;aimed=null;slash=9;swingOn=false;poseHero(false);[hit,spin,dash]=k;aimed=b}pic0()}}
 if(R.isWebGLRenderer)loadHero().then(r=>{rig=r;body.add(r.root);armPack();wearHero();syncGhosts();dressNpc();if($('look')&&!panel.hidden)gearPicture()}).catch(e=>console.warn('Karakter modeli yüklenemedi',e))
 globalThis.heroNew=()=>!!rig&&!D.role

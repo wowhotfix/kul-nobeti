@@ -22,7 +22,7 @@ let skillFx=()=>{} // (beceri, hedefin yeri, boss mu) vurus.js çizer, kılıç 
 function castSkill(i,w){let c=0xffc366
 if(i==5){rage=8;D.h=Math.min(max(),D.h+max()*.1);burst(P,0xff5a3a,3.4);burst(P,0xffc24a,2.1);hitNow();stroke=3;strokeNo++;hit=.28;toast('Savaş narası · +%'+ragePct()+' hasar')}
 else{if(!w||!clearShot(P,w.position)||dist(w)>(i==4?7:range()+.8)){if(!afk)toast('Yakında hedef yok');return}
-walk(hero,w.position,0);streak=2;let to=w.position.clone(),boss=w.b
+walk(hero,w.position,0);streak=comboLen()-1;let to=w.position.clone(),boss=w.b
 if(i==4)swingOut(4,()=>{skillFx(4,to,boss);let v=w.position.clone().sub(P);v.y=0;v.normalize()
 for(let k=1;k<5;k++)burst(P.clone().addScaledVector(v,k*1.6),k%2?0x9fe4ff:c,1.05+k*.1)
 for(let e of en.slice()){let r=e.position.clone().sub(P),along=r.dot(v);if(along>-.5&&along<7.4&&r.addScaledVector(v,-along).length()<1.5)skillHurt(e,power()*2.4,4)}})
