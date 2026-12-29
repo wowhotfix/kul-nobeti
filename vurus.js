@@ -51,7 +51,7 @@ else if(K<5.5){float f=floor(a*22.)+s*31.,b=smoothstep(-1.,-.5,u.y),x=((ns(vec2(
 else if(K<6.5){float g=atan(u.y,u.x),v=sin(g*3.+r*9.-a*17.)*.5+.5;e=pow(v,7.)*.8*smoothstep(.12,.5,r)*smoothstep(1.,.72,r)*(.35+ns(u*8.-a*3.))*smoothstep(0.,.35,q)*smoothstep(0.,.1,k);h=e*.35;}
 else if(K<7.5){float n=ns(u*2.6+s*50.-vec2(0.,a*2.))*.65+ns(u*7.+s*20.)*.35,b=smoothstep(1.,.3,r+(n-.4)*1.05);float f=smoothstep(.55,0.,k+r*.25-n*.18);e=b*f;h=f*f*b;float w=mix(.3,1.,smoothstep(.1,.75,r));e*=w;h*=w;o=b*smoothstep(0.,.55,q)*.5*w;}
 else if(K<8.5){e=max(exp(-r*r*4.2)-.02,0.)*q*mix(.4,1.,smoothstep(0.,.5,r));}
-else if(K>12.5){float y=u.y*.5+.5,sx=u.x+(ns(vec2(y*3.-a*7.,s*50.))-.5)*.9*y,n=ns(vec2(sx*2.4+s*9.,y*2.6-a*7.5))*.6+ns(vec2(sx*6.5+s*30.,y*7.-a*14.))*.4,f=n*1.5-abs(sx)*(.75+.5*y)-y*(.42+k*.8)-k*.3;e=smoothstep(.0,.3,f)*smoothstep(0.,.2,y)*smoothstep(1.,.7,abs(u.x))*smoothstep(1.,.8,y)*sqrt(q)*(.45+.55*smoothstep(.1,.6,f));h=smoothstep(.45,1.,f)*q*q*.8;o=smoothstep(.05,.4,f)*.6*q*smoothstep(0.,.2,y)*smoothstep(1.,.7,abs(u.x));}
+else if(K>12.5){float y=u.y*.5+.5,sx=u.x+(ns(vec2(y*2.6-a*6.,s*50.))-.5)*1.1*y,n=ns(vec2(sx*3.4+s*9.,y*1.7-a*6.5))*.6+ns(vec2(sx*9.+s*30.,y*3.4-a*11.))*.4,f=n*1.75-abs(sx)*(.7+1.5*y)-y*(.5+k*.75)-k*.35-.08;e=smoothstep(.0,.16,f)*smoothstep(0.,.1,y)*smoothstep(1.,.7,abs(u.x))*smoothstep(1.,.8,y)*sqrt(q)*(.45+.55*smoothstep(.1,.6,f));h=smoothstep(.3,.95,f)*q*1.5*(1.-y*.6);o=smoothstep(.05,.4,f)*.6*q*smoothstep(0.,.2,y)*smoothstep(1.,.7,abs(u.x));}
 else if(K>11.5){float g=atan(u.y,u.x),y=ns(vec2(g*3.2+s*20.,s*7.))*.7+ns(vec2(g*9.+s*50.,3.))*.5;e=(exp(-r*7.)*1.5+pow(y,2.5)*exp(-r*3.4)*1.3)*smoothstep(1.,.55,r)*q*q;h=exp(-r*9.);}
 else if(K>10.5){float d=abs(u.y);e=(exp(-d*26.)+exp(-d*7.)*.22)*pow(1.-u.x*u.x,3.)*q*q*(.7+.3*ns(vec2(u.x*20.+s*9.,1.)));h=exp(-d*30.)*(1.-abs(u.x));}
 else if(K>9.5){float w=mix(1.,.15,k)*(1.-u.x*u.x*.8),n=ns(vec2(u.x*26.+s*40.,s*9.));e=smoothstep(w,w*.45,abs(u.y))*smoothstep(k*1.5-.62,k*1.5-.5,n);h=e;}
@@ -72,7 +72,7 @@ let epoch=0 // zaman küçük sayılarla gönderilir, uzun oyunda da akıcı kal
 // --- bilgisayarda patlamanın çevreye vurduğu ışık
 const blast=LITE?null:new T.PointLight(0xffffff,0,13,1.6);if(blast)S.add(blast);let blastAt=-9,blastLen=1,blastPow=0
 let blastGo=null
-function lightUp(p,c,pow,len=.35,go=null){if(!blast)return;blastGo=go;blast.color.set(c);blast.position.set(p.x,3,p.z);blastAt=t;blastLen=len;blastPow=pow*.6*(calm()?HIT.calm.light:1)}
+function lightUp(p,c,pow,len=.35,go=null,y=3){if(!blast)return;blastGo=go;blast.color.set(c);blast.position.set(p.x,y,p.z);blastAt=t;blastLen=len;blastPow=pow*.6*(calm()?HIT.calm.light:1)}
 // --- duraksama: yalnız vuran kahramanın ve vurulan düşmanın görüntüsü kısa süre durur; oyun zamanı, petler ve bekleme süreleri akar
 let slowFlow=0,debt=0,stopOn=true
 timeFlow=dt=>{if(slowFlow>0){slowFlow-=dt;debt+=dt*.65;return dt*.35}let back=Math.min(debt,dt*.28);debt-=back;return dt+back}
@@ -81,11 +81,11 @@ function stop(s){strikeHold=Math.max(strikeHold,holdFor(s))} // aynı anda çok 
 // --- kamera tepkisi: tek ve yönlü bir itme, 80-140 ms'de tamamen söner. Düz vuruşta, pet vuruşunda ve AFK'da yoktur; yazılar ve düğmeler hiç oynamaz
 let push=null
 const calm=()=>feels('calm')
-function quakeCam(a,dir,len){if(afk||!feels('shk'))return;a=Math.min(.6,a)*(calm()?HIT.calm.cam:1);let now=performance.now(),old=push&&now-push.at<push.len?push.a*(1-(now-push.at)/push.len):0;if(a<old)return
-push={a,at:now,len:len*1000||80+60*Math.min(1,a/.4),x:dir?dir.x*.5:0,y:dir?-.25:-.6,z:dir?dir.z*.5:0}}
+function quakeCam(a,dir,len,zoom=0){if(afk||!feels('shk'))return;a=Math.min(.6,a)*(calm()?HIT.calm.cam:1);let now=performance.now(),old=push&&now-push.at<push.len?push.a*(1-(now-push.at)/push.len):0;if(a<old)return
+push={a,zoom:zoom*(calm()?HIT.calm.cam:1),at:now,len:len*1000||80+60*Math.min(1,a/.4),x:dir?dir.x*.5:0,y:dir?-.25:-.6,z:dir?dir.z*.5:0}}
 function buzz(ms){if(!afk&&feels('vib')&&navigator.vibrate&&LITE)try{navigator.vibrate(ms)}catch{}}
 shakeView=()=>{if(!push)return;let x=(performance.now()-push.at)/push.len;if(x>=1){push=null;return}
-let k=push.a*radius/14*(x<.2?ease(x/.2):(1-(x-.2)/.8)**2);C.position.x+=push.x*k;C.position.y+=push.y*k;C.position.z+=push.z*k;C.updateMatrixWorld()}
+let y=(x-.2)/.8,env=x<.2?ease(x/.2):(1-y)**2*cos(y*2.6),k=push.a*radius/14*env;if(push.zoom)C.position.lerp(tmpV.copy(P).setY(1),push.zoom*Math.max(0,env));C.position.x+=push.x*k;C.position.y+=push.y*k;C.position.z+=push.z*k;C.updateMatrixWorld()}
 // --- düşman tepkisi: yalnız görüntüde geri itilir, yaylanır ve bir an beyaz parlar; yeri ve saldırısı değişmez
 const hotMats=new WeakMap,hotOf=(m,k)=>{let q=hotMats.get(m);if(!q)hotMats.set(m,q=[]);return q[k]??=(()=>{let h=m.clone();h.emissive.set(0xffffff);h.emissiveIntensity=[.16,.08,.42,.24][k];return h})()}
 // side: gövdenin savrulduğu yan (+1 kahramanın solu), down: yukarıdan ezilme, hold: donma süresi (sn)
@@ -94,36 +94,43 @@ const SIDE={0:1,6:1,7:0,1:-1,5:1,4:0,2:0},bulk=e=>e.b?.22:e.mini||e.kind=='drago
 function blowWay(dir,kind){let s=SIDE[kind]??0,a=hero.rotation.y,x=cos(a)*s,z=-sin(a)*s;return s?new V(dir.x*.45+x,0,dir.z*.45+z).normalize():dir}
 function kick(e,dir,a,hold=0,kind=-1){if(kind==2){let y=Math.atan2(dir.x,dir.z);e.kick={x:dir.x,z:dir.z,side:0,down:0,a:bulk(e),at:t,hold,shown:true,heavy:true,legs:e.rig?null:e.legs?.map(o=>o.rotation.x)};return}
 let way=blowWay(dir,kind),down=kind==2?1:0;e.kick={x:way.x,z:way.z,side:SIDE[kind]||0,down,a:Math.min(1.1,a)*bulk(e),at:t,hold,shown:false,legs:e.rig?null:e.legs?.map(o=>o.rotation.x)}}
-const BACKT=HIT.light.back,SPINES=['spine','chest','Body','Neck'],HEADS=['head','Head'],bendAx=new V,twistQ=new T.Quaternion
+const BACKT=HIT.light.back,LIMBS4=[['upperarm.l',0,1],['upperarm.r',0,0],['Shoulder.L',0,1],['Shoulder.R',0,0]],KNEES=[['upperleg.l',-.3],['upperleg.r',-.22],['lowerleg.l',.55],['lowerleg.r',.42]],SPINES=['spine','chest','Body','Neck'],HEADS=['head','Head'],bendAx=new V,twistQ=new T.Quaternion
 globalThis.feelSwitch=(k,v)=>k=='stop'?stopOn=v:trailShow=v
 globalThis.foeHeld=e=>e.kick&&t-e.kick.at<e.kick.hold
 let corpses=[]
 function reactions(){let undo=[],now=performance.now()
 for(let e of en){let q=e.kick;if(!q)continue;let a=t-q.at,backT=q.heavy?e.b?HIT.heavy.boss.life:HIT.heavy.foe.back:BACKT;if(a>q.hold+backT){e.kick=null;continue}
 // değdiği karede savrulur, donma boyunca orada kalır, sonra hafif yaylanıp toparlanır
-let x=Math.max(0,a-q.hold)/backT,k=q.a*(a<.014?.7:1)*(!x?1:q.heavy?1-ease(x):(1-x)**1.8*cos(x*2.7)),p=e.position,shiver=e.b?sin(now*.09)*HIT.heavy.boss.shake*(q.heavy?1:.45)*(1-x):a<q.hold?sin(now*.09)*.025*q.a:0,old=[p.x,p.z,e.rotation.x,e.rotation.z,e.scale.x,e.scale.y,e.scale.z],y=e.rotation.y,lx=q.x*cos(y)-q.z*sin(y),lz=q.x*sin(y)+q.z*cos(y),lean=q.heavy?HIT.heavy.foe.lean*(e.rig?.7:1):(e.rig?.2:.42)*(1-q.down*.6)
-p.x+=q.x*k*.16+q.z*shiver;p.z+=q.z*k*.16-q.x*shiver;e.rotation.order='YXZ';e.rotation.x=k*lean*lz;e.rotation.z=-k*lean*lx;if(q.down){let s=Math.max(-.1,k);e.scale.set(old[4]*(1+s*.1),old[5]*(1-s*.24),old[6]*(1+s*.1))}
+let x=Math.max(0,a-q.hold)/backT,k=q.a*(a<.014?.7:1)*(!x?1:q.heavy?1-ease(x):(1-x)**1.8*cos(x*2.7)),p=e.position,shiver=e.b?sin(now*.09)*HIT.heavy.boss.shake*(q.heavy?1:.45)*(1-x):a<q.hold?sin(now*.09)*.025*q.a:0,old=[p.x,p.z,e.rotation.x,e.rotation.z,e.scale.x,e.scale.y,e.scale.z,p.y],y=e.rotation.y,lx=q.x*cos(y)-q.z*sin(y),lz=q.x*sin(y)+q.z*cos(y),lean=q.heavy?HIT.heavy.foe.lean*(e.rig?.6:1):(e.rig?.12:.36)*(1-q.down*.6),sharp=!q.heavy&&q.a>.8*bulk(e)
+// doğrulurken eğilme ekseni kayar: aynı çizgide gidip gelmez, dengesini bularak toparlanır
+let sway=x*(q.heavy?.5:.95)*(q.side||(e.id_??=rand()<.5?-1:1)),cs=cos(sway),sn=sin(sway);[lx,lz]=[lx*cs-lz*sn,lx*sn+lz*cs]
+// darbe göğüsten başa gecikerek ilerler
+let late=s=>{let b=a-s;if(b<=0)return 0;let y=Math.max(0,b-q.hold)/backT;return q.a*(b<.014?.7:1)*(!y?1:q.heavy?1-ease(y):(1-y)**1.8*cos(y*3.1))}
+if(e.rig&&!e.b)p.y-=Math.max(0,k)*(q.heavy?.07:.035)*e.scale.y
+old[8]=k;p.x+=q.x*k*.16+q.z*shiver;p.z+=q.z*k*.16-q.x*shiver;e.rotation.order='YXZ';e.rotation.x=k*lean*lz;e.rotation.z=-k*lean*lx;if(q.down){let s=Math.max(-.1,k);e.scale.set(old[4]*(1+s*.1),old[5]*(1-s*.24),old[6]*(1+s*.1))}
 if(q.legs&&a<q.hold)e.legs.forEach((o,i)=>o.rotation.x=q.legs[i])
-let bones=[];if(e.rig){let turnBone=(o,f)=>{if(!o)return;bones.push([o,o.quaternion.clone()]);if(q.down)bendAx.set(1,0,0);else bendAx.set(lz,0,-lx);o.quaternion.premultiply(twistQ.setFromAxisAngle(bendAx,f*k));if(q.side)o.quaternion.premultiply(twistQ.setFromAxisAngle(bendAx.set(0,1,0),f*k*.7*q.side*-1))};for(let n of SPINES)turnBone(e.rig.b[n],.3);for(let n of HEADS)turnBone(e.rig.b[n],.5)}
+let bones=[];if(e.rig){let turnBone=(o,f,s=0)=>{if(!o)return;let k=s?late(s):old[8];bones.push([o,o.quaternion.clone()]);if(q.down)bendAx.set(1,0,0);else bendAx.set(lz,0,-lx);o.quaternion.premultiply(twistQ.setFromAxisAngle(bendAx,f*k));if(q.side)o.quaternion.premultiply(twistQ.setFromAxisAngle(bendAx.set(0,1,0),f*k*.7*q.side*-1))};let b=e.rig.b,f=sharp?1.35:1;SPINES.forEach((n,i)=>turnBone(b[n],.3*f,.001+.01*i));for(let n of HEADS)turnBone(b[n],.55*f,.034)
+// vurulan omuz geri savrulur, öteki dengeler; dizler kısa süre kırılır
+let hit=q.side>0?1:0;for(let [n,m,l] of LIMBS4){turnBone(b[n],l==hit?.55*f:-.22,.012)};if(!e.b)for(let [n,g] of KNEES)if(b[n]){let o=b[n];bones.push([o,o.quaternion.clone()]);o.quaternion.multiply(twistQ.setFromAxisAngle(bendAx.set(1,0,0),g*Math.max(0,late(.02))*(q.heavy?1.2:.8)))}}
 let mats=[];if(!q.heavy&&(a<.036||!q.shown)){q.shown=true;e.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial){mats.push([o,o.material]);o.material=hotOf(o.material,(a<.022&&!calm()?2:0)+(e.b||calm()?1:0))}})}
-undo.push(()=>{p.x=old[0];p.z=old[1];e.rotation.order='XYZ';e.rotation.x=old[2];e.rotation.z=old[3];e.scale.set(old[4],old[5],old[6]);for(let [o,m] of mats)o.material=m;for(let [o,r] of bones)o.quaternion.copy(r)})}
+undo.push(()=>{p.x=old[0];p.z=old[1];p.y=old[7];e.rotation.order='XYZ';e.rotation.x=old[2];e.rotation.z=old[3];e.scale.set(old[4],old[5],old[6]);for(let [o,m] of mats)o.material=m;for(let [o,r] of bones)o.quaternion.copy(r)})}
 return undo}
 // --- kılıç izi: kılıcın kabzası ve ucu her karede ölçülür, kareler arası aynı duruş hesabıyla doldurulur; şerit tek ağdır, bellek yeniden ayrılmaz
 // şeridin dış kenarı kılıcın ucunu aşar (OUT): uçta ince parlak kenar, dışında yumuşak ışıma, içeride akış boyunca uzayan enerji çizgileri; kuyruk uca doğru incelir
 const TRAIL=128,OUT=.14,trailMat=new T.ShaderMaterial({...glsl,uniforms:{now:u0.now,tN:u0.tN,ink:{value:new V},rim:{value:new V},core:{value:new V},life:{value:.12},rich:{value:0}},vertexShader:'attribute vec3 mark;uniform float now,life;varying vec3 u;varying float k,pw;void main(){u=vec3(uv,mark.z);k=clamp((now-mark.x)/life,0.,1.);pw=mark.y;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
 fragmentShader:`varying vec3 u;varying float k,pw;uniform vec3 ink,rim,core;uniform float rich;${NOISE}
-void main(){float v=u.y,e=1./(1.+${.14}),q=1.-k,s=u.z,z=v/e;
-float wob=(ns(vec2(s*1.6,v*3.))-.5)*.1*rich,lo=mix(.05,.93,pow(k,1.15))+wob,body=smoothstep(lo,lo+.3,z)*smoothstep(1.02,.97,z);
+void main(){float v=u.y,e=1./(1.+${.14}),q=1.-k,s=u.z,z=v/e+(ns(vec2(s*2.6,3.))-.5)*.09*rich*(.4+k);
+float wob=(ns(vec2(s*1.6,v*3.))-.5)*.1*rich,lo=mix(.97,mix(.05,.93,pow(k,1.15))+wob+(1.-pw)*.35,smoothstep(0.,1.5,s)),body=smoothstep(lo,lo+.3,z)*smoothstep(1.02,.97,z);
 float n1=ns(vec2(s*.9+3.,(z+wob)*17.)),n2=ns(vec2(s*2.2,(z+wob)*38.+9.)),str=smoothstep(.35,.85,n1*.65+n2*.35);
 float line=smoothstep(.9,.975,z)*smoothstep(1.03,.985,z),halo=exp(-abs(z-1.)*15.)*.35*smoothstep(1.,.93,v),fil=smoothstep(.62,.8,n2)*body*.7;
-float heat=clamp(body*(.25+str*.9)*mix(.5,1.3,z)*q,0.,1.);vec3 c=mix(ink*.55,mix(ink,core,smoothstep(.35,.9,heat)),smoothstep(.0,.55,heat));
-float b=body*mix(.32,.25+1.1*str,rich);vec3 o=c*b*q+core*line*mix(1.25,.95,rich)*sqrt(q)+rim*halo*q+core*fil*q*rich*.35;
+body*=mix(1.,smoothstep(k*1.25-.3,k*1.25,n1*.6+n2*.4+.12),rich);float heat=clamp(body*(.25+str*.9)*mix(.5,1.3,z)*q,0.,1.);vec3 c=mix(ink*.55,mix(ink,core,smoothstep(.35,.9,heat)),smoothstep(.0,.55,heat));
+float b=body*mix(.32,.25+1.1*str,rich);float shred=smoothstep(.56,.72,ns(vec2(s*3.2,z*9.+40.)))*smoothstep(1.13,1.,z)*smoothstep(.96,1.02,z)*rich;vec3 o=c*b*q+ink*shred*q*.9+core*line*mix(1.25,.95,rich)*sqrt(q)+rim*halo*q+core*fil*q*rich*.35;
 gl_FragColor=vec4(o*pw,clamp((b*mix(.32,.95,rich)+line*.4)*sqrt(q)*pw,0.,.95));}`})
 const tPos=new Float32Array(TRAIL*6),tMark=new Float32Array(TRAIL*6),tGeo=new T.BufferGeometry,trailAt=(k,n)=>{let a=new T.BufferAttribute(k,n);a.setUsage(T.DynamicDrawUsage);return a}
 {let uv=[],ix=[];for(let i=0;i<TRAIL;i++){uv.push(0,0,0,1);if(i<TRAIL-1){let q=i*2;ix.push(q,q+1,q+2,q+1,q+3,q+2)}}tGeo.setAttribute('position',trailAt(tPos,3));tGeo.setAttribute('mark',trailAt(tMark,3));tGeo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));tGeo.setIndex(ix)}
 const trailOn=new T.Mesh(tGeo,trailMat);trailOn.frustumCulled=false;trailOn.visible=false;trailOn.renderOrder=3;S.add(trailOn)
 let trailN=0,trailU=9,trailNo=0,trailT=0,trailShow=true,whoosh=''
-const hiltW=new V,tipW=new V,hiltA=new V,tipA=new V,errH=new V,errT=new V,errH0=new V,errT0=new V,lastTip=new V,trailPose=swordPose()
+const hiltW=new V,tipW=new V,hiltA=new V,tipA=new V,trailPose=swordPose()
 // kabza ve uç, dünyada
 function bladeEnds(){if(holdsScythe()){let l=scythe.userData.edge,q=scythe.userData.ends??=[l[0],l.at(-1)].sort((a,b)=>Math.hypot(...a)-Math.hypot(...b));scythe.localToWorld(hiltW.set(...q[0],0));scythe.localToWorld(tipW.set(...q[1],0));return}
 let o=Object.values(BLADES).find(b=>b.o?.visible)?.o||rig.blade?.children[0],top=1;if(o){let g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();top=g.boundingBox.max.y*(o.parent==rig.hand?o.scale.y:1)+(o.parent==rig.hand?o.position.y:0)}
@@ -131,7 +138,7 @@ rig.hand.localToWorld(hiltW.set(0,top*.28,0));rig.hand.localToWorld(tipW.set(0,t
 // u anında kılıcın hesaplanan yeri (gövde ölçüsünde tutulan boylarla)
 let hiltL=.3,tipL=1;const handA=new V
 function pathAt(u){strokePose(swingKind,u,trailPose,true);torsoOf(trailPose);hiltA.copy(pH).addScaledVector(trailPose.dir,hiltL);tipA.copy(pH).addScaledVector(trailPose.dir,tipL);rig.root.localToWorld(hiltA);rig.root.localToWorld(tipA);rig.root.localToWorld(handA.copy(pH))}
-function trailPut(h,q,born,pow){if(trailN==TRAIL){tPos.copyWithin(0,6);tMark.copyWithin(0,6);trailN--}let i=trailN++;h.toArray(tPos,i*6);tmpV.copy(q).sub(h).multiplyScalar(OUT).add(q).toArray(tPos,i*6+3);if(i&&pow>0)trailS+=q.distanceTo(trailTip);trailTip.copy(q);tMark[i*6]=tMark[i*6+3]=born;tMark[i*6+1]=tMark[i*6+4]=pow;tMark[i*6+2]=tMark[i*6+5]=trailS}
+function trailPut(h,q,born,pow){if(trailN==TRAIL){tPos.copyWithin(0,6);tMark.copyWithin(0,6);trailN--;segN--}let i=trailN++;h.toArray(tPos,i*6);tmpV.copy(q).sub(h).multiplyScalar(OUT).add(q).toArray(tPos,i*6+3);if(i&&pow>0)trailS+=q.distanceTo(trailTip);trailTip.copy(q);tMark[i*6]=tMark[i*6+3]=born;tMark[i*6+1]=tMark[i*6+4]=pow;tMark[i*6+2]=tMark[i*6+5]=trailS}
 let trailS=0;const trailTip=new V
 const EDGE={T0:[1.5,.5,.1],T1:[.42,.68,1.15],T2:[1.7,.16,.06]},edgeInk=()=>rage>0?[1.7,.26,.04]:EDGE[D.gear[0].set]||(D.gear[0].r>1?rgb(inkOf(D.gear[0]),1.1):[.95,.8,.55])
 // normal silah gümüş-beyaz, takım silahı kendi renginde, nara sürerken kor; el alanı olan silahlar (ateş, buz, zehir) için renkler hazır
@@ -143,17 +150,25 @@ if(u.life.value!=k.life)trailN=0;u.life.value=k.life;u.rich.value=k.rich;trailWi
 const TRAILS={0:{ink:[.5,.58,.7],rim:[.45,.6,.85],core:[1.15,1.2,1.3],life:.13,rich:.25,spark:.25},2:{ink:[.75,.72,.68],rim:[.9,.6,.3],core:[1.3,1.25,1.2],life:.19,rich:.5,spark:.5},
 q:{ink:[1.35,.42,.03],rim:[1,.3,.03],core:[1.5,1.05,.35],life:.3,rich:1,wide:.5,spark:1.6},4:{ink:[1.4,.17,.012],rim:[.5,.16,.75],core:[1.6,1.02,.4],life:.36,rich:1,wide:.6,spark:2.4},old:{life:.13,rich:.25,spark:.25}};TRAILS[1]=TRAILS[5]=TRAILS[0]
 let trailWide=0,trailSpark=0,sparkAt=0
-const trailInk=new V
+const trailInk=new V,trailDir=new V,seen=[],segTip=new V,segDir=new V,arcP=new V,arcQ=new V,arcAt=new V;let segN=-1,segS=[0,0]
+// b'den c'ye: gövde etrafında yön ve uzaklık ayrı ayrı eğriyle ara değerlenir
+const curve=(a,b,c,d,q)=>.5*(2*b+(c-a)*q+(2*a-5*b+4*c-d)*q*q+(3*b-a-3*c+d)*q*q*q)
+function arcTo(out,k,a,b,c,d,q){arcP.copy(P).setY(P.y+1.1);let s=[a,b,c,d].map(o=>{let v=o[k],x=v.x-arcP.x,y=v.y-arcP.y,z=v.z-arcP.z,r=Math.hypot(x,y,z)||1e-3;return[x/r,y/r,z/r,r]}),f=i=>curve(s[0][i],s[1][i],s[2][i],s[3][i],q);return out.set(f(0),f(1),f(2)).normalize().multiplyScalar(f(3)).add(arcP)}
+function trailArc(a,b,c,d,first){if(c.u<=.2)return;a??=b;d??=c;let n=Math.min(14,Math.ceil(b.tip.distanceTo(c.tip)/.1)+1),span=Math.max(1e-4,(c.u-b.u)*SWING_T);arcAt.copy(b.tip);if(b.tip.distanceTo(trailTip)>.02){trailPut(b.tip,b.tip,c.T-c.d,0);trailS=0}
+for(let i=1;i<=n;i++){let q=i/n;arcTo(tipA,'tip',a,b,c,d,q);arcTo(handA,'hand',a,b,c,d,q);let fast=tipA.distanceTo(arcAt)/(span/n),w=ease((fast-6)/13),turned=arcQ.copy(tipA).sub(arcAt).normalize()
+if(turned.dot(trailDir)<.3&&trailS>0){w=0;trailS=0}trailDir.lerp(turned,.6) // ağız yön değiştirince eski iz kesilir, yenisi sıfırdan açılır
+hiltA.copy(tipA).lerp(handA,holdsScythe()?trailWide*.72||.2:trailWide||.8) // tırpanda iz yalnız ağzın süpürdüğü halkadır, sap iz bırakmaz
+// savrulma yönünde kopan parçacıklar
+if(w>.3&&(sparkAt+=tipA.distanceTo(arcAt)*trailSpark*(LITE?.5:1))>.5){sparkAt=0;if(first){let v=arcQ.multiplyScalar(Math.min(9,fast*.22)),k=trailMat.uniforms.core.value;dotFx(tipA,[v.x+rr(-1,1),v.y+rr(-.5,1.2),v.z+rr(-1,1)],trailWide?[1.9,rr(.5,1.1),.1]:[k.x*.8,k.y*.8,k.z*.8],{life:rr(.18,.4)*(trailWide?1.5:1),size:rr(.025,.045),g:7,drag:2.2})}}
+trailPut(hiltA,tipA,c.T-c.d*(1-q),w);arcAt.copy(tipA)}}
 function trailTick(d){let live=swingOn&&!resting&&swingKind!=3&&rig&&!D.role&&D.gear[0].v,u=live?slash/SWING_T:9
 if(whoosh&&(!live||u>.22)){play(whoosh,.05,1,Math.min(1.3,haste()**.4)*(holdsScythe()?.88:1));whoosh=''} // savurma sesi kılıç hızlanınca çıkar
 if(live&&trailShow&&u<.9){hero.updateMatrixWorld(true);bladeEnds();let k=rig.root.getWorldScale(tmpV).y,fresh=trailNo!=seenStroke||trailU>u;rig.b.hand_r.getWorldPosition(xb);hiltL=hiltW.distanceTo(xb)/k;tipL=tipW.distanceTo(xb)/k
-if(fresh){trailNo=seenStroke;trailU=u;lastTip.copy(tipW)}
-pathAt(u);errH.copy(hiltW).sub(hiltA);errT.copy(tipW).sub(tipA);if(fresh){errH0.copy(errH);errT0.copy(errT)}
-let from=trailU,n=Math.min(14,Math.ceil(lastTip.distanceTo(tipW)/.12+(u-from)*24)),span=Math.max(1e-4,(u-from)*SWING_T);if(u>.2&&u>from)for(let i=1;i<=n;i++){let q=i/n;pathAt(from+(u-from)*q);hiltA.add(tmpV.copy(errH0).lerp(errH,q));tipA.add(tmpV.copy(errT0).lerp(errT,q));let fast=tipA.distanceTo(lastTip)/(span/n);{let w=ease((fast-6)/13);if(trailWide||holdsScythe())hiltA.copy(tipA).lerp(handA,trailWide||.42) // tırpanın ağzı savruluşa paraleldir: şerit saptan uca açılır
-// savrulma yönünde kopan parçacıklar
-if(w>.3&&(sparkAt+=tipA.distanceTo(lastTip)*trailSpark*(LITE?.5:1))>.5){sparkAt=0;let v=tmpV.copy(tipA).sub(lastTip).normalize().multiplyScalar(Math.min(9,fast*.22));let c=trailMat.uniforms.core.value;dotFx(tipA,[v.x+rr(-1,1),v.y+rr(-.5,1.2),v.z+rr(-1,1)],trailWide?[1.9,rr(.5,1.1),.1]:[c.x*.8,c.y*.8,c.z*.8],{life:rr(.18,.4)*(trailWide?1.5:1),size:rr(.025,.045),g:7,drag:2.2})}
-trailPut(hiltA,tipA,u0.now.value-d*(1-q),w)}lastTip.copy(tipA)}
-trailU=u;errH0.copy(errH);errT0.copy(errT);lastTip.copy(tipW)}
+let T=u0.now.value;if(fresh){if(trailN){hiltA.fromArray(tPos,(trailN-1)*6);tipA.fromArray(tPos,(trailN-1)*6+3);trailPut(hiltA,tipA,T,0)}trailPut(tipW,tipW,T,0);trailS=0;trailNo=seenStroke;trailU=u;seen.length=0;segN=-1}
+if(!seen.length||u>trailU){seen.push({tip:tipW.clone(),hand:xb.clone(),u,T,d});if(seen.length>4)seen.shift();trailU=u
+// iz, kılıcın gerçekten geçtiği noktalardan eğriyle örülür. Son parça geçicidir: bir sonraki kare gelince doğru teğetle yeniden çizilir, düşük FPS'te köşe kalmaz
+if(segN>trailN)segN=-1;let n=seen.length;if(n>2&&segN>=0){trailN=segN;[trailS,sparkAt]=segS;trailTip.copy(segTip);trailDir.copy(segDir);trailArc(seen[n-4],seen[n-3],seen[n-2],seen[n-1],false)}
+segN=trailN;segS=[trailS,sparkAt];segTip.copy(trailTip);segDir.copy(trailDir);if(n>1)trailArc(seen[n-3],seen[n-2],seen[n-1],null,true)}}
 let on=trailN>1&&u0.now.value-tMark[(trailN-1)*6]<trailMat.uniforms.life.value;trailOn.visible=on;if(!on){trailN=0;return}
 trailMat.uniforms.ink.value.copy(trailInk);tGeo.setDrawRange(0,(trailN-1)*6);tGeo.attributes.position.needsUpdate=tGeo.attributes.mark.needsUpdate=true}
 // --- isabet
@@ -181,7 +196,7 @@ for(let o of [scythe,...Object.values(BLADES).map(b=>b.o)])if(o&&!o.userData.sta
 // --- ağır vuruş (kombonun 4.sü, Deprem, Kan Darbesi): değerler vurusayar.js'te
 let heavyHit=false,quakeT=-1
 // değme anının bir kez olan kısmı: kamera itmesi ve "güm"
-function heavyBeat(dir){quakeCam(HIT.heavy.cam.push,dir,HIT.heavy.cam.life/Math.max(1,haste()));play('thump')}
+function heavyBeat(dir){quakeCam(HIT.heavy.cam.push,dir,HIT.heavy.cam.life/Math.max(1,haste()),HIT.heavy.cam.zoom);play('thump')}
 
 // kırmızı, modelin boyasının üstüne karışır; gölge ve hatlar kalan paydan görünür
 const reds=[],redMats=new WeakMap
@@ -197,7 +212,7 @@ flat(LINE,p,calm()?h.ink.map(x=>x*HIT.calm.line):h.ink,{face:1,from:r,to:r,life:
 function heavySparks(p,dir){let h=HIT.heavy.sparks,n=few(h.n[0]+rand()*(h.n[1]-h.n[0])|0),a0=Math.atan2(dir.x,dir.z)
 for(let i=0;i<n;i++){let a=a0+rr(-.55,.55),f=h.fast*rr(.35,1),up=rr(-.6,h.up),land=(up+Math.sqrt(up*up+2*h.g*Math.max(0,p.y-.09)))/h.g
 dotFx(p,[sin(a)*f,up,cos(a)*f],h.inks[i%h.inks.length],{life:Math.min(h.life[1],Math.max(h.life[0],land+.18)),size:.05*rr(.6,1.3),g:h.g,drag:h.drag})}}
-function impact(e,dir,kind){let p=contactOf(e,dir),way=blowWay(dir,hitting),crit=kind=='crit',strong=crit||kind=='skill',cold=hitting==7,c=crit&&!cold?[1.9,.85,.1]:cold?[.6,1,1.9]:edgeInk(),many=t==blowAt,k=(e.b?1.35:1)*(crit?1.35:1)*(many?.8:1);blowAt=t // aynı anda çok düşmana değince ekran beyaza boğulmasın
+function impact(e,dir,kind){let p=contactOf(e,dir),way=blowWay(dir,hitting),crit=kind=='crit',strong=crit||kind=='skill',cold=hitting==7,c=crit&&!cold?[1.9,.85,.1]:cold?[.6,1,1.9]:edgeInk(),many=t==blowAt,k=(e.b?1.35:1)*(crit?1.35:1)*(many?.8:1)*(waveHit?.55:1);blowAt=t // aynı anda çok düşmana değince ekran beyaza boğulmasın
 let lean=cutLean[hitting]!==undefined?cutLean[hitting]+rr(-.12,.12):(blows++%2?1:-1)*rr(.35,.95)
 flat(STAR,p,c.map(x=>x*(many?.5:1)),{from:.75*k,to:.85*k,life:crit?.06:.04,face:1,ax:[1,0,rand()],ay:[0,1,0],full:true});flat(CUT,p,c,{face:1,from:.8*k,to:1.5*k,life:crit?.2:.13,ax:[1,0,lean],ay:[0,crit?.11:.05,0]})
 if(crit&&!cold){flat(CUT,p,[1.9,.6,.06],{face:1,from:.5*k,to:1.1*k,life:.18,wait:.02,ax:[1,0,lean+1.4],ay:[0,.06,0]});if(!many)lightUp(p,0xffb45a,24,.12)}
@@ -243,7 +258,7 @@ function dashOrSpin(i){let d0=dash,s0=spin,h0=D.h;(i==3||D.role?attack0(i):hush(
 if(dash>d0&&!D.role){play('dash');dashFrom=P.clone();dashSpark=0;ringFx(P,[.25,.75,1.3],1.7,.3);spray(foot(),8,[.2,.17,.14],{dir:dir.clone().negate(),wide:.6,fast:4,up:1.3,kind:2,life:.55,size:.55,g:0,drag:3});quakeCam(.07,dir)}
 if(spin>s0&&!D.role){play('leap');swingFx('q',true);whoosh='heavy';glowFx(P,[.45,.13,.02],2.6,.45);spray(foot(),8,[.2,.16,.12],{fast:3,up:1.2,kind:2,life:.5,size:.5,g:0,drag:3})}}
 castSkill=(i,w)=>{let was=cd[i];hush(cast0,i,w);if(!(cd[i]>was))return
-if(i==5)roarFx();if(i==4){swingFx(4,true);if(D.role)play('wave');else whoosh='heavy'}if(i==6){swingFx(6,true);whoosh='heavy';}}
+if(i==5)roarFx();if(i==4){swingFx(4,true);if(D.role)play('wave');else{whoosh='heavy';if(!afk)play('dash',0,.5,.5,{rise:1.7,fade:HIT.wave.lead*.85/Math.max(1,haste())})}}if(i==6){swingFx(6,true);whoosh='heavy';}}
 let hitNow0=hitNow;hitNow=()=>{let h=hitting;hitting=blow&&!D.role?blow.kind:-1;try{hush(hitNow0)}finally{hitting=h}}
 skillFx=(i,to,boss,v)=>i!=4?bloodFx(to,boss):D.role?waveFx(to):tearFx(v)
 struck=kind=>{if(kind==2&&!D.role)groundFx()}
@@ -299,6 +314,6 @@ for(let f of corpses.slice()){if(f.wait>0){f.wait-=d;continue}f.age+=d;let k=Mat
 fxKit={u0,glsl,few,rr,dotFx,flat,spray,onGround,crackFx,ringFx,glowFx,lightUp,quakeCam,stop,heavyBeat,buzz,calm,trailOn,dots,flats,blast,foot,wide:HEAVY,tip:()=>{bladeEnds();return tipW},RINGW,CRACK,STAR,GLOW,STREAK,RAYS,FLAME,nowAt:()=>t-epoch,quakeNow:()=>quakeT=t}
 {let render0=R.render.bind(R),pic0=gearPicture,still=false,go0=go
 gearPicture=()=>{still=true;let l=[dots.o,flats.o,trailOn,...fxMesh,...corpses.map(f=>f.o)].filter(Boolean),v=l.map(o=>o.visible);l.forEach(o=>o.visible=false);try{pic0()}finally{still=false;l.forEach((o,i)=>o.visible=v[i])}}
-go=(...a)=>{unRed(true);for(let f of corpses)f.o.removeFromParent();corpses=[];slowFlow=debt=0;trailN=0;return go0(...a)}
+go=(...a)=>{unRed(true);for(let f of corpses)f.o.removeFromParent();corpses=[];slowFlow=debt=0;trailN=0;seen.length=0;return go0(...a)}
 R.render=(s,c)=>{if(s!==S||still)return render0(s,c);fxTick();let undo=reactions();try{render0(s,c)}finally{for(let f of undo)f()}}}
 }

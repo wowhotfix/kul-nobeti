@@ -29,9 +29,9 @@ if(i==5){rage=8;D.h=Math.min(max(),D.h+max()*.1);burst(P,0xff5a3a,3.4);burst(P,0
 else{if(!w||!clearShot(P,w.position)||dist(w)>(i==4?7:range()+.8)){if(!afk)toast('Yakında hedef yok');return}
 walk(hero,w.position,0);streak=comboLen()-1;let to=w.position.clone(),boss=w.b
 if(i==4)swingOut(4,()=>{let v=w.position.clone().sub(P);v.y=0;v.normalize()
-skillFx(4,to,boss,v);if(D.role)for(let k=1;k<5;k++)burst(P.clone().addScaledVector(v,k*1.6),k%2?0x9fe4ff:c,1.05+k*.1)
+if(D.role)skillFx(4,to,boss,v);if(D.role)for(let k=1;k<5;k++)burst(P.clone().addScaledVector(v,k*1.6),k%2?0x9fe4ff:c,1.05+k*.1)
 for(let e of en.slice()){let r=e.position.clone().sub(P),along=r.dot(v);if(along>-.5&&along<7.4&&r.addScaledVector(v,-along).length()<1.5){if(D.role)skillHurt(e,power()*2.4,4);else waveHits.push({e,n:power()*2.4,left:Math.max(0,(along-WAVE0)/HIT.wave.speed)})}}
-if(!D.role){waveTick(0);restAfter(4,HIT.wave)}},windUp(HIT.wave.lead))
+if(!D.role){skillFx(4,to,boss,v);waveTick(0);restAfter(4,HIT.wave)}},windUp(HIT.wave.lead))
 if(i==6)swingOut(6,()=>{skillFx(6,to,boss);burst(w.position,0xff2f3f,1.9);skillHurt(w,power()*4.5,6);let h=max()*.15;D.h=Math.min(max(),D.h+h);float(P,'+'+Math.round(h),'#6dff9a','heal');restAfter(6,HIT.heavy)},windUp(HIT.drain))}
 cd[i]=cdOf(i);shake=Math.max(shake,.1)}
 // AFK: bardaki hazır beceriyi kullan (Atıl hariç)

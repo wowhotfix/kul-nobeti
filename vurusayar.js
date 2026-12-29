@@ -11,7 +11,7 @@ slowAt:.25,slow:.4,fastAt:.07,fast:2.2, // değmeden önce kılıcın hızı
 stop:.11,killStop:.16,pose:.18, // vuran ve vurulan donar, sonra bitiş pozu tutulur
 line:{at:.03,life:.2,wide:.008,ink:[.95,.95,1]}, // ekranı kesen beyaz çizgi
 red:{life:.17,ink:0xd3161b,mix:.65}, // hedefin kırmızı kaldığı süre, kırmızının payı (kalanı modelin kendi ışığı ve gölgesi)
-cam:{push:.42,life:.25},
+cam:{push:.42,life:.25,zoom:.035},
 sparks:{n:[28,38],life:[.6,.9],fast:10,up:3.6,g:13,drag:1.1,inks:[[2,.95,.16],[1.9,.62,.07],[1.7,.36,.03]]}, // sarıdan turuncuya; yere değdikten az sonra söner
 foe:{push:.6,back:.45,lean:.5}, // geri itilme, doğrulma süresi, bükülme
 boss:{shake:.07,life:.2},
@@ -23,7 +23,7 @@ kill:{stop:.16,push:7.5,lift:.38,air:.32},
 drain:.36, // Kan Darbesi: basıştan temasa
 storm:{lead:.36,pose:.3},
 // Kılıç Dalgası: basıştan yere değmeye, bitiş pozu, enerji cephesinin hızı (m/sn), kamera itmesi, zemindeki izin soğuma süresi
-wave:{lead:.4,pose:.32,stop:.09,speed:23,cam:.3,cool:2.4},
+wave:{lead:.4,pose:.32,stop:.09,speed:23,cam:.3,cool:1.55},
 fade:.6, // Fırtına ve Kan Darbesi halkalarının opaklığı
 blood:{light:2,heavy:6,ink:[.34,.012,.016],stain:3}, // damla sayısı, renk, silahta kalma süresi
 calm:{cam:.35,line:.4,light:.4,area:.6}} // "Sarsıntı ve parlamayı azalt" açıkken çarpanlar

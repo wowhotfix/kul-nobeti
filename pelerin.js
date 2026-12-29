@@ -32,7 +32,7 @@ function backAt(x,y){let i=0,mid=r=>(r[0].y+r[1].y)/2;while(i<2&&y>mid(capeBack[
 return l[1]+(r[1]-l[1])*g+Math.max(0,Math.abs(f-.5)-.55)*.32}
 function stepMantle(m,wind,time){let {p,old,links}=m,k=CAPES[m.set],h=1/60,n=CU*CV
 for(let a=CU*2;a<n;a++){let i=a%CU,v=(a/CU|0)/(CV-1),u=i/(CU-1)*2-1,q=a*3,gust=sin(time*3.1+v*5-u*1.3)*.6+sin(time*7.3+v*9+u*3.1)*.4
-let ax=(gust*.5+u*.6)*(.5+wind*.16)*v,ay=-9.8+wind*.22*gust*v,az=-(.35+wind)*(.75+.35*gust*v)
+let ax=(gust*.5+u*.6)*(.5+wind*.16)*v+capeWhip*9*v*v,ay=-9.8+wind*.22*gust*v,az=-(.35+wind)*(.75+.35*gust*v)
 for(let c=0;c<3;c++){let was=p[q+c],vel=(was-old[q+c])*.955;p[q+c]=was+Math.max(-.06,Math.min(.06,vel))+(c==0?ax:c==1?ay:az)*h*h;old[q+c]=was}}
 for(let it=0;it<5;it++){for(let a=0;a<CU*2;a++){p[a*3]=capePin[a].x;p[a*3+1]=capePin[a].y;p[a*3+2]=capePin[a].z}
 for(let [a,b,,s,len] of links){let A=a*3,B=b*3,x=p[B]-p[A],y=p[B+1]-p[A+1],z=p[B+2]-p[A+2],d=Math.hypot(x,y,z)||1e-6,wa=a<CU*2?0:1,wb=b<CU*2?0:1;if(!(wa+wb))continue;let f=(d-len)/d*s/(wa+wb);p[A]+=x*f*wa;p[A+1]+=y*f*wa;p[A+2]+=z*f*wa;p[B]-=x*f*wb;p[B+1]-=y*f*wb;p[B+2]-=z*f*wb}

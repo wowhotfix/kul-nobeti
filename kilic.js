@@ -4,11 +4,12 @@ const BLADES={T0:{file:'kilic0',size:[1.3,1.08,1.3],mat:()=>steelMat('kilic0-ren
 T1:{file:'kilic1',size:[1.3,1.08,1.3],mat:()=>{let m=steelMat('kilic1-renk','kilic1-metal','kilic1-normal',1.3);m.metalness=.32;return m}}}
 // --- T2 tırpanı: boy 1 birim, sap ekseni x=0, ağız +X yönünde. Alev yalnız ağzın keskin kenarında gezer, gövde önde kalır
 const SCYTHE={len:2.05,rest:.03,strike:-.2,file:'tirpan'} // boy; sapta tutulan yer: dururken ortaya yakın, vururken alttan
+let bladeHot=0 // silahta toplanan enerji (0-1): keskin kenarı ve silahın var olan ışığını parlatır
 let scythe=null,scytheAsked=false
-const burnMat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:{tN:{value:noiseTex},time:{value:0},tall:{value:1}},
+const burnMat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:{tN:{value:noiseTex},time:{value:0},tall:{value:1},hot:{value:0}},
 // way: kenardan dışa yön; side.x: kenar boyu (0-1), side.y: dışa uzaklık (0-1). Uçlar dünyada yukarı kıvrılır
 vertexShader:'attribute vec2 way,side;varying vec2 u;uniform float tall;void main(){u=side;float o=max(side.y,0.);vec4 p=modelMatrix*vec4(position+vec3(way*side.y*.085*tall,0.),1.);p.y+=o*o*.16*tall;gl_Position=projectionMatrix*viewMatrix*p;}',
-fragmentShader:'varying vec2 u;uniform float time;'+NOISE+'void main(){float k=u.x,o=max(u.y,0.),n=ns(vec2(k*26.+o*2.,o*3.-time*3.4))*.62+ns(vec2(k*60.-time*.8,o*6.-time*6.))*.38,ends=smoothstep(0.,.1,k)*smoothstep(1.,.93,k);float rim=exp(-o*13.),tongue=smoothstep(.02,.34,n*1.12-o*(1.25-.3*k))*(1.-o);float a=(rim*.7+tongue*.5)*ends*(.85+.15*sin(time*3.+k*9.))*smoothstep(-.35,0.,u.y);gl_FragColor=vec4(mix(vec3(1.05,.02,.02),vec3(2.1,.3,.16),clamp(rim*.9+tongue*tongue*.35-o*.4,0.,1.))*a,a*.4);}'})
+fragmentShader:'varying vec2 u;uniform float time,hot;'+NOISE+'void main(){float k=u.x,o=max(u.y,0.),n=ns(vec2(k*26.+o*2.,o*3.-time*3.4))*.62+ns(vec2(k*60.-time*.8,o*6.-time*6.))*.38,ends=smoothstep(0.,.1,k)*smoothstep(1.,.93,k);float rim=exp(-o*13.),tongue=smoothstep(.02,.34,n*1.12-o*(1.25-.3*k))*(1.-o);float a=(rim*.7+tongue*.5)*ends*(.85+.15*sin(time*3.+k*9.))*smoothstep(-.35,0.,u.y);gl_FragColor=vec4(mix(vec3(1.05,.02,.02),vec3(2.1,.3,.16),clamp(rim*.9+tongue*tongue*.35-o*.4,0.,1.))*a+vec3(1.9,1.05,.35)*(rim+tongue*.4)*hot*ends,a*.4);}'})
 function burnMesh(edge){let g=new T.BufferGeometry,p=[],w=[],sd=[],ix=[],n=edge.length,O=[-.35,0,.3,.65,1]
 edge.forEach(([x,y],i)=>{let a=edge[Math.max(0,i-1)],b=edge[Math.min(n-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1
 O.forEach((o,j)=>{let q=p.length/3;p.push(x,y,0);w.push(dy/l,-dx/l);sd.push(i/(n-1),o);if(i<n-1&&j<4)ix.push(q,q+1,q+5,q+1,q+6,q+5)})})
@@ -52,4 +53,4 @@ poseHero=m=>{pose0(m);if(holdsScythe())holdScythe()}
 burnBlade=still=>{let low=BLADES[swordSet()],mine=swordSet()=='T2';if(!low&&!mine||!rig.root.visible){bladeLight.color.set(0xff5a24);return burn0(still)}
 bladeFire.visible=bladeSparks.visible=bladeGlow.visible=false;bladeLight.intensity=0;if(low||!scythe)return
 let u=burnMat.uniforms;u.time.value=t;u.tall.value=LITE?1.2:1
-let [x,y]=scythe.userData.mid;scythe.localToWorld(va.set(x,y,0));bladeLight.color.set(0xff3a1c);bladeLight.position.copy(va);bladeLight.intensity=.5+1.5*emberBeat()}}
+let [x,y]=scythe.userData.mid;scythe.localToWorld(va.set(x,y,0));bladeLight.color.set(0xff3a1c);bladeLight.position.copy(va);bladeLight.intensity=.5+1.5*emberBeat()+bladeHot*7;u.hot.value=bladeHot;u.tall.value*=1+.7*bladeHot}}

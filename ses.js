@@ -20,11 +20,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)sound?.susp
 const PUNCH=new Set(['hit','crit','pet','hurt','quake','slam','blood','metal','bone','flesh','thump'])
 function leadOf(b,punch){let d=b.getChannelData(0),w=b.sampleRate/500|0,env=[];for(let i=0;i+w<d.length&&i<b.sampleRate*.4;i+=w){let e=0;for(let j=0;j<w;j++)e+=d[i+j]**2;env.push(Math.sqrt(e/w))}
 let top=Math.max(...env)*(punch?.45:.06);return Math.max(0,env.findIndex(e=>e>=top)*w/b.sampleRate-.003)}
-function voice(n,loud=1,speed=1){let [from,rate,vol]=BORROW[n]||[n,1,1],takes=(SOUNDS[from]||[]).filter(Boolean);if(!takes.length)return
+// at: kaç sn sonra, rise: çalarken hızın varacağı kat, fade: açılma süresi
+function voice(n,loud=1,speed=1,{at=0,rise=0,fade=0}={}){let [from,rate,vol]=BORROW[n]||[n,1,1],takes=(SOUNDS[from]||[]).filter(Boolean);if(!takes.length)return
 let i=rand()*takes.length|0;if(takes.length>1&&i==lastTake[n])i=(i+1)%takes.length;lastTake[n]=i
-let b=takes[i],s=sound.createBufferSource(),g=sound.createGain();s.buffer=b;s.playbackRate.value=rate*speed*(.95+rand()*.1);g.gain.value=vol*loud*(.9+rand()*.2);s.connect(g).connect(master);s.start(0,b.lead??=leadOf(b,PUNCH.has(from)))}
-function play(n,gap=.05,loud=1,speed=1){if(!sound||sound.state!='running'||!feels('snd')||document.hidden||!panel.hidden)return
-let now=sound.currentTime;if(now-(heardAt[n]??-9)<gap)return;heardAt[n]=now;master.gain.setTargetAtTime(afk?.4:1,now,.01);voice(n,loud,speed)}
+let b=takes[i],s=sound.createBufferSource(),g=sound.createGain();s.buffer=b;s.playbackRate.value=rate*speed*(.95+rand()*.1);g.gain.value=vol*loud*(.9+rand()*.2);s.connect(g).connect(master);let from0=b.lead??=leadOf(b,PUNCH.has(from)),t0=sound.currentTime+at;if(rise)s.playbackRate.exponentialRampToValueAtTime(s.playbackRate.value*rise,t0+Math.max(.2,fade));if(fade){let v=g.gain.value;g.gain.setValueAtTime(.001,t0);g.gain.linearRampToValueAtTime(v,t0+fade)}s.start(t0,from0)}
+function play(n,gap=.05,loud=1,speed=1,o){if(!sound||sound.state!='running'||!feels('snd')||document.hidden||!panel.hidden)return
+let now=sound.currentTime;if(!o){if(now-(heardAt[n]??-9)<gap)return;heardAt[n]=now}master.gain.setTargetAtTime(afk?.4:1,now,.01);voice(n,loud,speed,o)}
 // Yağmur sesi: yagmur.mp3 dikişsiz döner, yağmurun şiddetiyle yükselip alçalır. İlk yağmurda iner.
 let rainBuf=null,rainAsk=false,rainNode=null,rainGain=null,rainWant=0,rainHush=0,rainLevel=0
 function rainSound(level){rainLevel=level;if(!sound||sound.state!='running')return
