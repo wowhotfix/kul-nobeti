@@ -24,7 +24,7 @@ w=p;hd=normalize(vec3(-vel.x,-.6,-vel.z));heat=exp(-a*1.9);p+=at+vel*f;p.y=max(.
 const slabs=stonePool(LITE?22:46,forms(plate),`
 float up=(1.-exp(-a*20.))*(1.+.35*sin(min(a*16.,3.1416))),down=smoothstep(life-.5,life-.04,a);vec2 o2=normalize(vel.xz);vec3 out3=vec3(o2.x,0.,o2.y),x=vec3(o2.y,0.,-o2.x);
 vec3 p=turn(shp*form,vec3(0.,1.,0.),spin.x*6.3);p=turn(p,x,spin.w*up*(1.-.7*down));w=p;hd=normalize(vec3(-o2.x,-.25,-o2.y));heat=exp(-a*1.7);p+=at+out3*length(vel.xz)*up;p.y+=vel.y*up-(vel.y+form.y+.12)*down;`)
-function rockFx(p,v,size,{life=1.4,wait=0,flat:slab=.8}={}){rocks.add(K.nowAt()+wait,[life],[p.x,p.y,p.z],v,[size*rr(.8,1.35),size*rr(.55,.95)*slab,size*rr(.7,1.15)],[rand(),rand(),rand(),(size>.14?rr(2,7):rr(5,17))*(rand()<.5?-1:1)])
+function rockFx(p,v,size,{life=1.4,wait=0,flat:slab=.8}={}){rocks.add(K.nowAt()+wait,[life],[p.x,p.y,p.z],v,[size*rr(.8,1.35),size*rr(.55,.95)*slab,size*rr(.7,1.15)],[rand(),rand(),rand(),(size>.14?rr(4,10):rr(8,24))*(rand()<.5?-1:1)])
 // iri parça yere düşünce küçük bir toz kaldırır
 if(size>.12&&(!LITE||rand()<.5)){let g=17,f=(v[1]+Math.sqrt(v[1]*v[1]+2*g*Math.max(0,p.y-.04)))/g;dotFx({x:p.x+v[0]*f,y:.12,z:p.z+v[2]*f},[v[0]*.2,.35,v[2]*.2],[.15,.125,.1],{kind:2,life:.55,size:size*rr(1.6,2.4),wait:wait+f,g:0,drag:2})}}
 // out: yarıktan dışa yön, tilt: dışa yatma (radyan), rise: kalkma (m)
@@ -39,7 +39,7 @@ vec2 q=vec2(u.x,s)+seed;float ends=smoothstep(.5,1.3,s)*smoothstep(${(LEN+.5).to
 vec2 wr=(vec2(ns(q*2.1),ns(q*2.1+17.))-.5)*.9;float c=(ns(vec2(q.y*1.7,seed))-.5)*.5+(ns(vec2(q.y*6.,seed+5.))-.5)*.28,d=abs(u.x-c),w=max(.002,(.07+.13*ns(vec2(q.y*3.5,seed+2.)))*ends);if(ends<=0.)discard;
 float main_=smoothstep(w,w*.25,d),n=abs(ns((q+wr)*vec2(1.7,1.9))-.5)*2.,n2=abs(ns((q+wr*1.6)*4.3+9.)-.5)*2.,reach=.75+.7*ns(vec2(q.y*2.3,seed+8.)),side=smoothstep(reach,reach*.15,d)*ends,vein=max(smoothstep(.11,.02,n),smoothstep(.13,.03,n2)*.6*smoothstep(.75,.1,d))*side;
 float crack=max(main_,vein)*smoothstep(0.,.07,b),heat=exp(-b*2.1/cool*1.25)*(.75+.5*ns(q*5.+a)),die=1.-smoothstep(cool*.62,cool,b);
-vec3 ramp=mix(vec3(.55,.05,.0),vec3(1.45,.27,.02),smoothstep(.12,.5,heat));ramp=mix(ramp,vec3(1.7,.95,.28),smoothstep(.55,1.05,heat*(main_*.5+.5)));
+vec3 ramp=mix(vec3(.42,.018,.0),vec3(1.45,.27,.02),smoothstep(.12,.5,heat));ramp=mix(ramp,vec3(1.7,.95,.28),smoothstep(.55,1.05,heat*(main_*.5+.5)));
 // iki yana açılan beyaz tırtıklı kenar
 float x=1.35*(1.-exp(-b*7.))*(.55+.45*ends),jag=(ns(vec2(q.y*4.,seed+3.))-.5)*.5+(ns(vec2(q.y*13.,seed+4.))-.5)*.22,e=abs(abs(u.x)-x-jag*(.4+x)),edge=(exp(-e*34.)+exp(-e*8.)*.22)*exp(-b*8.)*ends;
 // cephenin ucu
@@ -51,7 +51,7 @@ const tear=new T.Mesh(new T.PlaneGeometry(2,1),tearMat);tear.geometry.translate(
 // taban dolu, uç dağınık, diller farklı boyda ve farklı anda yükselir, tepeden parçalar kopar
 const crescentMat=new T.ShaderMaterial({...K.glsl,uniforms:waveU,vertexShader:`attribute float part;varying float pt;${HEAD}
 void main(){a=now-at;u=uv;pt=part;float f=${WAVE0.toFixed(1)}+a*speed,x,y,z,k=uv.x,v=uv.y;
-if(part<.5){float l=(1.-k*k)*1.25+.12;x=k*(1.5+.12*v);z=.35-.95*k*k-v*l*.8;y=.05+v*l*.85;}
+if(part<.5){float l=(1.-k*k)*1.5+.1;x=k*(1.62+.14*v)+sin(k*7.+a*21.+seed)*.05*v;z=.38-1.*k*k-v*l*.78;y=.05+v*l*.87;}
 else{float t=k*.5+.5,l=(.35+1.75*sin(3.1416*pow(t,1.6)));x=(sin(t*5.+seed)*.16+sin(t*13.-a*9.)*.06)*(.4+v);z=.3-2.3*(1.-t)+v*l*.2;y=.03+v*l;}
 vec3 p=org+vec3(way.z,0.,-way.x)*x+way*(f+z);p.y=y;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
 fragmentShader:`varying float pt;${HEAD}${NOISE}void main(){float k=u.x,v=u.y,len=${(LEN-WAVE0).toFixed(1)}/speed,live=smoothstep(0.,.03,a)*(1.-smoothstep(len*.8,len*1.18,a)),side=mix(1.-k*k,smoothstep(-1.,-.45,k)*smoothstep(1.,.6,k),pt);
@@ -59,8 +59,10 @@ float wv=(ns(vec2(k*3.+seed,v*2.2-a*8.))-.5)*.5*v+(ns(vec2(k*9.+seed,v*5.-a*15.)
 float rise=.2+1.15*ns(vec2(x*3.1+seed*2.,a*4.5+seed))*(.55+.75*ns(vec2(x*8.+seed,a*7.+9.))),n=ns(vec2(x*7.+seed,v*2.4-a*11.))*.6+ns(vec2(x*17.+seed,v*5.5-a*18.))*.4;
 float body=(1.-v/max(rise*side,.03))*1.05+(n-.5)*1.7,bits=(ns(vec2(x*11.+seed*3.,v*6.-a*13.))-.73)*3.2*smoothstep(1.,.45,v)*side,m=max(body,bits),cut=smoothstep(.0,.2,m)*smoothstep(1.,.86,v)*smoothstep(0.,.12,side);
 float heat=clamp(m*.75+.18-v*.45,0.,1.),edge=exp(-v*10.)*side;
+float fy=v*(5.5+2.*k*k)-a*4.+(ns(vec2(k*4.+seed*5.,v*3.-a*6.))-.5)*2.6,fil=smoothstep(.07,.0,abs(fract(fy)-.5))*smoothstep(.12,.34,v)*smoothstep(1.,.55,v)*smoothstep(.42,.62,ns(vec2(k*6.-seed,v*2.-a*9.)))*side*(1.-pt*.4);
+float core=exp(-abs(v-.055)*44.)*pow(side,1.6)*(.75+.5*ns(vec2(k*15.+seed,a*20.)));
 vec3 c=mix(vec3(.5,.025,.003),vec3(.95,.19,.012),smoothstep(.06,.36,heat));c=mix(c,vec3(1.12,.47,.07),smoothstep(.36,.72,heat));c=mix(c,vec3(1.3,.95,.45),clamp(edge*1.1-.12+smoothstep(.72,1.,heat)*.5,0.,1.));
-float e=(cut*(.34+.5*heat)+edge*.36)*live;gl_FragColor=vec4(c*e,clamp(cut*(.45+.4*heat)*live,0.,1.));}`})
+float e=(cut*(.38+.5*heat)+edge*.36)*live;gl_FragColor=vec4(c*e+(vec3(1.5,.62,.12)*fil*.7+vec3(1.6,1.32,.85)*core*(1.-pt*.6))*live,clamp(cut*(.48+.4*heat)*live,0.,1.));}`})
 {let p=[],w=[],pt=[],ix=[],N=LITE?36:56,M=5;for(let s=0;s<2;s++)for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){let q=p.length/3;p.push(0,0,0);w.push(i/N*2-1,(j/M)**1.5);pt.push(s);if(i<N&&j<M)ix.push(q,q+1,q+M+1,q+1,q+M+2,q+M+1)}
 var crescentGeo=new T.BufferGeometry;crescentGeo.setAttribute('position',new T.Float32BufferAttribute(p,3));crescentGeo.setAttribute('uv',new T.Float32BufferAttribute(w,2));crescentGeo.setAttribute('part',new T.Float32BufferAttribute(pt,1));crescentGeo.setIndex(ix)}
 const crescent=new T.Mesh(crescentGeo,crescentMat);crescent.frustumCulled=false;crescent.visible=false;crescent.renderOrder=4;S.add(crescent);fxMesh.push(tear,crescent)
@@ -74,8 +76,8 @@ if(waveHits.length)K.stop(W.stop);K.quakeCam(W.cam,v,HIT.heavy.cam.life,HIT.heav
 play('wave');play('thump');play('metal',0,.8,.82,{});play('slam',0,.6,.8,{at:.03});play('dash',0,.3,.7,{at:.12,rise:.6});pebbles(6)
 // zemin kırılması cepheyle birlikte ilerler: her adımda biraz daha uzak ve pes
 if(!afk)for(let i=0,m=LITE?3:5;i<m;i++){let k=(i+.5)/m,w=when(1.2+(LEN-1.2)*k);play('ground',0,.34*(1-k*.45),rr(1.15,1.4)*(1.12-k*.3),{at:w});play('bone',0,.26*(1-k*.4),rr(.8,1.15),{at:w+.02})}
-flat(K.RAYS,hit,HOT.map(x=>x*soft*.6),{face:1,from:1.4,to:1.7,life:.26,ax:[1,0,0],ay:[0,1,0],full:true});flat(K.STREAK,hit,[1.6*soft,.75*soft,.2*soft],{face:1,from:4.6,to:5.4,life:.45,ax:[1,0,0],ay:[0,.05,0],full:true})
-K.glowFx(hit,[.26,.065,.008],2.6,.4);K.lightUp(hit,0xff8a34,34,LEN/W.speed+.45,v.clone().multiplyScalar(W.speed*.6),1.1)
+flat(K.RAYS,hit,HOT.map(x=>x*soft*.6),{face:1,from:1.4,to:1.7,life:.26,ax:[1,0,0],ay:[0,1,0],full:true});flat(K.STREAK,hit,[1.6*soft,.75*soft,.2*soft],{face:1,from:1.5,to:1.9,life:.2,ax:[1,0,0],ay:[0,.05,0],full:true})
+K.glowFx(hit,[.26,.065,.008],2.6,.4);K.lightUp(hit,0xff8a34,34,LEN/W.speed+.7,v.clone().multiplyScalar(W.speed*.6),1.1)
 for(let i=0,n=many(16);i<n;i++){let a=rr(-.5,.5),f=rr(9,19),u=rr(2,11);dotFx(hit,[(v.x*Math.cos(a)+side.x*sin(a))*f,u,(v.z*Math.cos(a)+side.z*sin(a))*f],[1.8,rr(.7,1.2),.22],{life:rr(.16,.32),size:rr(.06,.11),g:8,drag:4})}
 spray(hit,many(18),GOLD,{dir:v,wide:.5,fast:15,up:5.5,life:.5,size:.045,g:14,drag:1.8})
 // zemin plakaları: yarığın iki yanında, büyükten küçüğe, dışa yatık
@@ -84,14 +86,16 @@ if(rand()<.28)rockFx(at(s,x,.1),[side.x*q*rr(1.2,3.4)+v.x*rr(-.5,2.5),rr(2.2,5.4
 else slabFx(at(s,x),o,size,rr(.15,1.35)*(rand()<.15?-.6:1),rr(.02,.12)+.22*rand()*rand(),{wait:w,life:rr(.95,1.6)})}
 // kayalar cepheyi izler: büyük, orta, küçük
 let eject=(n,a,b,up,out,life)=>{for(let i=0;i<n;i++){let s=1.3+(LEN-1.6)*(i+rand())/n,q=rand()<.5?-1:1,o=q*rr(...out),f=rr(0,3.2);rockFx(at(s,q*rr(.05,.35),.12),[side.x*o+v.x*f,rr(...up),side.z*o+v.z*f],rr(a,b),{wait:when(s)+rr(0,.05),life:rr(...life)})}}
-eject(LITE?3:6,.15,.24,[3.2,5.6],[.7,2.2],[1.2,1.5]);eject(many(17),.07,.13,[4,8],[1,3.6],[1.1,1.5]);eject(many(38),.022,.055,[3,9.5],[1,5.5],[.8,1.3])
+eject(LITE?3:6,.15,.24,[3.2,5.6],[.7,2.2],[1.2,1.5]);eject(many(17),.07,.13,[4,8],[1,3.6],[1.1,1.5]);eject(many(52),.02,.055,[3,9.5],[1,5.5],[.8,1.4])
 // patlamalar: tabanı geniş, ucu dağılan birkaç büyük alev, aralarda kısalar; aralıkları, boyları ve anları düzensiz, dışa doğru yatıktır
-let tall=LITE?3:6;for(let i=0;i<tall;i++){let s=1.9+(LEN-2.2)*(i+rr(.05,.95))/tall,h=rr(.55,1.3)*(.8+.45*i/tall),q=rr(-1,1);flat(K.FLAME,at(s,q*.2),BLAZE,{face:2,from:.42*h,to:.85*h,life:rr(.4,.68),wait:when(s)+rr(0,.07),ax:X,ay:[0,h,0],vel:[side.x*q*.9+v.x*.5,0,side.z*q*.9+v.z*.5]})}
+let tall=LITE?3:6;for(let i=0;i<tall;i++){let s=1.9+(LEN-2.2)*(i+rr(.05,.95))/tall,h=rr(.5,1.3)*(.8+.45*i/tall)*(i%3==1?1.25:1),q=rr(-1,1);flat(K.FLAME,at(s,q*.2),BLAZE,{face:2,from:.42*h,to:.85*h,life:rr(.4,.68),wait:when(s)+rr(0,.07),ax:X,ay:[0,h,0],vel:[side.x*q*.9+v.x*.5,0,side.z*q*.9+v.z*.5]})}
 for(let i=0,m=LITE?6:13;i<m;i++){let s=1.4+(LEN-1.6)*rand(),h=.16+.5*rand()**2,q=rr(-1,1);flat(K.FLAME,at(s,q*.5),i%2?FIRE:BLAZE,{face:2,from:rr(.2,.4),to:rr(.35,.8),life:rr(.24,.5),wait:when(s)+rr(0,.12),ax:X,ay:[0,h,0],vel:[side.x*q*1.4,0,side.z*q*1.4]})}
 for(let i=0,m=many(6);i<m;i++){let s=rr(1.6,LEN-.4),w=when(s)+rr(.22,.55),p=at(s,rr(-.25,.25));flat(K.FLAME,p,FIRE,{face:2,from:.14,to:.3,life:rr(.2,.34),wait:w,ax:X,ay:[0,rr(.2,.5),0]});for(let j=0;j<3;j++)dotFx(p,[rr(-2,2),rr(3,6),rr(-2,2)],GOLD,{life:.35,size:.035,wait:w,g:12,drag:1})}
 for(let i=0,m=many(14);i<m;i++){let s=1.4+(LEN-1.6)*(i+rand())/m,w=when(s);dotFx(at(s,rr(-.2,.2),.2),[side.x*rr(-3,3)+v.x*4,rr(3,6.5),side.z*rr(-3,3)+v.z*4],[1.6,rr(.45,.8),.1],{life:rr(.18,.32),size:rr(.035,.06),wait:w,g:12,drag:2.4})
 if(i%2)dotFx(at(s,rr(-.8,.8),.25),[side.x*rr(-2,2)+v.x,rr(.3,.8),side.z*rr(-2,2)+v.z],[.13,.105,.09],{kind:2,life:rr(.7,1.1),size:rr(.45,.75),wait:w+.06,g:0,drag:2})}
-for(let i=0,m=many(38);i<m;i++){let s=rr(1.3,LEN-.2);dotFx(at(s,rr(-.6,.6),.15),[rr(-.6,.6),rr(.9,2.9),rr(-.6,.6)],[1.6,rr(.35,.75),.05],{kind:i%3?1:0,life:rr(.6,1.25),size:i%3?rr(.04,.085):.032,wait:when(s)+rr(0,.3),g:-.4,drag:1.3})}}
+for(let i=0,m=many(38);i<m;i++){let s=rr(1.3,LEN-.2);dotFx(at(s,rr(-.6,.6),.15),[rr(-.6,.6),rr(.9,2.9),rr(-.6,.6)],[1.6,rr(.35,.75),.05],{kind:i%3?1:0,life:rr(.6,1.25),size:i%3?rr(.04,.085):.032,wait:when(s)+rr(0,.3),g:-.4,drag:1.3})}
+for(let i=0,m=many(16);i<m;i++){let s=rr(1.6,LEN-.3);dotFx(at(s,rr(-1,1),rr(.35,1.1)),[rr(-.25,.25),rr(.1,.5),rr(-.25,.25)],[1.5,rr(.3,.6),.05],{kind:i%2?1:0,life:rr(1.3,2.3),size:i%2?rr(.03,.055):.024,wait:when(s)+rr(.3,.7),g:-.06,drag:.8})}
+for(let i=0,m=many(6);i<m;i++){let s=1.7+(LEN-2)*(i+rand())/m,q=rr(-1,1);dotFx(at(s,q*.6,.3),[side.x*q*.7,rr(.15,.4),side.z*q*.7],[.075,.062,.054],{kind:2,life:rr(1.3,1.9),size:rr(.7,1.05),wait:when(s)+rr(.25,.45),g:0,drag:1.2})}}
 const X=[1,0,0]
 // Deprem: merkezden dışa yayılan çatlaklar, her boyda taş, kısa toz halkası, çatlaklardan yükselen közler, sönen sıcak zemin
 earthFx=()=>{K.quakeNow();let lava=[1.9,.5,.05],p=K.foot(),a0=hero.rotation.y,tip=new V(P.x+sin(a0)*1.2,.25,P.z+cos(a0)*1.2)

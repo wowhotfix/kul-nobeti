@@ -38,7 +38,7 @@ else if(c.hit&&e.flash>0&&!e.b&&!e.kick)playClip(e.rig,c.hit,(.24-e.flash)*1.3,M
 let fallen=[]
 {let spawn0=spawn,mobs0=mobs,remove0=remove
 spawn=(b,initial)=>{spawn0(b,initial);dressFoe(en.at(-1))}
-mobs=d=>{mobs0(d);for(let e of en){e.visible=!!dg||e.position.distanceTo(C.position)<S.fog.far+3;if(e.rig&&e.visible)poseFoe(e,globalThis.foeHeld?.(e)?0:d)} // sisin arkasındaki çizilmez
+mobs=d=>{mobs0(d);for(let e of en){e.visible=!!dg||e.position.distanceTo(C.position)<S.fog.far+3;if(e.rig&&e.visible){let far=e.position.distanceToSquared(P),n=far>400?3:far>196?2:1;e.owed=(e.owed||0)+(globalThis.foeHeld?.(e)?0:d);e.turnNo=(e.turnNo??e.id??0)+1;if(e.turnNo%n==0){poseFoe(e,e.owed);e.owed=0}}} // uzaktaki 2-3 karede bir canlanır; sisin arkasındaki çizilmez
 for(let f of fallen.slice()){if(f.wait>0){f.wait-=d;continue}f.age+=d;playClip(f.rig,f.clip,f.age*(f.fast||1.3),1,false);if(f.age>1.1)f.box.position.y-=d*1.6;if(f.age>1.9){f.box.removeFromParent();f.rig.skel.dispose();fallen.splice(fallen.indexOf(f),1)}}}
 remove=o=>{if(o?.rig&&o.kit){if(o.hp<=0&&en.includes(o)){let box=group(S,o.position.x,0,o.position.z);box.rotation.y=o.rotation.y;box.scale.copy(o.scale);box.add(o.rig.root);fallen.push({box,rig:o.rig,clip:o.kit.clips.die,age:0})}else o.rig.skel.dispose()}remove0(o)}}
 // oyun başlamadan ve bölgeye girerken de nefes alıp verirler

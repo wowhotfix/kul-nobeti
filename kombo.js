@@ -45,14 +45,19 @@ for(let [i,j] of [[0,1],[1,5],[5,2]])STROKES[i].body[3]=STROKES[i].body[3].map((
 // --- silah profili: yalnız görüntüyü etkiler, hasar ve süreler aynıdır.
 // visualMass çöküş ve ağırlık, inertia silahın geç hızlanıp geç durması, swingRadius kolun açılması, anticipationStrength hazırlık,
 // followThroughStrength değdikten sonraki taşma, recoveryWeight silahı durduran karşı kuvvet, torsoContribution kalça ve bel payı, wristLag bileğin gecikmesi
+// grip: sağ elin saptaki yeri (vuruşta, taşırken; ortadan ölçü, silah boyuna oran) · gap: iki elin arası (iskelet ölçüsü) hazırlıkta, savururken, değerken, devamda, dururken
+// stance: savaş duruşu; ayaklar, gövde ve silahın yönü · trail: izin sapa doğru payı. Yeni bir iki elli silah yalnız buraya bir satır ekler
+const HAND1={dual:false,grip:[-.2,.03],trail:.8}
+const HAND2={dual:true,grip:[-.2,.03],gap:[.46,.41,.36,.42,.44],trail:.2,stance:{feet:[.255,0,.17,-.25,0,-.31],body:[.0,-.17,-.05, -20,5,0, -9,9,0, .2,-.2,.3, 0,9,-44, -9,7,0, -7,6,0],hand:[-.12,-.21,.3],dir:[-.5,.8,.36],edge:[.55,0,.83],grip:.35}}
 const WEAPONS={
-sword:{visualMass:1,inertia:.1,swingRadius:1,anticipationStrength:1,followThroughStrength:1,recoveryWeight:.25,torsoContribution:1,wristLag:.1},
-scythe:{visualMass:2.1,inertia:.85,swingRadius:1.06,anticipationStrength:1.22,followThroughStrength:1.2,recoveryWeight:1,torsoContribution:1.14,wristLag:.7}}
-const weaponOf=()=>holdsScythe()?WEAPONS.scythe:WEAPONS.sword,YAWMAX=62
+OneHandSword:{...HAND1,visualMass:1,inertia:.1,swingRadius:1,anticipationStrength:1,followThroughStrength:1,recoveryWeight:.25,torsoContribution:1,wristLag:.1},
+TwoHandScythe:{...HAND2,visualMass:2.35,inertia:1,swingRadius:1.06,anticipationStrength:1.26,followThroughStrength:1.26,recoveryWeight:1.15,torsoContribution:1.18,wristLag:.8}}
+WEAPONS.TwoHandSword={...WEAPONS.TwoHandScythe,visualMass:1.7,inertia:.6,wristLag:.5};WEAPONS.TwoHandAxe={...WEAPONS.TwoHandScythe,visualMass:2.6,inertia:1.1};WEAPONS.TwoHandHammer={...WEAPONS.TwoHandScythe,visualMass:3,inertia:1.25,recoveryWeight:1.4}
+const weaponOf=()=>holdsScythe()?WEAPONS.TwoHandScythe:WEAPONS.OneHandSword,YAWMAX=62
 // vuruş tablosu profile göre bir kez hesaplanır; değme anının duruşu hep aynı kalır
 // silahın modeli sonradan inebilir (tırpan) ya da karakterin boyu değişebilir: o zaman bütün çözümler yenilenir
 function madeOf(w){let k=(rig?rig.root.scale.x:0)+(holdsScythe()?'t':'k');if(w.madeKey!==k){w.madeKey=k;w.made={}}return w.made}
-function tuned(key,w){let c=madeOf(w);if(c[key])return c[key];let S=STROKES[key];if(w==WEAPONS.scythe&&S.dual)S={...S,...S.dual};let b=S.body,A=w.anticipationStrength,F=w.followThroughStrength,m=w.visualMass-1,yaw=x=>Math.max(-YAWMAX,Math.min(YAWMAX,x*w.torsoContribution))
+function tuned(key,w){let c=madeOf(w);if(c[key])return c[key];let S=STROKES[key];if(w.dual&&S.dual)S={...S,...S.dual};let b=S.body,A=w.anticipationStrength,F=w.followThroughStrength,m=w.visualMass-1,yaw=x=>Math.max(-YAWMAX,Math.min(YAWMAX,x*w.torsoContribution))
 let from=(p,q,k)=>q.map((x,i)=>i<9?p[i]+(x-p[i])*k:x),g=GUARD_POSE,B=[from(g,b[0],A),b[1].slice(),from(b[1],b[2],F)];B.push(b[3].map((x,i)=>i<9?x+(B[2][i]-b[2][i])*.6:x))
 B.forEach((p,i)=>{if(i!=1)p[3]=yaw(p[3]),p[6]=yaw(p[6]);p[1]-=[.03,.02,.035,.03][i]*m});let far=(a,k)=>[a[1]+(a[0]-a[1])*(1+(A-1)*k),a[1],a[1]+(a[2]-a[1])*(1+(F-1)*k*1.4),a[3]+(a[2]-a[1])*(F-1)*k]
 let made=c[key]={...S,R:S.R*w.swingRadius,body:B,blade:far(S.blade,.35),arm:far(S.arm,.3),way:Math.sign(S.blade[2]-S.blade[0])};solveAim(key,made);PH=PHASES[key]||(HEAVY_KIND[key]||key=='leap'?HEAVY_PH:LIGHT_PH);return made}
@@ -63,7 +68,7 @@ STROKES[5].steps=[[.2,.37,-.36,-.3],[.33,.29,-.36,-.3],[.32,.3,-.33,-.28]] // ar
 STROKES[2].steps=[[.21,.19,-.27,-.33],[.2,.47,-.27,-.33],[.2,.47,-.23,-.17]] // ön ayak geri çekilip sertçe öne basar, sonra arka ayak yetişir
 STROKES[6]=STROKES[0]
 // iki elle tutulan tırpanda sağ el gövdenin önünden fazla uzaklaşmaz ki sol el sapa yetişsin; değme duruşu aynıdır. pull: hazırlıkta elin gövdeye çekilmesi
-STROKES[1].dual={shift:[0,-.36,-.08,0],pull:.42,blade:[112,6,-92,-108],arm:[70,12,-54,-58],body:[[.08,-.28,.03, 30,9,4, 28,15,6, .36,-.2,.08, 0,34,-16],...STROKES[1].body.slice(1)]}
+STROKES[1].dual={shift:[.08,-.36,-.2,-.06],pull:.42,blade:[112,6,-92,-108],arm:[70,12,-54,-58],body:[[.08,-.3,.03, 16,10,4, 14,17,6, .36,-.2,.08, 0,34,-16],...STROKES[1].body.slice(1)]}
 // shift: elin sağa kayması; sapın alt ucu göğse girmez, sağ kalçanın yanından geçer
 STROKES[0].dual=STROKES[6].dual={shift:[0,-.34,-.1,0]};STROKES[5].dual={shift:[0,-.34,-.1,0]};STROKES[2].dual={shift:[0,-.34,-.34,-.3]}
 STROKES[4].dual=STROKES.leap.dual={shift:[0,-.34,-.34,-.3]}
@@ -161,7 +166,7 @@ function edgeWorld(kind,u,a,m,b){strokePose(kind,u,trailEdge,true);edgeLocal(tra
 const trailEdge=swordPose()
 // adım: ayak yer değiştirecekse kalkar, basar; değiştirmeyecekse yerinden oynamaz
 function stepFeet(o,k,lx,lz,rx,rz,high){let f=fromPose.feet;for(let i=0;i<2;i++){let x=i?rx:lx,z=i?rz:lz,q=i*3,far=Math.hypot(x-f[q],z-f[q+2]);o.feet[q]=f[q]+(x-f[q])*k;o.feet[q+2]=f[q+2]+(z-f[q+2])*k;o.feet[q+1]=f[q+1]*(1-k)+sin(k*pi)*(i?.07:high)*(high>.1&&!i?1:Math.min(1,far/.12))}}
-function restTo(k,o){k=ease(k);for(let i=0;i<NP;i++)o.n[i]=fromPose.n[i]+(restPose.n[i]-fromPose.n[i])*k;turnTo(o.dir,fromPose.dir,restPose.dir,k);turnTo(o.hand,fromPose.hand,restPose.hand,k);turnTo(o.edge,fromPose.edge,restPose.edge,k);stepFeet(o,k,GUARD_FEET[0],GUARD_FEET[2],GUARD_FEET[3],GUARD_FEET[5],.06)}
+function restTo(k,o){k=ease(k);for(let i=0;i<NP;i++)o.n[i]=fromPose.n[i]+(restPose.n[i]-fromPose.n[i])*k;turnTo(o.dir,fromPose.dir,restPose.dir,k);turnTo(o.hand,fromPose.hand,restPose.hand,k);turnTo(o.edge,fromPose.edge,restPose.edge,k);let f=restPose.feet;stepFeet(o,k,f[0],f[2],f[3],f[5],.06)}
 // --- iskelet çözümü
 const quat=()=>new T.Quaternion,qPel=quat(),qSp=[quat(),quat(),quat()],qCh=quat(),qT=quat(),qU=quat(),qW1=quat(),qW2=quat(),qHd=quat(),eul=new T.Euler(0,0,0,'YXZ'),yawPitchRoll=(q,y,p,r)=>q.setFromEuler(eul.set(p*D2R,y*D2R,r*D2R,'YXZ'))
 const pPel=new V,pCh=new V,pC=new V,pS=new V,pH=new V,pole=new V,ax=new V,ay=new V,az=new V,elbow=new V,tmpV=new V,mB=new T.Matrix4
@@ -207,7 +212,15 @@ for(let i=0;i<2;i++){let s=i?'_r':'_l',q=i*3,yawF=(i?n[14]:n[3]*.35)*D2R,h=n[12+
 let rise=sin(h)*ball,back=ball*(1-cos(h));pS.copy(b['thigh'+s].home).applyQuaternion(qPel).add(pPel);pH.set(o.feet[q]+sin(yawF)*back,.045+o.feet[q+1]+rise,o.feet[q+2]+cos(yawF)*back);pole.set(sin(yawF)*.8+(i?-.12:.12),0,1);limb('thigh'+s,'calf'+s,'foot'+s,pS,pH,FORE_Z);setBone('thigh'+s,qPel,qW1,lw);setBone('calf'+s,qW1,qW2,lw);yawPitchRoll(qc,yawF/D2R,h/D2R,0);setBone('foot'+s,qW2,qc,lw);b['ball'+s].quaternion.slerp(qOut.setFromAxisAngle(ax.set(1,0,0),-h*.85),lw)}}
 // --- vuruş saati: slash 0-SWING_T vuruş, sonra REST_T boyunca gard. Duraksama yalnız bu saati durdurur, oyun akar; kaybı devam bölümünde kapanır
 let swingOn=false,swingW=0,resting=false,strikeHold=0,strikeLag=0,heavyFor=0 // heavyFor: ağır vuruş değdikten sonra geçen süre
-function beginStroke(){leapOn=swingKind==2&&spin>.21;if(swingKind==3){swingOn=false;return}
+// --- iki elli savaş duruşu: vuruşlar arasında klip yerine hesaplanır. Soluk çok hafiftir; ağırlık arada bir ayaktan ayağa küçükçe geçer
+let stanceW=0,stanceOf=null,calmFor=0
+function setStance(w){if(stanceOf==w)return;stanceOf=w;let s=w.stance,g=s||{body:GUARD_POSE,feet:GUARD_FEET};for(let i=0;i<NP;i++)restPose.n[i]=g.body[i];for(let i=0;i<6;i++)restPose.feet[i]=g.feet[i]
+if(s){restPose.hand.set(...s.hand);restPose.dir.set(...s.dir).normalize();restPose.edge.set(...s.edge).normalize()}else{restPose.hand.copy(GUARD_HAND);restPose.dir.copy(GUARD_EDGE);restPose.edge.set(0,0,1)}}
+function poseStance(dt,moving){let want=weaponOf().dual&&dash<=0&&(spin<=0||leapOn)?dualW*(1-clamp01(gait*1.8)):0;stanceW+=(want-stanceW)*(1-Math.exp(-dt*(want<stanceW?20:13)));if(stanceW<.01){stanceW=0;calmFor=0;return}
+calmFor+=dt;copyPose(nowPose,restPose);let k=ease(calmFor/.8),n=nowPose.n,b=sin(t*1.7),s=ease(.5+.9*sin(t*.55)+.35*sin(t*.93+1))-.5
+n[1]+=.005*b*k-.006*k*Math.abs(s);n[7]+=.9*b*k;n[19]+=.5*b*k;n[0]+=.022*s*k;n[5]+=1.1*s*k;n[8]-=.9*s*k;nowPose.hand.y+=.007*sin(t*1.7-.6)*k;nowPose.dir.x+=.012*s*k
+lockFeet(nowPose,dt,moving||gait>.35);solvePose(nowPose,stanceW,1)}
+function beginStroke(){setStance(weaponOf());calmFor=0;leapOn=swingKind==2&&spin>.21;if(swingKind==3){swingOn=false;return}
 if(swingOn&&swingW>.6){takeSpeed();copyPose(fromPose,nowPose)}else{carry.on=false;copyPose(fromPose,restPose)}lastSlash=slashWas=-1;swingOn=true;for(let k of lock)k.x=k.z=0;aimReach();resting=false;strikeHold=strikeLag=heavyFor=0}
 // hedefin görünen uzaklığı ile bu vuruşun değme uzaklığı arasındaki fark
 function aimReach(){let S=tuned(leapOn?'leap':swingKind,weaponOf()),e=target&&en.includes(target)?target:en.length?nearest():null;reachGap=0;if(!e||!S.reach||leapOn||swingKind==4)return
@@ -218,8 +231,8 @@ if(strikeLag>0&&strikeHold<=0){dragT=Math.min(1,dragT+dt/.07);let back=Math.min(
 if(HEAVY_KIND[swingKind]&&slash<SWING_T){heavyFor+=dt*Math.max(1,haste());if(heavyFor<HIT.heavy.stop+(swingKind==7?HIT.storm:swingKind==4?HIT.wave:HIT.heavy).pose)run=Math.max(0,Math.min(run,SWING_T*.75-slash));else strikeLag=0}return run}
 let dragT=0
 let capeWhip=0 // göğsün dönüş hızı (-1..1): pelerin geride kalıp sonra yetişir
-function poseSwing(dt,moving){if(!swingOn||slash>=SWING_T)capeWhip*=Math.exp(-dt*12);if(!swingOn){swingW=0;return}
+function poseSwing(dt,moving){if(!swingOn||slash>=SWING_T)capeWhip*=Math.exp(-dt*12);if(!swingOn){swingW=0;setStance(weaponOf());springTo(shoulder,capeWhip,17,Math.min(.05,dt));poseStance(dt,moving);return}
 let u=slash/SWING_T
 if(u<1){swingW+=(1-swingW)*Math.min(1,dt*Math.max(1,haste())*22+(slash<=0?0:.05));let yaw=nowPose.n[18]+nowPose.n[3];if(slash>slashWas+.004||slash<slashWas){copyPose(lastPose,nowPose);lastSlash=slashWas;slashWas=slash}strokePose(swingKind,u,nowPose);lockFeet(nowPose,dt,moving||leapOn||gait>.35);if(dt>0)capeWhip+=(Math.max(-1,Math.min(1,(nowPose.n[18]+nowPose.n[3]-yaw)/dt/700))-capeWhip)*Math.min(1,dt*20)}
-else{if(!resting){resting=true;copyPose(fromPose,nowPose)}let k=(slash-SWING_T)/REST_T;if(k>=1||moving&&k>.6){swingOn=false;swingW=0;return}restTo(k*1.35,nowPose);lockFeet(nowPose,dt,moving||gait>.35);swingW=1-ease((k-.45)/.55)}
+else{if(!resting){resting=true;copyPose(fromPose,nowPose)}let k=(slash-SWING_T)/REST_T;if(k>=1||moving&&k>.6){swingOn=false;swingW=0;poseStance(dt,moving);return}restTo(k*1.35,nowPose);lockFeet(nowPose,dt,moving||gait>.35);let y=weaponOf().dual&&dash<=0?dualW*(1-clamp01(gait*1.8)):0;stanceW=y;calmFor=0;swingW=Math.max(y,1-ease((k-.45)/.55))}
 springTo(shoulder,capeWhip,17,Math.min(.05,dt));solvePose(nowPose,swingW,leapOn&&u<1?1:1-clamp01(gait*1.6))}

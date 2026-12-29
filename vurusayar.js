@@ -9,13 +9,14 @@ even:1.7/1.76*.987,
 heavy:{
 slowAt:.25,slow:.4,fastAt:.07,fast:2.2, // değmeden önce kılıcın hızı
 stop:.11,killStop:.16,pose:.18, // vuran ve vurulan donar, sonra bitiş pozu tutulur
-line:{at:.03,life:.2,wide:.008,ink:[.95,.95,1]}, // ekranı kesen beyaz çizgi
-red:{life:.17,ink:0xd3161b,mix:.65}, // hedefin kırmızı kaldığı süre, kırmızının payı (kalanı modelin kendi ışığı ve gölgesi)
+red:{life:.12,ink:0xff8a4a,mix:.16}, // hedefin ısındığı süre, sıcak rengin payı (kalanı modelin kendi boyası, ışığı ve gölgesi)
 cam:{push:.42,life:.25,zoom:.035},
 sparks:{n:[28,38],life:[.6,.9],fast:10,up:3.6,g:13,drag:1.1,inks:[[2,.95,.16],[1.9,.62,.07],[1.7,.36,.03]]}, // sarıdan turuncuya; yere değdikten az sonra söner
-foe:{push:.6,back:.45,lean:.5}, // geri itilme, doğrulma süresi, bükülme
+foe:{push:.6,back:.42}, // geri itilme (adımla), doğrulma süresi; gövdenin eğimi vurus.js STAG'dedir
 boss:{shake:.07,life:.2},
 number:1.4},
+// değme parlaması [hafif, kritik/beceri, ağır]: yarı uzunluk (m), süre (sn); core: merkezin parlaklığı, wide: çizginin inceliği
+flash:{size:[.5,.78,1.05],life:[.09,.13,.16],core:.8,wide:.045},
 // hafif vuruş ve öldüren vuruş
 light:{push:.15,back:.2,loud:.708}, // loud: 3 dB kısık
 kill:{stop:.16,push:7.5,lift:.38,air:.32},
