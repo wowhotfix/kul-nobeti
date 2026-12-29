@@ -349,7 +349,7 @@ $('tasks').textContent='Görevler'
 function followTrail(){if(!panel.hidden||!$('mine').hidden)return;if(!afk)manual();let near=nearest();if(!afk)target=near;if(near){let v=lead(P,near.position).clone().sub(P);yaw=Math.atan2(-v.x,-v.z);cameraPose()}}
 
 let max=()=>Math.round((bonus(2)*18+(D.mine?.core||0)*20+lifeBase(D.lv)+gearSum('hp')+D.build[2]*18)*(1+D.st[1]*.03)),power=()=>Math.round((bonusAtk()+(D.mine?.core||0)*8+baseAtk(D.lv)+gearSum('atk')+D.up*3+D.build[0]*5)*mainAtk()),need=()=>NEED(D.lv),crit=()=>gearSum('crit')*.01,rate=()=>D.workers*(2+D.rank[1]+D.build[1]*2)+D.build[2]*6,price=i=>Math.ceil(i.v*([1,2,5,6,7,8].includes(i.s)?.5:2)+5)*(1+i.r),save=()=>{D.stamp=Date.now();try{localStorage.kul2=JSON.stringify(dgSave())}catch{storage=false}}
-let timer,t=0,started=false,afk=false,keys={},joy=[0,0],dest,target,en=[],fx=[],loot=[],cd=[0,0,0,0,0,0,0],dash=0,spin=0,hit=0,regen=0,petTime=0,hold=false,shake=0,tab=0,streak=0,combo=0,skillHit=false,dir=new V,runGold=0,runTime=0,angle=0
+let timer,t=0,started=false,afk=false,keys={},joy=[0,0],dest,target,en=[],fx=[],loot=[],cd=[0,0,0,0,0,0,0,0],dash=0,spin=0,hit=0,regen=0,petTime=0,hold=false,shake=0,tab=0,streak=0,combo=0,skillHit=false,dir=new V,runGold=0,runTime=0,angle=0
 let ground=part(S,0x314740,0,-.22,0,100,.4,100),groundMat=ground.material=new T.MeshLambertMaterial({color:0x314740}),lamps=[],flames=[],trees=[]
 // A mottled floor with wandering tracks and scattered slate
 let map=document.createElement('canvas');map.width=map.height=1024;let ctx=map.getContext('2d')
@@ -391,7 +391,7 @@ if(D.won[4])D.open=5
 D.open=Math.min(ZONES-1,D.open);D.z=Math.min(ZONES-1,D.z);D.lv=Math.min(60,D.lv)
 expand()
 area[9]=DG.name;bosses[9]=DG.boss;zoneInk[9]='#ff7be9';ratings[9]=1
-let focus=0,combatTime=-100,shots=[],aimRing=ring(S,0x8cf9dc,.44),costume=group(body),swing=0,storm=0
+let combatTime=-100,shots=[],aimRing=ring(S,0x8cf9dc,.44),costume=group(body),swing=0,storm=0
 aimRing.visible=false
 const range=()=>[2.35,7.2,8.4,2.55][D.role],roleColor=()=>accents[D.role]
 function combatGear(){
@@ -443,10 +443,10 @@ remove(o);shots.splice(shots.indexOf(b),1)
 }else o.position.addScaledVector(v.normalize(),d*19)
 }}
 function ultimate(){
-if(!panel.hidden&&!afk)return;if(D.lv<30){toast('Fırtına 30. seviyede açılır');return}if(focus<100){toast('Vuruşlarla dolar · %'+focus);return}
+if(!panel.hidden&&!afk)return;if(D.lv<30){toast('Fırtına 30. seviyede açılır');return}if(cd[7]>0){toast('Fırtına hazır değil · '+Math.ceil(cd[7])+' sn');return}
 let enemies=en.filter(e=>dist(e)<9&&clearShot(P,e.position))
 if(!enemies.length){toast('Yakında hedef yok');return}
-started=true;focus=0;storm=.55;shake=.14;combatTime=t
+started=true;cd[7]=cdOf(7);storm=.55;shake=.14;combatTime=t
 let color=roleColor();burst(P,color,5)
 for(let e of enemies){
 if(D.role==2||D.role==1)fire(e,power()*4.2*lvMul(7),color,D.role==1?2:0)
@@ -871,7 +871,7 @@ give(a.money);deposit('flask',a.flask)
 if(a.extra==='fang')D.qp[D.z]++;else if(a.extra)deposit(a.extra)
 return a.i?takeLoot(a.i):false}
 function pickup(a,o=pet){let kept=storeLoot(a);float(o.position,'+'+a.money+' ◆','#ffd15f');feedLoot(a,kept);if(kept)lootCard(a.i);remove(a)}
-function hurt(e,n,petHit=false){if(!en.includes(e)||!clearShot(P,e.position))return;if(!petHit){combatTime=t;if(storm<=0)focus=Math.min(100,focus+11)}let big=rand()<crit();n=petHit=='e'?Math.round(n):Math.round(n*(petHit?1:HEROK*setHero())*(big?1.8:1)*foeMul(e,!petHit)*(!petHit&&rage>0?rageMul():1)/(petHit=='e'?1:foeTough()));if(!petHit)for(let o of ghosts)o.echo+=n;float(e.position,n,petHit==='g'||petHit==='e'?'#c9b0ff':petHit?'#6ff0d2':big?'#ffd23f':hitKind=='skill'?'#ff9f45':'#ffffff',petHit?'pet':big?'crit':hitKind);e.hp-=n;e.flash=.24
+function hurt(e,n,petHit=false){if(!en.includes(e)||!clearShot(P,e.position))return;if(!petHit)combatTime=t;let big=rand()<crit();n=petHit=='e'?Math.round(n):Math.round(n*(petHit?1:HEROK*setHero())*(big?1.8:1)*foeMul(e,!petHit)*(!petHit&&rage>0?rageMul():1)/(petHit=='e'?1:foeTough()));if(!petHit)for(let o of ghosts)o.echo+=n;float(e.position,n,petHit==='g'||petHit==='e'?'#c9b0ff':petHit?'#6ff0d2':big?'#ffd23f':hitKind=='skill'?'#ff9f45':'#ffffff',petHit?'pet':big?'crit':hitKind);e.hp-=n;e.flash=.24
 if(e.hp>0)return
 let a=group();a.position.copy(e.position);let prize=e.b&&(D.won[D.z]+1)%PRIZE===0
 a.i=dg?dgLoot(e):prize||rand()<(e.b?.95:drop[0]*roadPay())*dropMul()*slotRate()?item(e.b,prize):null;a.money=(7+D.z*6+Math.floor(rand()*6))*(e.b?dg?6:10:1);a.money=Math.round(a.money*(t-combatTime<3?1.3:1)*income[D.mode]*petBonus()*roadPay());a.extra=e.camp===0&&!dg?'fang':rand()<.18?'food':null;a.age=0;a.flask=potDrop(e);if(a.flask){glow(a,0xeb3546,.32,.24,0,.34,.38,.34,rock);glow(a,gold,.32,.49,0,.16,.18,.16)}
@@ -978,7 +978,8 @@ else if(v.length())walk(hero,P.clone().add(v),d*5.6*stride()*haste())
 else if(q&&(P.distanceTo(q)>(w?Math.min(4.6,range()-.5):.15)||!clearShot(P,q)))walk(hero,lead(P,q),d*5.3*stride()*haste())
 if(afk)newLap();followCam(d);if(!dg&&!D.boss)fillRoad()
 bound(P)
-if(afk){if(D.h<max()*.5)attack(3);if(v.length()&&!cd[1])attack(1);if(focus>=100&&D.lv>=30&&w&&dist(w)<9&&clearShot(P,w.position))ultimate()}
+if(afk){if(D.h<max()*.5)attack(3);if(v.length()&&!cd[1])attack(1);if(!cd[7]&&D.lv>=30&&w&&dist(w)<9&&clearShot(P,w.position)&&(w.b||w.mini||en.filter(e=>dist(e)<9).length>1))ultimate() // uzun bekleme tek yaratığa harcanmasın
+}
 if(w&&clearShot(P,w.position)&&dist(w)<range())attack(afk?afkPick():0)
 // beklerken basılan vuruş kaybolmaz: süre dolunca çıkar
 let down=!!(hold||keys.Space);if(down&&!wasDown)tapAt=runTime;wasDown=down;if(down||!D.role&&runTime-tapAt<.45){let n=strokeNo;attack(0);if(strokeNo!=n)tapAt=-9}
@@ -1021,7 +1022,7 @@ dot(x,y-50,zoneInk[D.z],2+i%5,.32+.25*sin(t*1.8+i))
 for(let o of en)if(o.warn)dot(...pixel(o.warn.position),'#ff4313',u*3.3,.32)
 let col='#'+new T.Color(roleColor()).getHexString()
 if(storm>0||dash>0||hit>.13)dot(w/2,h/2-u*.65,col,u*(storm>0?4:1.3),.27)
-if(focus==100)dot(w/2,h/2,col,u*1.25,.17+.06*sin(t*6))
+if(D.lv>=30&&!cd[7])dot(w/2,h/2,col,u*1.25,.17+.06*sin(t*6))
 if(D.role==1)dot(...pixel(new V(P.x-.58*cos(hero.rotation.y),0,P.z+.58*sin(hero.rotation.y)),2.03),col,u*.67,.39)
 g.globalAlpha=1;g.globalCompositeOperation='source-over'
 g.save();g.font='bold 11px system-ui';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#09121c';g.fillStyle='#ffe0af'

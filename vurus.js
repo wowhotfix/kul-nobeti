@@ -293,7 +293,7 @@ skillFx=(i,to,boss,v)=>i!=4?bloodFx(to,boss):D.role?waveFx(to):tearFx(v)
 struck=kind=>{if(kind==2&&!D.role)groundFx()}
 let storm1=()=>{let list=en.filter(e=>dist(e)<9&&clearShot(P,e.position)).map(e=>e.position.clone()),was=storm;hush(ult0);if(storm>was)stormFx(list)}
 // kılıç yere saplandığı anda hasar işler ve ilk yıldırım düşer
-ultimate=()=>{if(blow?.kind==7)return;if(D.role||spin>0||dash>0||focus<100||D.lv<30||!panel.hidden&&!afk||!en.some(e=>dist(e)<9&&clearShot(P,e.position)))return storm1();started=true;swingFx(7,true);whoosh='heavy';swingOut(7,()=>{storm1();if(!afk){let s=HIT.heavy.stop+HIT.storm.pose;for(let i of [0,4,5,6])cd[i]=Math.max(cd[i],s)}},windUp(HIT.storm.lead))}}
+ultimate=()=>{if(blow?.kind==7)return;if(D.role||spin>0||dash>0||cd[7]>0||D.lv<30||!panel.hidden&&!afk||!en.some(e=>dist(e)<9&&clearShot(P,e.position)))return storm1();started=true;swingFx(7,true);whoosh='heavy';swingOut(7,()=>{storm1();if(!afk){let s=HIT.heavy.stop+HIT.storm.pose;for(let i of [0,4,5,6])cd[i]=Math.max(cd[i],s)}},windUp(HIT.storm.lead))}}
 let dashFrom=null,dashSpark=0,auraAt=0
 // Deprem: yere inince lav çatlakları, kaya parçaları ve toz halkası
 quakeFx=()=>{if(!D.role)return earthFx();quakeT=t;let lava=[1.9,.42,.04],p=foot();crackFx(P,lava,4.3,1.9);ringFx(P,[1.3,.42,.07],5.2,.5);ringFx(P,[.5,.2,.07],4.1,.75,{wait:.05});glowFx(P,[.5,.12,.015],4.4,.7);starFx(p.clone().setY(.7),lava,1.9,.2,0)
