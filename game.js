@@ -947,9 +947,9 @@ else if(l>1.32)walk(e,P,d*(e.b?2.6:Math.min(4,1.6+D.z*.2)));else if(e.cd<=0){dam
 else if(e.position.distanceTo(e.home)>.15)walk(e,e.home,d*2);bound(e.position);for(let b of en)if(b!=e&&b.position.distanceTo(e.position)<1)e.position.addScaledVector(e.position.clone().sub(b.position).normalize(),d*1.4)
 e.bar.rotation.y=yaw-e.rotation.y;e.bar.scale.x=e.hp/e.max;e.legs.forEach((o,i)=>o.rotation.x=started&&l<6&&l>1.25?sin(t*12+i*3)*.62:0)}
 }
-// Deprem sıçrayışı: hızla yükselir, tepede asılı kalır, son 70 ms'de iner (x: başlangıçtan beri geçen süre, değme .41'de)
-const leapAt=x=>x<.16?sin(x/.16*pi/2):x<.34?1-.06*(x-.16)/.18:Math.max(0,.94*(1-((x-.34)/.07)**2))
-function update(d){if(retreat)goHome();runTime+=d;storm-=d;missiles(d);if(!dest||P.distanceTo(dest)<.22)aimRing.visible=false;aimRing.scale.setScalar(.85+.12*sin(t*8));cd=cd.map(x=>Math.max(0,x-d));spin-=d;dash-=d;rage-=d;hit-=d;regen-=d;combo-=d;shake-=d;petTime-=d
+// Deprem sıçrayışı: 70 ms çöker, hızla yükselir, tepede asılı kalır, son 80 ms'de gittikçe hızlanarak iner (x: başlangıçtan beri geçen süre, değme .41'de)
+const leapAt=x=>x<.07?0:x<.2?sin((x-.07)/.13*pi/2):x<.33?1-.05*(x-.2)/.13:Math.max(0,.95*(1-((x-.33)/.08)**2.4))
+function update(d){waveTick(d);if(retreat)goHome();runTime+=d;storm-=d;missiles(d);if(!dest||P.distanceTo(dest)<.22)aimRing.visible=false;aimRing.scale.setScalar(.85+.12*sin(t*8));cd=cd.map(x=>Math.max(0,x-d));spin-=d;dash-=d;rage-=d;hit-=d;regen-=d;combo-=d;shake-=d;petTime-=d
 if(blow&&(blow.left-=d)<=d/2)hitNow()
 if(wish&&!blow&&spin<=0&&dash<=0){let i=wish;wish=0;attack(i)}
 let v=vector(),w=afk?nearest():target,q=w?w.position:dest,old=P.clone()
@@ -965,7 +965,7 @@ if(w&&clearShot(P,w.position)&&dist(w)<range())attack(afk?afkPick():0)
 let down=!!(hold||keys.Space);if(down&&!wasDown)tapAt=runTime;wasDown=down;if(down||!D.role&&runTime-tapAt<.45){let n=strokeNo;attack(0);if(strokeNo!=n)tapAt=-9}
 let moving=old.distanceTo(P)>.01
 body.position.y=spin>.21?leapAt(.62-spin)*1.56:dash>0?sin(dash/.23*pi)*.6:Math.abs(sin(t*11))*(moving?.12:.018)
-body.rotation.y=spin>0?spin>.42?(spin-.42)/.2*2*pi:0:hit>0&&(D.role==0||D.role==3)?(hit*8-1.1)*(streak==1?-1:1):0;body.rotation.x=dash>0?.64:0;sword.rotation.x=spin>.21?-.6:hit>0?1.73:.78;cape.rotation.x=moving?.94+sin(t*14)*.1:.32
+body.rotation.y=spin>0?spin>.38?(1-((1-Math.min(1,(spin-.38)/.17))**1.4))*2*pi:0:hit>0&&(D.role==0||D.role==3)?(hit*8-1.1)*(streak==1?-1:1):0;body.rotation.x=dash>0?.64:0;sword.rotation.x=spin>.21?-.6:hit>0?1.73:.78;cape.rotation.x=moving?.94+sin(t*14)*.1:.32
 flutter(moving);boots.forEach((o,i)=>o.rotation.x=moving?sin(t*14+i*pi)*.57:0);cape.rotation.z=.06*sin(t*5);atelier.rotation.z=moving?.035*sin(t*14):0
 mobs(d);if(regen<=0)D.h=Math.min(max(),D.h+d*max()*.045)
 for(let a of loot){a.age+=d;a.position.y=Math.max(0,sin(Math.min(1,a.age*2)*pi))*.77;a.rotation.y=t*4}

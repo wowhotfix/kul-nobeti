@@ -61,7 +61,7 @@ if(spin<=.21)body.rotation.y=0
 if(dash>0)body.rotation.x=.25
 playClip(rig,near?c.guard:c.idle,t)
 playClip(rig,fast?c.sprint:c.run,runAt,gait)
-if(spin>.21)playClip(rig,c.jump,.4,.8)
+if(spin>.21&&!leapOn)playClip(rig,c.jump,.4,.8)
 if(dash>0)swingOn=false
 // nara hazır kliptir, bütün kılıç vuruşları kombo.js'te hesaplanır
 if(swingKind==3&&slash<.52){playClip(rig,c.cast,slash,Math.min(1,slash/.03,(.52-slash)/.14),false,gait>.3?upper:null);playClip(rig,c.guard,t,.85*Math.min(1,slash/.05,(.52-slash)/.12),true,shieldArm)}

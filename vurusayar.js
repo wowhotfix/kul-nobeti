@@ -22,6 +22,8 @@ kill:{stop:.16,push:7.5,lift:.38,air:.32},
 // Fırtına: kılıç kalkar, yere saplanır, ilk yıldırım o anda düşer
 drain:.36, // Kan Darbesi: basıştan temasa
 storm:{lead:.36,pose:.3},
+// Kılıç Dalgası: basıştan yere değmeye, bitiş pozu, enerji cephesinin hızı (m/sn), kamera itmesi, zemindeki izin soğuma süresi
+wave:{lead:.4,pose:.32,stop:.09,speed:23,cam:.3,cool:2.4},
 fade:.6, // Fırtına ve Kan Darbesi halkalarının opaklığı
 blood:{light:2,heavy:6,ink:[.34,.012,.016],stain:3}, // damla sayısı, renk, silahta kalma süresi
 calm:{cam:.35,line:.4,light:.4,area:.6}} // "Sarsıntı ve parlamayı azalt" açıkken çarpanlar

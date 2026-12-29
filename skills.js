@@ -19,14 +19,20 @@ let rage=0,hitKind='me'
 const open_=i=>D.lv>=SK[i].lv
 function skillHurt(e,n,i){hitKind='skill';hurt(e,n*skillMul()*magic()*lvMul(i));hitKind='me'}
 let skillFx=()=>{} // (beceri, hedefin yeri, boss mu) vurus.js çizer, kılıç değdiği anda çağrılır
+// bitiş pozu kadar düz vuruş bekler, becerinin beklemesi o kadar kısalır
+function restAfter(i,h){if(afk)return;let s=Math.max(0,(h.stop+h.pose)/haste()-cd[0]);cd[0]+=s;cd[i]-=s}
+// Kılıç Dalgası'nın hasarı enerji cephesi düşmana varınca işler; hedefler değme anında bir kez seçilir, her düşman tek hasar alır
+const waveHits=[],WAVE0=1.2;let waveHit=false // WAVE0: cephenin yerden çıktığı uzaklık (m)
+function waveTick(d){if(!waveHits.length)return;waveHit=true;try{for(let h of waveHits.splice(0)){if((h.left-=d)>0)waveHits.push(h);else if(en.includes(h.e))skillHurt(h.e,h.n,4)}}finally{waveHit=false}}
 function castSkill(i,w){let c=0xffc366
 if(i==5){rage=8;D.h=Math.min(max(),D.h+max()*.1);burst(P,0xff5a3a,3.4);burst(P,0xffc24a,2.1);hitNow();stroke=3;strokeNo++;hit=.28;toast('Savaş narası · +%'+ragePct()+' hasar')}
 else{if(!w||!clearShot(P,w.position)||dist(w)>(i==4?7:range()+.8)){if(!afk)toast('Yakında hedef yok');return}
 walk(hero,w.position,0);streak=comboLen()-1;let to=w.position.clone(),boss=w.b
-if(i==4)swingOut(4,()=>{skillFx(4,to,boss);let v=w.position.clone().sub(P);v.y=0;v.normalize()
-for(let k=1;k<5;k++)burst(P.clone().addScaledVector(v,k*1.6),k%2?0x9fe4ff:c,1.05+k*.1)
-for(let e of en.slice()){let r=e.position.clone().sub(P),along=r.dot(v);if(along>-.5&&along<7.4&&r.addScaledVector(v,-along).length()<1.5)skillHurt(e,power()*2.4,4)}})
-if(i==6)swingOut(6,()=>{skillFx(6,to,boss);burst(w.position,0xff2f3f,1.9);skillHurt(w,power()*4.5,6);let h=max()*.15;D.h=Math.min(max(),D.h+h);float(P,'+'+Math.round(h),'#6dff9a','heal');if(!afk){let s=Math.max(0,(HIT.heavy.stop+HIT.heavy.pose)/haste()-cd[0]);cd[0]+=s;cd[6]-=s}},windUp(HIT.drain))} // bitiş pozu kadar düz vuruş bekler, becerinin beklemesi o kadar kısalır
+if(i==4)swingOut(4,()=>{let v=w.position.clone().sub(P);v.y=0;v.normalize()
+skillFx(4,to,boss,v);if(D.role)for(let k=1;k<5;k++)burst(P.clone().addScaledVector(v,k*1.6),k%2?0x9fe4ff:c,1.05+k*.1)
+for(let e of en.slice()){let r=e.position.clone().sub(P),along=r.dot(v);if(along>-.5&&along<7.4&&r.addScaledVector(v,-along).length()<1.5){if(D.role)skillHurt(e,power()*2.4,4);else waveHits.push({e,n:power()*2.4,left:Math.max(0,(along-WAVE0)/HIT.wave.speed)})}}
+if(!D.role){waveTick(0);restAfter(4,HIT.wave)}},windUp(HIT.wave.lead))
+if(i==6)swingOut(6,()=>{skillFx(6,to,boss);burst(w.position,0xff2f3f,1.9);skillHurt(w,power()*4.5,6);let h=max()*.15;D.h=Math.min(max(),D.h+h);float(P,'+'+Math.round(h),'#6dff9a','heal');restAfter(6,HIT.heavy)},windUp(HIT.drain))}
 cd[i]=cdOf(i);shake=Math.max(shake,.1)}
 // AFK: bardaki hazır beceriyi kullan (Atıl hariç)
 function afkPick(){return D.bar.find(i=>i>1&&open_(i)&&!cd[i]&&!(i==5&&D.h>max()*.95&&en.length<2))||0}
