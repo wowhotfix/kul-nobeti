@@ -115,7 +115,9 @@ function float(p,s,c='#fff',kind){popNumber(p,s,c,kind)}
 function walk(o,q,l){if(l>0)q=bend(o.position,q);let v=q.clone().sub(o.position);v.y=0;if(v.length()<.02)return;o.rotation.y=Math.atan2(v.x,v.z);o.position.addScaledVector(v.normalize(),Math.min(l,o.position.distanceTo(q)))}
 // denge: ilk karakter 1'den 60'a AFK ile en çok 3 saatte çıkar, 30 dakikada ~10 seviye (oyunun kendi kodu hızlandırılıp ölçüldü)
 // haritanın ilk seviyesinde, o seviyenin eşyasıyla AFK ölünmeyecek ama can düşecek şekilde ölçüldü
-const HPZ=[45,190,540,1350,2900,5600],XPZ=[12,24,38,46,54,63],xpZone=z=>XPZ[z]??12+z*7 // av başına tecrübe
+// HPZ: düz vuruş döngüsü 3,7 sn iken yaratık canı. Vuruş yavaşladıkça tek vuruş aynı oranda güçlenir (saniyelik hasar sabit); can da onunla ölçeklenir ki vuruş sayısı değişmesin
+const beat=()=>HIT.gap.reduce((a,b)=>a+b)/3.7,foeLife=z=>Math.round(HPZ[z]*beat())
+const HPZ=[350,1100,2250,4000,9200,14800],XPZ=[12,24,38,46,54,63],xpZone=z=>XPZ[z]??12+z*7 // av başına tecrübe
 // seviye başına XP ağırlığı: ilk 9 seviye hızlı (zindana ~10 dk), 27'ye kadar yavaşlar, sonra sabit (AFK'da ölçülen süre ~2,5 dk, menü ve ölümle ~3 dk)
 const PACE=lv=>lv<10?.09+.059*lv:Math.min(2.5,1.35+.07*(lv-10))
 const NEED=lv=>Math.round(PACE(lv)*(lv<10?KPM*1.95:KPM*1.15)*(12+7*Math.floor((lv-1)/10)))
@@ -746,8 +748,23 @@ rally();styleHero();biome();scenery()
 function give(n){D.g+=n;runGold+=n;D.earned+=n}
 // Harita seviyesi: seviyesi yetmeden girene düşmanlar çok vurur ve zor ölür. 31–40 haritasına 30. seviyede girilir, 29'da kolayca ölünür
 const lvGap=(z=D.z)=>z<ZONES?Math.max(0,z*10-D.lv):0,homeZone=()=>Math.min(D.open,Math.floor(D.lv/10),ZONES-1)
-const foeHard=()=>!dg&&lvGap()?3.5+lvGap()*.5:1,foeTough=()=>!dg&&lvGap()?2.2+lvGap()*.25:1
-const FOEHIT=[28,90,250,700,1400,2500],FOEBITE=[5,26,95,330,800,1450] // kırmızı alan, düz vuruş
+// haritanın sonuna doğru yaratıklar daha sert ısırır; canın da büyüdüğü için iksir harita boyunca gerekir
+const foeHard=()=>dg||D.z>=ZONES?1:lvGap()?5+lvGap()*.5:1+bandAt(),foeTough=()=>dg?1:lvGap()?2.2+lvGap()*.25:1/foeEase()
+// Haritaya yeni gelen (Sv. 1, 10, 20...) normal yaratığı 5-6 vuruşta, ortasında 3-4, sonunda 1-2 vuruşta keser (oyunun kendi kodu oynatılıp ölçüldü).
+// Eşya ve puan bunun bir kısmını verir; kalanı haritanın yaratıklarına alışmaktan gelir: MASTER, haritanın son seviyesinde hasarın kaç katına çıktığı
+const MASTER=[2,2.4,2.6,2.4,2.9,3]
+const bandAt=(z=D.z)=>Math.max(0,Math.min(1,(D.lv-Math.max(1,z*10))/(z?9:8)))
+const foeEase=(z=D.z)=>z<ZONES?1+(MASTER[z]-1)*bandAt(z)**2.5:1
+// haritanın başında yaratık geç ölür, o yüzden av başına tecrübe, altın ve eşya TOUGHPAY kadar daha çoktur; son seviyede fark kalmaz
+const TOUGHPAY=[.8,1,1,1,1,1],toughPay=(z=D.z)=>z<ZONES?1+TOUGHPAY[z]*beat()*(1-bandAt(z)):1
+// İksir: çantada az varken sık, çok varken seyrek düşer; harcayan bulur, harcamayanda birikmez
+const POT={most:.2,least:0,few:10,many:40}
+const potStock=()=>amount('flask')+(D.pending.flask||0)
+const potChance=()=>Math.max(POT.least,POT.most-(POT.most-POT.least)*Math.max(0,potStock()-POT.few)/(POT.many-POT.few))
+const potDrop=e=>dg?e.b?2:rand()<.14?1:0:e.b?potStock()<POT.many/2?2:potStock()<POT.many?1:0:rand()<potChance()?1:0
+const REGEN=[.045,.03] // saniyede yenilenen can: zindan ve kule, bölgeler
+const FOEHIT=[32,95,245,500,870,1350],FOEBITE=[5.5,17,52,122,260,395] // kırmızı alan, düz vuruş
+let bossLost=0 // AFK'da bossa üst üste 2 kez yenilen baştan avlanıp güçlenir, bossun önünde takılıp kalmaz
 let retreat=false // seviyesi yetmeyen haritada ölen kendi haritasına döner
 function goHome(){retreat=false;if(dg||!lvGap())return;let z=D.z;go(homeZone());celebrate(area[z]+' için Sv. '+z*10+' gerekli',area[D.z]+' haritasına döndün')}
 function fit(z){let over=D.lv-(z+1)*10;return over<=0?1:Math.max(.1,1-.3*over)} // seviyesi geçilen bölgede tecrübe azalır
@@ -773,7 +790,7 @@ let lv=D.pack[i],price=[0,260,720][i]
 return '<div class="petcard" style="--c:#'+petColors[i].toString(16)+'"><b>'+name+'</b>　'+(lv?'Sv. '+lv:'')+'<small>'+petRoles[i]+(lv?'　⚔ '+strike(i)+'　♥ '+Math.ceil(pets[i].hp)+'/'+petMax(i):'')+'</small><div class="toolrow">'+btn(team.includes(i)?'Aktif':lv?'Öne al':'Al · '+price+' ◆','changePet('+i+')',!team.includes(i)&&(lv||D.g>=price))+(lv?trainBtn(i,lv):'')+'</div></div>'}).join('')+'<small>Eğitim her 10 seviyede pahalılaşır; düğmeye basılı tutunca seri eğitir. Petlerin sınırı yok ama 60’tan sonrası çok pahalı.<br>Petler puan istemez, seninle gelişir: 2. pet yuvası 15, 3. yuva 35. seviyede açılır. Her 10 seviyede hasarları artar; 12. seviyeden sonra seni korurlar ve düşerlerse 10 sn sonra dönerler.</small>'}
 
 const modes=['Av'],income=[1],drop=[.1]
-function off(){undoSale=null;let sec=Math.min(28800,Math.floor((Date.now()-D.stamp)/1000));if(sec<60)return;asking=false;let n=Math.floor(sec/80*Math.min(2,(power()+(D.hunt?petDamage()*.65:0))/(18+18*D.z))),g=Math.floor(n*(6+5*D.z)*income[D.mode]*petBonus()),w=Math.floor(rate()*sec/60);let bottles=Math.floor(n*.08);deposit('flask',bottles);D.g+=g;D.bank+=w;exp(Math.round(n*xpHere()*.5));let drops=Math.min(14,Math.floor(n*drop[D.mode]*.38*slotRate()));for(let j=0;j<drops;j++)takeLoot(item(false));save();panel.hidden=false;document.querySelector('nav').innerHTML='';$('wealth').innerHTML=money();document.querySelector('article').innerHTML='<h2>Nöbet raporu</h2><p>Seçimin · '+modes[D.mode]+'<br>Sen yokken '+Math.floor(sec/60)+' dakika devriye gezdin. En fazla 8 saat hesaplanır.</p><h2>+'+g+' altın</h2>+'+Math.round(n*xpHere()*.5)+' deneyim · '+drops+' eşya · '+bottles+' iksir<p>'+(w?'İşçilerin kasaya '+w+' altın bıraktı.':'')+'</p><button onclick="closeMenu()">Geçide dön</button>'}
+function off(){undoSale=null;let sec=Math.min(28800,Math.floor((Date.now()-D.stamp)/1000));if(sec<60)return;asking=false;let n=Math.floor(sec/80*Math.min(2,(power()+(D.hunt?petDamage()*.65:0))/(18+18*D.z))),g=Math.floor(n*(6+5*D.z)*income[D.mode]*petBonus()),w=Math.floor(rate()*sec/60);let bottles=Math.min(Math.floor(n*.08),Math.max(0,POT.many-potStock()));deposit('flask',bottles);D.g+=g;D.bank+=w;exp(Math.round(n*xpHere()*.5));let drops=Math.min(14,Math.floor(n*drop[D.mode]*.38*slotRate()));for(let j=0;j<drops;j++)takeLoot(item(false));save();panel.hidden=false;document.querySelector('nav').innerHTML='';$('wealth').innerHTML=money();document.querySelector('article').innerHTML='<h2>Nöbet raporu</h2><p>Seçimin · '+modes[D.mode]+'<br>Sen yokken '+Math.floor(sec/60)+' dakika devriye gezdin. En fazla 8 saat hesaplanır.</p><h2>+'+g+' altın</h2>+'+Math.round(n*xpHere()*.5)+' deneyim · '+drops+' eşya · '+bottles+' iksir<p>'+(w?'İşçilerin kasaya '+w+' altın bıraktı.':'')+'</p><button onclick="closeMenu()">Geçide dön</button>'}
 function row(name,desc,btn=''){return '<div class="row"><div>'+name+'<small>'+desc+'</small></div>'+btn+'</div>'}
 function btn(txt,code,ok=true){return '<button '+(ok?'':'disabled')+' onclick="'+code+'">'+txt+'</button>'}
 function nameOf(i){return '<span style="color:'+inkOf(i)+'">'+(i.title||rarity[i.r]+' '+slots[i.s])+gearText(i)+(i.tier&&!i.title?' · Sv. '+(i.lv||Math.min(D.lv,i.tier*10)):'')+'</span>'}
@@ -839,7 +856,7 @@ part(w,0x8b1d2a,s*.21,.726,-.3,.56,1.285,.106,soft).rotation.z=s*.14}}
 part(w,0x452e26,0,.8,0,.94,.178,.72,soft)
 glow(w,b?0xffab37:0xbfe8fb,0,1.205,.339,.22,.34,.178,cut)
 if(b)part(w,steel,.51,1.585,1.023,.675,.47,.17,rock)}
-w.b=b;w.mini=dgMini(b,camp);w.hp=w.max=dg?dgHp(w):HPZ[D.z]*(b?7:1);w.cd=b?1.3:1;w.bar=glow(w,0xff4a3d,0,b?2.58:2.02,0,1,.07,.09);if(b){w.scale.setScalar(D.z%3==2?1.96:1.48);ring(w,0xff7528,.94);for(let s of [-1,1])part(w,gold,s*.25,1.66,.3,.23,.77,.23,cone).rotation.z=-s*.4}
+w.b=b;w.mini=dgMini(b,camp);w.hp=w.max=dg?dgHp(w):foeLife(D.z)*(b?7:1);w.cd=b?1.3:1;w.bar=glow(w,0xff4a3d,0,b?2.58:2.02,0,1,.07,.09);if(b){w.scale.setScalar(D.z%3==2?1.96:1.48);ring(w,0xff7528,.94);for(let s of [-1,1])part(w,gold,s*.25,1.66,.3,.23,.77,.23,cone).rotation.z=-s*.4}
 if(w.mini){w.scale.setScalar(1.3);ring(w,0xff4fd0,.94)}
 en.push(w)}
 function travel(j){if(dg||j==D.z||j>D.open)return;go(j)}
@@ -860,17 +877,17 @@ const beatNow=()=>HIT.beat[holdsScythe()?'scythe':'sword']
 function hurt(e,n,petHit=false){if(!en.includes(e)||!clearShot(P,e.position))return;if(!petHit){combatTime=t;if(storm<=0)focus=Math.min(100,focus+11*gain)}let big=rand()<crit();n=petHit=='e'?Math.round(n):Math.round(n*(petHit?1:HEROK*setHero())*(big?1.8:1)*foeMul(e,!petHit)*(!petHit&&rage>0?rageMul():1)/(petHit=='e'?1:foeTough()));if(!petHit)for(let o of ghosts)o.echo+=n;float(e.position,n,petHit==='g'||petHit==='e'?'#c9b0ff':petHit?'#6ff0d2':big?'#ffd23f':hitKind=='skill'?'#ff9f45':'#ffffff',petHit?'pet':big?'crit':hitKind);e.hp-=n;e.flash=.24
 if(e.hp>0)return
 let a=group();a.position.copy(e.position);let prize=e.b&&(D.won[D.z]+1)%PRIZE===0
-a.i=dg?dgLoot(e):prize||rand()<(e.b?.95:drop[0]*roadPay())*dropMul()*slotRate()?item(e.b,prize):null;a.money=(7+D.z*6+Math.floor(rand()*6))*(e.b?dg?6:10:1);a.money=Math.round(a.money*(t-combatTime<3?1.3:1)*income[D.mode]*petBonus()*roadPay());a.extra=e.camp===0&&!dg?'fang':rand()<.18?'food':null;a.age=0;a.flask=e.b?2:rand()<.14?1:0;if(a.flask){glow(a,0xeb3546,.32,.24,0,.34,.38,.34,rock);glow(a,gold,.32,.49,0,.16,.18,.16)}
+a.i=dg?dgLoot(e):prize||rand()<(e.b?.95:drop[0]*roadPay())*dropMul()*slotRate()?item(e.b,prize):null;a.money=(7+D.z*6+Math.floor(rand()*6))*(e.b?dg?6:10:1);a.money=Math.round(a.money*(t-combatTime<3?1.3:1)*income[D.mode]*petBonus()*roadPay());a.extra=e.camp===0&&!dg?'fang':rand()<.18?'food':null;a.age=0;a.flask=potDrop(e);if(a.flask){glow(a,0xeb3546,.32,.24,0,.34,.38,.34,rock);glow(a,gold,.32,.49,0,.16,.18,.16)}
 glow(a,a.i?inkOf(a.i):0xffc032,0,.3,0,.36,a.i?.8:.36,.36,rock);if(a.i){let beam=glow(a,inkOf(a.i),0,.95+a.i.r*.8,0,.08+a.i.r*.05,1.9+a.i.r*1.6,.08+a.i.r*.05);beam.material.transparent=true;beam.material.opacity=.5}loot.push(a)
 remove(e.warn);remove(e);en.splice(en.indexOf(e),1);if(target==e){target=dest=null}D.k++;{let n=dg?dgXp(e):Math.round(xpHere()*(e.b?4:1)*roadPay()*(t-combatTime<3?1.3:1));if(n&&D.lv<60)float(a.position,'+'+n.toLocaleString('tr')+' XP','#b9e4ff','xp');exp(n)}
 if(dg&&e.b)dgWin()
-else if(e.b){D.won[D.z]++;D.boss=false;D.count=0;D.open=Math.min(ZONES-1,Math.max(D.open,D.z+1));if(D.z>=ZONES-1)toast(bosses[D.z]+' yenildi');else{toast(area[D.z+1]+' kapısı açık');if(D.won[D.z]==1){celebrate(area[D.z+1]+' açıldı','Bossun arkasındaki kapıdan geç');burst(gates.next.position,GATES.next.c,2.6)}}}
+else if(e.b){bossLost=0;D.won[D.z]++;D.boss=false;D.count=0;D.open=Math.min(ZONES-1,Math.max(D.open,D.z+1));if(D.z>=ZONES-1)toast(bosses[D.z]+' yenildi');else{toast(area[D.z+1]+' kapısı açık');if(D.won[D.z]==1){celebrate(area[D.z+1]+' açıldı','Bossun arkasındaki kapıdan geç');burst(gates.next.position,GATES.next.c,2.6)}}}
 else if(!D.boss&&++D.count>=campEnds().at(-2)){D.boss=true;toast(bosses[D.z]+' ortaya çıktı!')}
 if(dg&&!dg.done)Object.assign(dg.run,{count:D.count,boss:D.boss})
 if(!en.length||D.boss)wave();if(dg?!en.length&&!D.boss&&D.count:!e.b&&!D.boss&&LANDENDS.includes(D.count)){toast('Kamp temizlendi · '+campName(stage())+' kampına ilerle')}
 save()}
 function damage(n){if(dash>0||spin>.19)return;let v=Math.max(1,Math.round((n-blockValue())*(1-D.st[2]*.015)));v=protect(v);if(!v)return;D.h-=v;regen=2;shake=.08;float(P,'−'+v.toLocaleString('tr'),'#ff2d2d','hurt')
-if(D.h<=0){D.h=max();P.copy(dg?new V:restSpot());for(let e of en){remove(e.warn);e.warn=null;e.position.copy(e.home);if(!dg)e.hp=e.max}dest=target=null;retreat=!dg&&lvGap()>0;toast(dgDeath())}}
+if(D.h<=0){D.h=max();P.copy(dg?new V:restSpot());for(let e of en){remove(e.warn);e.warn=null;e.position.copy(e.home);if(!dg)e.hp=e.max}dest=target=null;retreat=!dg&&lvGap()>0;if(!dg&&afk&&D.boss)bossLost++;toast(dgDeath())}}
 // AFK'da kırmızı alandan dışarı kaçan yön; alan yoksa sıfır
 function flee(){for(let e of en)if(e.warn&&P.distanceTo(e.warn.position)<3.6){let v=P.clone().sub(e.warn.position);v.y=0;if(v.length()<.1)v.set(1,0,0);return v.normalize()}return new V()}
 function vector(){return afk?flee():new V(joy[0]+(keys.KeyD||0)-(keys.KeyA||0),0,joy[1]+(keys.KeyS||0)-(keys.KeyW||0)).applyAxisAngle(new V(0,1,0),yaw)}
@@ -955,7 +972,7 @@ e.bar.rotation.y=yaw-e.rotation.y;e.bar.scale.x=e.hp/e.max;e.legs.forEach((o,i)=
 }
 // Deprem sıçrayışı: 70 ms çöker, hızla yükselir, tepede asılı kalır, son 80 ms'de gittikçe hızlanarak iner (x: başlangıçtan beri geçen süre, değme .41'de)
 const leapAt=x=>x<.07?0:x<.2?sin((x-.07)/.13*pi/2):x<.33?1-.05*(x-.2)/.13:Math.max(0,.95*(1-((x-.33)/.08)**2.4))
-function update(d){waveTick(d);if(retreat)goHome();runTime+=d;storm-=d;missiles(d);if(!dest||P.distanceTo(dest)<.22)aimRing.visible=false;aimRing.scale.setScalar(.85+.12*sin(t*8));cd=cd.map(x=>Math.max(0,x-d));spin-=d;dash-=d;rage-=d;hit-=d;regen-=d;combo-=d;shake-=d;petTime-=d
+function update(d){waveTick(d);if(retreat)goHome();if(bossLost>1){bossLost=0;if(!dg&&D.boss){go(D.z);toast('Boss ağır geldi · Eşyanı ve puanlarını güçlendir')}}runTime+=d;storm-=d;missiles(d);if(!dest||P.distanceTo(dest)<.22)aimRing.visible=false;aimRing.scale.setScalar(.85+.12*sin(t*8));cd=cd.map(x=>Math.max(0,x-d));spin-=d;dash-=d;rage-=d;hit-=d;regen-=d;combo-=d;shake-=d;petTime-=d
 if(blow&&(blow.left-=d)<=d/2)hitNow()
 if(wish&&!blow&&spin<=0&&dash<=0){let i=wish;wish=0;attack(i)}
 let v=vector(),w=afk?nearest():target,q=w?w.position:dest,old=P.clone()
@@ -973,7 +990,7 @@ let moving=old.distanceTo(P)>.01
 body.position.y=spin>.21?leapAt(.62-spin)*1.56:dash>0?sin(dash/.23*pi)*.6:Math.abs(sin(t*11))*(moving?.12:.018)
 body.rotation.y=spin>0?spin>.38?(1-((1-Math.min(1,(spin-.38)/.17))**1.4))*2*pi:0:hit>0&&(D.role==0||D.role==3)?(hit*8-1.1)*(streak==1?-1:1):0;body.rotation.x=dash>0?.64:0;sword.rotation.x=spin>.21?-.6:hit>0?1.73:.78;cape.rotation.x=moving?.94+sin(t*14)*.1:.32
 flutter(moving);boots.forEach((o,i)=>o.rotation.x=moving?sin(t*14+i*pi)*.57:0);cape.rotation.z=.06*sin(t*5);atelier.rotation.z=moving?.035*sin(t*14):0
-mobs(d);if(regen<=0)D.h=Math.min(max(),D.h+d*max()*.045)
+mobs(d);if(regen<=0)D.h=Math.min(max(),D.h+d*max()*REGEN[dg?0:1])
 for(let a of loot){a.age+=d;a.position.y=Math.max(0,sin(Math.min(1,a.age*2)*pi))*.77;a.rotation.y=t*4}
 companions(d);ghostUpdate(d);dgTick(d);gateTick(d);if(shopWalk&&P.distanceTo(npc.position)<2.2){shopWalk=false;dest=null;menu(7)}
 

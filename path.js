@@ -21,7 +21,7 @@ stops=[0];for(let i=0;i<CAMPS;i++)stops.push(FIRST+i*(ROAD-FIRST)/CAMPS);stops.p
 trail=stops.map(along);obstacles=[];placeFoes()
 for(let i=0;i<=CAMPS;i++)for(let far of i%3==2?[1,0]:[0]){let p=beside(i,far?4.6:-4.6);obstacles.push({x:p.x,z:p.z,r:1.22+i%3*.25,id:(i+far*2)%5})}}
 // uzun yolda av seyrekleşir; tecrübe, altın ve eşya bu katsayıyla eski kazancı korur (AFK'da ölçüldü)
-const roadPay=()=>dg?1:1.29+D.lv/900
+const roadPay=()=>dg?1:(1.29+D.lv/900)*toughPay()
 const heading=s=>(way.find(q=>q.s>=s)||way.at(-1)).h
 // i. ara yolun ortasından yana kaydır; artı taraf ilerisi (kapılar orada, yüzü oyuncuya dönük)
 function beside(i,off,at=.5){let s=stops[i]+(stops[i+1]-stops[i])*at,q=along(s),h=heading(s),k=sin(h)>.01?-1:1
