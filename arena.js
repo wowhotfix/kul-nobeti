@@ -4,10 +4,10 @@ let darkOn=false
 const darkCam={yaw:1.7,pitch:.5,far:9.6,ahead:2.1,side:0}
 globalThis.darkOn_=()=>darkOn
 let darkFloor=null,darkRim=null,darkAt=null
-function darkBuild(){let c=document.createElement('canvas');c.width=c.height=1024;let g=c.getContext('2d'),seed=7,q=()=>(seed=seed*16807%2147483647)/2147483647;g.fillStyle='#1c1d20';g.fillRect(0,0,1024,1024)
-for(let y=0;y<8;y++)for(let x=0;x<8;x++){let v=40+q()*13|0;g.fillStyle=`rgb(${v},${v+1},${v+4})`;g.fillRect(x*128+2,y*128+2,124,124);for(let i=0;i<70;i++){let l=q()<.5;g.fillStyle=l?'#ffffff07':'#0000001c';g.beginPath();g.arc(x*128+8+q()*112,y*128+8+q()*112,1+q()*9,0,7);g.fill()}}
+function darkBuild(){let c=document.createElement('canvas');c.width=c.height=1024;let g=c.getContext('2d'),seed=7,q=()=>(seed=seed*16807%2147483647)/2147483647;g.fillStyle='#232428';g.fillRect(0,0,1024,1024)
+for(let y=0;y<8;y++)for(let x=0;x<8;x++){let v=54+q()*16|0;g.fillStyle=`rgb(${v},${v+1},${v+4})`;g.fillRect(x*128+2,y*128+2,124,124);for(let i=0;i<70;i++){let l=q()<.5;g.fillStyle=l?'#ffffff07':'#0000001c';g.beginPath();g.arc(x*128+8+q()*112,y*128+8+q()*112,1+q()*9,0,7);g.fill()}}
 let m=new T.CanvasTexture(c);m.wrapS=m.wrapT=T.RepeatWrapping;m.repeat.set(5,5);m.anisotropy=8;m.colorSpace=T.SRGBColorSpace
-darkFloor=new T.Mesh(new T.PlaneGeometry(56,56),new T.MeshPhysicalMaterial({map:m,roughness:.55,metalness:0,specularIntensity:.4,envMapIntensity:.05}));darkFloor.rotation.x=-pi/2;darkFloor.material.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('totalDiffuse + totalSpecular','totalDiffuse + totalSpecular * .3')};darkFloor.receiveShadow=true;darkRim=new T.DirectionalLight(0xa9c4ff,1.7)}
+darkFloor=new T.Mesh(new T.PlaneGeometry(56,56),new T.MeshPhongMaterial({map:m,color:0xffffff,specular:0x2a2d35,shininess:26}));darkFloor.rotation.x=-pi/2;darkFloor.receiveShadow=true;darkRim=new T.DirectionalLight(0xa9c4ff,1.7)}
 function darkArena(kind='iskelet'){if(darkOn){darkOn=false;document.body.classList.remove('dark');darkFloor.removeFromParent();darkRim.removeFromParent();darkRim.target.removeFromParent();dummyEnd();return}
 if(!gm||dg)return;darkFloor||darkBuild();dummySet(kind);let e=en[0];e.mini=false;if(!e.b)e.scale.setScalar(1.14)
 darkAt=P.clone();darkCam.face=hero.rotation.y;darkFloor.position.set(P.x,.02,P.z);S.add(darkFloor,darkRim,darkRim.target);document.body.classList.add('dark');R.domElement.classList.add('sahne');darkOn=true;closeMenu()}
@@ -20,7 +20,7 @@ let keep=new Set([hero,sun,sun.target,sky,darkFloor,darkRim,darkRim.target,blade
 for(let o of S.children)if(!keep.has(o))hide(o)
 for(let o of hero.children)if(/Ring|Circle/.test(o.geometry?.type))hide(o)
 for(let e of en){hide(e.bar);for(let o of e.children)if(/Ring/.test(o.geometry?.type)||o.isSprite)hide(o)}
-ink(sun.color,0xfff1df);set(sun,'intensity',2.1);ink(sky.color,0x8f9bb5);ink(sky.groundColor,0x1c1a1c);set(sky,'intensity',.6);ink(S.background,0x050506);ink(S.fog.color,0x050506);set(S.fog,'near',14);set(S.fog,'far',27)
+ink(sun.color,0xfff1df);set(sun,'intensity',2.1);ink(sky.color,0x8f9bb5);ink(sky.groundColor,0x1c1a1c);set(sky,'intensity',.8);ink(S.background,0x050506);ink(S.fog.color,0x050506);set(S.fog,'near',14);set(S.fog,'far',27)
 if(shots3){let u=shots3.mix.uniforms;for(let [v,x] of [[u.fogC.value,.004],[shots3.glowC.value,0]]){let w=v.clone();v.set(x,x,x*1.2);undo.push(()=>v.copy(w))}}
 try{render0(s,c)}finally{for(let f of undo.reverse())f()}}}
 addEventListener('keydown',e=>{if(darkOn&&e.key=='Escape'){e.stopImmediatePropagation();darkArena()}},true)
