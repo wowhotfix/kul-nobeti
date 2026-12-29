@@ -5,9 +5,10 @@ const SK={
 4:{n:'Kılıç Dalgası',i:'❱❱',lv:4,cd:()=>7,d:'Önündeki hatta herkese 2,4 kat hasar'},
 5:{n:'Savaş Narası',i:'📯',lv:12,cd:()=>22,get d(){return '8 sn boyunca +%'+ragePct()+' hasar, canının %10’unu yeniler'}},
 6:{n:'Kan Darbesi',i:'🩸',lv:22,cd:()=>9,d:'Tek hedefe 4,5 kat hasar, canının %15’ini yeniler'},
-7:{n:'Fırtına',i:'🌪',lv:30,d:'Çevrendeki herkese 4,4 kat hasar, 50. seviyeden sonra 8,8 kat'}}
+7:{n:'Fırtına',i:'🌪',lv:30,cd:()=>60,d:'Çevrendeki herkese 4,4 kat hasar, 50. seviyeden sonra 8,8 kat'}}
 // hız becerilerin bekleme süresini de kısaltır
-const cdOf=i=>SK[i].cd()/haste()
+// Fırtına hız ile de 45 sn'nin altına inmez
+const ULTMIN=45,cdOf=i=>Math.max(i==7?ULTMIN:0,SK[i].cd()/haste())
 const SKIDS=[1,2,4,5,6]
 // Beceri seviyesi: her karakter seviyesinde 1 puan, 6 beceri x 10 = 60, yani 60. seviyede hepsi dolar. Seviye başına +%5 (toplamalı)
 const SK0={1:0,2:0,4:0,5:0,6:0,7:0},SKMAX=10
@@ -45,13 +46,13 @@ for(let k=0;k<8;k++){let b=document.createElement('button');if(k==7)b.id='ultima
 b.onpointerdown=e=>{e.preventDefault();started=true;if(k==0){b.setPointerCapture(e.pointerId);manual();hold=true;attack(0)}else if(k<6)attack(D.bar[k-1]);else if(k==6)attack(3);else ultimate()}
 b.onlostpointercapture=()=>{if(!k)hold=false}}
 function barHud(){barBtns.forEach((b,k)=>{let [ico,s,u]=[b.children[0],b.children[1],b.children[3]],id=k==0?0:k<6?D.bar[k-1]:3,left=0,total=1,lock=0,name
-if(k==7){lock=D.lv<30?30:0;name='Fırtına';left=100-focus;total=100;s.textContent=lock||focus>=100?'':'%'+focus}
+if(k==7){lock=D.lv<30?30:0;name='Fırtına';left=cd[7];total=cdOf(7);s.textContent=left>0?Math.ceil(left):''}
 else{if(k==0)name='Vur';else if(k==6)name='İksir';else{name=SK[id].n;if(!open_(id))lock=SK[id].lv}
 left=k?cd[id]:0;total=k==6?16:k?cdOf(id):1;s.textContent=left>0?left<1?left.toFixed(1):Math.ceil(left):''}
 let art=artAt(k==7?7:id);if(b.art!=art){b.art=art;b.was=0;ico.style.backgroundPositionX=art}
 // bekleme bitince altın parıltı; Vur çok sık olduğu için hariç
 if(k&&b.was>0&&left<=0&&!lock)b.classList.add('flash');b.was=lock?0:left
-if(lock)s.textContent='Sv.'+lock;b.setAttribute('aria-label',name);b.dataset.tip='k:'+(k==7?7:id);b.classList.toggle('lock',!!lock);b.classList.toggle('ready',k==7&&!lock&&focus>=100);b.classList.toggle('rage',id==5&&k>0&&k<6&&rage>0)
+if(lock)s.textContent='Sv.'+lock;b.setAttribute('aria-label',name);b.dataset.tip='k:'+(k==7?7:id);b.classList.toggle('lock',!!lock);b.classList.toggle('ready',k==7&&!lock&&left<=0);b.classList.toggle('rage',id==5&&k>0&&k<6&&rage>0)
 b.style.setProperty('--cd',lock?0:Math.min(1,left/total)*100+'%');u.textContent=k==6?amount('flask'):'';b.classList.toggle('empty',k==6&&!amount('flask'));b.classList.toggle('low',k==6&&left<=0&&D.h>0&&D.h<max()*.35&&!!amount('flask'))})}
 function assign(id,slot){let from=D.bar.indexOf(id);D.bar[from]=D.bar[slot];D.bar[slot]=id;save();menu(1);barHud()}
 function barPage(){let left=skPoints();return '<h2 class="split">Beceriler <b>'+left+' puan</b></h2>'+[...SKIDS,7].map(id=>{let x=SK[id],at=D.bar.indexOf(id),r=D.sk[id]
