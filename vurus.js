@@ -245,6 +245,7 @@ dotFx(p,[sin(a)*f,up,cos(a)*f],h.inks[i%h.inks.length],{life:Math.min(h.life[1],
 function impact(e,dir,kind){let p=contactOf(e,dir),way=blowWay(dir,hitting),crit=kind=='crit',strong=crit||kind=='skill',cold=hitting==7,c=crit&&!cold?[1.9,.85,.1]:cold?[.6,1,1.9]:edgeInk(),many=t==blowAt;blowAt=t // aynı anda çok düşmana değince ekran beyaza boğulmasın
 let ang=hitting>=0&&hitting!=3&&!waveHit&&rig&&!D.role&&D.gear[0].v?slant()+rr(-.08,.08):(blows++%2?1:-1)*rr(.35,.95)
 flashFx(p,ang,c,heavyHit?2:strong?1:0,many,cold)
+if(hitting==5&&!many)fxKit.cross?.(p,dir)
 if(heavyHit&&!many){heavySparks(p,dir);return}
 spray(p,many?4:strong?8+rand()*7|0:4+rand()*5|0,c,{dir:way,wide:crit?.5:.38,fast:crit?14:11,up:2.4,life:crit?.34:.26,size:crit?.055:.045,g:13,drag:3})}
 function deathFx(e,dir){let p=new V(e.position.x,.7,e.position.z),c=dg?[1.2,.5,2]:rgb(zoneInk[D.z],.9)

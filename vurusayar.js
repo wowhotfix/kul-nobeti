@@ -30,6 +30,8 @@ storm:{lead:.36,pose:.3},
 wave:{lead:.4,pose:.32,stop:.09,speed:23,cam:.3,cool:1.55},
 fade:.6, // Fırtına ve Kan Darbesi halkalarının opaklığı
 blood:{light:2,heavy:6,ink:[.34,.012,.016],stain:3}, // damla sayısı, renk, silahta kalma süresi
+// tırpanın beyaz X'i. span: çizginin başladığı, ortaladığı ve bittiği vuruş anı, long: uçlarda uzama, bend: yayın kıvrımı, wide: yarı genişlik (m), hold: ikinci çizgi gelmezse ilkinin kalma süresi, stay: X tamamlanınca bekleme, fade: sönme (sn)
+cross:{span:[[.28,.4,.56],[.28,.4,.56]],long:[.04,.28],bend:[.7,.4],wide:.17,hold:1.5,stay:.1,fade:.3,flash:.75,flashLife:.12,sparks:12},
 calm:{cam:.35,line:.4,light:.4,area:.6}} // "Sarsıntı ve parlamayı azalt" açıkken çarpanlar
 // ağır vuruşta kılıcın saati: k = değmeye kadar geçen sürenin oranı (0-1). Kalkar, tepede yavaşlar, hızla iner
 const heavyClock=(()=>{let h=HIT.heavy,L=HIT.pace[1],a=L-h.slowAt,b=h.slowAt-h.fastAt,all=a+b*h.slow+h.fastAt*h.fast
