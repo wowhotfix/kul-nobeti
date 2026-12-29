@@ -16,9 +16,9 @@ const lvMul=i=>1+D.sk[i]*.05,rageMul=()=>1+.3*lvMul(5),ragePct=()=>String(Math.r
 function skPoints(){return D.lv-Object.values(D.sk).reduce((a,b)=>a+b,0)}
 function addSkill(i){if(skPoints()<=0||!open_(i)||D.sk[i]>=SKMAX)return;D.sk[i]++;save();menu(1)}
 function resetSkills(){D.sk={...SK0};save();menu(1)}
-let rage=0,hitKind='me'
+let rage=0,hitKind='me',hitSkill=-1
 const open_=i=>D.lv>=SK[i].lv
-function skillHurt(e,n,i){hitKind='skill';hurt(e,n*skillMul()*magic()*lvMul(i));hitKind='me'}
+function skillHurt(e,n,i){hitKind='skill';hitSkill=i;hurt(e,n*skillMul()*magic()*lvMul(i));hitKind='me';hitSkill=-1}
 let skillFx=()=>{} // (beceri, hedefin yeri, boss mu) vurus.js çizer, kılıç değdiği anda çağrılır
 // bitiş pozu kadar düz vuruş bekler, becerinin beklemesi o kadar kısalır
 function restAfter(i,h){if(afk)return;let s=Math.max(0,(h.stop+h.pose)/haste()-cd[0]);cd[0]+=s;cd[i]-=s}
@@ -73,26 +73,34 @@ function spotOf(e,high){spotV??=new T.Vector3;spotV.set(e.position.x+(e.foot?.x|
 function plateOf(e){let [x,y]=spotOf(e,e.b?2.85:2.28),low=e.bar?spotOf(e,e.bar.position.y)[1]:y,w=Math.max(42,e.scale.x*30);return[x-w,Math.min(y-15,low-8),x+w,Math.max(y+5,low+9)]}
 // kahramanın ekrandaki silueti: hasar yazısı üstüne binmesin
 function heroPlate(){let [x,y]=spotOf(hero,2.2),[,b]=spotOf(hero,0),w=(b-y)*.3;return[x-w,y,x+w,b]}
-function popNumber(p,s,c,kind='info'){if(document.hidden||!panel.hidden||!shows(kind))return;let e0=numberFor,over=e0&&kind!='info'&&kind!='xp',v=p.clone();v.y+=1.6;v.project(C);let [x,y]=KIND[kind],[size0,big,rise,life]=POP[kind],size=size0*numberBig,low=kind=='info'||kind=='xp',now=performance.now(),text=typeof s=='number'?s.toLocaleString('tr'):String(s);lane=(lane+1)%3
-let w=text.length*size*.6,h=size*1.1,X=(v.x+1)*innerWidth/2+x+(low||kind=='hurt'?0:lane*8),Y=(1-v.y)*innerHeight/2+y,least=innerHeight*TOPFREE+rise+h*.6
+// aynı beceri birden çok düşmana değerse sayılar tek toplamda birleşir: 41.360 (x4). Toplam, patlamanın merkezinin üstünde durur ve cephe yeni düşmana değdikçe büyür
+let total=null
+function popNumber(p,s,c,kind='info'){let e=numberFor,big=kind=='crit';if(!e||hitSkill<0||kind!='skill'&&!big||typeof s!='number')return showNumber(p,s,c,kind)
+let now=performance.now(),q=total;if(!q||q.id!=hitSkill||t-q.at>.4||q.foes.includes(e))q=total={id:hitSkill,sum:0,foes:[],color:c,kind,n:null,from:now,mid:P.clone()}
+q.at=t;q.sum+=s;q.foes.push(e);if(big){q.kind=kind;q.color=c}if(q.n&&q.n.group==q){q.n.till=0;q.n.move?.cancel();q.n.e.hidden=true}
+q.n=showNumber(p,q.foes.length>1?q.sum.toLocaleString('tr')+' (x'+q.foes.length+')':q.sum,q.color,q.kind,q);if(q.n){q.n.group=q;if(q.foes.length>1)q.n.move.currentTime=Math.min(60,now-q.from)}}
+function groupPlate(q){let l=q.foes.map(plateOf),x=q.id==2||q.id==7?spotOf(hero,1)[0]:l.reduce((n,b)=>n+(b[0]+b[2])/2,0)/l.length,w=(l[0][2]-l[0][0])/2;return[x-w,Math.min(...l.map(b=>b[1]),q.id==2||q.id==7?spotOf(hero,2.4)[1]:1e9),x+w,Math.max(...l.map(b=>b[3]))]}
+function showNumber(p,s,c,kind='info',group=null){if(document.hidden||!panel.hidden||!shows(kind))return;if(group&&group.foes.length<2)group=null;let e0=numberFor,over=e0&&kind!='info'&&kind!='xp',v=p.clone();v.y+=1.6;v.project(C);let [x,y]=KIND[kind],[size0,big,rise,life]=POP[kind],size=size0*numberBig*(group?1.12:1),low=kind=='info'||kind=='xp',now=performance.now(),text=typeof s=='number'?s.toLocaleString('tr'):String(s);lane=(lane+1)%3
+if(group)rise*=.5;let w=text.length*size*.6,h=size*1.1,X=(v.x+1)*innerWidth/2+x+(low||kind=='hurt'?0:lane*8),Y=(1-v.y)*innerHeight/2+y,least=innerHeight*TOPFREE+rise+h*.6
 let live=numbers.filter(n=>now<n.till),hits=(X,Y)=>live.find(n=>Math.abs(X-n.x-n.dx)<(w+n.w)/2&&Math.abs(Y-n.y-n.dy+n.rise*(now-n.born)/n.life)<(h+n.h)/2-1)
 if(over){// önce ismin üstü, yer yoksa iki yanı; başka düşmanın ismine de binmez
-let plates=en.filter(e=>dist(e)<9).map(plateOf),me=plateOf(e0),own=heroPlate(),mid=(me[0]+me[2])/2,half=(me[2]-me[0])/2+w/2+8,spread=(kind=='pet'?-1:lane-1)*30,best=null,cost=1e9
+let plates=en.filter(e=>dist(e)<9).map(plateOf),me=group?groupPlate(group):plateOf(e0),own=heroPlate(),mid=(me[0]+me[2])/2,half=(me[2]-me[0])/2+w/2+8,spread=group?0:(kind=='pet'?-1:lane-1)*30,best=null,cost=1e9
 let blocked=(X,Y)=>plates.some(b=>X+w/2>b[0]-3&&X-w/2<b[2]+3&&Y+h*.6>b[1]-3&&Y-rise-h*.6<b[3]+3)
-for(let row=0;row<5;row++)for(let [ax,ay,bias] of [[mid+spread,me[1]-7-h*.6,0],[mid-half*.6,me[1]-7-h*.6,30],[mid+half*.6,me[1]-7-h*.6,30],[mid+(spread<0?-half:half),me[3]+h,90],[mid+(spread<0?half:-half),me[3]+h,95]]){let up=bias<90,ty=ay+(up?-1:1)*row*h,tx=Math.max(w/2+SIDEFREE(),Math.min(innerWidth-w/2-SIDEFREE(),ax)),bad=(ty<least?4000+least-ty:0)+(hits(tx,ty)?1500:0)+(blocked(tx,ty)?2500:0)+(tx+w/2>own[0]&&tx-w/2<own[2]&&ty+h/2>own[1]&&ty-rise-h/2<own[3]?900:0)+bias+row*24;if(bad<cost){cost=bad;best=[tx,ty]}}
+for(let row=0;row<5;row++)for(let [ax,ay,bias] of [[mid+spread,me[1]-7-h*.6,0],[mid-half*.6,me[1]-7-h*.6,30],[mid+half*.6,me[1]-7-h*.6,30],...group?[[mid-w*.8,me[1]-7-h*.6,60],[mid+w*.8,me[1]-7-h*.6,60]]:[[mid+(spread<0?-half:half),me[3]+h,90],[mid+(spread<0?half:-half),me[3]+h,95]]]){let up=bias<90,ty=ay+(up?-1:1)*row*h,tx=Math.max(w/2+SIDEFREE(),Math.min(innerWidth-w/2-SIDEFREE(),ax)),bad=(ty<least?4000+least-ty:0)+(hits(tx,ty)?1500:0)+(blocked(tx,ty)?2500:0)+(tx+w/2>own[0]&&tx-w/2<own[2]&&ty+h/2>own[1]&&ty-rise-h/2<own[3]?900:0)+bias+row*24;if(bad<cost){cost=bad;best=[tx,ty]}}
 [X,Y]=best}
 // ekranda duran yazıya denk gelirse yanına kayar: hasar yukarı, diğerleri aşağı
 else for(let i=0;i<8;i++){let n=hits(X,Y);if(!n)break;Y=n.y+n.dy-n.rise*(now-n.born)/n.life+(low?1:-1)*(h+n.h)/2}
 Y=Math.max(Y,least)
 let k=numberNo++%(LITE?24:40),n=numbers[k];if(!n){n=numbers[k]={e:document.createElement('div')};document.body.append(n.e)}
-let e=n.e;n.move?.cancel();let at0=over?spotOf(e0,2):null;Object.assign(n,{x:X,y:Y,w,h,rise,life,born:now,till:now+life*.75,foe:over?e0:null,at0,least,dx:0,dy:0});e.style.translate='';e.hidden=false;e.className='num '+kind;e.style.left=X+'px';e.style.top=Y+'px';e.style.color=c;e.style.fontSize=numberBig==1?'':size+'px';e.textContent=text
+let e=n.e;n.move?.cancel();if(group){let o=[2,7].includes(group.id)?group.mid:group.foes.reduce((v,f)=>v.add(f.position),new T.Vector3).divideScalar(group.foes.length);e0={position:o,scale:{x:1,y:1}}} // toplam bir düşmana değil, patlamanın yerine bağlıdır
+let at0=over?spotOf(e0,2):null;Object.assign(n,{x:X,y:Y,w,h,rise,life,born:now,till:now+life*.75,foe:over?e0:null,at0,least,dx:0,dy:0});e.style.translate='';e.hidden=false;e.className='num '+kind;e.style.left=X+'px';e.style.top=Y+'px';e.style.color=c;e.style.fontSize=size==size0?'':size+'px';e.textContent=text
 // ilk 70 ms'de küçükten büyüğe patlar, normal boya oturur, hafifçe yükselip silinir
 let at=(up,z,opacity,offset)=>({transform:'translate(-50%,-50%) translateY('+-up+'px) scale('+z+')',opacity,offset}),a=70/life,o=kind=='block'?.8:1
-n.move=e.animate([at(0,.35,.3,0),at(2,big,o,a),at(5,1,o,a*2.3),at(rise*.6,1,o,.62),at(rise,.94,0,1)],{duration:life});n.move.onfinish=()=>e.hidden=true}
+n.group=group;n.move=e.animate([at(0,.35,.3,0),at(2,big,o,a),at(5,1,o,a*2.3),at(rise*.6,1,o,.62),at(rise,.94,0,1)],{duration:life});n.move.onfinish=()=>e.hidden=true;return n}
 // kamera ya da düşman kayınca yazı da isimle birlikte kayar, üst sınırı aşmaz
 function carryNumbers(){let plates=null,put=[];for(let n of numbers){if(!n.foe||n.e.hidden)continue;let [x,y]=spotOf(n.foe,2),dx=Math.round(x-n.at0[0]),dy=Math.max(y-n.at0[1],n.least-n.y),up=n.rise*(performance.now()-n.born)/n.life;plates??=en.filter(e=>dist(e)<9).map(e=>[e,...plateOf(e)])
 // altına başka düşman girerse yazı onun isminin üstüne çıkar, yer yoksa silinir
-for(let [e,l,o,r,b] of plates){let Y=n.y+dy-up;if(e!=n.foe&&Math.abs(n.x+dx-(l+r)/2)<(n.w+r-l)/2&&Y+n.h*.6>o&&Y-n.h*.6<b){dy=o-n.h*.6-2-n.y+up;if(n.y+dy<n.least)n.e.hidden=true}}
+if(!n.group)for(let [e,l,o,r,b] of plates){let Y=n.y+dy-up;if(e!=n.foe&&Math.abs(n.x+dx-(l+r)/2)<(n.w+r-l)/2&&Y+n.h*.6>o&&Y-n.h*.6<b){dy=o-n.h*.6-2-n.y+up;if(n.y+dy<n.least)n.e.hidden=true}}
 // iki düşman yaklaşınca yazıları üst üste kaymasın: sonra gelen yana açılır
 for(let [x,y,w,h] of put){let gx=(n.w+w)/2+4-Math.abs(n.x+dx-x),gy=(n.h+h)/2-Math.abs(n.y+dy-up-y);if(gx>0&&gy>0)dx+=Math.round(n.x+dx<x?-gx:gx)}
 dx=Math.max(n.w/2+SIDEFREE(),Math.min(innerWidth-n.w/2-SIDEFREE(),n.x+dx))-n.x;put.push([n.x+dx,n.y+dy-up,n.w,n.h]);dy=Math.round(dy);if(dx!=n.dx||dy!=n.dy){n.dx=dx;n.dy=dy;n.e.style.translate=dx+'px '+dy+'px'}}}

@@ -28,10 +28,10 @@ function rockFx(p,v,size,{life=1.4,wait=0,flat:slab=.8}={}){rocks.add(K.nowAt()+
 // iri parça yere düşünce küçük bir toz kaldırır
 if(size>.12&&(!LITE||rand()<.5)){let g=17,f=(v[1]+Math.sqrt(v[1]*v[1]+2*g*Math.max(0,p.y-.04)))/g;dotFx({x:p.x+v[0]*f,y:.12,z:p.z+v[2]*f},[v[0]*.2,.35,v[2]*.2],[.15,.125,.1],{kind:2,life:.55,size:size*rr(1.6,2.4),wait:wait+f,g:0,drag:2})}}
 // out: yarıktan dışa yön, tilt: dışa yatma (radyan), rise: kalkma (m)
-function slabFx(p,out,size,tilt,rise,{life=1.35,wait=0}={}){slabs.add(K.nowAt()+wait,[life],[p.x,-.02,p.z],[out.x*.1,rise,out.z*.1],[size*rr(.75,1.6),size*rr(.28,.6),size*rr(.6,1.15)],[rand(),rand(),rand(),tilt])}
+function slabFx(p,out,size,tilt,rise,{life=1.35,wait=0}={}){slabs.add(K.nowAt()+wait,[Math.min(life,HIT.crack)],[p.x,-.02,p.z],[out.x*.1,rise,out.z*.1],[size*rr(.75,1.6),size*rr(.28,.6),size*rr(.6,1.15)],[rand(),rand(),rand(),tilt])}
 // --- enerji cephesi. org: kahramanın yeri, way: yön, at: başlangıç anı
-const waveU={now:K.u0.now,tN:K.u0.tN,org:{value:new V},way:{value:new V(0,0,1)},at:{value:-99},speed:{value:23},cool:{value:1.55},seed:{value:0},dim:{value:1}}
-const HEAD='uniform float now,at,speed,cool,seed,dim;uniform vec3 org,way;centroid varying vec2 u;varying float a;'
+const waveU={now:K.u0.now,tN:K.u0.tN,org:{value:new V},way:{value:new V(0,0,1)},at:{value:-99},speed:{value:23},cool:{value:1.55},seed:{value:0},dim:{value:1},fade:{value:1}}
+const HEAD='uniform float now,at,speed,cool,seed,dim,fade;uniform vec3 org,way;centroid varying vec2 u;varying float a;'
 // zemin: önde koşan tırtıklı ışık kenarı, arkasında dallanan kor çatlak, zemine vuran sıcak ışık
 const tearMat=new T.ShaderMaterial({...K.glsl,uniforms:waveU,vertexShader:HEAD+`void main(){a=now-at;u=vec2(position.x*2.3,position.y*${LEN.toFixed(1)}+.5);vec3 p=org+vec3(way.z,0.,-way.x)*u.x+way*u.y;p.y=.1;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
 fragmentShader:HEAD+NOISE+`void main(){float s=u.y,b=a-(s-${WAVE0.toFixed(1)})/speed;if(b<0.)discard;
@@ -45,7 +45,7 @@ float x=1.35*(1.-exp(-b*7.))*(.55+.45*ends),jag=(ns(vec2(q.y*4.,seed+3.))-.5)*.5
 // cephenin ucu
 float tip=exp(-b*speed*1.6)*smoothstep(1.4,.3,abs(u.x))*ends,glow=exp(-u.x*u.x*.9)*exp(-b*3.)*.3*ends;
 vec3 o=ramp*crack*heat*1.5+vec3(1.6,.62,.16)*edge+vec3(1.5,.6,.1)*tip*.45+vec3(1.,.26,.03)*glow*dim;
-gl_FragColor=vec4(o*die,clamp(crack*.85+side*(.42+.3*smoothstep(.5,.15,n))*smoothstep(0.,.1,b),0.,.92)*die);}`})
+gl_FragColor=vec4(o*die,clamp(crack*.85+side*(.42+.3*smoothstep(.5,.15,n))*smoothstep(0.,.1,b),0.,.92)*die)*fade;}`})
 const tear=new T.Mesh(new T.PlaneGeometry(2,1),tearMat);tear.geometry.translate(0,.5,0);tear.frustumCulled=false;tear.visible=false;tear.renderOrder=1;S.add(tear)
 // cephe: vuruş genişliğinde yay ve arkasından yükselen dikey patlama sırtı. Yüzey yalnız geniş bir perdedir; siluetini gürültü oyar:
 // taban dolu, uç dağınık, diller farklı boyda ve farklı anda yükselir, tepeden parçalar kopar
@@ -62,7 +62,7 @@ float heat=clamp(m*.75+.18-v*.45,0.,1.),edge=exp(-v*10.)*side;
 float fy=v*(5.5+2.*k*k)-a*4.+(ns(vec2(k*4.+seed*5.,v*3.-a*6.))-.5)*2.6,fil=smoothstep(.07,.0,abs(fract(fy)-.5))*smoothstep(.12,.34,v)*smoothstep(1.,.55,v)*smoothstep(.42,.62,ns(vec2(k*6.-seed,v*2.-a*9.)))*side*(1.-pt*.4);
 float core=exp(-abs(v-.055)*44.)*pow(side,1.6)*(.75+.5*ns(vec2(k*15.+seed,a*20.)));
 vec3 c=mix(vec3(.5,.025,.003),vec3(.95,.19,.012),smoothstep(.06,.36,heat));c=mix(c,vec3(1.12,.47,.07),smoothstep(.36,.72,heat));c=mix(c,vec3(1.3,.95,.45),clamp(edge*1.1-.12+smoothstep(.72,1.,heat)*.5,0.,1.));
-float e=(cut*(.38+.5*heat)+edge*.36)*live;gl_FragColor=vec4(c*e+(vec3(1.5,.62,.12)*fil*.7+vec3(1.6,1.32,.85)*core*(1.-pt*.6))*live,clamp(cut*(.48+.4*heat)*live,0.,1.));}`})
+float e=(cut*(.38+.5*heat)+edge*.36)*live;gl_FragColor=vec4(c*e+(vec3(1.5,.62,.12)*fil*.7+vec3(1.6,1.32,.85)*core*(1.-pt*.6))*live,clamp(cut*(.48+.4*heat)*live,0.,1.))*fade;}`})
 {let p=[],w=[],pt=[],ix=[],N=LITE?36:56,M=5;for(let s=0;s<2;s++)for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){let q=p.length/3;p.push(0,0,0);w.push(i/N*2-1,(j/M)**1.5);pt.push(s);if(i<N&&j<M)ix.push(q,q+1,q+M+1,q+1,q+M+2,q+M+1)}
 var crescentGeo=new T.BufferGeometry;crescentGeo.setAttribute('position',new T.Float32BufferAttribute(p,3));crescentGeo.setAttribute('uv',new T.Float32BufferAttribute(w,2));crescentGeo.setAttribute('part',new T.Float32BufferAttribute(pt,1));crescentGeo.setIndex(ix)}
 const crescent=new T.Mesh(crescentGeo,crescentMat);crescent.frustumCulled=false;crescent.visible=false;crescent.renderOrder=4;S.add(crescent);fxMesh.push(tear,crescent)
@@ -99,7 +99,7 @@ for(let i=0,m=many(6);i<m;i++){let s=1.7+(LEN-2)*(i+rand())/m,q=rr(-1,1);dotFx(a
 const X=[1,0,0]
 // Deprem: merkezden dışa yayılan çatlaklar, her boyda taş, kısa toz halkası, çatlaklardan yükselen közler, sönen sıcak zemin
 earthFx=()=>{K.quakeNow();let lava=[1.9,.5,.05],p=K.foot(),a0=hero.rotation.y,tip=new V(P.x+sin(a0)*1.2,.25,P.z+cos(a0)*1.2)
-K.crackFx(P,lava,4.3,2.6);K.crackFx(P,[1.1,.22,.02],3,2.2,{wait:.04});K.glowFx(P,[.6,.15,.015],4.2,1.5);K.ringFx(P,[1.1,.3,.03],4.4,.36);K.ringFx(P,[.26,.15,.09],3.9,.6,{wait:.05})
+K.crackFx(P,lava,4.3,2.6);K.crackFx(P,[1.1,.22,.02],3,2.2,{wait:.04});K.glowFx(P,[.6,.15,.015],4.2,HIT.crack);K.ringFx(P,[1.1,.3,.03],4.4,.36);K.ringFx(P,[.26,.15,.09],3.9,.6,{wait:.05})
 flat(K.RAYS,tip,GOLD,{face:1,from:1.5,to:1.8,life:.2,ax:[1,0,0],ay:[0,1,0],full:true})
 let ringAt=(i,n,r)=>{let a=i/n*pi*2+rand()*.5;return[new V(P.x+sin(a)*r,.1,P.z+cos(a)*r),{x:sin(a),z:cos(a)},r*.03]}
 for(let i=0,n=LITE?6:13;i<n;i++){let [q,o,w]=ringAt(i,n,rr(1.5,3.2));slabFx(q,o,rr(.13,.26),rr(.35,.8),rr(.02,.1),{wait:w,life:rr(1.1,1.6)})}
@@ -114,7 +114,7 @@ spray(p,20,GOLD,{fast:8,up:7,life:.5,size:.05,g:16,drag:1});K.lightUp(P,0xff8a3a
 let soilAt=null;const soilCan=document.createElement('canvas');soilCan.width=soilCan.height=4;const soilPen=soilCan.getContext('2d',{willReadFrequently:true})
 function soilTick(){let m=groundMat.map?.image;if(globalThis.darkOn_?.()){soil.value.set(.15,.15,.165);soilAt=null;return}if(!m||soilAt===groundMat.map)return;soilAt=groundMat.map;soilPen.drawImage(m,m.width*.3,m.height*.3,m.width*.4,m.height*.4,0,0,4,4);let d=soilPen.getImageData(0,0,4,4).data,c=[0,1,2].map(i=>{let q=0;for(let j=i;j<64;j+=4)q+=d[j]/4080;return q}),top=Math.max(...c)||1,g=(c[0]+c[1]+c[2])/3;soil.value.set(...c.map(x=>(x*.55+g*.45)/top*.42))}
 let gatherAt=0,warm=4;fxMore.push(d=>{let now=K.nowAt(),b=now-waveU.at.value;crescent.visible=b>=0&&b<LEN/waveU.speed.value*1.2;tear.visible=b>=0&&b<waveU.cool.value+LEN/waveU.speed.value;rocks.tick();slabs.tick();soilTick();if(warm>0&&rig){warm--;for(let o of [crescent,tear,rocks.o,slabs.o,K.dots.o,K.flats.o,K.trailOn])o.visible=true} // gölgelendiriciler ilk vuruşta değil, açılışta derlenir
-bladeHot=Math.max(0,bladeHot-d*(b>=0&&b<.3?2.2:6));waveU.dim.value=K.calm()?HIT.calm.area:1
+bladeHot=Math.max(0,bladeHot-d*(b>=0&&b<.3?2.2:6));waveU.dim.value=K.calm()?HIT.calm.area:1;waveU.fade.value=K.waveDim()
 if(!blow||blow.kind!=4||D.role||!rig||!D.gear[0].v)return
 let k=1-blow.left*blow.rate/blow.lead;if(k<.12||k>.9||t<gatherAt)return;bladeHot=Math.max(bladeHot,Math.min(1,k*1.25)**1.6);gatherAt=t+(LITE?.034:.016);hero.updateMatrixWorld(true);let tip=K.tip().clone(),r=.35+.75*k
 flat(K.RAYS,tip,HOT.map(x=>x*(.35+.5*k)),{face:1,from:r,to:r,life:.06,ax:[1,0,0],ay:[0,1,0]});flat(K.STREAK,tip,[1.7*k,.8*k,.25*k],{face:1,from:.6+1.5*k,to:.6+1.5*k,life:.05,ax:[1,0,0],ay:[0,.04,0]})
