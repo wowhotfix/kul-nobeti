@@ -854,7 +854,10 @@ give(a.money);deposit('flask',a.flask)
 if(a.extra==='fang')D.qp[D.z]++;else if(a.extra)deposit(a.extra)
 return a.i?takeLoot(a.i):false}
 function pickup(a,o=pet){let kept=storeLoot(a);float(o.position,'+'+a.money+' ◆','#ffd15f');feedLoot(a,kept);if(kept)lootCard(a.i);remove(a)}
-function hurt(e,n,petHit=false){if(!en.includes(e)||!clearShot(P,e.position))return;if(!petHit){combatTime=t;if(storm<=0)focus=Math.min(100,focus+11)}let big=rand()<crit();n=petHit=='e'?Math.round(n):Math.round(n*(petHit?1:HEROK*setHero())*(big?1.8:1)*foeMul(e,!petHit)*(!petHit&&rage>0?rageMul():1)/(petHit=='e'?1:foeTough()));if(!petHit)for(let o of ghosts)o.echo+=n;float(e.position,n,petHit==='g'||petHit==='e'?'#c9b0ff':petHit?'#6ff0d2':big?'#ffd23f':hitKind=='skill'?'#ff9f45':'#ffffff',petHit?'pet':big?'crit':hitKind);e.hp-=n;e.flash=.24
+let gain=1 // düz vuruşun Fırtına'yı doldurma çarpanı
+const skillWait=()=>{if(!D.role)cd[0]=Math.max(0,cd[0])+beatNow().skill/haste()}
+const beatNow=()=>HIT.beat[holdsScythe()?'scythe':'sword']
+function hurt(e,n,petHit=false){if(!en.includes(e)||!clearShot(P,e.position))return;if(!petHit){combatTime=t;if(storm<=0)focus=Math.min(100,focus+11*gain)}let big=rand()<crit();n=petHit=='e'?Math.round(n):Math.round(n*(petHit?1:HEROK*setHero())*(big?1.8:1)*foeMul(e,!petHit)*(!petHit&&rage>0?rageMul():1)/(petHit=='e'?1:foeTough()));if(!petHit)for(let o of ghosts)o.echo+=n;float(e.position,n,petHit==='g'||petHit==='e'?'#c9b0ff':petHit?'#6ff0d2':big?'#ffd23f':hitKind=='skill'?'#ff9f45':'#ffffff',petHit?'pet':big?'crit':hitKind);e.hp-=n;e.flash=.24
 if(e.hp>0)return
 let a=group();a.position.copy(e.position);let prize=e.b&&(D.won[D.z]+1)%PRIZE===0
 a.i=dg?dgLoot(e):prize||rand()<(e.b?.95:drop[0]*roadPay())*dropMul()*slotRate()?item(e.b,prize):null;a.money=(7+D.z*6+Math.floor(rand()*6))*(e.b?dg?6:10:1);a.money=Math.round(a.money*(t-combatTime<3?1.3:1)*income[D.mode]*petBonus()*roadPay());a.extra=e.camp===0&&!dg?'fang':rand()<.18?'food':null;a.age=0;a.flask=e.b?2:rand()<.14?1:0;if(a.flask){glow(a,0xeb3546,.32,.24,0,.34,.38,.34,rock);glow(a,gold,.32,.49,0,.16,.18,.16)}
@@ -882,7 +885,7 @@ const heldAt={};function holdOff(i){heldAt[i]??=runTime;if(i>3||i==2)wish=i}
 function owed(i){let w=heldAt[i]===undefined?0:runTime-heldAt[i];delete heldAt[i];return w>.35?0:w}
 // ağır becerinin uzun kalkışı AFK'da kısalır: kendi kendine savaşırken denge eskisiyle aynı kalsın
 const windUp=x=>afk?CONTACT[0]:x
-function swingOut(kind,run,pace){hitNow();let k=Math.max(1,haste());stroke=kind;strokeNo++;hit=.28;let lead=D.role?kind==2?.17:.07:pace??CONTACT[kind];blow={kind,run,rate:k,lead,left:lead/k}}
+function swingOut(kind,run,pace){hitNow();let k=Math.max(1,haste());stroke=kind;strokeNo++;hit=.28;if(kind==4||kind>5)skillWait();let lead=D.role?kind==2?.17:.07:pace??CONTACT[kind];blow={kind,run,rate:k,lead,left:lead/k}}
 function hitNow(){let b=blow;if(!b)return;blow=null;struck(b.kind);b.run()}
 function attack(i){if(!afk&&!D.role&&(i==2||i>3)&&cd[i]<=0&&panel.hidden&&(spin>0||dash>0)){wish=i;return} // sıçrarken basılan beceri kaybolmaz
 if(cd[i]>0||!panel.hidden&&!afk||spin>0||dash>0)return
@@ -895,12 +898,13 @@ cd[i]=(i?cdOf(i):[.44,.64,.41,.29][D.role]/haste())-owed(i)
 if(i==1){dash=.23;dir=v.length()?v.normalize():new V(sin(hero.rotation.y),0,cos(hero.rotation.y));if(!v.length()&&D.role==2)dir.negate();if(D.role==1){burst(P,roleColor(),1.2);P.addScaledVector(dir,3);bound(P);dash=.09;burst(P,roleColor(),1.45)}hero.rotation.y=Math.atan2(dir.x,dir.z);for(let e of en)e.cut=false;return}
 if(i==2&&D.role){special(w);return}
 if(!i&&(D.role==1||D.role==2)){if(w&&clearShot(P,w.position)&&dist(w)<range()+.6){hit=.19;fire(w,power()*(D.role==1?1.45:1),roleColor(),D.role==1?1.7:0)}else cd[0]=.1;return}
-if(i==2){spin=.62;skillHit=false;stroke=2;strokeNo++;return}
+if(i==2){skillWait();spin=.62;skillHit=false;stroke=2;strokeNo++;return}
 streak=combo>0?(streak+1)%comboLen():0;combo=1.25;
-// kombo ritmi: iki değme arasındaki süre HIT.gap'ten gelir; başlangıçlar arası, iki vuruşun kalkış farkı kadar kayar
-if(!D.role)cd[0]+=(HIT.lead[streak]+HIT.gap[streak]-HIT.lead[(streak+1)%4]-.44)/haste();
-let end=comboEnd(),pow=D.role?end?1.45:.84:COMBO_POW[streak];burst(P,end?0xff9735:roleColor(),2.55,!end)
-swingOut(D.role?streak:COMBO[streak],()=>{for(let e of en.slice()){let front=e.position.clone().sub(P).dot(new V(sin(hero.rotation.y),0,cos(hero.rotation.y)))>=-.2;if(e==w&&dist(e)<3.1||dist(e)<2.65&&(end||front))hurt(e,power()*(end&&!front&&!D.role?2.2*HIT.even:pow))}},D.role?undefined:HIT.lead[streak])}
+let rhythm=beatNow(),mul=D.role?1:rhythm.pow
+// kombo ritmi: iki değme arasındaki süre HIT.beat'ten gelir; başlangıçlar arası, iki vuruşun kalkış farkı kadar kayar
+if(!D.role)cd[0]+=(rhythm.lead[streak]+HIT.gap[streak]*rhythm.slow-rhythm.lead[(streak+1)%4]-.44)/haste(),combo=Math.max(combo,cd[0]+.7);
+let end=comboEnd(),pow=D.role?end?1.45:.84:COMBO_POW[streak]*mul;burst(P,end?0xff9735:roleColor(),2.55,!end)
+swingOut(D.role?streak:COMBO[streak],()=>{gain=mul;for(let e of en.slice()){let front=e.position.clone().sub(P).dot(new V(sin(hero.rotation.y),0,cos(hero.rotation.y)))>=-.2;if(e==w&&dist(e)<3.1||dist(e)<2.65&&(end||front))hurt(e,power()*(end&&!front&&!D.role?2.2*HIT.even*mul:pow))}gain=1},D.role?undefined:rhythm.lead[streak])}
 function manual(){started=true;afk=false;auto.classList.remove('on');dest=target=null}
 auto.onclick=()=>{started=true;afk=!afk;auto.classList.toggle('on',afk);dest=target=null;toast(afk?'Otomatik av başladı':'Manuel kontrol')}
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);manual();pad.onpointermove(e)}

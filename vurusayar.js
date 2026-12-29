@@ -1,11 +1,14 @@
 // Vuruş ayarları: ritim, duraksama, kamera ve efekt değerleri tek yerde. Süreler sn, uzunluklar m; saldırı hızı arttıkça süreler aynı oranda kısalır.
 const HIT={
-// değme anları arası: 1→2, 2→3, 3→4 ve ağır vuruştan sonraki toparlanma
-gap:[.35,.35,.55,.45],
-// tuşa basıldıktan sonra kılıcın değmesine kadar geçen süre
-lead:[.16,.176,.176,.36],
+// gap: kılıçta değme anları arası (1→2, 2→3, 3→4 ve en uzunu 4→1); yaratık canı da buna bağlı (game.js beat). beat: silaha göre ritim, slow aralığın katı · lead: basıştan değmeye · after: değdikten sonra saatin hızı (vuruş türüne göre)
+// pow: vuruş başına güç; eski 1,70 sn'lik döngüye göre yavaşlama kadar artar, saniyedeki hasar ve Fırtına'nın dolması aynı kalır. skill: beceriden sonra düz vuruşun fazladan beklediği süre (beceriler uzun aralara bedava sığmasın diye, ölçülerek). Tırpan kılıçtan 1,4 kat yavaştır
+gap:[.7,.7,1.1,1.2],
+beat:{sword:{slow:1,lead:[.24,.36,.36,.56],after:{0:.75,1:.75,5:.46,2:.64},pow:3.7/1.7,skill:.5},
+scythe:{slow:1.4,lead:[.3,.52,.52,.86],after:{0:.55,1:.55,5:.36,2:.41},pow:1.4*3.7/1.7,skill:.65}},
+// değmeden önceki bu süre (sn) boyunca silahın hızı lead uzasa da değişmez; fazlası gerilmeye gider. [hafif, ağır]
+quick:[.075,.25],pace:[.176,.36],
 // döngü 1,76 sn'den 1,70 sn'ye indi: vuruş başına hasar da kısılır (sondaki çarpan ölçülerek bulundu), saniyedeki hasar değişmez
-even:1.7/1.76*.987,
+even:1.7/1.76*.957,
 heavy:{
 slowAt:.25,slow:.4,fastAt:.07,fast:2.2, // değmeden önce kılıcın hızı
 stop:.11,killStop:.16,pose:.18, // vuran ve vurulan donar, sonra bitiş pozu tutulur
@@ -29,5 +32,7 @@ fade:.6, // Fırtına ve Kan Darbesi halkalarının opaklığı
 blood:{light:2,heavy:6,ink:[.34,.012,.016],stain:3}, // damla sayısı, renk, silahta kalma süresi
 calm:{cam:.35,line:.4,light:.4,area:.6}} // "Sarsıntı ve parlamayı azalt" açıkken çarpanlar
 // ağır vuruşta kılıcın saati: k = değmeye kadar geçen sürenin oranı (0-1). Kalkar, tepede yavaşlar, hızla iner
-const heavyClock=(()=>{let h=HIT.heavy,L=HIT.lead[3],a=L-h.slowAt,b=h.slowAt-h.fastAt,all=a+b*h.slow+h.fastAt*h.fast
+const heavyClock=(()=>{let h=HIT.heavy,L=HIT.pace[1],a=L-h.slowAt,b=h.slowAt-h.fastAt,all=a+b*h.slow+h.fastAt*h.fast
 return k=>{let x=Math.max(0,Math.min(1,k))*L;return(Math.min(x,a)+Math.max(0,Math.min(b,x-a))*h.slow+Math.max(0,x-a-b)*h.fast)/all}})()
+// kombo vuruşunun saati: son bölüm hep aynı hızda iner, öncesi lead süresine yayılır
+function leadClock(kind,k,L){let h=kind==2?1:0,q=HIT.quick[h],p=HIT.pace[h],c=h?heavyClock:x=>x;k=Math.max(0,Math.min(1,k));if(L<=p)return c(k);let left=(1-k)*L;if(left<=q)return c(1-left/p);let x0=c(1-q/p),s=(L-left)/(L-q);if(h)return x0*s;let e=(L-q)/(p*x0);return x0*(.5*s+.5*s**(2*e-1))}

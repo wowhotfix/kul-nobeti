@@ -22,6 +22,7 @@ const REACH=new V,PALM=new V(.034,-.095,.02),mA=new T.Matrix4,vb=new V,vc=new V,
 const HOLD={rest:[[-.1,1,.08],[-.8,0,.6]],run:[[-.3,1,-.42],[-.75,0,.65]],spin:[[-1,.12,0],[0,0,-1]],duel:[[-.42,1,.3],[-.62,0,.78]]},FORE={rest:[-.34,-.38,.86],run:[-.36,-.2,.9],spin:[-.4,-.1,.9],duel:[.1,-.12,1]}
 // kemiği, axis ekseni dir yönüne bakacak kadar w oranında çevirir
 function aimBone(b,axis,dir,w){b.getWorldQuaternion(qb);vc.copy(axis).applyQuaternion(qb);qc.setFromUnitVectors(vc,dir).multiply(qb);b.parent.getWorldQuaternion(qd);b.quaternion.slerp(qd.invert().multiply(qc),w)}
+let gripNo=0,gripFrom=0,gripBusy=0 // art arda vuruşta el sapta geri kaymaz
 let gripRest=1,scytheRest=1 // 1: taşıma tutuşu, 0: vuruş tutuşu
 function holdScythe(){let cut=swingKind==3?slash<.52?Math.min(1,slash/.05,(.52-slash)/.2)*.6:0:Math.max(swingW,0),whirl=spin>.05&&!swingOn,k=whirl?'spin':gait>.4?'run':'rest'
 if(!swingOn&&swingKind!=3||swingKind==3&&slash>=.52)cut=Math.max(cut,stanceW);let w=whirl?1:1-Math.max(0,cut),b=rig.b,hand=b.hand_r
@@ -35,7 +36,7 @@ hand.parent.getWorldQuaternion(qd);hand.quaternion.copy(qd.invert()).multiply(qh
 // ağız: taşırken yana, vuruşta savruluş yönüne
 vb.set(0,0,1).applyQuaternion(qh);vc.set(...HOLD[k][1]).multiplyScalar(w);if(swingKind==3)vd.set(.8,0,.6);else vd.copy(nowPose.edge);vc.addScaledVector(vd,1-w).applyQuaternion(qa);vc.addScaledVector(vb,-vc.dot(vb)).normalize();vd.crossVectors(vc,vb)
 scythe.quaternion.setFromRotationMatrix(mA.makeBasis(vc,vb,vd)).premultiply(qh.invert())
-gripRest=w;if(!whirl){let g=weaponOf().stance.grip,busy=swingOn&&slash<SWING_T?ease(slash/SWING_T/.16):swingOn?1-ease((slash-SWING_T)/REST_T*1.35):0;gripRest=Math.max(w,g*(1-busy)*(1-w))}w=scytheRest=gripRest
+gripRest=w;if(!whirl){let g=weaponOf().stance.grip,on=swingOn&&slash<SWING_T;if(on&&gripNo!=strokeNo){gripNo=strokeNo;gripFrom=gripBusy}let busy=gripBusy=on?gripFrom+(1-gripFrom)*ease(slash/SWING_T/.16):swingOn?1-ease((slash-SWING_T)/REST_T*1.35):0;gripRest=Math.max(w,g*(1-busy)*(1-w))}w=scytheRest=gripRest
 scythe.position.copy(PALM);scythe.position.z-=(SCYTHE.strike+(SCYTHE.rest-SCYTHE.strike)*w)*SCYTHE.len}
 async function loadBlade(b){b.asked=true;let p=await loadPack(b.file+'.bin'),mat=b.mat();await texReady()
 let o=new T.Mesh(p.geo(p.info.meta[0]),mat);o.visible=false;o.rotation.y=.7;rig.hand.add(o);b.o=o;gearIn()}
