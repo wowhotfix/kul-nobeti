@@ -41,7 +41,7 @@ const TAL0=()=>TAL.map(()=>0),talOpen=()=>D.lv>=TALLV||D.births>0
 const birthPts=()=>Math.min(5,D.births)+(D.births>5?5:0),talTotal=()=>Math.max(0,D.lv-TALLV)+birthPts()
 // eski beş yeteneğin ve savaş tarzının yeni ağaçta karşılığı olmayan gücü seviyeyle kendiliğinden gelir
 const grown=()=>D.lv/60,HEROK=1.6,HEALK=1.2
-const skillMul=()=>1+.6*grown(),quakeCd=()=>5-2.4*grown(),xpMul=()=>(1+.24*grown())*slotXp(),lootMul=()=>1+.36*grown(),dropMul=()=>lootMul()+setDrop()+(D.lv>=60?.24:0)
+const skillMul=()=>1+.6*grown(),quakeCd=()=>10,xpMul=()=>(1+.24*grown())*slotXp(),lootMul=()=>1+.36*grown(),dropMul=()=>lootMul()+setDrop()+(D.lv>=60?.24:0)
 // mine: oyuncunun kendi vuruşu (nöbetçiler onu tekrarladığı için onlara da geçer)
 const foeMul=(e,mine)=>e.b||e.mini?(1+D.tal[4]*.1)*(e.b?1+setBoss():1):mine?1+D.tal[3]*.1:1
 const goldTal=()=>D.tal[0]*.1,biteTal=()=>1+D.tal[1]*.1,healTal=()=>1+D.tal[2]*.1,rebornTal=()=>1+D.tal[5]*.2,soulTal=()=>1+D.tal[7]*.25

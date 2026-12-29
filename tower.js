@@ -1,6 +1,6 @@
 // Kül Kulesi: 50 kat, her katta bir boss, 60. seviyede açılır. Katlar sırayla açılır, en iyi süreler kat kat saklanır.
-// Ölçü: 60. seviye, statı, becerisi ve petleri 60, 3 nöbetçili karakter önerilen setle katı 2-3 dakikada keser (AFK; Fırtına 60 sn beklemeyle).
-const TOWN=50,TOWRAGE=210,TOWDAILY=5 // kat sayısı, öfke süresi (sn), günlük ödüllü tekrar kesiş
+// Ölçü: 60. seviye, statı, becerisi ve petleri 60, 3 nöbetçili karakter önerilen setle katı 2,5-3,5 dakikada keser (AFK; Fırtına 60, Deprem 10 sn beklemeyle).
+const TOWN=50,TOWRAGE=240,TOWDAILY=5 // kat sayısı, öfke süresi (sn), günlük ödüllü tekrar kesiş
 // kat, önerilen donanım, bossun canı (milyon), vuruş gücü, altın (bin). Aradaki katlar bu basamakların arasını doldurur
 const TOWSTEP=[
 {l:1,set:'Epic set ve takı',hp:7,hit:1,gold:50,ink:'#5fdc7a'},
