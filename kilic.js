@@ -19,17 +19,18 @@ let o=new T.Group;o.add(new T.Mesh(p.geo(p.info.meta[0]),mat),burnMesh(p.info.ed
 // Sap her zaman yumruğun içinden geçer: elin z ekseni sapın yönüdür. Dururken dirsek öne kırılır ve bilek sapa göre döner, vuruşta sap elin hareketini izler.
 const REACH=new V,PALM=new V(.034,-.095,.02),mA=new T.Matrix4,vb=new V,vc=new V,vd=new V,vu=new V,vf=new V,qc=new T.Quaternion,qd=new T.Quaternion,qh=new T.Quaternion
 // gövdeye göre yönler. HOLD: sapın ve ağzın yönü, FORE: ön kolun yönü
-const HOLD={rest:[[-.1,1,.08],[-.8,0,.6]],run:[[-.3,1,-.42],[-.75,0,.65]],spin:[[-1,.12,0],[0,0,-1]]},FORE={rest:[-.34,-.38,.86],run:[-.36,-.2,.9],spin:[-.4,-.1,.9]}
+const HOLD={rest:[[-.1,1,.08],[-.8,0,.6]],run:[[-.3,1,-.42],[-.75,0,.65]],spin:[[-1,.12,0],[0,0,-1]],duel:[[-.42,1,.3],[-.62,0,.78]]},FORE={rest:[-.34,-.38,.86],run:[-.36,-.2,.9],spin:[-.4,-.1,.9],duel:[.1,-.12,1]}
 // kemiği, axis ekseni dir yönüne bakacak kadar w oranında çevirir
 function aimBone(b,axis,dir,w){b.getWorldQuaternion(qb);vc.copy(axis).applyQuaternion(qb);qc.setFromUnitVectors(vc,dir).multiply(qb);b.parent.getWorldQuaternion(qd);b.quaternion.slerp(qd.invert().multiply(qc),w)}
+let scytheRest=1 // 1: taşıma tutuşu, 0: vuruş tutuşu
 function holdScythe(){let cut=swingKind==3?slash<.52?Math.min(1,slash/.05,(.52-slash)/.2)*.6:0:swingW,whirl=spin>.05&&!swingOn,k=whirl?'spin':gait>.4?'run':'rest'
-let w=whirl?1:1-Math.max(0,cut),b=rig.b,hand=b.hand_r
+let w=scytheRest=whirl?1:1-Math.max(0,cut),b=rig.b,hand=b.hand_r
 hero.updateMatrixWorld(true);body.getWorldQuaternion(qa)
-vf.set(...FORE[k]).normalize().applyQuaternion(qa);if(w>.01){aimBone(b.lowerarm_r,REACH.copy(hand.home).normalize(),vf,w*.85);hero.updateMatrixWorld(true)}
+vf.set(...FORE[k]);if(k=='rest')vf.lerp(vd.set(...FORE.duel),dualW);vf.normalize().applyQuaternion(qa);if(w>.01){aimBone(b.lowerarm_r,REACH.copy(hand.home).normalize(),vf,w*.85);hero.updateMatrixWorld(true)}
 // vuruştaki el: sap yönü elin z ekseni, baş toprağa gömülmez
 hand.getWorldQuaternion(qh);vb.set(0,0,1).applyQuaternion(qh);vu.copy(vb);let dip=swingKind==7?-.55:-.16;if(vu.y<dip){vu.y=dip;vu.normalize()}qh.premultiply(qc.setFromUnitVectors(vb,vu))
 // taşırkenki el: başparmak yukarıda, parmaklar ön kol yönünde
-vb.set(...HOLD[k][0]).normalize().applyQuaternion(qa);vc.copy(vf).negate();vc.addScaledVector(vb,-vc.dot(vb)).normalize();vd.crossVectors(vc,vb);qh.slerp(qc.setFromRotationMatrix(mA.makeBasis(vd,vc,vb)),w)
+vb.set(...HOLD[k][0]);if(k=='rest')vb.lerp(vd.set(...HOLD.duel[0]),dualW);vb.normalize().applyQuaternion(qa);vc.copy(vf).negate();vc.addScaledVector(vb,-vc.dot(vb)).normalize();vd.crossVectors(vc,vb);qh.slerp(qc.setFromRotationMatrix(mA.makeBasis(vd,vc,vb)),w)
 hand.parent.getWorldQuaternion(qd);hand.quaternion.copy(qd.invert()).multiply(qh)
 // ağız: taşırken yana, vuruşta savruluş yönüne
 vb.set(0,0,1).applyQuaternion(qh);vc.set(...HOLD[k][1]).multiplyScalar(w);if(swingKind==3)vd.set(.8,0,.6);else vd.copy(nowPose.edge);vc.addScaledVector(vd,1-w).applyQuaternion(qa);vc.addScaledVector(vb,-vc.dot(vb)).normalize();vd.crossVectors(vc,vb)

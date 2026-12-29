@@ -52,7 +52,7 @@ const weaponOf=()=>holdsScythe()?WEAPONS.scythe:WEAPONS.sword,YAWMAX=62
 // vuruş tablosu profile göre bir kez hesaplanır; değme anının duruşu hep aynı kalır
 // silahın modeli sonradan inebilir (tırpan) ya da karakterin boyu değişebilir: o zaman bütün çözümler yenilenir
 function madeOf(w){let k=(rig?rig.root.scale.x:0)+(holdsScythe()?'t':'k');if(w.madeKey!==k){w.madeKey=k;w.made={}}return w.made}
-function tuned(key,w){let c=madeOf(w);if(c[key])return c[key];let S=STROKES[key],b=S.body,A=w.anticipationStrength,F=w.followThroughStrength,m=w.visualMass-1,yaw=x=>Math.max(-YAWMAX,Math.min(YAWMAX,x*w.torsoContribution))
+function tuned(key,w){let c=madeOf(w);if(c[key])return c[key];let S=STROKES[key];if(w==WEAPONS.scythe&&S.dual)S={...S,...S.dual};let b=S.body,A=w.anticipationStrength,F=w.followThroughStrength,m=w.visualMass-1,yaw=x=>Math.max(-YAWMAX,Math.min(YAWMAX,x*w.torsoContribution))
 let from=(p,q,k)=>q.map((x,i)=>i<9?p[i]+(x-p[i])*k:x),g=GUARD_POSE,B=[from(g,b[0],A),b[1].slice(),from(b[1],b[2],F)];B.push(b[3].map((x,i)=>i<9?x+(B[2][i]-b[2][i])*.6:x))
 B.forEach((p,i)=>{if(i!=1)p[3]=yaw(p[3]),p[6]=yaw(p[6]);p[1]-=[.03,.02,.035,.03][i]*m});let far=(a,k)=>[a[1]+(a[0]-a[1])*(1+(A-1)*k),a[1],a[1]+(a[2]-a[1])*(1+(F-1)*k*1.4),a[3]+(a[2]-a[1])*(F-1)*k]
 let made=c[key]={...S,R:S.R*w.swingRadius,body:B,blade:far(S.blade,.35),arm:far(S.arm,.3),way:Math.sign(S.blade[2]-S.blade[0])};solveAim(key,made);PH=PHASES[key]||(HEAVY_KIND[key]||key=='leap'?HEAVY_PH:LIGHT_PH);return made}
@@ -62,6 +62,11 @@ STROKES[1].steps=[[.2,.37,-.2,-.28],[.2,.37,-.31,-.08],[.2,.37,-.3,-.1]] // ön 
 STROKES[5].steps=[[.2,.37,-.36,-.3],[.33,.29,-.36,-.3],[.32,.3,-.33,-.28]] // arka ayak genişe açılır, ön ayak yana basar
 STROKES[2].steps=[[.21,.19,-.27,-.33],[.2,.47,-.27,-.33],[.2,.47,-.23,-.17]] // ön ayak geri çekilip sertçe öne basar, sonra arka ayak yetişir
 STROKES[6]=STROKES[0]
+// iki elle tutulan tırpanda sağ el gövdenin önünden fazla uzaklaşmaz ki sol el sapa yetişsin; değme duruşu aynıdır. pull: hazırlıkta elin gövdeye çekilmesi
+STROKES[1].dual={shift:[0,-.36,-.08,0],pull:.42,blade:[112,6,-92,-108],arm:[70,12,-54,-58],body:[[.08,-.28,.03, 30,9,4, 28,15,6, .36,-.2,.08, 0,34,-16],...STROKES[1].body.slice(1)]}
+// shift: elin sağa kayması; sapın alt ucu göğse girmez, sağ kalçanın yanından geçer
+STROKES[0].dual=STROKES[6].dual={shift:[0,-.34,-.1,0]};STROKES[5].dual={shift:[0,-.34,-.1,0]};STROKES[2].dual={shift:[0,-.34,-.34,-.3]}
+STROKES[4].dual=STROKES.leap.dual={shift:[0,-.34,-.34,-.3]}
 let leapOn=false // vuruş, Deprem'in sıçrayışı mı
 // Fırtına: kılıç iki omuz arasında yukarı kalkar, diz çökerken yere saplanır
 STROKES[7]={tilt:89,R:.46,O:[.02,.02,.05],blade:[-96,80,84,83],arm:[-84,38,42,41],feet:[.22,.36,-.2,-.26],lift:.1,body:[
@@ -114,10 +119,11 @@ for(let i=0;i<NP;i++){if(!i||PART[i]!=PART[i-1])segment(u,PART[i]);let a=segNo?S
 let r=w.recoveryWeight*(u>PH[1]?1:0);if(r){let x=(u-PH[1])/(1-PH[1]),pull=sin(pi*Math.min(1,x*1.9))*(1-x)*r,back=sin(pi*clamp01((x-.38)/.62))*r;o.n[0]+=.022*S.way*pull;o.n[1]-=.028*pull;o.n[5]+=2.5*S.way*pull;o.n[18]+=S.way*(5*pull-5*back);o.n[19]-=4*back;o.n[2]-=.02*back;o.n[9]+=.03*back}
 let ride=carry.on&&u<PH[0]?u*SWING_T*(1-u/PH[0])**2:0;if(ride)for(let i=0;i<NP;i++)if(i<9||i>14)o.n[i]+=carry.n[i]*ride
 if(kind==2&&leapOn&&spin>.51){let c=sin(pi*clamp01((.62-spin)/.11));o.n[1]-=.3*c;o.n[4]+=8*c;o.n[7]+=16*c} // sıçramadan önce çöker
-segment(u,WRIST);if(!segNo){turnTo(o.dir,fromPose.dir,inPlane(xa,S.blade[0],S.tilt),segAt);segment(u,ARM);xb.set(...S.O).addScaledVector(inPlane(xa,S.arm[0],S.tilt),S.R);turnTo(o.hand,fromPose.hand,xb,segAt)
+segment(u,WRIST);if(!segNo){turnTo(o.dir,fromPose.dir,inPlane(xa,S.blade[0],S.tilt),segAt);segment(u,ARM);xb.set(...S.O).addScaledVector(inPlane(xa,S.arm[0],S.tilt),S.R*(S.pull||1));turnTo(o.hand,fromPose.hand,xb,segAt)
 if(ride){let l=o.dir.length();o.dir.addScaledVector(carry.dir,ride).setLength(l);o.hand.addScaledVector(carry.hand,ride)}
 inPlane(xa,S.blade[0]+90,S.tilt).multiplyScalar(S.blade[1]>S.blade[0]?1:-1);turnTo(o.edge,fromPose.edge,xa,segAt)}
-else{let g=(l,p)=>{segment(u,p);let k=segNo==1&&S.coil?segAt-S.coil*sin(pi*Math.min(1,(u-PH[0])/(PH[1]-PH[0])*2)):segAt;return l[segNo-1]+(l[segNo]-l[segNo-1])*k},b=g(S.blade,WRIST);inPlane(o.dir,b,S.tilt);inPlane(o.edge,b+90,S.tilt).multiplyScalar(S.blade[1]>S.blade[0]?1:-1);o.hand.set(...S.O).addScaledVector(inPlane(xa,g(S.arm,ARM),S.tilt),S.R)}
+else{let g=(l,p)=>{segment(u,p);let k=segNo==1&&S.coil?segAt-S.coil*sin(pi*Math.min(1,(u-PH[0])/(PH[1]-PH[0])*2)):segAt;return l[segNo-1]+(l[segNo]-l[segNo-1])*k},b=g(S.blade,WRIST);inPlane(o.dir,b,S.tilt);inPlane(o.edge,b+90,S.tilt).multiplyScalar(S.blade[1]>S.blade[0]?1:-1);o.hand.set(...S.O).addScaledVector(inPlane(xa,g(S.arm,ARM),S.tilt),S.R*(segNo==1&&S.pull?S.pull+(1-S.pull)*segAt:1))}
+if(S.shift){segment(u,ARM);let a=segNo?S.shift[segNo-1]:0;o.hand.x+=a+(S.shift[segNo]-a)*segAt}
 aimFix(o,S,u)
 {let f=S.steps;if(f){let g=(a,b,x)=>{for(let i=0;i<2;i++){let q=i*3,far=Math.hypot(b[i*2]-a[i*2],b[i*2+1]-a[i*2+1]);o.feet[q]=a[i*2]+(b[i*2]-a[i*2])*x;o.feet[q+2]=a[i*2+1]+(b[i*2+1]-a[i*2+1])*x;o.feet[q+1]=far<.05?0:sin(pi*x)*(S.lift||.08)*Math.min(1,far/.2)}}
 let a=fromPose.feet,p0=PH[0]*.8;if(u<p0){let y=[a[1],a[4]],x=ease(u/p0);g([a[0],a[2],a[3],a[5]],f[0],x);o.feet[1]+=y[0]*(1-x);o.feet[4]+=y[1]*(1-x)}else if(u<.72)g(f[0],f[1],ease((u-p0)/(.385-p0)));else g(f[1],f[2],ease((u-.72)/.26))}

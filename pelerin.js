@@ -40,6 +40,7 @@ for(let a=CU*2;a<n;a++){let q=a*3,x=p[q],y=p[q+1],lim=9
 // sırt: belden enseye dört noktalı çizgi
 if(y>capeBack[0][0].y-.05)lim=backAt(x,y)
 for(let s of capeLegs){let r=.17,d=r*r-(x-s.x)**2-(y-s.y)**2;if(d>0)lim=Math.min(lim,s.z-Math.sqrt(d)*.78)}
+if(slab.on){let sx=x-slab.at.x,sy=y-slab.at.y,sz=p[q+2]-slab.at.z;if(sx*sx+sy*sy<slab.r*slab.r){let d=sx*slab.way.x+sy*slab.way.y+sz*slab.way.z+slab.gap;if(d>0)p[q+2]-=d/Math.min(-.5,slab.way.z)}}
 if(p[q+2]>lim)p[q+2]=lim;let far=.36+.12*(a/CU|0)/CV;if(Math.abs(x)>far)p[q]+=(Math.sign(x)*far-x)*.5;if(y<.06)p[q+1]=.06}}}
 function drawMantle(m){let P=m.o.geometry.attributes.position,a=P.array,p=m.p
 for(let j=0;j<CV;j++)for(let i=0;i<CR;i++){let f=i/(CR-1)*(CU-1),c=Math.min(CU-2,f|0),w=f-c,A=(j*CU+c)*3,B=A+3,q=(j*CR+i)*3,v=j/(CV-1),u=i/(CR-1)
@@ -47,7 +48,7 @@ for(let d=0;d<3;d++)a[q+d]=p[A+d]*(1-w)+p[B+d]*w
 a[q+2]-=(sin(u*pi*9+sin(v*3)*.7)*.5+.5)*(.01+.045*Math.pow(v,.7))}
 P.needsUpdate=true;m.o.geometry.computeVertexNormals()}
 function moveMantle(moving){let m=mantle;if(!m?.o.visible)return
-let k=CAPES[m.set];rig.root.updateWorldMatrix(true,true);capeInv.copy(rig.root.matrixWorld).invert()
+let k=CAPES[m.set];rig.root.updateWorldMatrix(true,true);capeInv.copy(rig.root.matrixWorld).invert();slabNow(capeInv)
 for(let j=0;j<2;j++)for(let i=0;i<CU;i++){let a=j*CU+i,u=i/(CU-1)*2-1,s=Math.abs(u),q=a*3,r=m.rest;bonePoint('spine_03',r[q],r[q+1],r[q+2],capePin[a]);if(s>.3)capePin[a].lerp(bonePoint(u>0?'clavicle_l':'clavicle_r',r[q],r[q+1],r[q+2],va),(s-.3)*.8)}
 [['pelvis',.93],['spine_01',1.13],['spine_03',1.33],['spine_03',1.5]].forEach(([b,y],i)=>{for(let e of [0,1])bonePoint(b,e?.18:-.18,y,-k.back,capeBack[i][e])})
 let n=0;for(let s of ['l','r']){let A=va.setFromMatrixPosition(rig.b['thigh_'+s].matrixWorld).applyMatrix4(capeInv).clone(),B=va.setFromMatrixPosition(rig.b['calf_'+s].matrixWorld).applyMatrix4(capeInv).clone(),F=va.setFromMatrixPosition(rig.b['foot_'+s].matrixWorld).applyMatrix4(capeInv).clone();for(let i=0;i<3;i++)capeLegs[n++].lerpVectors(A,B,i/3);for(let i=0;i<4;i++)capeLegs[n++].lerpVectors(B,F,i/3)}
