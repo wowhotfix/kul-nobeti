@@ -11,14 +11,15 @@ function fetchSkins(){asked=true;let from=texWait.length;skinTex('yol-tas');data
 let wetGround=null,wetPath=null,plainPath=null
 function wetMat(road){let m=new T.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0,envMapIntensity:road?.22:.1,transparent:road,depthWrite:!road}),stone=skinTex('yol-tas');stone.anisotropy=8
 let tint={value:new T.Color}
-m.userData.tint=tint;m.onBeforeCompile=s=>{Object.assign(s.uniforms,wetU,{tH:{value:data(road?'yol-tas-n':'toprak-n')},tS:{value:stone},tint})
+m.userData.tint=tint;m.onBeforeCompile=s=>{Object.assign(s.uniforms,wetU,{tI:IZU.tI,izM:IZU.izM,tH:{value:data(road?'yol-tas-n':'toprak-n')},tS:{value:stone},tint})
 s.vertexShader='varying vec3 vG;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvG=(modelMatrix*vec4(position,1.)).xyz;')
-s.fragmentShader='varying vec3 vG;uniform float soak;uniform sampler2D tH,tS;uniform vec3 tint;'+NOISE+PUDDLE+'vec4 gH;float gP;\n'+s.fragmentShader
+s.fragmentShader='varying vec3 vG;uniform float soak;uniform sampler2D tH,tS;uniform vec3 tint;'+NOISE+PUDDLE+IZ+'vec4 gH,gI;float gP;\n'+s.fragmentShader
 .replace('rimInk.a>0.','false').replace('#include <map_fragment>',road?`{float side=1.-abs(vMapUv.x*2.-1.);vec2 q=vG.xz/3.1;gH=texture2D(tH,q);vec3 c=texture2D(tS,q).rgb;c=mix(c,c*tint*2.1,.35)*(.75+.5*ns(vG.xz*.6));
 gP=puddle(vG.xz,soak*1.12)*smoothstep(.78,.42,gH.b);gP=max(gP,puddle(vG.xz,soak)*.8);float e=side*3.4+(gH.b-.45)*1.5+(ns(vG.xz*1.8)-.5)*1.1;diffuseColor=vec4(c,smoothstep(.35,.75,e));}`
 :`#include <map_fragment>\n{gH=mix(texture2D(tH,vG.xz/2.3),texture2D(tH,vG.zx/5.7),.35);gP=puddle(vG.xz,soak);vec3 c=diffuseColor.rgb;float l=dot(c,vec3(.3,.59,.11));c=max(mix(vec3(l),c,1.12)*(.62+.8*gH.b),0.);diffuseColor.rgb=c;}`)
-.replace('#include <roughnessmap_fragment>',`float roughnessFactor=mix(1.,.86,soak);{float w=soak*.55;diffuseColor.rgb*=mix(1.,.62,w);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.3,.34,.36),gP);roughnessFactor=mix(roughnessFactor-${road?.3:.1}*soak*gH.b,.36,gP);}`)
-.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>\nreflectedLight.directSpecular*=mix(${road?.16:.03},.13,gP);`).replace('#include <normal_fragment_maps>',`{vec2 g=(gH.rg*2.-1.)*mix(${road?'1.15':'.95'},.04,gP);normal=normalize((viewMatrix*vec4(g.x,1.,-g.y,0.)).xyz);}`)}
+.replace('#include <roughnessmap_fragment>',`{vec3 e=normalize(cameraPosition-vG);gI=izAt(vG.xz);gI=izAt(vG.xz-e.xz/max(e.y,.3)*gI.b*.07);float b=gI.b;${road?'{float k=smoothstep(.0,.2,b)*.95+gI.a*.4;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.05,.03,.018)*(.6+.8*ns(vG.xz*11.)),min(k,.95));}':'{float g=.75+.5*ns(vG.xz*9.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.125,.085,.05)*g*(.6+.7*gH.b),gI.a*.85);diffuseColor.rgb*=1.+.9*max(gI.a*.6-b*2.,0.);}'}${road?'':'diffuseColor.rgb*=mix(vec3(1.),vec3(.34,.31,.3),smoothstep(0.,.9,b)*.9);'}gP=max(gP,izWater(b,soak)*.85);}
+float roughnessFactor=mix(1.,.86,soak);{float w=soak*.55;diffuseColor.rgb*=mix(1.,.62,w);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.3,.34,.36),gP);roughnessFactor=mix(roughnessFactor-${road?.3:.1}*soak*gH.b,.36,gP);}`)
+.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>\nreflectedLight.directSpecular*=mix(${road?.16:.03},.13,gP);`).replace('#include <normal_fragment_maps>',`{vec2 g=(gH.rg*2.-1.)*mix(${road?'1.15':'.95'},.04,gP);g=vec2(g.x,-g.y)-gI.rg*4.*(1.-izWater(gI.b,soak)*.8);normal=normalize((viewMatrix*vec4(g.x,1.,g.y,0.)).xyz);}`)}
 return m}
 // karakterlerin (oyuncu, düşman, pet) arkadan vuran kenar ışığı; süsler başka malzeme kullandığı için etkilenmez
 const rimInk=globalThis.rimInk=new Float32Array(4)
