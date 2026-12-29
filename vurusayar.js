@@ -33,8 +33,8 @@ fade:.6, // Fırtına ve Kan Darbesi halkalarının opaklığı
 blood:{light:2,heavy:6,ink:[.34,.012,.016],stain:3}, // damla sayısı, renk, silahta kalma süresi
 // alan efektleri: aynı anda keep taneden fazlası varsa eskiler fade sn içinde low opaklığa iner. crack: zemin çatlağının toplam süresi (sn)
 area:{keep:2,low:.35,fade:.2},crack:1.2,
-// tırpanın beyaz X'i. span: çizginin başladığı, ortaladığı ve bittiği vuruş anı, long: uçlarda uzama, bend: yayın kıvrımı, wide: yarı genişlik (m), hold: ikinci çizgi gelmezse ilkinin kalma süresi, stay: X tamamlanınca bekleme, fade: sönme (sn)
-cross:{span:[[.28,.4,.56],[.28,.4,.56]],long:[.04,.28],bend:[.75,.6],wide:.24,hold:1.1,stay:.05,fade:.17,flash:.75,flashLife:.12,sparks:12},
+// tırpanın beyaz X'i. span: çizginin başladığı, ortaladığı ve bittiği vuruş anı, long: uçlarda uzama, bend: yolun kendi kıvrımı, bow: eklenen kavis, wide: yarı genişlik (m), hold: ikinci çizgi gelmezse ilkinin kalma süresi, stay: X tamamlanınca bekleme, fade: sönme (sn)
+cross:{span:[[.28,.4,.56],[.28,.4,.56]],long:[.04,.28],bend:[.5,.5],bow:.16,wide:.24,hold:1.1,stay:.05,fade:.17,flash:.75,flashLife:.12,sparks:12},
 calm:{cam:.35,line:.4,light:.4,area:.6}} // "Sarsıntı ve parlamayı azalt" açıkken çarpanlar
 // ağır vuruşta kılıcın saati: k = değmeye kadar geçen sürenin oranı (0-1). Kalkar, tepede yavaşlar, hızla iner
 const heavyClock=(()=>{let h=HIT.heavy,L=HIT.pace[1],a=L-h.slowAt,b=h.slowAt-h.fastAt,all=a+b*h.slow+h.fastAt*h.fast
