@@ -1,10 +1,11 @@
 // Vuruş ayarları: ritim, duraksama, kamera ve efekt değerleri tek yerde. Süreler sn, uzunluklar m; saldırı hızı arttıkça süreler aynı oranda kısalır.
 const HIT={
 // gap: kılıçta değme anları arası (1→2, 2→3, 3→4 ve en uzunu 4→1); yaratık canı da buna bağlı (game.js beat). beat: silaha göre ritim, slow aralığın katı · lead: basıştan değmeye · after: değdikten sonra saatin hızı (vuruş türüne göre)
+// scythe.gap: tırpanın kendi araları; 2→3 referans kayıttan ölçüldü (60 karede 44,5 kare), toplam yine kılıcın 1,4 katıdır
 // flat: hazırlığı ara duruşlardan geçen vuruş, saati eşit akar. pow: vuruş başına güç; eski 1,70 sn'lik döngüye göre yavaşlama kadar artar, saniyedeki hasar ve Fırtına'nın dolması aynı kalır. skill: beceriden sonra düz vuruşun fazladan beklediği süre (beceriler uzun aralara bedava sığmasın diye, ölçülerek). Tırpan kılıçtan 1,4 kat yavaştır
 gap:[.7,.7,1.1,1.2],
 beat:{sword:{slow:1,lead:[.24,.36,.36,.56],after:{0:.75,1:.75,5:.46,2:.64},pow:3.7/1.7,skill:.5},
-scythe:{slow:1.4,flat:5,lead:[.3,.52,.72,.86],after:{0:.55,1:1,5:.36,2:.41},pow:1.4*3.7/1.7,skill:.65}},
+scythe:{slow:1.4,gap:[.98,.74,1.66,1.8],flat:5,lead:[.3,.52,.58,.86],after:{0:.55,1:1,5:.33,2:.38},pow:1.4*3.7/1.7,skill:.65}},
 // değmeden önceki bu süre (sn) boyunca silahın hızı lead uzasa da değişmez; fazlası gerilmeye gider. [hafif, ağır]
 quick:[.075,.25],pace:[.176,.36],
 // döngü 1,76 sn'den 1,70 sn'ye indi: vuruş başına hasar da kısılır (sondaki çarpan ölçülerek bulundu), saniyedeki hasar değişmez
@@ -33,7 +34,7 @@ blood:{light:2,heavy:6,ink:[.34,.012,.016],stain:3}, // damla sayısı, renk, si
 // alan efektleri: aynı anda keep taneden fazlası varsa eskiler fade sn içinde low opaklığa iner. crack: zemin çatlağının toplam süresi (sn)
 area:{keep:2,low:.35,fade:.2},crack:1.2,
 // tırpanın beyaz X'i. span: çizginin başladığı, ortaladığı ve bittiği vuruş anı, long: uçlarda uzama, bend: yayın kıvrımı, wide: yarı genişlik (m), hold: ikinci çizgi gelmezse ilkinin kalma süresi, stay: X tamamlanınca bekleme, fade: sönme (sn)
-cross:{span:[[.28,.4,.56],[.28,.4,.56]],long:[.04,.28],bend:[.7,.4],wide:.17,hold:1.5,stay:.1,fade:.3,flash:.75,flashLife:.12,sparks:12},
+cross:{span:[[.28,.4,.56],[.28,.4,.56]],long:[.04,.28],bend:[.75,.6],wide:.24,hold:1.1,stay:.05,fade:.17,flash:.75,flashLife:.12,sparks:12},
 calm:{cam:.35,line:.4,light:.4,area:.6}} // "Sarsıntı ve parlamayı azalt" açıkken çarpanlar
 // ağır vuruşta kılıcın saati: k = değmeye kadar geçen sürenin oranı (0-1). Kalkar, tepede yavaşlar, hızla iner
 const heavyClock=(()=>{let h=HIT.heavy,L=HIT.pace[1],a=L-h.slowAt,b=h.slowAt-h.fastAt,all=a+b*h.slow+h.fastAt*h.fast

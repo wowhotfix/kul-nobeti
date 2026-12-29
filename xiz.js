@@ -3,8 +3,8 @@ if(fxKit){
 const K=fxKit,X=HIT.cross,N=LITE?18:28,pos=new Float32Array((N+1)*12),geo=new T.BufferGeometry,at=new T.BufferAttribute(pos,3).setUsage(T.DynamicDrawUsage)
 {let w=[],l=[],ix=[];for(let i=0;i<2;i++)for(let j=0;j<=N;j++){let q=w.length/2;w.push(j/N,-1,j/N,1);l.push(i,i);if(j<N)ix.push(q,q+1,q+2,q+1,q+3,q+2)}geo.setAttribute('position',at);geo.setAttribute('uv',new T.Float32BufferAttribute(w,2));geo.setAttribute('line',new T.Float32BufferAttribute(l,1));geo.setIndex(ix)}
 const head={value:new T.Vector2},pow={value:new T.Vector2},flash={value:0},mat=new T.ShaderMaterial({...K.glsl,depthTest:false,uniforms:{tN:K.u0.tN,head,pow,flash},vertexShader:'attribute float line;uniform vec2 head,pow;varying vec2 u;varying float h,p;void main(){u=uv;h=line<.5?head.x:head.y;p=line<.5?pow.x:pow.y;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
-fragmentShader:`uniform float flash;varying vec2 u;varying float h,p;${NOISE}void main(){float s=u.x,shown=smoothstep(h,h-.07,s),tip=exp(-max(0.,h-s)*9.)*(1.-smoothstep(.98,1.02,h)),w=pow(max(0.,sin(3.1416*s)),.7),d=abs(u.y)/max(w,.02);
-float worn=smoothstep(1.-p,1.35-p,ns(vec2(s*9.,u.y*1.5+4.))+.35),core=smoothstep(.34,.12,d),body=exp(-d*3.2)*smoothstep(1.,.75,d),k=shown*p*worn;
+fragmentShader:`uniform float flash;varying vec2 u;varying float h,p;${NOISE}void main(){float s=u.x,shown=smoothstep(h,h-.07,s),tip=exp(-max(0.,h-s)*9.)*(1.-smoothstep(.98,1.02,h)),w=pow(max(0.,sin(3.1416*s)),1.7),d=abs(u.y)/max(w,.012);
+float worn=smoothstep(1.-p,1.35-p,ns(vec2(s*9.,u.y*1.5+4.))+.35),core=smoothstep(.5,.2,d),body=exp(-d*3.2)*smoothstep(1.,.75,d),k=shown*p*worn;
 vec3 c=vec3(1.25,1.28,1.32)*core*(1.+flash*.5+tip*.4)+vec3(.62,.7,.82)*body*.55;gl_FragColor=vec4(c*k,clamp(core*.9+body*.35,0.,1.)*k);}`})
 const mesh=new T.Mesh(geo,mat);mesh.frustumCulled=false;mesh.visible=false;mesh.renderOrder=5;S.add(mesh);fxMesh.push(mesh)
 const line=[0,1].map(()=>({u:0,at:-9,off:-9,seen:-1})),pt=Array.from({length:N+1},()=>new V),a=new V,m=new V,b=new V,go=new V,see=new V,mid=new V

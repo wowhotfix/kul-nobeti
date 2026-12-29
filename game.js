@@ -918,7 +918,7 @@ if(i==2){skillWait();spin=.62;skillHit=false;stroke=2;strokeNo++;return}
 streak=combo>0?(streak+1)%comboLen():0;combo=1.25;
 let rhythm=beatNow(),mul=D.role?1:rhythm.pow
 // kombo ritmi: iki değme arasındaki süre HIT.beat'ten gelir; başlangıçlar arası, iki vuruşun kalkış farkı kadar kayar
-if(!D.role)cd[0]+=(rhythm.lead[streak]+HIT.gap[streak]*rhythm.slow-rhythm.lead[(streak+1)%4]-.44)/haste(),combo=Math.max(combo,cd[0]+.7);
+if(!D.role)cd[0]+=(rhythm.lead[streak]+(rhythm.gap?.[streak]??HIT.gap[streak]*rhythm.slow)-rhythm.lead[(streak+1)%4]-.44)/haste(),combo=Math.max(combo,cd[0]+.7);
 let end=comboEnd(),pow=D.role?end?1.45:.84:COMBO_POW[streak]*mul;burst(P,end?0xff9735:roleColor(),2.55,!end)
 swingOut(D.role?streak:COMBO[streak],()=>{for(let e of en.slice()){let front=e.position.clone().sub(P).dot(new V(sin(hero.rotation.y),0,cos(hero.rotation.y)))>=-.2;if(e==w&&dist(e)<3.1||dist(e)<2.65&&(end||front))hurt(e,power()*(end&&!front&&!D.role?2.2*HIT.even*mul:pow))}},D.role?undefined:rhythm.lead[streak])}
 function manual(){started=true;afk=false;auto.classList.remove('on');dest=target=null}
