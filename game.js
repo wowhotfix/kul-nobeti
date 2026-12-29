@@ -198,9 +198,9 @@ function unwear(j){let a=D.gear[j];if(!a.v||D.stash.length>=32)return
 let prev=score();D.stash.push(a);D.gear[j]={s:typeOf(j),v:0,r:0};bagNotice='Çantaya alındı · '+slots[typeOf(j)];selected=-1;finishGear(prev)}
 // seçili yuva eşyaya uyuyorsa oraya, yoksa zayıf yuvaya
 function wearSlot(a){return chosenSlot>=0&&typeOf(chosenSlot)==a.s?chosenSlot:slotFor(a)}
-function wear(j){let a=D.stash[j];if(!a||a.kind)return
+function wear(j,quick=false){let a=D.stash[j];if(!a||a.kind)return
 if(!canWear(a)){bagNotice='Bu eşya '+ilv(a)+'. seviye ister';menu(0);return}
-let prev=score(),k=wearSlot(a),old=D.gear[k];chosenSlot=k;D.gear[k]=a
+let prev=score(),k=wearSlot(a),old=D.gear[k];chosenSlot=quick?-1:k;D.gear[k]=a
 if(old.v)D.stash[j]=old;else D.stash.splice(j,1)
 bagNotice=slots[a.s]+' kuşanıldı';selected=-1;finishGear(prev)}
 function socket(j,id){
@@ -245,14 +245,14 @@ function openBag(){chosenSlot=-1;bagView(0)}
 function packTile(a,j){
 if(!a)return '<span class="cell empty"></span>'
 let meta=goods[a.kind],label=meta?meta[0]:a.title||slots[a.s],icon=meta?meta[1]:iconOf(a),c=meta?meta[2]:inkOf(a)
-return '<button class="cell '+(selected===j?'lit ':'')+(chosenSlot>=0?!meta&&a.s===typeOf(chosenSlot)?'fits':'dim':'')+'" style="--t:'+c+'" aria-label="'+label+'"'+(meta?'':' data-tip="s:'+j+'"')+' onclick="bagView(0,'+j+')"><i>'+icon+'</i><small>'+label+'</small><b>'+(meta?'×'+a.qty:'+'+mainVal(a))+'</b>'+(a.lock||a.title?'<u>⚑</u>':!meta&&canWear(a)&&worth(a)>worth(worn(a))?'<u>↑</u>':'')+'</button>'}
+return '<button class="cell '+(selected===j?'lit ':'')+(chosenSlot>=0?!meta&&a.s===typeOf(chosenSlot)?'fits':'dim':'')+'" style="--t:'+c+'" aria-label="'+label+'"'+(meta?'':' data-tip="s:'+j+'"')+' data-i="'+j+'" onclick="bagView(0,'+j+')"><i>'+icon+'</i><small>'+label+'</small><b>'+(meta?'×'+a.qty:'+'+mainVal(a))+'</b>'+(a.lock||a.title?'<u>⚑</u>':!meta&&canWear(a)&&worth(a)>worth(worn(a))?'<u>↑</u>':'')+'</button>'}
 function details(j){
 let a=D.stash[j]
-if(!a)return chosenSlot>=0?slotDetails(chosenSlot):'<small>Bir yuva ya da eşya seç. Yeşil ok, üstündekinden güçlü demektir.</small>'
+if(!a)return chosenSlot>=0?slotDetails(chosenSlot):'<small>Bir yuva ya da eşya seç. Yeşil ok, üstündekinden güçlü demektir.<br>'+bagHint()+'</small>'
 if(a.kind){let k=a.kind,m=goods[k],gem=gems.includes(k)
-return row(m[0]+' ×'+a.qty,m[3]+(gem?' · 50. seviyeden sonra üstte bir kıyafet yuvası seçip takabilirsin.':''),gem?'':btn(k=='food'?'Ye':cd[3]>0?'Bekle':'İç',"consume('"+k+"')",D.h<max()&&(k=='food'||cd[3]<=0)))}
+return row(m[0]+' ×'+a.qty,m[3]+(gem?' · 50. seviyeden sonra üstte bir kıyafet yuvası seçip takabilirsin.':''),gem?'':btn(k=='food'?'Ye':cd[3]>0?'Bekle':'İç',"consume('"+k+"')",D.h<max()&&(k=='food'||cd[3]<=0)))+(KINDPRICE[k]?'<div class="packActions">'+btn('Sat · tanesi '+KINDPRICE[k]+' ◆','askSale(D.stash['+j+'])')+'</div>':'')}
 return row(nameOf(a),statText(a)+'<br>'+diffText(a,D.gear[wearSlot(a)])+(a.set&&isArmor(a.s)?setBonusText(a.set):''),btn(canWear(a)?'Kuşan':'Sv. '+ilv(a),'wear('+j+')',canWear(a)))+
-(a.set=='T2'?'<div class="packActions">'+btn(a.lock?'Kilidi aç':'Kilitle','lockItem('+j+')')+btn('Sat · '+t2Back(a.s)+' '+logo('em2'),'sellT2('+j+')',!a.lock&&!a.gem)+'</div>':a.title||a.gem||a.ench?'<small>Satışa karşı korumalı</small>':'<div class="packActions">'+btn(a.lock?'Kilidi aç':'Kilitle','lockItem('+j+')')+btn('Sat · '+price(a)+' ◆','sell('+j+')',!a.lock)+'</div>')}
+(a.set=='T2'?'<div class="packActions">'+btn(a.lock?'Kilidi aç':'Kilitle','lockItem('+j+')')+btn('Sat · '+t2Back(a.s)+' '+logo('em2'),'sellT2('+j+')',!a.lock&&!a.gem)+'</div>':a.title||a.gem||a.ench?'<div class="packActions">'+btn(a.lock?'Kilidi aç':'Kilitle','lockItem('+j+')')+btn('Sat · '+price(a)+' ◆','askSale(D.stash['+j+'])',!a.lock)+'</div><small>Toplu satışta satılmaz.</small>':'<div class="packActions">'+btn(a.lock?'Kilidi aç':'Kilitle','lockItem('+j+')')+btn('Sat · '+price(a)+' ◆','sell('+j+')',!a.lock)+'</div>')}
 function slotDetails(j){
 let a=D.gear[j],full=D.stash.length===32,fits=D.stash.filter(b=>!b.kind&&b.s===typeOf(j)).length
 if(!a.v)return row(slots[typeOf(j)],'Yuva boş · '+(fits?'aşağıda parlayan '+fits+' eşya buraya uyar':'çantanda uygun eşya yok'))
@@ -268,9 +268,9 @@ return '<button class="gearSlot '+(o.v?'':'none ')+(chosenSlot===j?'lit':'')+'" 
 function charSheet(){return '<div class="charSheet"><div class="who"><canvas id="look" width="448" height="448"></canvas><h2>'+scoreText()+'</h2><small>'+classes[D.role]+' · Sv. '+D.lv+'</small><div class="whoStats"><span>⚔ '+power()+'</span><span>♥ '+max()+'</span><span>⬟ '+blockValue()+'</span><span>✧ %'+Math.round(crit()*100)+'</span><span>🐾 '+petDamage()+'</span></div></div><div class="doll">'+DOLL.map(dollSlot).join('')+'</div></div>'}
 function inventory(){
 let n=D.stash.length,weak=D.stash.filter(weaker).length
-let notice=bagNotice?'<div class="packNote">'+bagNotice+'</div>':''
+let notice='<div class="packNote">'+bagNotice+'</div>' // boşken de yer tutar, çanta kaymaz
 let waiting=Object.keys(D.pending).map(k=>goods[k][0]+' ×'+D.pending[k]).concat(Object.values(D.incoming).map(a=>slots[a.s]+' +'+a.v)).join(', ')
-return charSheet()+wearBar()+notice+'<h2 class="split">Çanta <b>'+n+'/32</b></h2><div class="bagGrid">'+Array.from({length:32},(_,i)=>packTile(D.stash[i],i)).join('')+'</div><div class="inspect">'+details(selected)+'</div><div class="packActions">'+(undoSale?btn('Geri al','restoreSale()'):btn('Zayıfları sat · '+weak,'sellAll()',weak>0))+btn('Sırala','sortLoot()')+'</div>'+pickBar()+purse()+'<small>Çanta dolunca her tür için en güçlü yeni yükseltme bekler. Diğer yeni ekipmanlar satılır.'+(waiting?'<br>Bekleyen · '+waiting:'')+(D.autoSales?'<br>Otomatik satılan · '+D.autoSales:'')+'</small>'}
+return charSheet()+wearBar()+notice+'<h2 class="split">Çanta <span class="bagSide"><b>'+n+'/32</b><button id="sellMark" onclick="sellMark()">'+logo('g')+' Sat</button></span></h2><div class="bagGrid">'+Array.from({length:32},(_,i)=>packTile(D.stash[i],i)).join('')+'</div><div class="inspect">'+details(selected)+'</div><div class="packActions">'+(undoSale?btn('Geri al','restoreSale()'):btn('Zayıfları sat · '+weak,'sellAll()',weak>0))+btn('Sırala','sortLoot()')+'</div>'+pickBar()+purse()+'<small>Çanta dolunca her tür için en güçlü yeni yükseltme bekler. Diğer yeni ekipmanlar satılır.'+(waiting?'<br>Bekleyen · '+waiting:'')+(D.autoSales?'<br>Otomatik satılan · '+D.autoSales:'')+'</small>'}
 function sortLoot(){D.stash.sort((a,b)=>(a.kind?-1:a.s)-(b.kind?-1:b.s)||(b.v||0)-(a.v||0));bagView(0);save()}
 
 const campNames=['Bozkurt','Yol kesen','Buzkurdu','Kara muhafız']

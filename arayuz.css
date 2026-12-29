@@ -90,3 +90,11 @@ header{border:0;border-image:var(--frame);border-radius:8px;background:var(--iro
 .toolrow button:last-child:not(:disabled){background:linear-gradient(#7a3413,#3a170b);color:#ffe9bd}
 @media(max-width:380px){#info .money{gap:4px}#info{font-size:10.5px}}
 .eq.scythe{background:url(tex/tirpan-simge.webp) center/contain no-repeat}
+/* satış işareti, sürükleme ve onay penceresi (satis.js) */
+.bagSide{display:inline-flex;align-items:center;gap:10px}#sellMark{min-height:32px;padding:3px 12px;font-size:12px;display:inline-flex;gap:5px;align-items:center}
+#sellZone{display:none;position:fixed;z-index:8;height:74px;align-items:center;justify-content:center;gap:9px;border:2px dashed #ffd76a;border-radius:9px;background:#241a08f2;color:#ffe2a6;font-size:14px;pointer-events:none}#sellZone .logo{width:28px;height:28px}
+.dragging #sellZone{display:flex}.overSale #sellZone,.overSale #sellMark{background:#6b4a12;border-color:#fff0b8;color:#fff}.dragging #tip{display:none}.dragging,.dragging *{cursor:grabbing!important}
+#dragGhost{position:fixed;left:-25px;top:-25px;z-index:10;width:50px;height:50px;display:grid;place-items:center;pointer-events:none;font:normal 26px Georgia;border:1px solid #ffe3a0;border-radius:8px;background:#0e0f11e6;box-shadow:0 6px 18px #000c}#dragGhost .eq{width:38px;height:38px}
+#sale{position:fixed;inset:0;z-index:11;display:grid;place-items:center;background:#04050ab8}.saleCard{width:min(340px,92vw);padding:18px 16px;text-align:center;color:#eee2ce;border:1px solid #cba36c;border-radius:10px;background:linear-gradient(160deg,#24262a,#0e0f11);box-shadow:0 12px 40px #000c}
+.saleCard strong{font-size:19px;color:#ffe2a6;letter-spacing:.5px}.saleCard p{margin:8px 0}.saleCard h2{margin:8px 0 2px;color:#ffe2a6}.saleCard h2 .logo{width:20px;height:20px}.saleCard .saleWarn{color:#ffb45e;font-size:13px}.saleQty{display:flex;align-items:center;gap:6px}.saleQty input{flex:1;min-width:0;height:36px;accent-color:#ffd76a}.saleQty button{min-width:42px}.saleYes{color:#fff0c8}
+.packNote{height:19px;line-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
