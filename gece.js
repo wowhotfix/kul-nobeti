@@ -42,7 +42,8 @@ let free=k=>{let x=a.x+cos(h)*k*3.1,z=a.z+sin(h)*k*3.1;return obstacles.every(o=
 let p=free(i%2?1:-1)||free(i%2?-1:1);if(!p)continue
 let turn=pi-h+(p.k<0?pi:0);list.push(m.clone().compose(new V(p.x,0,p.z),q.setFromAxisAngle(up,turn),new V(1,1,1)));heads.push(new V(.78,2.49,0).applyMatrix4(list.at(-1)))}
 posts?.forEach(o=>{o.removeFromParent();o.dispose()});let shape=postShape.made??=postShape()
-posts=shape.map((g,i)=>{let o=new T.InstancedMesh(g,i?glassMat:ironMat,list.length);list.forEach((x,j)=>o.setMatrixAt(j,x));o.computeBoundingSphere();S.add(o);return o})}
+posts=shape.map((g,i)=>{let o=new T.InstancedMesh(g,i?glassMat:ironMat,list.length);list.forEach((x,j)=>o.setMatrixAt(j,x));o.computeBoundingSphere();S.add(o);return o})
+let tall=list.map((x,i)=>[i,{position:{x:x.elements[12],y:1.75,z:x.elements[14]},scale:{y:3.5},wide:.75,matrix:x}]);posts.forEach(o=>veilArray(o));veilPosts={mesh:posts[0],list:tall,more:posts.slice(1)}}
 const ca=new T.Color,cb=new T.Color,blend=(a,b,k)=>ca.set(a).lerp(cb.set(b),k).getHex(),line=(a,b,k)=>a.map((x,i)=>x+(b[i]-x)*k),DAYRAIN=new T.Color,glassDay=new T.Color(.16,.13,.1),glassNight=glassMat.color.clone()
 // gündüz ile gece arasındaki renk; akşam ve sabah güneş kızıllaşır
 function mixMood(k){let a=MOODS[D.z],b=NIGHTS[D.z],red=4*k*(1-k);Object.assign(live,a);for(let q of ['sky','earth','back','fire'])live[q]=blend(a[q],b[q],k);live.sun=blend(blend(a.sun,b.sun,k),0xff7a3c,red*.6)

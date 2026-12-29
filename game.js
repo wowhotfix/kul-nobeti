@@ -43,7 +43,7 @@ radius=zoom*(innerWidth<innerHeight?16.8:13.6)
 let h=radius*cos(pitch)
 C.position.copy(P).add(new V(h*sin(yaw),radius*sin(pitch)+.83,h*cos(yaw)))
 C.lookAt(P.x,.83,P.z);C.updateMatrixWorld()
-for(let b of screens){
+if(!R.isWebGLRenderer)for(let b of screens){ // ekran kartı varsa bunu perde.js saydamlıkla yapar
 let ball=b.mesh.boundingSphere;if(ball&&!dg&&ball.center.distanceTo(P)-ball.radius>radius+3)continue // uzaktaki ağaç oyuncuyu örtemez
 let dirty=false
 for(let [i,a] of b.list){let dx=a.position.x-P.x,dz=a.position.z-P.z,front=dx*sin(yaw)+dz*cos(yaw)
@@ -52,7 +52,7 @@ if(!!a.mask!==mask){a.mask=mask;b.mesh.setMatrixAt(i,mask?flatMatrix:a.matrix);d
 if(dirty)b.mesh.instanceMatrix.needsUpdate=true}
 S.fog.near=radius+3;S.fog.far=radius+23
 for(let o of land.children){let v=o.position.clone().sub(P),d=v.x*sin(yaw)+v.z*cos(yaw)
-o.visible=!(d>.5&&d<radius&&Math.abs(v.x*cos(yaw)-v.z*sin(yaw))<1.8&&d*Math.tan(pitch)<3.3)}
+o.visible=R.isWebGLRenderer||!(d>.5&&d<radius&&Math.abs(v.x*cos(yaw)-v.z*sin(yaw))<1.8&&d*Math.tan(pitch)<3.3)}
 }
 function resize(){C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()
 
@@ -596,21 +596,28 @@ if(i===undefined)return v
 let o=pets[i],taken=Math.min(o.hp,Math.ceil(v*Math.min(.85,.25+D.ps[2]*.12)))
 o.hp-=taken;float(o.position,'▣ '+taken,'#75e7ff','block');if(!o.hp){o.rest=10;o.visible=false}
 return v-taken}
+const PETGAP=1.5,PETBITE=2.6 // şövalyeye uzaklık; hedef şövalyeye bu kadar yaklaşınca pet ısırır
+// tek pet kendine yakın yanı seçer; iki ve üç petin yeri sabittir
+function petSide(o,index,face){if(index==2)return pi;if(team.length>1)return index?1.85:-1.85
+let a=Math.atan2(o.position.x-P.x,o.position.z-P.z)-face,s=sin(a);if(Math.abs(s)>.35||!o.side)o.side=s<0?-1:1;return o.side*1.85}
 function companions(d){
 let enemy=nearest(),carrier=team.find(i=>pets[i].hp>0)
+// av sırasında petler hedefe değil şövalyeye göre yer tutar: iki yanında, üçüncüsü arkasında, hedefle arasında değil
+let fight=D.hunt&&enemy&&dist(enemy)<7&&clearShot(P,enemy.position),face=fight?Math.atan2(enemy.position.x-P.x,enemy.position.z-P.z):0
 for(let [index,i] of team.entries()){
 let o=pets[i];o.cd-=d
 if(o.hp<=0){o.rest-=d;if(o.rest>0)continue;o.hp=petMax(i);o.position.copy(P);o.visible=true}
 if(regen<=0)o.hp=Math.min(petMax(i),o.hp+d*petMax(i)*.08)
 let a=i===carrier?loot[0]:null,ang=hero.rotation.y+pi+(index-(team.length-1)/2)*1.45
-let hunt=D.hunt&&enemy&&dist(enemy)<7&&clearShot(P,enemy.position)
-let aim=a?a.position: hunt?enemy.position.clone().add(new V(sin(ang)*1.16,0,cos(ang)*1.16)):P.clone().add(new V(sin(ang)*1.34,0,cos(ang)*1.34))
+let hunt=fight&&en.includes(enemy)
+let turn=petSide(o,index,face),beside=face+turn
+let aim=a?a.position: hunt?P.clone().add(new V(sin(beside)*PETGAP,0,cos(beside)*PETGAP)):P.clone().add(new V(sin(ang)*1.34,0,cos(ang)*1.34))
 let moving=o.position.distanceTo(aim)>.15
 if(!a&&o.position.distanceTo(P)>15)o.position.copy(P);if(moving)walk(o,lead(o.position,aim),d*(7+D.pack[i]*.23)*stride());bound(o.position)
 o.bar.scale.x=o.hp/petMax(i);o.bar.rotation.y=yaw-o.rotation.y
 o.legs.forEach((l,k)=>l.rotation.x=moving?sin(t*14+k*3)*.36:0)
 if(a&&a.age>.32&&a.position.distanceTo(o.position)<1){pickup(a,o);loot.shift();save()}
-else if(hunt&&o.position.distanceTo(enemy.position)<1.5&&o.cd<=0){
+else if(hunt&&dist(enemy)<PETBITE*Math.max(1,enemy.scale.x)&&o.position.distanceTo(aim)<.7&&o.cd<=0){
 o.cd=1.35-D.ps[1]*.07;walk(o,enemy.position,0)
 if(i==2)D.h=Math.min(max(),D.h+(max()*.008+D.pack[i]*.6)*HEALK*healTal())
 hurt(enemy,strike(i),true);enemy=nearest()
@@ -1005,7 +1012,7 @@ g.restore()
 }
 
 function frame(){requestAnimationFrame(frame);if(globalThis.skipFrame?.())return;let dt=timeFlow(Math.min(.25,clock.getDelta()));if((!panel.hidden&&last>=0&&!afk)||document.hidden||!$('mine').hidden)return;step(dt)
-cameraPose();shakeView()
+cameraPose();carryNumbers();shakeView()
 if(last!=Math.floor(t*8)){last=Math.floor(t*8);hud();if(npc)npc.visible=!!room()?.em;chores();liveMenu()}R.render(S,C);lightLayer()}
 // oyunun bir adımı, çizim yok: ekranda frame, arka planda arkaplan.js çağırır
 function step(dt){t+=dt

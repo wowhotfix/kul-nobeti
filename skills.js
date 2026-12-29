@@ -58,15 +58,33 @@ const KIND={me:[26,-8],crit:[58,-44],skill:[70,-20],pet:[-44,-6],hurt:[0,-46],bl
 const POP={me:[19,1.3,46,850],crit:[34,1.45,56,1100],skill:[24,1.3,48,950],pet:[13,1.12,30,700],hurt:[30,1.35,44,1200],block:[12,1.1,30,800],heal:[19,1.2,40,1200],info:[15,1.08,14,1300],xp:[16,1.08,14,1300]}
 let numberBig=1,numberFor=null // ağır vuruşta sayı büyür; düşmana ait sayı isminin üstünden başlar
 const numbers=[];let numberNo=0 // kutular bir kez açılır, sırayla yeniden kullanılır
-function popNumber(p,s,c,kind='info'){if(document.hidden||!panel.hidden||!shows(kind))return;let e0=numberFor,over=e0&&kind!='info'&&kind!='xp',v=p.clone();if(over){v.x+=e0.foot?.x||0;v.z+=e0.foot?.z||0;v.y+=e0.scale.y*(e0.b?2.85:2.28)}else v.y+=1.6;v.project(C);let [x,y]=over?[kind=='pet'?-42:(lane-1)*34,0]:KIND[kind],[size0,big,rise,life]=POP[kind],size=size0*numberBig,low=kind=='info'||kind=='xp',now=performance.now(),text=typeof s=='number'?s.toLocaleString('tr'):String(s);lane=(lane+1)%3
-let w=text.length*size*.6,h=size*1.1,X=(v.x+1)*innerWidth/2+x+(low||over||kind=='hurt'?0:lane*8),Y=(1-v.y)*innerHeight/2+y;if(over)Y=Math.max(110,Y-16-h/2)
+// hasar yazıları ekranın üst %12'sine girmez; yükselişi de hesaba katılır
+const TOPFREE=.12
+// düşmanın isim ve can barının ekrandaki yeri: [sol, üst, sağ, alt]
+let spotV=null
+function spotOf(e,high){spotV??=new T.Vector3;spotV.set(e.position.x+(e.foot?.x||0),e.scale.y*high,e.position.z+(e.foot?.z||0)).project(C);return[(spotV.x+1)*innerWidth/2,(1-spotV.y)*innerHeight/2]}
+function plateOf(e){let [x,y]=spotOf(e,e.b?2.85:2.28),low=e.bar?spotOf(e,e.bar.position.y)[1]:y,w=Math.max(42,e.scale.x*30);return[x-w,Math.min(y-15,low-8),x+w,Math.max(y+5,low+9)]}
+function popNumber(p,s,c,kind='info'){if(document.hidden||!panel.hidden||!shows(kind))return;let e0=numberFor,over=e0&&kind!='info'&&kind!='xp',v=p.clone();v.y+=1.6;v.project(C);let [x,y]=KIND[kind],[size0,big,rise,life]=POP[kind],size=size0*numberBig,low=kind=='info'||kind=='xp',now=performance.now(),text=typeof s=='number'?s.toLocaleString('tr'):String(s);lane=(lane+1)%3
+let w=text.length*size*.6,h=size*1.1,X=(v.x+1)*innerWidth/2+x+(low||kind=='hurt'?0:lane*8),Y=(1-v.y)*innerHeight/2+y,least=innerHeight*TOPFREE+rise+h*.6
+let live=numbers.filter(n=>now<n.till),hits=(X,Y)=>live.find(n=>Math.abs(X-n.x-n.dx)<(w+n.w)/2&&Math.abs(Y-n.y-n.dy+n.rise*(now-n.born)/n.life)<(h+n.h)/2-1)
+if(over){// önce ismin üstü, yer yoksa iki yanı; başka düşmanın ismine de binmez
+let plates=en.filter(e=>dist(e)<9).map(plateOf),me=plateOf(e0),mid=(me[0]+me[2])/2,half=(me[2]-me[0])/2+w/2+8,spread=(kind=='pet'?-1:lane-1)*30,best=null,cost=1e9
+let blocked=(X,Y)=>plates.some(b=>X+w/2>b[0]-3&&X-w/2<b[2]+3&&Y+h*.6>b[1]-3&&Y-rise-h*.6<b[3]+3)
+for(let row=0;row<5;row++)for(let [ax,ay,bias] of [[mid+spread,me[1]-7-h*.6,0],[mid-half*.6,me[1]-7-h*.6,30],[mid+half*.6,me[1]-7-h*.6,30],[mid+(spread<0?-half:half),me[3]+h,90],[mid+(spread<0?half:-half),me[3]+h,95]]){let up=bias<90,ty=ay+(up?-1:1)*row*h,tx=Math.max(w/2+4,Math.min(innerWidth-w/2-4,ax)),bad=(ty<least?4000+least-ty:0)+(hits(tx,ty)?1500:0)+(blocked(tx,ty)?2500:0)+bias+row*24;if(bad<cost){cost=bad;best=[tx,ty]}}
+[X,Y]=best}
 // ekranda duran yazıya denk gelirse yanına kayar: hasar yukarı, diğerleri aşağı
-for(let i=0;i<8;i++){let n=numbers.find(n=>now<n.till&&Math.abs(X-n.x)<(w+n.w)/2&&Math.abs(Y-n.y+n.rise*(now-n.born)/n.life)<(h+n.h)/2-1);if(!n)break;Y=n.y-n.rise*(now-n.born)/n.life+(low?1:-1)*(h+n.h)/2}
+else for(let i=0;i<8;i++){let n=hits(X,Y);if(!n)break;Y=n.y+n.dy-n.rise*(now-n.born)/n.life+(low?1:-1)*(h+n.h)/2}
+Y=Math.max(Y,least)
 let k=numberNo++%(LITE?24:40),n=numbers[k];if(!n){n=numbers[k]={e:document.createElement('div')};document.body.append(n.e)}
-let e=n.e;n.move?.cancel();Object.assign(n,{x:X,y:Y,w,h,rise,life,born:now,till:now+life*.75});e.hidden=false;e.className='num '+kind;e.style.left=X+'px';e.style.top=Y+'px';e.style.color=c;e.style.fontSize=numberBig==1?'':size+'px';e.textContent=text
+let e=n.e;n.move?.cancel();let at0=over?spotOf(e0,2):null;Object.assign(n,{x:X,y:Y,w,h,rise,life,born:now,till:now+life*.75,foe:over?e0:null,at0,least,dx:0,dy:0});e.style.translate='';e.hidden=false;e.className='num '+kind;e.style.left=X+'px';e.style.top=Y+'px';e.style.color=c;e.style.fontSize=numberBig==1?'':size+'px';e.textContent=text
 // ilk 70 ms'de küçükten büyüğe patlar, normal boya oturur, hafifçe yükselip silinir
 let at=(up,z,opacity,offset)=>({transform:'translate(-50%,-50%) translateY('+-up+'px) scale('+z+')',opacity,offset}),a=70/life,o=kind=='block'?.8:1
 n.move=e.animate([at(0,.35,.3,0),at(2,big,o,a),at(5,1,o,a*2.3),at(rise*.6,1,o,.62),at(rise,.94,0,1)],{duration:life});n.move.onfinish=()=>e.hidden=true}
+// kamera ya da düşman kayınca yazı da isimle birlikte kayar, üst sınırı aşmaz
+function carryNumbers(){let plates=null;for(let n of numbers){if(!n.foe||n.e.hidden)continue;let [x,y]=spotOf(n.foe,2),dx=Math.round(x-n.at0[0]),dy=Math.max(y-n.at0[1],n.least-n.y),up=n.rise*(performance.now()-n.born)/n.life;plates??=en.filter(e=>dist(e)<9).map(e=>[e,...plateOf(e)])
+// altına başka düşman girerse yazı onun isminin üstüne çıkar, yer yoksa silinir
+for(let [e,l,o,r,b] of plates){let Y=n.y+dy-up;if(e!=n.foe&&Math.abs(n.x+dx-(l+r)/2)<(n.w+r-l)/2&&Y+n.h*.6>o&&Y-n.h*.6<b){dy=o-n.h*.6-2-n.y+up;if(n.y+dy<n.least)n.e.hidden=true}}
+dy=Math.round(dy);if(dx!=n.dx||dy!=n.dy){n.dx=dx;n.dy=dy;n.e.style.translate=dx+'px '+dy+'px'}}}
 
 // en iyileri tek tuşla kuşan
 // [eşya, yuva] listesi; çift yuvalara en iyi iki parça gider

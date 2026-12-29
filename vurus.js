@@ -160,15 +160,20 @@ let heavyHit=false,quakeT=-1
 // değme anının bir kez olan kısmı: kamera itmesi ve "güm"
 function heavyBeat(dir){quakeCam(HIT.heavy.cam.push,dir,HIT.heavy.cam.life/Math.max(1,haste()));play('thump')}
 
-const redInk=new T.MeshBasicMaterial({color:HIT.heavy.red.ink}),reds=[]
-function redden(o){if(calm())return;o.traverse(m=>{if(m.isMesh&&m.material.isMeshStandardMaterial){reds.push([m,m.material,t+HIT.heavy.red.life/Math.max(1,haste())]);m.material=redInk}})}
-function unRed(all){for(let i=reds.length;i--;){let [m,was,end]=reds[i];if(all||t>=end){if(m.material==redInk)m.material=was;reds.splice(i,1)}}}
+// kırmızı, modelin boyasının üstüne karışır; gölge ve hatlar kalan paydan görünür
+const reds=[],redMats=new WeakMap
+function redOf(m){let c=redMats.get(m);if(c)return c;let k=HIT.heavy.red.mix;c=m.clone();c.userData={};c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey
+c.color.multiplyScalar(1-k);c.emissive.multiplyScalar(c.emissiveIntensity*(1-k)).add(new T.Color(HIT.heavy.red.ink).multiplyScalar(k));c.emissiveIntensity=1;redMats.set(m,c);return c}
+function redden(o){if(calm())return;o.traverse(m=>{if(m.isMesh&&m.material.isMeshStandardMaterial&&!reds.some(r=>r[0]==m)){reds.push([m,m.material,t+HIT.heavy.red.life/Math.max(1,haste())]);m.material=redOf(m.material)}})}
+function unRed(all){for(let i=reds.length;i--;){let [m,was,end]=reds[i];if(all||t>=end){m.material=was;reds.splice(i,1)}}}
 // kılıcın ucunun ekranda indiği yön
 function cutAngle(){pathAt(.32);let a=tipA.clone().project(C);pathAt(.4);let b=tipA.clone().project(C);return Math.atan2(b.y-a.y,(b.x-a.x)*C.aspect)}
 function heavyLine(){let e=target&&en.includes(target)?target:nearest();if(!e||dist(e)>3.1)return
 let h=HIT.heavy.line,was=hitting;hitting=blow.kind;let p=contactOf(e,dirTo(e));hitting=was;let r=C.position.distanceTo(p)*1.5
 flat(LINE,p,calm()?h.ink.map(x=>x*HIT.calm.line):h.ink,{face:1,from:r,to:r,life:h.life/Math.max(1,haste()),ax:[1,0,-cutAngle()],ay:[0,h.wide/1.5,0],full:true})}
-function heavySparks(p,dir){let h=HIT.heavy.sparks,c=edgeInk(),n=h.n[0]+rand()*(h.n[1]-h.n[0])|0;spray(p,n,c,{dir,wide:.55,fast:h.fast,up:h.up,life:(h.life[0]+h.life[1])/2,size:.05,g:h.g,drag:h.drag})}
+function heavySparks(p,dir){let h=HIT.heavy.sparks,n=few(h.n[0]+rand()*(h.n[1]-h.n[0])|0),a0=Math.atan2(dir.x,dir.z)
+for(let i=0;i<n;i++){let a=a0+rr(-.55,.55),f=h.fast*rr(.35,1),up=rr(-.6,h.up),land=(up+Math.sqrt(up*up+2*h.g*Math.max(0,p.y-.09)))/h.g
+dotFx(p,[sin(a)*f,up,cos(a)*f],h.inks[i%h.inks.length],{life:Math.min(h.life[1],Math.max(h.life[0],land+.18)),size:.05*rr(.6,1.3),g:h.g,drag:h.drag})}}
 function impact(e,dir,kind){let p=contactOf(e,dir),way=blowWay(dir,hitting),crit=kind=='crit',strong=crit||kind=='skill',cold=hitting==7,c=crit&&!cold?[1.9,.85,.1]:cold?[.6,1,1.9]:edgeInk(),many=t==blowAt,k=(e.b?1.35:1)*(crit?1.35:1)*(many?.8:1);blowAt=t // aynı anda çok düşmana değince ekran beyaza boğulmasın
 let lean=cutLean[hitting]!==undefined?cutLean[hitting]+rr(-.12,.12):(blows++%2?1:-1)*rr(.35,.95)
 flat(STAR,p,c.map(x=>x*(many?.5:1)),{from:.75*k,to:.85*k,life:crit?.06:.04,face:1,ax:[1,0,rand()],ay:[0,1,0],full:true});flat(CUT,p,c,{face:1,from:.8*k,to:1.5*k,life:crit?.2:.13,ax:[1,0,lean],ay:[0,crit?.11:.05,0]})

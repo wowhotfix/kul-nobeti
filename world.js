@@ -2,7 +2,7 @@
 let worldKit=null
 const SHEET={Leaves_NormalTree:1,Leaves_Pine:1,Leaves_TwistedTree:1,Leaves:1,Flowers:1,Banner:'Trim_Cloth'},worldMats={}
 function worldMat(k){return worldMats[k]??=(()=>{let leaf=SHEET[k]===1,f=typeof SHEET[k]=='string'?SHEET[k]:k.replace('_Vertex','')
-return new T.MeshLambertMaterial({map:skinTex(f),vertexColors:/_Vertex/.test(k),side:leaf||k=='Grass'||k=='Banner'?T.DoubleSide:T.FrontSide,alphaTest:leaf?.4:0})})()}
+let m=new T.MeshLambertMaterial({map:skinTex(f),vertexColors:/_Vertex/.test(k),side:leaf||k=='Grass'||k=='Banner'?T.DoubleSide:T.FrontSide,alphaTest:leaf?.4:0});return k=='Grass'?m:veilPatch(m)})()}
 async function loadWorld(){let p=await loadPack('world.bin'),kit={};for(let k in p.info.models)kit[k]=p.info.models[k].map(m=>(worldMat(m.name),{key:m.name,geo:p.geo(m)}));await texReady();return kit}
 // tek parça: haritadaki az sayıdaki eşya için
 function prop(name,parent,x,y,z,s=1,turn=0){let o=group(parent,x,y,z);o.scale.setScalar(s);o.rotation.y=turn;for(let m of worldKit[name])o.add(new T.Mesh(m.geo,worldMat(m.key)));return o}
@@ -22,11 +22,12 @@ worldMat('Banner').color.set(0xc8452f);for(let k of ['Bark_NormalTree','Bark_Dea
 let blotTex=null
 function blotMat(){blotTex??=(()=>{let c=document.createElement('canvas');c.width=c.height=64;let g=c.getContext('2d'),f=g.createRadialGradient(32,32,2,32,32,32);f.addColorStop(0,'#000c');f.addColorStop(1,'#0000');g.fillStyle=f;g.fillRect(0,0,64,64);return new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,color:0x03080c,opacity:.62})})();return blotTex}
 const modelHigh=n=>worldKit[n].high??=Math.max(...worldKit[n].map(m=>(m.geo.computeBoundingBox(),m.geo.boundingBox.max.y)))
+const modelWide=n=>worldKit[n].wide??=Math.max(...worldKit[n].map(m=>{m.geo.computeBoundingBox();let b=m.geo.boundingBox;return Math.max(b.max.x,-b.min.x,b.max.z,-b.min.z)}))
 // Aynı modeller 16 birimlik karelere ayrılır: ekran dışındaki kare çizilmez
 function scatter(list){let sets={},out=[],masks=[],m=new T.Matrix4,q=new T.Quaternion,up=new V(0,1,0)
 for(let a of list)(sets[a.n+'|'+Math.floor(a.x/16)+'|'+Math.floor(a.z/16)]??=[]).push(a)
 for(let set of Object.values(sets))for(let part3 of worldKit[set[0].n]){let o=new T.InstancedMesh(part3.geo,worldMat(part3.key),set.length)
-let tall=set.map((a,i)=>{m.compose(new V(a.x,a.y||0,a.z),q.setFromAxisAngle(up,a.r),new V(a.s,a.s*(a.h||1),a.s));o.setMatrixAt(i,m);let h=modelHigh(a.n)*a.s;return[i,{position:{x:a.x,y:h*.5,z:a.z},scale:{y:h},wide:TALL[a.n]?4:2.35,matrix:m.clone()},h]}).filter(x=>x[2]>1.3)
+let tall=set.map((a,i)=>{m.compose(new V(a.x,a.y||0,a.z),q.setFromAxisAngle(up,a.r),new V(a.s,a.s*(a.h||1),a.s));o.setMatrixAt(i,m);let h=modelHigh(a.n)*a.s;return[i,{position:{x:a.x,y:h*.5,z:a.z},scale:{y:h},wide:modelWide(a.n)*a.s*.8+.3,matrix:m.clone()},h]}).filter(x=>x[2]>1.3)
 o.computeBoundingSphere();S.add(o);out.push(o);if(tall.length)masks.push({mesh:o,list:tall})}
 let trunks=list.filter(a=>TALL[a.n]||/Rock/.test(a.n)&&a.s>.6);if(trunks.length){let o=new T.InstancedMesh(new T.PlaneGeometry(1,1),blotMat(),trunks.length);trunks.forEach((a,i)=>{let w=TALL[a.n]?3.6:a.s*3.4;m.makeRotationX(-pi/2).scale(new V(w,w,1)).setPosition(a.x,.025,a.z);o.setMatrixAt(i,m)});S.add(o);out.push(o)}
 return{list:out,masks}}

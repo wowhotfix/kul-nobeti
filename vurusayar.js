@@ -10,9 +10,9 @@ heavy:{
 slowAt:.25,slow:.4,fastAt:.07,fast:2.2, // değmeden önce kılıcın hızı
 stop:.11,killStop:.16,pose:.18, // vuran ve vurulan donar, sonra bitiş pozu tutulur
 line:{at:.03,life:.2,wide:.008,ink:[.95,.95,1]}, // ekranı kesen beyaz çizgi
-red:{life:.17,ink:0xd3161b}, // hedefin düz kırmızı kaldığı süre
+red:{life:.17,ink:0xd3161b,mix:.65}, // hedefin kırmızı kaldığı süre, kırmızının payı (kalanı modelin kendi ışığı ve gölgesi)
 cam:{push:.42,life:.25},
-sparks:{n:[28,38],life:[.6,.9],fast:10,up:5.5,g:13,drag:1.1},
+sparks:{n:[28,38],life:[.6,.9],fast:10,up:3.6,g:13,drag:1.1,inks:[[2,.95,.16],[1.9,.62,.07],[1.7,.36,.03]]}, // sarıdan turuncuya; yere değdikten az sonra söner
 foe:{push:.6,back:.45,lean:.5}, // geri itilme, doğrulma süresi, bükülme
 boss:{shake:.07,life:.2},
 number:1.4},
