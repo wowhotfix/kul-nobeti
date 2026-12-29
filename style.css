@@ -175,6 +175,7 @@ h2.split{display:flex;justify-content:space-between;align-items:baseline}
 #bar .low{box-shadow:0 0 0 2px #ff5f8a,0 0 16px 4px #ff2f66}#bar .low i{animation:barPulse .8s ease-in-out infinite}
 #bar .flash s:after{content:'';position:absolute;inset:0;background:radial-gradient(#fff3c4,#ffc24a88 55%,#0000 80%);animation:barReady .45s ease-out forwards}
 #bar button:active{transform:scale(.93)}
+body.dark>*:not(.sahne){display:none!important}
 @keyframes barReady{from{opacity:.95}to{opacity:0}}
 @keyframes barStorm{0%,to{box-shadow:0 0 8px 1px #b98aff}50%{box-shadow:0 0 18px 5px #c79bff}}
 @keyframes barBolt{0%,86%,92%,to{filter:none}88%,95%{filter:brightness(1.9)}}

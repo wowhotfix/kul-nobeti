@@ -27,7 +27,7 @@ let [kind,tint]=look,k=foeKit[kind],r=makeRig(k.bones),high=e.b?2.3:1.95
 for(let o of e.children)if(o!=e.bar&&o.geometry?.type!='RingGeometry'&&o.geometry?.type!='CircleGeometry')o.visible=false
 r.skin(k.geo,foeMat(kind,tint));let s=(kind=='slime'?.42:kind=='dragon'?1.1:kind=='bat'?1.05:1)*high/(k.h-k.lo);r.root.scale.setScalar(s);r.root.position.y=-k.lo*s
 e.add(r.root);e.bar.position.y=high+.25;e.rig=r;e.kit=k;e.kind=kind;e.age=rand()*3;e.was=e.position.clone();e.pace=0;e.act=9;e.cdWas=e.cd;poseFoe(e,.01)}
-function poseFoe(e,d){let c=e.kit.clips,moved=e.position.distanceTo(e.was);e.was.copy(e.position);e.age+=d;let f=e.foot;e.pace+=((moved>d*.4?1:f?Math.min(1,f.go/.8):0)-e.pace)*Math.min(1,d*12);e.path=(e.path??e.age)+(moved>d*.4||!f?d:f.go>.12?Math.sign(f.walk-(f.was??0))*d*Math.min(1.5,.5+f.go*.6):0);if(f)f.was=f.walk
+function poseFoe(e,d){let c=e.kit.clips,moved=e.foot?.moved??e.position.distanceTo(e.was);e.was.copy(e.position);e.age+=d;let f=e.foot;e.pace+=((moved>d*.4?1:f?Math.min(1,f.go/.8):0)-e.pace)*Math.min(1,d*12);e.path=(e.path??e.age)+(moved>d*.4||!f?d:f.go>.12?Math.sign(f.walk-(f.was??0))*d*Math.min(1.5,.5+f.go*.6):0);if(f)f.was=f.walk
 if(e.cd>e.cdWas+.3){e.act=0;e.slow=!!e.warn}e.cdWas=e.cd;e.act+=d
 playClip(e.rig,c.idle,e.age);if(c.walk)playClip(e.rig,c.walk,e.path*1.25,e.pace)
 // alan saldırısında hareket uyarı süresine yayılır, yakın vuruşta kısalır

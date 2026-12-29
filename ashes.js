@@ -64,7 +64,7 @@ part(npc,0x5a3a22,.62,.9,.3,.08,1.8,.08);glow(npc,0xffc24a,.62,1.72,.3,.24,.3,.2
 part(npc,0x5a3a22,-1.05,.36,.3,.9,.7,.62);part(npc,0x8d2f2a,-1.05,.74,.3,1,.08,.72);for(let j=0;j<3;j++)glow(npc,[0xffd54a,0xff8a3a,0xc7a8ff][j],-1.32+j*.27,.87,.3,.14,.18,.14,rock)
 ring(npc,0xffd54a,1.15)
 let c=document.createElement('canvas');c.width=512;c.height=128;let g=c.getContext('2d');g.textAlign='center';g.lineWidth=8;g.strokeStyle='#000';g.font='bold 52px Georgia';g.fillStyle='#ffe08a';g.strokeText('❖ Külbaz',256,54);g.fillText('❖ Külbaz',256,54);g.font='32px system-ui';g.fillStyle='#fff';g.strokeText('Set satıcısı',256,102);g.fillText('Set satıcısı',256,102)
-let tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;let sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthTest:false}));sp.scale.set(2.3,.58,1);sp.position.y=2.45;npc.add(sp)}
+let tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;let sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthTest:false}));sp.scale.set(2.3,.58,1);sp.position.y=2.45;npc.add(sp);worldLabels.push(sp)}
 let shopWalk=false
 function clickNpc(ray){if(!npc?.visible||ray.ray.distanceToPoint(npc.position.clone().add(new V(0,1,0)))>1.1)return false
 if(P.distanceTo(npc.position)<4){menu(7);return true}

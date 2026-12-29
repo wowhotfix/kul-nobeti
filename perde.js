@@ -22,7 +22,7 @@ v.own.value=k}
 const veilBox=new T.Box3
 function veilSize(o){return o.userData.size??=(()=>{veilBox.setFromObject(o);let b=veilBox,p=o.position;return b.isEmpty()?{r:0,h:0}:{r:Math.min(3,Math.max(b.max.x-p.x,p.x-b.min.x,b.max.z-p.z,p.z-b.min.z)),h:b.max.y}})()}
 if(veilOn){let pose0=cameraPose,dress0=dressLand,seen=0,eyes=[]
-const covers=(x,z,wide,top)=>{for(let q of eyes){let dx=x-q.x,dz=z-q.z,k=dx*q.ux+dz*q.uz;if(k>.45&&k<q.len+.5&&Math.abs(dx*q.uz-dz*q.ux)<wide&&q.y+q.rise*Math.max(0,k-wide*.6)<top)return true}return false}
+const covers=(x,z,wide,top)=>{for(let q of eyes){let dx=x-q.x,dz=z-q.z,k=dx*q.ux+dz*q.uz;let w=wide+Math.max(0,k/q.len-.45)*1.3;if(k>.45&&k<q.len+wide*.8&&Math.abs(dx*q.uz-dz*q.ux)<w&&q.y+q.rise*Math.max(0,Math.min(k,q.len)-wide*.6)<top)return true}return false} // kameraya yakın olan daha geniş yer kaplar, tepesi kameranın üstünde duran ağaç da sayılır
 dressLand=theme=>{dress0(theme);for(let o of land.children){o.userData.veil=o.userData.size=null;o.traverse(m=>{if(m.isMesh)veilPatch(m.material)})}}
 cameraPose=()=>{pose0();let d=Math.max(0,t-seen);seen=t;let step=Math.min(1,d/VEIL.time)*(1-VEIL.low)
 let foe=target&&en.includes(target)?target:en.length?nearest():null
@@ -31,4 +31,6 @@ const move=(k,on)=>on?Math.min(1-VEIL.low,k+step):Math.max(0,k-step)
 for(let b of veilPosts?[...screens,veilPosts]:screens){let ball=b.mesh.boundingSphere,near=!ball||dg||ball.center.distanceTo(P)-ball.radius<radius+9;if(!near&&!b.busy)continue
 b.busy=false
 for(let [i,a] of b.list){let k=a.veil||0,to=move(k,near&&covers(a.position.x,a.position.z,a.wide||1.6,a.position.y+a.scale.y*.5));if(to>0)b.busy=true;if(to!==k){a.veil=to;for(let o of b.more?[b.mesh,...b.more]:[b.mesh])(veilArray(o).setX(i,to),o.userData.veil.needsUpdate=true)}}}
-for(let o of land.children){if(o.isInstancedMesh||!o.visible)continue;let k=o.userData.veil?.own.value||0,s=veilSize(o),to=move(k,s.h>.9&&covers(o.position.x,o.position.z,s.r+.3,s.h));if(to!==k)veilGroup(o,to)}}}
+for(let o of land.children){if(o.isInstancedMesh||!o.visible)continue;let k=o.userData.veil?.own.value||0,s=veilSize(o),to=move(k,s.h>.9&&covers(o.position.x,o.position.z,s.r+.3,s.h));if(to!==k)veilGroup(o,to)}
+// kapılar haritanın dışında ayrı durur; aynı kurala uyar
+for(let g in gates){let o=gates[g];if(!o.visible)continue;let k=o.userData.veil?.own.value||0,to=move(k,covers(o.position.x,o.position.z,2,3.4));if(to!==k)veilGroup(o,to)}}}

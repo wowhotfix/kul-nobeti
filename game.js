@@ -65,9 +65,11 @@ let soft=bevel(),roundGem=new T.SphereGeometry(.5,R.isWebGLRenderer?20:8,R.isWeb
 function group(parent=S,x=0,y=0,z=0){let o=new T.Group;parent.add(o);o.position.set(x,y,z);return o}
 function part(p,c,x,y,z,w,h,d,g=box){let m=mats[c]??=new T.MeshStandardMaterial({color:c,flatShading:false,roughness:.62,metalness:c===0xe1a545||c===0x869cb1?.38:.06}),o=new T.Mesh(g,m);o.scale.set(w,h,d);o.position.set(x,y,z);if(p)p.add(o);else(batches[c+g.uuid]??=[]).push(o);return o}
 function glow(p,c,x,y,z,w,h,d,g){let o=part(p,c,x,y,z,w,h,d,g);o.material=new T.MeshBasicMaterial({color:c});return o}
-function ring(p,c,r){let o=glow(p,c,0,.045,0,1,1,1,new T.RingGeometry(r-.055,r,36));o.rotation.x=-pi/2;return o}
+const ringShape={},shadeShape=new T.CircleGeometry(.65,20),warnShape=new T.CircleGeometry(1,40)
+function ring(p,c,r){let o=glow(p,c,0,.045,0,1,1,1,ringShape[r]??=new T.RingGeometry(r-.055,r,36));o.rotation.x=-pi/2;return o}
 let hero=group(),body=group(hero),steel=0x869cb1,gold=0xe1a545,ink=0x202338,red=0xb11d28
-function shadow(p){let o=glow(p,0x050911,0,.04,0,1,.82,1,new T.CircleGeometry(.65,20));o.rotation.x=-pi/2;o.material.transparent=true;o.material.opacity=.48}
+// şekiller paylaşılır: her düşmanla yeni geometri birikmesin
+function shadow(p){let o=glow(p,0x050911,0,.04,0,1,.82,1,shadeShape);o.rotation.x=-pi/2;o.material.transparent=true;o.material.opacity=.48}
 shadow(hero);ring(hero,0xedd192,.85)
 part(body,ink,0,.91,0,.7,.92,.48);let chest=part(body,steel,0,1.13,0,.9,.78,.62,roundGem);let cape=part(body,red,0,.97,-.37,.84,1.28,.12);cape.rotation.x=.32
 let feet=[]
@@ -942,7 +944,7 @@ function mobs(d){
 
 for(let e of en.slice()){let l=dist(e);e.cd-=d;e.flash=(e.flash||0)-d;e.rotation.z=e.flash>.11?.19:0
 if(e.warn){e.warn.scale.setScalar(1+(.85-e.cd)*2.4);if(e.cd<=0){let pos=e.warn.position;slamFx(pos);if(P.distanceTo(pos)<3.25)damage(dg?dgHit(.27):FOEHIT[D.z]*foeHard());remove(e.warn);e.warn=null;e.cd=2.9}}
-else if(l<5.2&&clearShot(P,e.position)&&P.distanceTo(e.home)<6){if((e.b||e.mini)&&l<(D.z>0?5:3.1)&&e.cd<=0){e.cd=.85;e.warn=ring(S,0xff3d24,1);e.warn.position.copy(D.z>0?P:e.position);e.warn.position.y=.09;let disk=glow(e.warn,0xff2100,0,0,0,1,1,1,new T.CircleGeometry(1,40));disk.material.transparent=true;disk.material.opacity=.28;disk.material.side=T.DoubleSide}
+else if(l<5.2&&clearShot(P,e.position)&&P.distanceTo(e.home)<6){if((e.b||e.mini)&&l<(D.z>0?5:3.1)&&e.cd<=0){e.cd=.85;e.warn=ring(S,0xff3d24,1);e.warn.position.copy(D.z>0?P:e.position);e.warn.position.y=.09;let disk=glow(e.warn,0xff2100,0,0,0,1,1,1,warnShape);disk.material.transparent=true;disk.material.opacity=.28;disk.material.side=T.DoubleSide}
 else if(l>1.32)walk(e,P,d*(e.b?2.6:Math.min(4,1.6+D.z*.2)));else if(e.cd<=0){damage(dg?dgHit(.055):FOEBITE[D.z]*foeHard());e.cd=1.65}}
 else if(e.position.distanceTo(e.home)>.15)walk(e,e.home,d*2);bound(e.position);for(let b of en)if(b!=e&&b.position.distanceTo(e.position)<1)e.position.addScaledVector(e.position.clone().sub(b.position).normalize(),d*1.4)
 e.bar.rotation.y=yaw-e.rotation.y;e.bar.scale.x=e.hp/e.max;e.legs.forEach((o,i)=>o.rotation.x=started&&l<6&&l>1.25?sin(t*12+i*3)*.62:0)}

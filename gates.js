@@ -3,9 +3,10 @@ const GATES={lv:{c:0xb06bff,n:()=>DG.name,s:()=>D.lv<DG.lv?'Sv. '+DG.lv+' gerekl
 next:{c:0x6dffb0,n:()=>area[D.z+1],s:()=>gateShut('next')?'Önce '+bosses[D.z]+' yenilmeli':lvGap(D.z+1)?'Ölümcül · Sv. '+(D.z+1)*10+' gerekli':'Sonraki bölge · '+levelText(D.z+1)},back:{c:0xffc46b,n:()=>'Yolun başı',s:()=>D.boss?'Boss yenilince açılır':'Bölgenin girişine dön'},exit:{c:0x8fd8ff,n:()=>'Çıkış',s:()=>''}}
 const gateShut=k=>k=='lv'?D.lv<DG.lv:k=='next'?D.open<=D.z:k=='back'&&D.boss
 let gates={},gateKey='',atGate='',gateLeft='',swirlTex=null
+const worldLabels=[] // boyu ve saydamlığı etiket.js ayarlar
 function sign(){let c=document.createElement('canvas');c.width=512;c.height=128;let tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace
 let sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthTest:false}));sp.scale.set(2.9,.73,1)
-sp.write=(a,b,col)=>{if(sp.text===a+b)return;sp.text=a+b;let g=c.getContext('2d');g.clearRect(0,0,512,128);g.textAlign='center';g.lineWidth=8;g.strokeStyle='#000';g.font='bold 50px Georgia';g.fillStyle=col;g.strokeText(a,256,54);g.fillText(a,256,54);g.font='32px system-ui';g.fillStyle='#fff';g.strokeText(b,256,104);g.fillText(b,256,104);tx.needsUpdate=true};return sp}
+sp.write=(a,b,col)=>{if(sp.text===a+b)return;sp.text=a+b;let g=c.getContext('2d');g.clearRect(0,0,512,128);g.textAlign='center';g.lineWidth=8;g.strokeStyle='#000';g.font='bold 50px Georgia';g.fillStyle=col;g.strokeText(a,256,54);g.fillText(a,256,54);g.font='32px system-ui';g.fillStyle='#fff';g.strokeText(b,256,104);g.fillText(b,256,104);tx.needsUpdate=true};worldLabels.push(sp);return sp}
 function swirl(){let c=document.createElement('canvas');c.width=c.height=256;let g=c.getContext('2d'),f=g.createRadialGradient(128,128,4,128,128,126);f.addColorStop(0,'#ffffff');f.addColorStop(.25,'#ffffffcc');f.addColorStop(.7,'#ffffff66');f.addColorStop(1,'#ffffff22');g.fillStyle=f;g.beginPath();g.arc(128,128,127,0,7);g.fill()
 g.globalCompositeOperation='destination-out';g.lineCap='round'
 for(let k=0;k<5;k++){g.beginPath();for(let i=0;i<60;i++){let a=k*1.2566+i*.09,r=14+i*1.95;g.lineTo(128+Math.cos(a)*r,128+Math.sin(a)*r)}g.lineWidth=11;g.strokeStyle='#000a';g.stroke()}
