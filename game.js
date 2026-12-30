@@ -343,7 +343,7 @@ for(let o of en)dot(o.position,o.b?1.55:.87,o.b?'#ffba58':'#fe8166')
 gateDots(dot);dot(P,1.65,'#071623');dot(P,1.08,'#a7f9ff')
 g.restore()
 let mob=nearest(),v=mob?lead(P,mob.position).clone().sub(P):new V(),a=Math.atan2(v.x,-v.z)+yaw
-$('trailLabel').textContent='↑↗→↘↓↙←↖'[(Math.round(a*4/pi)%8+8)%8]+' '+(D.boss?'Boss’a git':'Hedefe git')
+$('trailLabel').innerHTML='↑↗→↘↓↙←↖'[(Math.round(a*4/pi)%8+8)%8]+'<span> '+(D.boss?'Boss’a git':'Hedefe git')+'</span>'
 $('tasks').textContent='Görevler'
 }
 function followTrail(){if(!panel.hidden||!$('mine').hidden)return;if(!afk)manual();let near=nearest();if(!afk)target=near;if(near){let v=lead(P,near.position).clone().sub(P);yaw=Math.atan2(-v.x,-v.z);cameraPose()}}
@@ -997,7 +997,7 @@ companions(d);ghostUpdate(d);dgTick(d);gateTick(d);if(shopWalk&&P.distanceTo(npc
 
 }
 function hud(){routeHUD();$('bag').dataset.full=D.stash.length===32?'yes':'no';let b=en.find(e=>e.b);$('portrait').textContent=D.lv;$('info').innerHTML='<span class="hpLine">♥ '+Math.ceil(D.h).toLocaleString('tr')+' / '+max().toLocaleString('tr')+'<b>'+scoreText()+'</b></span><em><i style="width:'+D.h/max()*100+'%"></i></em>'+money();nextHud()
-goal.innerHTML=b?(b.dummy||bosses[D.z])+'<em><i style="width:'+b.hp/b.max*100+'%"></i></em><small>'+(b.warn?'Kırmızı alandan kaç!':room()?.floor?'⏱ '+clockText(dg.time)+' / '+clockText(TOWRAGE).slice(0,4):'Bölge lideri')+'</small>':'<span style="color:'+tones[danger(D.z)]+'">●</span> '+area[D.z]+(dg?'':' · '+levelText(D.z))+' ▾<small>'+(started?campName(stage())+' · '+(campEnds()[stage()]-D.count)+' kaldı':'Sürükle · Kamera　 Dokun · Yürü')+'</small>'
+goal.innerHTML=b?(b.dummy||bosses[D.z])+'<em><i style="width:'+b.hp/b.max*100+'%"></i></em><small>'+(b.warn?'Kırmızı alandan kaç!':room()?.floor?'⏱ '+clockText(dg.time)+' / '+clockText(TOWRAGE).slice(0,4):'Bölge lideri')+'</small>':'<span style="color:'+tones[danger(D.z)]+'">●</span> <span class="zoneName">'+area[D.z]+'</span>'+(dg?'':'<span class="rank"> · '+levelText(D.z)+'</span>')+' ▾<small>'+(started?campName(stage())+' · '+(campEnds()[stage()]-D.count)+' kaldı':'Sürükle · Kamera　 Dokun · Yürü')+'</small>'
 barHud()}
 let clock=new T.Clock(),last=-1
 const aura=$('aura'),brush=aura.getContext('2d')

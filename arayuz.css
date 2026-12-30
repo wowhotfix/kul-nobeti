@@ -98,3 +98,35 @@ header{border:0;border-image:var(--frame);border-radius:8px;background:var(--iro
 #sale{position:fixed;inset:0;z-index:11;display:grid;place-items:center;background:#04050ab8}.saleCard{width:min(340px,92vw);padding:18px 16px;text-align:center;color:#eee2ce;border:1px solid #cba36c;border-radius:10px;background:linear-gradient(160deg,#24262a,#0e0f11);box-shadow:0 12px 40px #000c}
 .saleCard strong{font-size:19px;color:#ffe2a6;letter-spacing:.5px}.saleCard p{margin:8px 0}.saleCard h2{margin:8px 0 2px;color:#ffe2a6}.saleCard h2 .logo{width:20px;height:20px}.saleCard .saleWarn{color:#ffb45e;font-size:13px}.saleQty{display:flex;align-items:center;gap:6px}.saleQty input{flex:1;min-width:0;height:36px;accent-color:#ffd76a}.saleQty button{min-width:42px}.saleYes{color:#fff0c8}
 .packNote{height:19px;line-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* telefon: menü sağ üstteki okla açılır (mobil.js), mini harita ve bölge adı küçülür */
+#menuBtn{display:none}
+@media(max-width:700px),(max-height:530px){
+header{width:min(330px,calc(100vw - 74px - env(safe-area-inset-left)))}
+#menuBtn{display:grid;place-items:center;position:fixed;top:calc(var(--safe) + 3px);right:max(9px,env(safe-area-inset-right));width:46px;height:46px;padding:0}
+#menuBtn svg{width:24px;fill:none;stroke:#ffcf7a;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
+.menuOpen #menuBtn svg{transform:rotate(180deg)}
+#menuBtn[data-n]:not([data-n=""]):after{content:attr(data-n);position:absolute;top:-6px;right:-4px;min-width:18px;padding:1px 4px;border:1px solid #ffcd8c;border-radius:9px;background:#a63a28;color:#fff;font:600 10px/14px system-ui}
+#dock:not(#x){left:auto;right:max(9px,env(safe-area-inset-right));top:calc(var(--safe) + 62px);display:grid;grid-template-columns:repeat(2,56px);gap:7px;padding:8px;border-radius:9px;background:#0b0d10e0;box-shadow:0 6px 20px #000a}
+body:not(.menuOpen) #dock:not(#x){display:none}
+#dock:not(#x) button:not(#next){width:56px;height:56px}
+.menuOpen #goal{visibility:hidden}
+#dock #tasks:before{width:auto;height:auto}#dock #setBtn{order:1}#dock #gmBtn{order:2;position:relative;inset:auto}
+#dock #next{order:3;grid-column:1/-1;width:auto;height:auto;min-height:44px;flex-direction:column;align-items:center;padding:6px 4px;line-height:1.25}#dock #next:before{display:none}#dock #next i{display:none}
+#dock #next.near{box-shadow:0 0 14px #ffc65066}
+/* bölge: tek satır; dokununca bölge listesi yine açılır */
+#goal{top:calc(var(--safe) + 66px);width:max-content;max-width:calc(100vw - 172px);min-height:0;padding:3px 11px;border-image:none;border-radius:13px;background:#0b0d10b8;font-size:12px;line-height:18px;white-space:nowrap;overflow:visible}
+#goal:after{content:'';position:absolute;inset:-9px -12px}#goal .rank{display:none}#goal small{font:600 11px/15px system-ui}#goal em{width:130px}
+#goal .zoneName{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+#compass:not(#x){top:calc(var(--safe) + 64px);width:62px;gap:7px}
+#radar{display:block;margin:5px auto 6px}#navigate:before{display:block}
+#compass #navigate{padding:0;background:none;border-image:none;font-size:15px;line-height:16px}#trailLabel span{display:none}
+#compass #dgTip{position:static;width:auto;min-height:38px;padding:3px}#dgTip b{font-size:13px}#dgTip b span,#dgTip small{display:none}
+}
+@media(max-height:530px){
+#menuBtn{left:calc(max(12px,env(safe-area-inset-left)) + 341px);right:auto}
+#dock:not(#x){left:max(12px,env(safe-area-inset-left));right:auto;grid-template-columns:repeat(8,49px)}#dock:not(#x) button:not(#next){width:49px;height:48px}
+#dock #next{grid-column:auto/span 2}.menuOpen #goal{visibility:visible}.menuOpen #extra{visibility:hidden}
+#goal{top:var(--safe);right:max(12px,env(safe-area-inset-right));max-width:calc(100vw - 440px)}
+#compass:not(#x){left:auto;right:max(12px,env(safe-area-inset-right));top:calc(var(--safe) + 48px)}
+}
+@media(prefers-reduced-motion:reduce){#menuBtn svg{transition:none}}

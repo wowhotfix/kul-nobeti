@@ -36,7 +36,7 @@ const dgBudget=()=>D.lv>=60?0:need()+(D.lv<59?NEED(D.lv+1):0)
 function dgNudge(){let el=$('dgTip'),run=!!D.dg.run?.lvl,left=dgLeft(),show=!dg&&D.lv>=DG.lv&&(run||left>0)&&D.dg.hush!==today()
 el.hidden=!show;if(!show)return
 let key=run?'run':left+(D.lv<60?'xp':'ess');if(el.dataset.key===key)return
-el.dataset.key=key;el.innerHTML='<b>🗝 '+(run?'Yarım zindan':left+' zindan hakkı')+'</b><small>'+(run?'Devam et':D.lv<60?'Daha çok XP':'Ruh özü kazan')+'</small>'}
+el.dataset.key=key;el.innerHTML='<b>🗝 '+(run?'<span>Yarım zindan</span>':left+'<span> zindan hakkı</span>')+'</b><small>'+(run?'Devam et':D.lv<60?'Daha çok XP':'Ruh özü kazan')+'</small>'}
 function dgOffer(){if(dg||!panel.hidden)return
 let run=D.dg.run?.lvl?D.dg.run:null,left=dgLeft(),budget=run?run.budget:dgBudget();atGate='';menu(5);panel.classList.add('offer')
 document.querySelector('article').innerHTML='<div class="dgHead"><strong>'+(run?'Yarım kalan zindanın var':'Bugün '+left+' zindan hakkın var')+'</strong><div class="keys">'+'🗝'.repeat(left)+'<span style="opacity:.25">'+'🗝'.repeat(DG.daily-left)+'</span></div>'
