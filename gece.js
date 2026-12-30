@@ -60,7 +60,7 @@ globalThis.nightMood=()=>nightOn()?mixMood(dark??=nightGoal()):null
 let set0=setMood;setMood=()=>{let on=nightOn()&&!!worldKit;if(shown||on)sendHome();shown=on;if(on)plantPosts();else posts?.forEach(o=>o.removeFromParent())
 set0();if(shots3&&!on)U().night.value=0}
 // telefonda tek gerçek ışık vardır: en yakın ateşe, meşaleye ya da lambaya geçer; ötekiler ucuz aydınlatmayla yanar
-function phoneLamps(on){let gap=Math.min(.2,Math.max(0,t-dampAt));dampAt=t;damp+=Math.max(-gap/26,Math.min(gap/7,wet-damp))
+function phoneLamps(on){let gap=Math.min(.2,Math.max(0,t-dampAt));dampAt=t;damp+=Math.max(-gap/(26-20*snowy),Math.min(gap/7,rainy-damp))
 let u=U();u.night.value=on;if(on<=0)return
 let far=a=>Math.hypot(a.x-P.x,a.z-P.z),all=campFires.map(a=>({x:a.x,y:a.y>1?1.75:.75,z:a.z,d:far(a),f:1})).concat(heads.map(a=>({x:a.x,y:a.y,z:a.z,d:far(a)}))).sort((a,b)=>a.d-b.d)
 let q=all[0],w=smooth(0,4,all[1]?.d-q.d);if(q.f){campLight.intensity*=1-on*(1-w);campLight.color.set(live.fire)}else{campLight.position.set(q.x,q.y-.3,q.z);campLight.color.set(0xff8f38);campLight.intensity=38*w*on}
@@ -88,5 +88,7 @@ let w=on*smooth(46,32,q.d)*(all[n]?smooth(0,3,all[n].d-q.d):1);spillU.lampP.valu
 u.night.value=on;if(hqOn())rimInk.set([1.1+.4*dark,1.45,1.95+.35*dark,.05+.15*dark])
 warmRain(on)}
 // yağmur damlaları lamba ışığını alır
-function warmRain(on){if(sleet?.visible){let r=sleet.material.uniforms;r.c.value.lerp(DAYRAIN.set(0xd8c8d8),on);r.c2.value.lerp(DAYRAIN.set(0xffc58a),on);r.alpha.value+=(.5-r.alpha.value)*on}}
+function warmRain(on){if(sleet?.visible){let r=sleet.material.uniforms;r.c.value.lerp(DAYRAIN.set(0xd8c8d8),on);r.c2.value.lerp(DAYRAIN.set(0xffc58a),on);r.alpha.value+=(.5-r.alpha.value)*on}
+// kar gece ay ışığında soluk mavi, yağmur gibi turuncuya dönmez
+if(flakes?.visible){let r=flakes.material.uniforms;r.c.value.lerp(DAYRAIN.set(0x8f9cc4),on);r.c2.value.lerp(DAYRAIN.set(0xc3c6d6),on);r.alpha.value+=(.75-r.alpha.value)*on}}
 }

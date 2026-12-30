@@ -13,12 +13,22 @@ vertexShader:'attribute vec3 seed;uniform float time,fall,wind,sway,streak;unifo
 fragmentShader:'uniform vec3 c,c2;uniform float alpha,streak;varying vec2 u;varying float k,near;void main(){vec2 q=u*2.-1.;float a=streak>.5?(1.-abs(q.x))*u.y*(1.-u.y)*4.:smoothstep(1.,.35,length(q));gl_FragColor=vec4(mix(c,c2,step(.7,k)),a*alpha*near);\n#include <colorspace_fragment>\n}'})
 let o=new T.Mesh(g,m);o.frustumCulled=false;o.layers.set(1);o.renderOrder=-1;S.add(o);return o}
 // wetForce: GM menüsünden 1 açık, -1 kapalı, 0 kendi halinde
-function weather(d){let k=SKYFALL[D.z];if(dg||!k){if(sleet)sleet.visible=false;wet=0;wetZone=-1;return}
+// Büyük haritada yağış, üstünde durulan zemine göre değişir: karlı yerde yağmurun yerini kar alır, sınırda ikisi birden yağar.
+// snowy: yağışın ne kadarı kar (0-1). rainy: yalnız yağmurun gücü; su birikintisi, yağmur sesi ve ayak sıçraması buna bakar
+let flakes=null,snowy=0,rainy=0
+const RINGS=[[0,0]];for(let r of [6,12])for(let a=0;a<6;a++)RINGS.push([sin(a*pi/3+r)*r,cos(a*pi/3+r)*r])
+const snowNear=()=>{let f=inWorld()&&globalThis.snowAt;return f?RINGS.reduce((n,[x,z])=>n+f(P.x+x,P.z+z),0)/RINGS.length:0}
+function pour(o,k,much){let u=o.material.uniforms,few=LITE?.26*Math.max(0,1-Math.max(0,sharpAt-2)*.3):1;o.visible=much>0;o.geometry.instanceCount=Math.floor(k.n*few*much)
+u.time.value=t%2000;for(let q of ['fall','wind','sway'])u[q].value=k[q];u.alpha.value=k.a;u.streak.value=+(k.fall>5);u.size.value.set(k.w*(LITE?1.35:1),k.h);u.c.value.set(k.c);u.c2.value.set(k.c2)}
+const dry=()=>{if(sleet)sleet.visible=false;if(flakes)flakes.visible=false;rainy=0}
+function weather(d){let k=SKYFALL[D.z];if(dg||!k){dry();wet=0;wetZone=-1;return}
 if(wetZone!==D.z){wetZone=D.z;wet=0;wetGoal=rand()<.5?1:0;wetTill=t+(wetGoal?70:25)+rand()*50}
 if(t>wetTill){wetGoal=1-wetGoal;wetTill=t+(wetGoal?70:80)+rand()*70}
 let goal=wetForce?+(wetForce>0):wetGoal;wet+=Math.max(-d/6,Math.min(d/6,goal-wet))
-if(mood)sun.intensity=mood.power*(1-k.dim*wet)
-if(wet<=0){if(sleet)sleet.visible=false;return}
-sleet??=makeSleet();let u=sleet.material.uniforms,few=LITE?.26*Math.max(0,1-Math.max(0,sharpAt-2)*.3):1;sleet.visible=true;sleet.geometry.instanceCount=Math.floor(k.n*few*wet)
-u.time.value=t%2000;for(let q of ['fall','wind','sway'])u[q].value=k[q];u.alpha.value=k.a;u.streak.value=+(k.fall>5);u.size.value.set(k.w*(LITE?1.35:1),k.h);u.c.value.set(k.c);u.c2.value.set(k.c2)}
-if(R.isWebGLRenderer){let pose0=cameraPose,seen=0;cameraPose=()=>{pose0();let d=Math.min(.2,Math.max(0,t-seen));seen=t;weather(d);globalThis.rainSound?.(!dg&&SKYFALL[D.z]?.fall>5?wet:0)}}
+let near=snowNear();snowy=wet>0?snowy+Math.max(-d/2,Math.min(d/2,near-snowy)):near
+if(mood)sun.intensity=mood.power*(1-(k.dim+(SNOW.dim-k.dim)*snowy)*wet)
+if(wet<=0)return dry()
+rainy=k.fall>5?wet*(1-snowy):0
+if(snowy<1)pour(sleet??=makeSleet(),k,wet*(1-snowy));else if(sleet)sleet.visible=false
+if(snowy>0)pour(flakes??=makeSleet(),SNOW,wet*snowy);else if(flakes)flakes.visible=false}
+if(R.isWebGLRenderer){let pose0=cameraPose,seen=0;cameraPose=()=>{pose0();let d=Math.min(.2,Math.max(0,t-seen));seen=t;weather(d);globalThis.rainSound?.(rainy)}}

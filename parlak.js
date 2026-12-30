@@ -40,7 +40,7 @@ const size=new T.Vector2,mixU=()=>shots3.mix.uniforms
 globalThis.hqPasses=draw=>{let on=hqOn()&&hqReady,U=mixU();U.hq.value=on?1:0;if(!on)return
 R.getDrawingBufferSize(size);let w=Math.min(1100,Math.ceil(size.x/2)),h=Math.ceil(w*size.y/size.x);if(aux.width!=w||aux.height!=h){aux.setSize(w,h);wideA.setSize(w>>3,h>>3);wideB.setSize(w>>3,h>>3)}
 let L=lookPass();L.uniforms.px.value.set(1/w,1/h);let f=U.fogC.value;L.uniforms.air.value.set(f.x*1.25+.01,f.y*1.25+.012,f.z*1.25+.018);toClip.value.multiplyMatrices(C.projectionMatrix,C.matrixWorldInverse);draw(L,aux)
-U.tL.value=aux.texture;U.tW.value=wideA.texture;U.lp.value.set(1/w,1/h);U.soak.value=soak;U.rain.value=wet}
+U.tL.value=aux.texture;U.tW.value=wideA.texture;U.lp.value.set(1/w,1/h);U.soak.value=soak;U.rain.value=rainy}
 globalThis.hqWide=draw=>{if(!hqOn()||!hqReady)return;let b=shots3.blur.uniforms;b.tA.value=shots3.a.texture;b.px.value.set(1.6/wideA.width,0);draw(shots3.blur,wideB);for(let k of [1.2,2.2]){b.tA.value=wideB.texture;b.px.value.set(0,k/wideA.height);draw(shots3.blur,wideA);if(k<2){b.tA.value=wideA.texture;b.px.value.set(2.2/wideA.width,0);draw(shots3.blur,wideB)}}}
 // malzemeleri haritaya göre değiştir
 function dressHq(){let on=hqOn()&&!!mood&&hqReady
@@ -61,8 +61,8 @@ if(heavy>2000&&step3<SCALES.length-1){trial={down:true,was:avg,left:3000};step3+
 let set0=setMood;setMood=()=>{set0();was=null}}
 cameraPose=()=>{pose0();if(!asked&&mood&&hqOn())fetchSkins();let on=hqOn()&&!!mood&&hqReady,key=on+'|'+D.z+'|'+groundMat.map?.uuid;if(key!==was){was=key;dressHq()}
 let d=Math.min(.2,Math.max(0,t-seen));seen=t
-// yağmur dinince zemin 26 saniyede kurur
-soak+=Math.max(-d/26,Math.min(d/7,wet-soak));wetU.soak.value=soak;sharpness(on);if(!on)return
+// yağmur dinince zemin 26 saniyede kurur; karlı yere girince birikinti 6 saniyede kaybolur
+soak+=Math.max(-d/(26-20*snowy),Math.min(d/7,rainy-soak));wetU.soak.value=soak;sharpness(on);if(!on)return
 // 6 saniye boyunca saniyede 28 kareyi bulamayan bilgisayarda kendini kapatır
 let now=performance.now(),gap=now-at;at=now;if(gap>400||document.hidden){avg=0;return}avg=avg?avg*.95+gap*.05:gap;tune(gap);slow=avg>36?slow+gap:0
 if(slow>6000){hqTired=true;toast('Oyun akıcı kalsın diye yüksek grafik kapandı')}}
