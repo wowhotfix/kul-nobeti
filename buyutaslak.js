@@ -219,13 +219,13 @@ else{let k=a<.3?.52*ease(a/.3):a<.62?.52+.03*sin((a-.3)*20):.52+.48*ease(clamp01
 e.position.y=y;if(e.bar)e.bar.visible=show&&y>-.5;if(b&&arms>.01){lift(b['upperarm.l'],0,1.9*arms+wave*arms);lift(b['upperarm.r'],0,-1.9*arms+wave*arms)}}}
 // --- liste ve GM denemesi. foes: kuklaların büyücüye göre yerleri [ileri, yan]
 const DR=globalThis.DRAFTS={
-meteor:{n:'Ateş · Meteor',el:'fire',form:1,slow:.7,go:castMeteor,foes:[[5.4,0],[4.6,1.5],[4.6,-1.5],[6.5,1.1],[6.5,-1.1]]},
-mizrak:{n:'Buz · Buz Mızrağı',el:'ice',form:0,slow:1,go:castLance,foes:[[5.4,0]]},
-ayaz:{n:'Buz · Ayaz Çemberi',el:'ice',form:1,slow:.75,go:castNova,foes:[[2.5,.3],[2,2.1],[2,-1.9],[-.6,2.8],[-.5,-2.9],[3.1,-1.6]]},
-yildirim:{n:'Elektrik · Yıldırım',el:'bolt',form:1,slow:.8,go:castBolt,foes:[[5,0]]},
-mezar:{n:'Toprak · Mezar',el:'earth',form:1,slow:.85,go:castGrave,foes:[[4.6,0]]}}
+meteor:{n:'Ateş · Meteor',el:'fire',slow:.7,go:castMeteor,foes:[[5.4,0],[4.6,1.5],[4.6,-1.5],[6.5,1.1],[6.5,-1.1]]},
+mizrak:{n:'Buz · Buz Mızrağı',el:'ice',slow:1,go:castLance,foes:[[5.4,0]]},
+ayaz:{n:'Buz · Ayaz Çemberi',el:'ice',slow:.75,go:castNova,foes:[[2.5,.3],[2,2.1],[2,-1.9],[-.6,2.8],[-.5,-2.9],[3.1,-1.6]]},
+yildirim:{n:'Elektrik · Yıldırım',el:'bolt',slow:.8,go:castBolt,foes:[[5,0]]},
+mezar:{n:'Toprak · Mezar',el:'earth',slow:.85,go:castGrave,foes:[[4.6,0]]}}
 globalThis.draftStage=k=>{loadSheets();cutGround();let q=DR[k],a=hero.rotation.y;dummySet('savasci',q.foes.length);en.forEach((e,i)=>{let [f,s]=q.foes[i];e.position.set(P.x+sin(a)*f+cos(a)*s,0,P.z+cos(a)*f-sin(a)*s);let y=Math.atan2(P.x-e.position.x,P.z-e.position.z);e.rotation.y=y;e.home.copy(e.position);e.spot=[e.position.x,e.position.z,y];if(e.was)e.was.copy(e.position)});target=null}
-globalThis.draftGo=k=>{let q=DR[k];target=en[0]||target;cd[0]=0;let ok=draftCast(q.el,q.form,q.slow,q.go);target=null;return ok}
+globalThis.draftGo=k=>{let q=DR[k];target=en[0]||target;cd[0]=0;let ok=draftCast(q.el,k,q.slow,q.go);target=null;return ok}
 globalThis.draftShow=k=>{if(!isMage())setClass('mage');draftStage(k);draftNow=k;draftAt=t+.8}
 let draftNow='',draftAt=0
 const wipe=()=>{for(let c of coats.slice())thaw(c);jobs.length=arcs.length=0;for(let p of [ice,rocks])p.list.length=0;for(let q of decals)q.end=0;meteor.visible=crater.visible=pit.visible=mound.visible=stone.visible=false;buried.length=0;graveNo++;sunk.length=0;for(let q of sheets)q.list.length=0;for(let i of [0,1])hole(i,P,0,0,0,0);draftNow=''}

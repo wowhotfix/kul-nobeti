@@ -6,29 +6,63 @@ let spellHit=b=>{spellQuiet=true;try{hurt(b.e,power()*SPELL.power)}finally{spell
 // --- duruşlar, kombo.js'in iskelet ölçüsüyle: [kalça x y z, kalça dönüş/eğim/yatış, bel dönüş/eğim/yatış, sol el x y z (göğse göre), sol/sağ topuk, sağ ayak yönü]
 const pose=(b,hand,dir,edge,feet)=>({n:[...b,b[6],b[7],b[8],b[6],b[7],b[8]],hand:new V(...hand),dir:new V(...dir).normalize(),edge:new V(...edge).normalize(),feet})
 const REST=pose([.02,-.05,-.03, -16,2,0, -10,4,0, .25,-.3,.17, 0,8,-40],[-.33,-.2,.2],[-.05,1,.1],[.1,0,1],[.17,0,.15,-.17,0,-.2])
-// şarj: ağırlık arka ayağa biner, gövde geriye yaslanır, asa öne ve yukarı kalkar, sol el ateşi toplar
-const LOAD_=pose([-.03,-.13,-.15, -34,-10,-2, -24,-18,-4, .27,-.06,.36, 4,0,-52],[-.31,.0,.2],[.04,.88,.46],[.1,-.2,1],[.18,0,.2,-.19,0,-.3])
-const COIL=pose([-.04,-.17,-.19, -40,-12,-2, -29,-23,-5, .28,-.05,.31, 8,0,-54],[-.34,.05,.12],[.0,.94,.33],[.1,-.2,1],[.18,.03,.2,-.19,0,-.3])
-// atış: arka bacak iter, sol ayak öne basar, omuz ve asa topun ardından uzanır
-const THROW=pose([.05,-.2,.17, 16,9,2, 20,17,4, .4,-.16,-.02, 0,34,-26],[-.1,.0,.5],[.02,.3,1],[-.1,-.7,.7],[.18,0,.44,-.19,0,-.3])
-const KICK=pose([.03,-.14,.06, 2,2,0, 2,2,1, .36,-.14,.12, 0,18,-32],[-.2,.0,.33],[.03,.86,.68],[-.05,-.5,.8],[.18,0,.44,-.19,0,-.3])
-// alan büyüsü: asa iki elle göğe kalkar, sonra dibi yere vurulur
-const LIFT=pose([-.01,-.03,-.06, -10,-8,0, -8,-14,0, .1,.42,.2, 10,6,-44],[-.16,.4,.22],[.03,1,.12],[.1,-.1,1],[.18,0,.2,-.19,0,-.3])
-const SLAM=pose([.02,-.24,.1, 4,14,0, 6,16,2, .3,-.2,.3, 0,24,-34],[-.2,-.12,.42],[.0,1,.1],[0,-.1,1],[.2,0,.36,-.2,0,-.3])
+// Büyülerin atış duruşları. Gövde geriye yatmaz, omuzlar döner; geriye çekilen yalnız asa kolu olur. left: sol el (göğse göre, kahramanın yönünde), grip: sol el asayı elin bu kadar üstünden/altından tutar
+const act=(b,hand,dir,edge,feet,left,grip)=>{let o=pose([...b.slice(0,9),0,0,0,...b.slice(9)],hand,dir,edge,feet);o.own=1;o.left=new V(...(left||[0,0,0]));o.two=grip==null?0:1;o.off=grip||0;return o}
+const FT={wide:[.18,0,.22,-.2,0,-.3],step:[.17,0,.44,-.19,0,-.3],deep:[.2,0,.42,-.23,0,-.34],even:[.22,0,.06,-.22,0,-.06]}
+// Ateş Topu: asa omzun arkasına çekilir, sol el hedefi gösterir, sonra başın üstünden kamçı gibi öne savrulur
+const F1=act([-.02,-.09,-.08, -34,-1,-1, -30,-2,-3, 6,0,-54],[-.34,.14,-.42],[-.16,.9,-.42],[.1,-.2,1],FT.wide,[.1,.06,.46])
+const F2=act([-.02,-.12,-.1, -38,-1,-1, -36,-2,-4, 10,0,-56],[-.32,.2,-.5],[-.14,.72,-.68],[.1,-.2,1],FT.wide,[.07,.1,.5])
+const F3=act([.02,-.12,.06, -8,3,0, -8,5,0, 0,18,-40],[-.3,.36,.06],[-.05,1,.12],[.05,-.4,.9],FT.step,[.2,-.02,.34])
+const F4=act([.05,-.19,.17, 18,7,2, 24,13,4, 0,34,-26],[-.08,.02,.52],[.04,.24,1],[-.1,-.7,.7],FT.step,[.34,-.2,-.04])
+const F5=act([.03,-.14,.09, 6,3,0, 8,6,2, 0,20,-32],[-.16,-.06,.4],[.06,.62,.8],[-.05,-.5,.8],FT.step,[.32,-.22,.08])
+// Meteor: iki elle tutulan asa sağ kalçanın gerisinden göğe süpürülür, taş yere inerken onunla birlikte öne indirilir
+const M1=act([-.03,-.17,-.1, -34,5,-2, -34,6,-5, 4,0,-54],[-.36,-.24,-.22],[-.42,-.12,-.9],[.2,-.6,.6],FT.deep,null,.3)
+const M2=act([0,-.02,-.03, -10,-2,0, -8,-4,0, 14,10,-40],[-.12,.46,.12],[.02,1,-.08],[.1,-.1,1],FT.deep,null,-.26)
+const M3=act([0,-.01,-.05, -14,-2,0, -12,-5,0, 16,12,-40],[-.12,.5,.04],[.0,.92,-.4],[.1,-.1,1],FT.deep,null,-.26)
+const M4=act([.03,-.3,.14, 8,14,0, 10,20,2, 0,34,-30],[-.12,-.16,.46],[.03,-.12,1],[0,-.8,.6],FT.deep,null,-.24)
+// Buz Mızrağı: asa cirit gibi yatay tutulup kulağın yanına çekilir, sonra her mızrakla bir kez ileri dürtülür
+const I1=act([-.03,-.1,-.1, -38,0,-1, -40,0,-2, 4,0,-58],[-.3,.24,-.4],[.12,.1,1],[-.2,-.9,.2],FT.wide,[.12,.12,.48])
+const I2=act([.04,-.17,.14, 16,5,1, 22,9,2, 0,30,-28],[-.12,.16,.5],[.02,.08,1],[-.2,-.9,.2],FT.step,[.3,-.14,.06])
+const I3=act([0,-.13,.04, -14,3,0, -16,4,0, 0,14,-40],[-.26,.2,.1],[.05,.1,1],[-.2,-.9,.2],FT.step,[.2,.0,.32])
+// Ayaz Çemberi: asa baş aşağı çevrilir, iki elle kaldırılıp ucu yere saplanır
+const A1=act([0,-.03,-.02, -8,0,0, -6,-2,0, 10,10,-24],[-.2,.34,.24],[.1,-.5,.86],[.1,-.8,-.4],FT.even,null,-.24)
+const A2=act([0,.0,-.03, -6,-1,0, -4,-4,0, 22,22,-24],[-.1,.52,.24],[.02,-1,.12],[.1,.1,-1],FT.even,null,-.22)
+const A3=act([0,-.3,.02, 0,12,0, 0,16,0, 0,12,-24],[-.08,.12,.38],[.0,-1,.1],[.1,.1,-1],FT.even,null,-.2)
+// Yıldırım: asa aşağıdan geriye alınır, tek elle göğe dikilir; şimşek inerken hedefe indirilir
+const Y1=act([-.03,-.14,-.08, -34,3,-2, -36,2,-5, 4,0,-54],[-.42,-.3,-.3],[-.3,.1,-.95],[.1,-.6,.8],FT.wide,[.24,-.1,.34])
+const Y2=act([.0,.0,.0, -16,-1,0, -14,-3,3, 6,16,-40],[-.2,.56,.08],[-.02,1,.06],[.1,-.1,1],FT.wide,[.42,-.12,-.02])
+const Y3=act([.05,-.2,.15, 16,8,2, 20,14,4, 0,32,-28],[-.1,-.02,.52],[.03,.05,1],[-.1,-.8,.6],FT.step,[.36,-.14,-.12])
+// Mezar: asanın ucu solda toprağa dalar, alçaktan sağa yukarı kaldırılıp yer açılır; sonra sol avuç aşağı bastırıp toprağı kapatır
+const G1=act([.02,-.2,-.02, 26,8,2, 26,12,4, 0,14,-30],[.1,-.18,.3],[.62,-.6,-.2],[-.4,-.4,.7],FT.deep,[.2,-.2,.3])
+const G2=act([-.02,-.13,.06, -10,3,0, -14,4,-2, 0,14,-40],[-.4,.12,.34],[-.3,.45,.85],[-.1,-.6,.7],FT.deep,[.2,-.12,.36])
+const G3=act([-.02,-.08,.0, -14,1,0, -16,0,-2, 0,8,-44],[-.44,.2,.1],[-.3,.9,.2],[-.1,-.4,.9],FT.deep,[.16,.24,.42])
+const G4=act([.0,-.2,.08, 2,8,0, 4,12,1, 0,16,-36],[-.42,-.04,.12],[-.24,.95,.12],[-.1,-.4,.9],FT.deep,[.12,-.3,.42])
+// on: şarjın oranına göre [an, duruş, geçiş], sonuncusu atış anıdır; off: atıştan sonraki saniyeler. Geçiş: o yavaşlayarak, i hızlanarak, s yumuşak, l düz
+const ACTS={
+fire:{on:[[.5,F1,'o'],[.7,F2,'s'],[.88,F3,'i'],[1,F4,'l']],off:[[.05,F4,'l'],[.2,F5,'s'],[.57,REST,'s']]},
+meteor:{on:[[.42,M1,'o'],[.55,M1,'l'],[1,M2,'s']],off:[[.3,M3,'s'],[.44,M3,'l'],[.78,M4,'i'],[1.05,M4,'l'],[1.5,REST,'s']]},
+mizrak:{on:[[.55,I1,'o'],[.72,I1,'l'],[1,I2,'i']],off:[[.05,I2,'l'],[.3,I3,'s'],[.39,I2,'i'],[.47,I3,'s'],[.54,I2,'i'],[.68,I2,'l'],[1.05,REST,'s']]},
+ayaz:{on:[[.42,A1,'o'],[.74,A2,'s'],[1,A3,'i']],off:[[.45,A3,'l'],[.95,REST,'s']]},
+yildirim:{on:[[.48,Y1,'o'],[1,Y2,'s']],off:[[.17,Y2,'l'],[.31,Y3,'i'],[.5,Y3,'l'],[.95,REST,'s']]},
+mezar:{on:[[.5,G1,'o'],[.64,G1,'l'],[1,G2,'i']],off:[[.45,G3,'s'],[1,G3,'l'],[1.3,G4,'i'],[1.5,G4,'l'],[1.9,REST,'s']]}}
 const now=pose(REST.n.slice(0,15),[0,0,0],[0,1,0],[0,0,1],REST.feet.slice()),from=pose(REST.n.slice(0,15),[0,0,0],[0,1,0],[0,0,1],REST.feet.slice())
-const copy=(o,a)=>{for(let i=0;i<21;i++)o.n[i]=a.n[i];for(let i=0;i<6;i++)o.feet[i]=a.feet[i];o.hand.copy(a.hand);o.dir.copy(a.dir);o.edge.copy(a.edge)}
+const copy=(o,a)=>{for(let i=0;i<21;i++)o.n[i]=a.n[i];for(let i=0;i<6;i++)o.feet[i]=a.feet[i];o.hand.copy(a.hand);o.dir.copy(a.dir);o.edge.copy(a.edge);o.own=a.own||0;o.two=a.two||0;o.off=a.off||0;(o.left??=new V).copy(a.left||REST.hand)}
 // lift: yer değiştiren ayağın kalkması
 function mix(o,a,b,k,lift=0){for(let i=0;i<21;i++)o.n[i]=a.n[i]+(b.n[i]-a.n[i])*k;for(let i=0;i<2;i++){let q=i*3,far=Math.hypot(b.feet[q]-a.feet[q],b.feet[q+2]-a.feet[q+2]);for(let j=0;j<3;j++)o.feet[q+j]=a.feet[q+j]+(b.feet[q+j]-a.feet[q+j])*k;o.feet[q+1]+=sin(pi*clamp01(k))*lift*Math.min(1,far/.12)}
-o.hand.lerpVectors(a.hand,b.hand,k);o.dir.lerpVectors(a.dir,b.dir,k).normalize();o.edge.lerpVectors(a.edge,b.edge,k).normalize()}
+o.hand.lerpVectors(a.hand,b.hand,k);o.dir.lerpVectors(a.dir,b.dir,k).normalize();o.edge.lerpVectors(a.edge,b.edge,k).normalize()
+let A=a.own||0,B=b.own||0,ta=a.two||0,tb=b.two||0;(o.left??=new V).lerpVectors(A?a.left:b.left||REST.hand,B?b.left:a.left||REST.hand,k);o.off=ta&&tb?(a.off+(b.off-a.off)*k):ta?a.off:b.off||0;o.two=ta+(tb-ta)*k;o.own=A+(B-A)*k}
 copy(now,REST);copy(from,REST)
 let w=1,seen=0,carryK=0
 // süreler saldırı hızıyla kısalır; cast.left ve cast.after hız 1'e göre sayılır
-function castPose(){let c=cast,C0=SPELL.cast,[LOAD,TOP,OUT_,BACK]=c.form?[LIFT,LIFT,SLAM,SLAM]:[LOAD_,COIL,THROW,KICK]
-if(c.on){let k=1-c.left/SPELL.charge,a=.62,b=.84;if(k<a)mix(now,from,LOAD,1-(1-k/a)**2.4,.04);else if(k<b)mix(now,LOAD,TOP,ease((k-a)/(b-a)));else mix(now,TOP,OUT_,((k-b)/(1-b))**2.2,.05);c.was=true;return}
+const PACE={o:k=>1-(1-k)**2.4,i:k=>k**2,s:ease,l:k=>k}
+function along(keys,x,p0){let a=p0,at=0;for(let [t1,p,e] of keys){if(x<t1){mix(now,a,p,PACE[e](clamp01((x-at)/(t1-at))),.045);return true}a=p;at=t1}mix(now,a,a,1);return false}
+function castPose(){let c=cast,A=ACTS[c.form]||ACTS.fire
+if(c.on){along(A.on,1-c.left/SPELL.charge,from);c.was=true;return}
 if(c.was===true&&c.after>=9){c.was='drop';copy(from,now);c.drop=0} // iptal: bulunduğu yerden duruşa döner
-let a=c.after,r=C0.recoil
-if(a<.045)mix(now,OUT_,OUT_,1);else if(a<r)mix(now,OUT_,BACK,ease((a-.045)/(r-.045)));else if(a<r+C0.back)mix(now,BACK,REST,ease((a-r)/C0.back),.05)
-else if(c.was=='drop'&&c.drop<.22)mix(now,from,REST,ease(c.drop/.22),.03);else{copy(now,REST);let s=sin(t*1.7);now.n[1]+=.005*s;now.n[7]+=.9*s;now.n[19]+=.6*s;now.hand.y+=.006*s;now.n[10]+=.008*sin(t*1.7-.7)}}
+if(c.after<A.off.at(-1)[0])along(A.off,c.after,A.on.at(-1)[1])
+else if(c.was=='drop'&&c.drop<.22)mix(now,from,REST,ease(c.drop/.22),.03);else{copy(now,REST);let s=sin(t*1.7);now.n[1]+=.005*s;now.n[7]+=.9*s;now.n[19]+=.6*s;now.hand.y+=.006*s;now.n[10]+=.008*sin(t*1.7-.7)}
+// sol el: büyülerde kahramanın yönüne göre ya da asanın üstünde durur
+if(now.own>0){torsoOf(now);let q=X.copy(now.left).add(pC);if(now.two>0)q.lerp(Y.copy(pH).addScaledVector(now.dir,now.off),now.two);q.sub(pC).applyQuaternion(cq.copy(qCh).invert());now.n[9]+=(q.x-now.n[9])*now.own;now.n[10]+=(q.y-now.n[10])*now.own;now.n[11]+=(q.z-now.n[11])*now.own}}
 // koşarken yalnız asayı taşıyan kol hesaplanır, gövde ve sol kol koşu klibindedir
 const inv=new T.Matrix4,mt=new T.Matrix4,c0=new V,qk=new T.Quaternion,sc=new V,sh=new V,hd=new V,cq=new T.Quaternion,X=new V,Y=new V,Z=new V
 function carry(k){if(k<.01)return;let b=rig.b;hero.updateMatrixWorld(true);inv.copy(rig.root.matrixWorld).invert();mt.multiplyMatrices(inv,b.spine_03.matrixWorld).decompose(c0,qk,sc)
@@ -106,7 +140,7 @@ if(l>go+.25){b.at.addScaledVector(b.dir,go);b.gone+=go;continue}
 bolts.splice(bolts.indexOf(b),1);if(b.e&&en.includes(b.e)){spellHit(b)}}}
 {let update0=update,go0=go,attack0=attack,ult0=ultimate,afk0=afkPick,burn0=burnBlade
 update=d=>{if(!live()){if(cast.on||bolts.length){cast.on=false;bolts.length=0}return update0(d)}
-let x=P.x,z=P.z,fire=false;if(cast.on){if(!still())cancel();else{cast.left-=d*speedy()*cast.slow;if(cast.left<=d*.5){cast.left=0;fire=true}if(near(cast.e))walk(hero,cast.e.position,0)}}else if(cast.after<9)cast.after+=d*speedy()
+let x=P.x,z=P.z,fire=false;if(cast.on){if(!still())cancel();else{cast.left-=d*speedy()*cast.slow;if(cast.left<=d*.5){cast.left=0;fire=true}if(near(cast.e))walk(hero,cast.e.position,0)}}else if(cast.after<9)cast.after+=d*(ACTS[cast.form]?1:speedy()) // büyülerin etkisi gerçek saniyeyle işler, hareket de onu izler
 fly(d);update0(d);if(cast.on&&Math.hypot(P.x-x,P.z-z)>.012)return cancel();if(fire&&cast.on)launch()}
 go=(...a)=>{cast.on=false;cast.after=9;bolts.length=0;spellFx?.rest();return go0(...a)}
 // savaşçının becerileri büyücüde kapalı; Atıl ve İksir ortak
