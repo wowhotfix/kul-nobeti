@@ -71,24 +71,29 @@ STROKES[6]=STROKES[0]
 // Yalnız tırpan, referans kayda göre: 2. vuruş sol üstten sağ alta iner, geniş çöküşte biter. 3. vuruş çöküşten kalkar, sol ayak öne tekme gibi savrulurken tırpan
 // önden sola süpürür, elde bir tur döner, ayak yere vururken sağ üstten sol alta iner. İki iniş göğüste X çizer.
 // via: hazırlıkta elin ve sapın geçtiği ara yer · keys: hazırlığın ara duruşları (at: hazırlığın oranı; body, hand, dir, edge, foot: sol ayak) · ph: bölümler · hity: değme yüksekliği (m)
-STROKES[1].dual={tilt:-50,R:.46,O:[-.02,-.05,.2],hity:1,ph:[.24,.4,.45,.84],settle:1,flow:1.6,via:{hand:[.1,.05,.3],dir:[1,.25,-.3]},blade:[132,8,-116,-126],arm:[72,8,-48,-58],shift:[-.1,-.32,-.36,-.26],rise:[0,0,.06,.04],
+// free: değdikten sonra silah takılmaz, momentumunu sürdürüp doğal yavaşlar; kalça önce durulur, silah en son
+STROKES[1].dual={tilt:-50,R:.46,O:[-.02,-.05,.2],hity:1,ph:[.24,.4,.45,.84],settle:1.12,free:1,flow:1.6,via:{hand:[.1,.05,.3],dir:[1,.25,-.3]},blade:[132,8,-112,-122],arm:[72,8,-10,-46],shift:[-.1,-.32,-.3,-.3],rise:[0,0,.08,.05],
 steps:[[.23,.38,-.23,-.29],[.23,.38,-.4,-.06],[.23,.38,-.4,-.06]],body:[
-[.08,-.13,.06, 34,2,3, 35,-4,6, .24,.05,.2, 0,26,-24],
-[.0,-.23,.09, -8,8,0, -8,9,0, .3,-.1,.2, 0,8,-34],
-[-.08,-.47,.02, -44,14,-4, -46,21,-7, .24,-.1,.2, 0,0,-38],
-[-.1,-.46,.02, -44,17,-4, -44,28,-6, .24,-.1,.2, 0,0,-38]]}
-STROKES[5].dual={tilt:52,R:.46,O:[-.04,.02,.03],hity:.95,shift:[0,-.32,-.12,-.06],rise:[0,0,.16,.1],ph:[.23,.4,.45,.86],settle:.72,blade:[-140,14,96,106],arm:[-106,10,42,50],
+[.11,-.15,.05, 36,1,4, 34,-6,7, .24,.05,.2, 0,26,-24],
+[.03,-.26,.13, -14,11,1, -3,14,0, .3,-.1,.2, 0,12,-34],
+[-.13,-.53,.04, -45,15,-5, -46,24,-8, .24,-.1,.2, 6,0,-38],
+[-.15,-.54,.02, -44,18,-5, -45,29,-7, .24,-.1,.2, 10,0,-38]]}
+STROKES[5].dual={tilt:52,R:.46,O:[-.04,.02,.03],hity:.95,shift:[0,-.32,-.12,-.06],rise:[0,0,.16,.12],ph:[.23,.4,.45,.64],settle:1,free:1,blade:[-140,14,106,72],arm:[-106,10,46,44],
 // chain: hazırlıkta her halkanın önden gitme (+) ya da geride kalma (-) payı; dönüşü kalça başlatır, omuz izler, kol ve silah en son gelir
-chain:[.05,.08,.05,.03,.01,0,-.035,-.05],
+chain:[.06,.09,.05,.02,-.005,0,-.035,-.05],
+// aralar eşit değildir: silah altta ağırlaşıp durulur, kalkarken yavaş toplanır, baş üstünde hızlanır, tepede yeniden ağırlaşıp inişe gerilir
 keys:[
-{at:.4,body:[-.13,-.22,.03, -38,9,-2, -36,11,-2, .24,-.05,.2, 8,0,-38],hand:[-.4,.06,.32],dir:[-.45,.88,.1],edge:[.6,.2,.75],foot:[.24,.0,.36]},
-{at:.7,body:[-.24,-.14,-.01, 22,1,-3, 26,3,-3, .24,.05,.2, -14,0,-38],hand:[-.05,.19,.48],dir:[.72,.16,.66],edge:[.66,0,-.74],foot:[.27,.3,.52]},
-{at:.88,body:[-.22,-.13,.0, 4,3,-3, 8,1,-2, .24,.05,.2, -12,0,-38],hand:[-.17,.33,.44],dir:[-.25,-.02,.96],edge:[-.95,.1,-.25],foot:[.25,.38,.5]}],
-stomp:[.23,.2,.45],steps:[[.23,.38,-.4,-.06],[.24,.44,-.4,-.06],[.24,.44,-.4,-.06]],body:[
-[-.18,-.13,.0, -42,1,-3, -46,-7,-6, .2,.05,.36, -4,4,-38],
-[-.05,-.27,.12, 16,15,2, 18,22,4, .38,-.12,.1, 0,14,-34],
-[-.02,-.4,.17, 40,20,4, 40,36,7, .42,-.14,.06, 0,26,-30],
-[-.02,-.37,.15, 32,17,3, 32,30,5, .36,-.12,.14, 0,22,-30]]}
+{at:.17,body:[-.19,-.55,.02, -47,17,-6, -46,25,-8, .24,-.1,.2, 14,0,-38],hand:[-.47,-.18,.36],dir:[-.93,.16,-.26],edge:[.2,-.3,.9],foot:[.23,.0,.38]},
+{at:.4,body:[-.23,-.28,.03, -38,10,-3, -39,13,-3, .24,-.05,.2, 22,0,-38],hand:[-.4,.06,.32],dir:[-.45,.88,.1],edge:[.6,.2,.75],foot:[.24,.0,.37]},
+{at:.65,body:[-.25,-.16,-.01, 18,2,-3, 22,4,-3, .24,.05,.2, -10,0,-38],hand:[-.07,.17,.48],dir:[.72,.2,.66],edge:[.66,0,-.74],foot:[.27,.27,.51]},
+{at:.8,body:[-.24,-.13,.0, 14,2,-4, 20,2,-3, .24,.05,.2, -12,0,-38],hand:[-.15,.32,.45],dir:[-.12,.02,.98],edge:[-.95,.1,-.12],foot:[.25,.37,.5]},
+{at:.89,body:[-.23,-.12,.0, -10,1,-3, -4,-2,-4, .22,.05,.28, -10,0,-38],hand:[-.28,.4,.24],dir:[-.93,.3,.2],edge:[-.3,.6,-.72],foot:[.24,.35,.49]},
+{at:.96,body:[-.21,-.12,.0, -34,0,-3, -32,-6,-6, .2,.05,.34, -6,2,-38],hand:[-.32,.39,.0],dir:[-.56,.5,-.66],edge:[-.55,.8,.2],foot:[.23,.28,.47]}],
+stomp:[.23,.22,.45],steps:[[.23,.38,-.4,-.06],[.24,.44,-.4,-.06],[.24,.44,-.4,-.06]],body:[
+[-.19,-.12,-.01, -45,0,-3, -47,-9,-7, .2,.05,.36, -4,4,-38],
+[-.01,-.3,.17, 23,18,2, 12,26,4, .38,-.12,.1, 0,18,-34],
+[.05,-.41,.19, 44,19,4, 42,31,6, .42,-.14,.06, 0,34,-30],
+[.02,-.34,.13, 24,14,2, 24,24,4, .34,-.13,.18, 0,20,-32]]}
 // shift: elin sağa kayması; sapın alt ucu göğse girmez, sağ kalçanın yanından geçer
 STROKES[0].dual=STROKES[6].dual={shift:[0,-.34,-.1,0]};STROKES[2].dual={shift:[0,-.34,-.34,-.3]}
 STROKES[4].dual=STROKES.leap.dual={shift:[0,-.34,-.34,-.3]}
@@ -108,7 +113,7 @@ function copyPose(a,b){for(let i=0;i<NP;i++)a.n[i]=b.n[i];for(let i=0;i<6;i++)a.
 // vuruşun hangi bölümünde ve ne kadarında: hazırlık yavaş, savuruş gittikçe hızlı, değince ağırlaşır, sonra momentumla açılır
 // Güç zinciri: bacak, kalça, alt bel, orta bel, göğüs, kalkanla ayaklar, kol, bilek. Hareketi bacak başlatır, bilek en geç gelip hepsini değme anında yakalar
 // settle: savruluşun sonu ne kadar geç durulur (küçükse silah akmayı sürdürür) · flow: hazırlık durağan başlamaz, önceki vuruşun hızını sürdürür
-let segNo=0,segAt=0,heft=null,settleBy=1,flowBy=0
+let segNo=0,segAt=0,heft=null,settleBy=1,flowBy=0,freeBy=0
 const LEG=0,HIPS=1,LOW=2,MID=3,CHEST=4,LIMBS=5,ARM=6,WRIST=7
 const LOAD=[1.55,1.38,1.28,1.2,1.1,1,1.1,1],DRIVE=[1.05,1.25,1.42,1.6,1.8,1.8,1.85,2.3],SETTLE=[3.4,3.1,2.8,2.6,2.4,2,2.3,2]
 // her değerin tablodaki sırası ve hangi halkaya bağlı olduğu (son altısı alt bel ve göğüs)
@@ -117,9 +122,10 @@ const NP=21,SRC=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,6,7,8,6,7,8],PART=[0,0,0,1,1
 const PHASES={0:[.21,.4,.45,.72],1:[.23,.4,.45,.74],5:[.28,.4,.46,.79]}
 function segment(u,p){let w=heft,lag=p==WRIST?1:p==ARM?.4:0;if(u<PH[0]){segNo=0;segAt=flowBy?1-(1-Math.min(1,u/PH[0]*(1+(LOAD[p]-1)*.4)))**flowBy:ease(u/PH[0]*LOAD[p])**(1+.55*w.inertia*lag)}
 else if(u<PH[1]){segNo=1;segAt=((u-PH[0])/(PH[1]-PH[0]))**(DRIVE[p]+(p==WRIST?1.1*w.wristLag:p==ARM?.35*w.inertia:0))}
+else if(freeBy&&u<PH[3]){segNo=2;segAt=1-(1-(u-PH[1])/(PH[3]-PH[1]))**(SETTLE[p]*settleBy+(p==WRIST?.5:0))}
 else if(u<PH[2]){segNo=2;segAt=.12*(u-PH[1])/(PH[2]-PH[1])}
 else if(u<PH[3]){segNo=2;segAt=.12+.88*(1-(1-(u-PH[2])/(PH[3]-PH[2]))**((SETTLE[p]-.4*w.inertia*lag)*settleBy))}
-else{segNo=3;segAt=ease(((u-PH[3])/(1-PH[3]))**(1+.35*w.recoveryWeight))}}
+else{segNo=3;segAt=ease(((u-PH[3])/(1-PH[3]))**(freeBy?.95:1+.35*w.recoveryWeight))}}
 const xa=new V,xb=new V,viaV=new V
 const inPlane=(o,deg,tilt)=>{let a=deg*D2R,c=tilt*D2R,s=sin(a);return o.set(s*cos(c),-s*sin(c),cos(a))}
 function turnTo(o,a,b,k){let away=Math.max(0,-a.dot(b)/(a.length()*b.length()||1));o.copy(a).lerp(b,k);if(away)o.y+=away*.5*sin(pi*k);let l=a.length()*(1-k)+b.length()*k;return o.setLength(l)}
@@ -141,19 +147,20 @@ else{k.on=k.go=false;let r=Math.exp(-dt*16);k.x*=r;k.z*=r}
 o.feet[q]=tx+k.x;o.feet[q+2]=tz+k.z}}
 // hazırlığın ara duruşlarından geçen yumuşak eğri: fromPose, keys, sonra hazırlığın son duruşu (body[0], blade[0], arm[0])
 const keyFoot=[0,0,0],keyEnd={hand:[0,0,0],dir:[0,0,0],edge:[0,0,0]}
-function keyPose(S,x0,o){let K=S.keys,n=K.length+1,j,mix,at=i=>i<=0?0:i>=n?1:K[i-1].at
+// rush: önceki vuruşun hızını bu hazırlığın birimine çevirir, geçişte silah durmadan akar
+function keyPose(S,x0,o){let K=S.keys,n=K.length+1,j,mix,rush=SWING_T*PH[0]*4.4,at=i=>i<=0?0:i>=n?1:K[i-1].at
 let link=p=>{let x=x0+(S.chain?S.chain[p]:0)*4*x0*(1-x0);j=0;while(j<n-1&&x>=at(j+1))j++
 let t0=at(j),t1=at(j+1),h=t1-t0,k=(x-t0)/h,k2=k*k,k3=k2*k,a=2*k3-3*k2+1,b=k3-2*k2+k,c=3*k2-2*k3,d=k3-k2
-mix=g=>{let p=g(j),q=g(j+1),m0=j?(q-g(j-1))/(t1-at(j-1)):(q-p)/h*.4,m1=j+1<n?(g(j+2)-p)/(at(j+2)-t0):(q-p)/h*1.2;return a*p+b*h*m0+c*q+d*h*m1}}
-for(let i=0;i<NP;i++){if(!i||PART[i]!=PART[i-1])link(PART[i]);o.n[i]=mix(l=>l?l<n?K[l-1].body[SRC[i]]:S.body[0][SRC[i]]:fromPose.n[i])}
+mix=(g,v=0)=>{let p=g(j),q=g(j+1),m0=j?(q-g(j-1))/(t1-at(j-1)):carry.on?v*rush:(q-p)/h*.4,m1=j+1<n?(g(j+2)-p)/(at(j+2)-t0):(q-p)/h*1.2;return a*p+b*h*m0+c*q+d*h*m1}}
+for(let i=0;i<NP;i++){if(!i||PART[i]!=PART[i-1])link(PART[i]);o.n[i]=mix(l=>l?l<n?K[l-1].body[SRC[i]]:S.body[0][SRC[i]]:fromPose.n[i],carry.n[i])}
 inPlane(xa,S.blade[0],S.tilt).toArray(keyEnd.dir);inPlane(xa,S.blade[0]+90,S.tilt).multiplyScalar(S.blade[1]>S.blade[0]?1:-1).toArray(keyEnd.edge);xa.set(...S.O).addScaledVector(inPlane(xb,S.arm[0],S.tilt),S.R).toArray(keyEnd.hand)
-for(let p of ['hand','dir','edge']){link(p=='hand'?ARM:WRIST);for(let i=0;i<3;i++)o[p].setComponent(i,mix(l=>l?l<n?K[l-1][p][i]:keyEnd[p][i]:fromPose[p].getComponent(i)))}
+for(let p of ['hand','dir','edge']){link(p=='hand'?ARM:WRIST);for(let i=0;i<3;i++)o[p].setComponent(i,mix(l=>l?l<n?K[l-1][p][i]:keyEnd[p][i]:fromPose[p].getComponent(i),p=='edge'?0:carry[p].getComponent(i)))}
 link(LEG);o.dir.normalize();o.edge.normalize();for(let i=0;i<3;i++)keyFoot[i]=Math.max(i==1?0:-9,mix(l=>l?l<n?K[l-1].foot[i]:S.stomp[i]:fromPose.feet[i]))}
-function strokePose(kind,u,o,torso){let w=heft=weaponOf(),S=tuned(kind==2&&leapOn?'leap':kind,w);settleBy=S.settle||1;flowBy=S.flow||0;PH=S.ph||PHASES[kind]||(HEAVY_KIND[kind]?HEAVY_PH:LIGHT_PH)
+function strokePose(kind,u,o,torso){let w=heft=weaponOf(),S=tuned(kind==2&&leapOn?'leap':kind,w);settleBy=S.settle||1;flowBy=S.flow||0;freeBy=S.free||0;PH=S.ph||PHASES[kind]||(HEAVY_KIND[kind]?HEAVY_PH:LIGHT_PH)
 let keyed=S.keys&&u<PH[0];if(keyed)keyPose(S,u/PH[0],o);else for(let i=0;i<NP;i++){if(!i||PART[i]!=PART[i-1])segment(u,PART[i]);let a=segNo?S.body[segNo-1][SRC[i]]:fromPose.n[i],b=S.body[segNo][SRC[i]];o.n[i]=a+(b-a)*segAt}
 // silahı durduran karşı kuvvet: ağırlık önce silahla sürüklenir, sonra gövde geri asılır
 let r=w.recoveryWeight*(u>PH[1]?1:0);if(r){let x=(u-PH[1])/(1-PH[1]),pull=sin(pi*Math.min(1,x*1.9))*(1-x)*r,back=sin(pi*clamp01((x-.38)/.62))*r;o.n[0]+=.022*S.way*pull;o.n[1]-=.028*pull;o.n[5]+=2.5*S.way*pull;o.n[18]+=S.way*(5*pull-5*back);o.n[19]-=4*back;o.n[2]-=.02*back;o.n[9]+=.03*back}
-let ride=carry.on&&u<PH[0]?u*SWING_T*(1-u/PH[0])**2:0;if(ride)for(let i=0;i<NP;i++)if(i<9||i>14)o.n[i]+=carry.n[i]*ride
+let ride=carry.on&&!keyed&&u<PH[0]?u*SWING_T*(1-u/PH[0])**2:0;if(ride)for(let i=0;i<NP;i++)if(i<9||i>14)o.n[i]+=carry.n[i]*ride
 if(kind==2&&leapOn&&spin>.51){let c=sin(pi*clamp01((.62-spin)/.11));o.n[1]-=.3*c;o.n[4]+=8*c;o.n[7]+=16*c} // sıçramadan önce çöker
 segment(u,WRIST);if(keyed);else if(!segNo){turnTo(o.dir,fromPose.dir,inPlane(xa,S.blade[0],S.tilt),segAt);segment(u,ARM);xb.set(...S.O).addScaledVector(inPlane(xa,S.arm[0],S.tilt),S.R*(S.pull||1));if(S.via){let k=segAt,f=2*k*(1-k),l=fromPose.dir.length()*(1-k)+inPlane(xa,S.blade[0],S.tilt).length()*k;o.dir.copy(fromPose.dir).normalize().multiplyScalar((1-k)**2).addScaledVector(xa.normalize(),k*k).addScaledVector(viaV.set(...S.via.dir).normalize(),f).setLength(l);o.hand.copy(fromPose.hand).multiplyScalar((1-k)**2).addScaledVector(xb,k*k).addScaledVector(viaV.set(...S.via.hand),f)}else turnTo(o.hand,fromPose.hand,xb,segAt)
 if(ride){let l=o.dir.length();o.dir.addScaledVector(carry.dir,ride).setLength(l);o.hand.addScaledVector(carry.hand,ride)}
@@ -243,7 +250,7 @@ let cl=b.clavicle_l,ul=b.upperarm_l;cl.quaternion.slerp(qOut.setFromAxisAngle(FO
 if(lw<=.01)return
 for(let i=0;i<2;i++){let s=i?'_r':'_l',q=i*3,yawF=(i?n[14]:n[3]*.35)*D2R,h=n[12+i]*D2R,ball=.121
 // topuk kalkarsa parmak ucu yerinde kalır
-let rise=sin(h)*ball,back=ball*(1-cos(h));pS.copy(b['thigh'+s].home).applyQuaternion(qPel).add(pPel);pH.set(o.feet[q]+sin(yawF)*back,.045+o.feet[q+1]+rise,o.feet[q+2]+cos(yawF)*back);pole.set(sin(yawF)*.8+(i?-.12:.12),0,1);limb('thigh'+s,'calf'+s,'foot'+s,pS,pH,FORE_Z);setBone('thigh'+s,qPel,qW1,lw);setBone('calf'+s,qW1,qW2,lw);yawPitchRoll(qc,yawF/D2R,h/D2R,0);setBone('foot'+s,qW2,qc,lw);b['ball'+s].quaternion.slerp(qOut.setFromAxisAngle(ax.set(1,0,0),-h*.85),lw)}}
+let rise=sin(h)*ball,back=ball*(1-cos(h)),y0=i?-.52:0,px=pivotBy*ball*(sin(y0)-sin(yawF)),pz=pivotBy*ball*(cos(y0)-cos(yawF));pS.copy(b['thigh'+s].home).applyQuaternion(qPel).add(pPel);pH.set(o.feet[q]+sin(yawF)*back+px,.045+o.feet[q+1]+rise,o.feet[q+2]+cos(yawF)*back+pz);pole.set(sin(yawF)*.8+(i?-.12:.12),0,1);limb('thigh'+s,'calf'+s,'foot'+s,pS,pH,FORE_Z);setBone('thigh'+s,qPel,qW1,lw);setBone('calf'+s,qW1,qW2,lw);yawPitchRoll(qc,yawF/D2R,h/D2R,0);setBone('foot'+s,qW2,qc,lw);b['ball'+s].quaternion.slerp(qOut.setFromAxisAngle(ax.set(1,0,0),-h*.85),lw)}}
 // --- vuruş saati: slash 0-SWING_T vuruş, sonra REST_T boyunca gard. Duraksama yalnız bu saati durdurur, oyun akar; kaybı devam bölümünde kapanır
 let swingOn=false,swingW=0,resting=false,strikeHold=0,strikeLag=0,heavyFor=0 // heavyFor: ağır vuruş değdikten sonra geçen süre
 // --- iki elli savaş duruşu: vuruşlar arasında klip yerine hesaplanır. Soluk çok hafiftir; ağırlık arada bir ayaktan ayağa küçükçe geçer
@@ -260,14 +267,14 @@ if(swingOn&&swingW>.6){takeSpeed();copyPose(fromPose,nowPose)}else{carry.on=fals
 function aimReach(){let S=tuned(leapOn?'leap':swingKind,weaponOf()),e=target&&en.includes(target)?target:en.length?nearest():null;reachGap=0;if(!e||!S.reach||leapOn||swingKind==4)return
 let x=e.position.x+(e.foot?.x||0)-P.x,z=e.position.z+(e.foot?.z||0)-P.z,l=Math.hypot(x,z);if(l<3.3)reachGap=(l-S.reach)/rig.root.scale.y}
 function swingClock(dt){let run=dt*Math.max(1,haste());if(strikeHold>0){let k=Math.min(dt,strikeHold)/Math.max(dt,1e-6);strikeHold-=dt;strikeLag+=run*k*.96;run*=1-k*.96}
-if(strikeLag>0&&strikeHold<=0){dragT=Math.min(1,dragT+dt/.07);let back=Math.min(strikeLag,run*(.1+.55*dragT*dragT));strikeLag-=back;run+=back}else dragT=0 // silah etten çıkarken ağır başlar, sonra momentumunu bulur
+if(strikeLag>0&&strikeHold<=0){dragT=Math.min(1,dragT+dt/(freeBy?.012:.07));let back=Math.min(strikeLag,run*(.1+.55*dragT*dragT));strikeLag-=back;run+=back}else dragT=0 // silah etten çıkarken ağır başlar, sonra momentumunu bulur
 // ağır vuruşun bitiş duruşu, duraksamadan sonra HIT.heavy.pose kadar tutulur
 if(HEAVY_KIND[swingKind]&&slash<SWING_T){heavyFor+=dt*Math.max(1,haste());if(heavyFor<HIT.heavy.stop+(swingKind==7?HIT.storm:swingKind==4?HIT.wave:HIT.heavy).pose)run=Math.max(0,Math.min(run,SWING_T*.75-slash));else strikeLag=0}
-let a=leapOn?0:beatNow().after[swingKind],u=slash/SWING_T;if(a)run*=1+(a-1)*ease((u-.45)/.08);return run}
-let dragT=0
+let a=leapOn?0:beatNow().after[swingKind],u=slash/SWING_T;if(a)run*=1+(a-1)*(weaponOf().dual&&swingKind==5?ease((u-.5)/.24):ease((u-.45)/.08));return run}
+let dragT=0,pivotBy=0 // pivotBy: X vuruşunda ayak, bileğin değil parmak ucunun üzerinde döner (0-1)
 let capeWhip=0 // göğsün dönüş hızı (-1..1): pelerin geride kalıp sonra yetişir
 function poseSwing(dt,moving){if(!swingOn||slash>=SWING_T)capeWhip*=Math.exp(-dt*12);if(!swingOn){swingW=0;setStance(weaponOf());springTo(shoulder,capeWhip,17,Math.min(.05,dt));poseStance(dt,moving);return}
-let u=slash/SWING_T
+let u=slash/SWING_T;pivotBy+=((u<1&&weaponOf().dual&&(swingKind==1||swingKind==5)?1:0)-pivotBy)*Math.min(1,dt*8)
 if(u<1){swingW+=(1-swingW)*Math.min(1,dt*Math.max(1,haste())*22+(slash<=0?0:.05));let yaw=nowPose.n[18]+nowPose.n[3];if(slash>slashWas+.004||slash<slashWas){copyPose(lastPose,nowPose);lastSlash=slashWas;slashWas=slash}strokePose(swingKind,u,nowPose);lockFeet(nowPose,dt,moving||leapOn||gait>.35);if(dt>0)capeWhip+=(Math.max(-1,Math.min(1,(nowPose.n[18]+nowPose.n[3]-yaw)/dt/700))-capeWhip)*Math.min(1,dt*20)}
 else{if(!resting){resting=true;copyPose(fromPose,nowPose)}let k=(slash-SWING_T)/REST_T;if(k>=1||moving&&k>.6){swingOn=false;swingW=0;poseStance(dt,moving);return}restTo(k*1.35,nowPose);lockFeet(nowPose,dt,moving||gait>.35);let y=weaponOf().dual&&dash<=0?dualW*(1-clamp01(gait*1.8)):0;stanceW=y;calmFor=0;swingW=Math.max(y,1-ease((k-.45)/.55))}
 springTo(shoulder,capeWhip,17,Math.min(.05,dt));solvePose(nowPose,swingW,leapOn&&u<1?1:1-clamp01(gait*1.6))}

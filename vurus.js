@@ -268,9 +268,9 @@ let was=e.hp,dir=dirTo(e),falls=fallen.length,noisy=e.position.distanceTo(P)<14,
 let dead=e.hp<=0,kind=lastKind=='pet'?petHit?'pet':'me':[ 'crit','skill'].includes(lastKind)?lastKind:'me'
 if(lastKind==''||lastKind=='xp'||lastKind=='info')kind=petHit?'pet':hitKind=='skill'?'skill':'me'
 if(petHit){let p=midOf(e,dir);spray(p,3,inkHit[petHit]||[1.3,.7,.2],{fast:5,up:2.6,life:.24,size:.04});if(!e.kick)kick(e,dir,.14);play('pet',.12)}
-else{heavyHit=heavy;impact(e,dir,kind);heavyHit=false;let end=heavy,hold=dead?HIT.kill.stop:end?HIT.heavy.stop:kind=='skill'?.09:kind=='crit'?.058:.038;kick(e,dir,kind=='crit'?end?1.1:.85:kind=='skill'?.95:end?.95:.6,holdFor(hold),end?2:hitting);if((hitting>=0||end)&&!waveHit)stop(hold);bleed(e,blowWay(dir,hitting),end)
+else{heavyHit=heavy;impact(e,dir,kind);heavyHit=false;let end=heavy,cut=!end&&!waveHit&&kind!='skill'&&weaponOf().dual?HIT.cross.hit[hitting]:null,hold=cut?cut.stop+(kind=='crit'?.01:0):dead?HIT.kill.stop:end?HIT.heavy.stop:kind=='skill'?.09:kind=='crit'?.058:.038;kick(e,dir,kind=='crit'?end?1.1:.85:kind=='skill'?.95:end?.95:.6,holdFor(hold),end?2:hitting);if(cut&&e.kick){e.kick.deg*=cut.sway;if(cut.cam)quakeCam(cut.cam,blowWay(dir,hitting),cut.camLife)}if((hitting>=0||end)&&!waveHit)stop(hold);bleed(e,blowWay(dir,hitting),end)
 if(end)redden(dead&&e.rig&&fallen.length>falls?fallen.at(-1).box:e)
-thud(e,kind=='crit'&&!end,!end);if(kind=='crit'&&!end){quakeCam(.13,blowWay(dir,hitting));buzz(18)}}
+thud(e,kind=='crit'&&!end,!end);if(kind=='crit'&&!end){if(!cut)quakeCam(.13,blowWay(dir,hitting));buzz(18)}}
 if(!dead)return
 deathFx(e,dir);if(e.b)slowFlow=.45;play('kill',.07)
 let f=fallen.length>falls?fallen.at(-1):null,push=e.b?1.2:petHit?2.5:HIT.kill.push
