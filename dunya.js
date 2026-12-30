@@ -240,7 +240,7 @@ leaveWorld=()=>{stoneRoad(false);if(dg)dgLeave();openWorld=false;gateKey='';D.bo
 globalThis.snowAt=(x,z)=>{let p=W?cellAt(x,z):-1;return p>=0&&land0[p]==KAR?1:0}
 globalThis.richWorld=on=>{rich=on;for(let k in herds){for(let h of herds[k]){field.remove(h.o);h.o.dispose()}delete herds[k]}masks.length=0;for(let o of tiles.values()){field.remove(o.mesh);o.mesh.geometry.dispose()}tiles.clear();last.x=1e9;wildKey='';go(0)}
 globalThis.isRich=()=>rich
-globalThis.worldInfo=()=>({ox,oz,base,size:SIZE,trees:shown,tiles:tiles.size,edge,places,slots:()=>slots0})
+globalThis.worldInfo=()=>({field,ox,oz,base,size:SIZE,trees:shown,tiles:tiles.size,edge,places,slots:()=>slots0})
 })()
 // GM menüsünden açılan kare sayacı: çizilen gerçek kareyi sayar, eski yolla büyük haritayı karşılaştırmak için
 let fpsBox=null

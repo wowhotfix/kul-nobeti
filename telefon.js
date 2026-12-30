@@ -6,7 +6,7 @@ const phoneShadow=()=>sharpAt>4?5:3
 const sharpTop=()=>feels('sharp')?0:2 // Ayarlar'daki "Keskin görüntü" kapalıyken en üst iki basamak kullanılmaz
 if(LITE&&R.isWebGLRenderer){
 globalThis.phoneRatio=()=>Math.min(devicePixelRatio,SCREEN[sharpAt])
-globalThis.sceneShare=()=>Math.min(1,SCENE[sharpAt]/phoneRatio())
+globalThis.sceneShare=()=>Math.min(1,SCENE[sharpAt]/phoneRatio())*(globalThis.testScale||1)
 let climb=20000,trial=null,top=sharpTop(),calmFrom=0
 sharpAt=top
 globalThis.skipFrame=()=>{let now=performance.now(),gap=now-drawnAt;if(gap<GAP-(GAP>20?5:4))return true

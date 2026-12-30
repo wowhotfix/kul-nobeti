@@ -51,11 +51,12 @@ else{ground.material=groundMat;if(ribbon&&plainPath)ribbon.material=plainPath;ri
 let was=null,pose0=cameraPose,seen=0,avg=0,slow=0,at=0
 // akıcılık: 50 karenin altında kalınca çözünürlük basamak basamak iner. İnmek hızlandırmıyorsa (tarayıcı kareyi kendi sınırlıyordur) geri çıkar ve bir daha denemez
 const SCALES=[1,.87,.76,.66];let step3=0,heavy=0,easy=0,trial=null,fixed=false
-const sharpness=on=>{let k=on?SCALES[step3]:1;if((globalThis.hqScale||1)!==k){globalThis.hqScale=k;resize()}}
+const sharpness=on=>{let k=globalThis.testScale||(on?SCALES[step3]:1);if((globalThis.hqScale||1)!==k){globalThis.hqScale=k;resize()}}
 const lag=()=>openWorld?18.6:21 // büyük haritada hedef 60 kareye daha yakın tutulur
-function tune(gap){if(trial){trial.left-=gap;if(trial.left>0)return
+globalThis.tuneInfo=()=>'netlik kademesi '+(step3+1)+'/4'+(fixed?' (sabit)':'')
+function tune(gap){if(globalThis.testScale)return;if(trial){trial.left-=gap;if(trial.left>0)return
 let q=trial;trial=null;if(q.down&&avg>q.was*.93){step3--;fixed=true}else if(!q.down&&avg>lag()){step3++;fixed=true}heavy=easy=0;return}
-if(fixed)return
+if(fixed||globalThis.testScale)return
 if(avg>lag()){heavy+=gap;easy=0}else{heavy=0;easy+=gap}
 if(heavy>2000&&step3<SCALES.length-1){trial={down:true,was:avg,left:3000};step3++}else if(easy>90000&&step3){trial={left:3000};step3--}}
 {let lay0=layRibbon;layRibbon=tone=>{if(ribbon&&plainPath)ribbon.material=plainPath;lay0(tone)}
