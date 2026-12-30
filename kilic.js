@@ -14,7 +14,7 @@ function burnMesh(edge){let g=new T.BufferGeometry,p=[],w=[],sd=[],ix=[],n=edge.
 edge.forEach(([x,y],i)=>{let a=edge[Math.max(0,i-1)],b=edge[Math.min(n-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1
 O.forEach((o,j)=>{let q=p.length/3;p.push(x,y,0);w.push(dy/l,-dx/l);sd.push(i/(n-1),o);if(i<n-1&&j<4)ix.push(q,q+1,q+5,q+1,q+6,q+5)})})
 g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('way',new T.Float32BufferAttribute(w,2));g.setAttribute('side',new T.Float32BufferAttribute(sd,2));g.setIndex(ix);let o=new T.Mesh(g,burnMat);o.frustumCulled=false;o.renderOrder=2;return o}
-async function loadScythe(){scytheAsked=true;let p=await loadPack('tirpan-2.bin'),mat=emberMat(SCYTHE.file+'-renk',SCYTHE.file+'-kor',SCYTHE.file+'-normal',1,'vec3(1.1,.03,.02),vec3(2.4,.16,.06)');mat.metalness=.45;mat.envMapIntensity=1.5;await texReady()
+async function loadScythe(){scytheAsked=true;let p=await loadPack('tirpan-2.bin'),mat=emberMat(SCYTHE.file+'-renk',SCYTHE.file+'-kor',SCYTHE.file+'-normal',1,{ink:'vec3(1.1,.03,.02),vec3(2.2,.13,.045)',core:'vec3(1.6,.75,.25)',way:7});mat.metalness=.45;mat.envMapIntensity=1.5;await texReady()
 let o=new T.Group;o.add(new T.Mesh(p.geo(p.info.meta[0]),mat),burnMesh(p.info.edge));o.userData.edge=p.info.edge;o.userData.mid=p.info.edge[p.info.edge.length*.55|0];o.visible=false;o.scale.setScalar(SCYTHE.len);rig.b.hand_r.add(o);scythe=o;gearIn()}
 // Sap her zaman yumruğun içinden geçer: elin z ekseni sapın yönüdür. Dururken dirsek öne kırılır ve bilek sapa göre döner, vuruşta sap elin hareketini izler.
 const REACH=new V,PALM=new V(.034,-.095,.02),mA=new T.Matrix4,vb=new V,vc=new V,vd=new V,vu=new V,vf=new V,qc=new T.Quaternion,qd=new T.Quaternion,qh=new T.Quaternion
