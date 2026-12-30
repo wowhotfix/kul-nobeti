@@ -55,7 +55,9 @@ stamp(x,z,turn,size,kind,road_?.42:1,road_?LIFE*.5:LIFE)}
 // kahramanın ayağı: bilek kalkıp yeniden yere inince basmış sayılır
 const soles=['l','r'].map(s=>({s,low:9,up:false,x:0,z:0,at:-9})),ankle=new V,toe=new V
 // koşarken bacaklar yerden hızlı gittiği için iz gidilen yola göre sıklaşır; dövüşürken gerçek ayak yeri izlenir
+globalThis.hoofPrint=(x,z,a)=>{if(here())step1(x,z,a,.17,0,true)}
 function heroFeet(){if(!rig||D.role||spin>.21||dash>0)return
+if(globalThis.riding?.()){for(let f of soles)f.up=false;if(hero.soles){hero.soles.x=P.x;hero.soles.z=P.z}return} // atın izini at.js basar
 if(gait>.6){beastFeet(hero,P.x,P.z,.37,.92,.15,0,true);for(let f of soles)f.up=false;return}
 if(hero.soles){hero.soles.x=P.x;hero.soles.z=P.z}
 hero.updateMatrixWorld(true);for(let f of soles){let b=rig.b['foot_'+f.s];b.getWorldPosition(ankle);rig.b['ball_'+f.s].getWorldPosition(toe)

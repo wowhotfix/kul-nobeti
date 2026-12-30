@@ -612,8 +612,8 @@ let a=Math.atan2(o.position.x-P.x,o.position.z-P.z)-face,s=sin(a);if(Math.abs(s)
 const PACK={pull:4.5,ease:9,turn:8,spin:10} // yerine çekilme, hızlanma ve dönüş (1/sn); spin: en hızlı dönüş (radyan/sn)
 let packFace=null,packAt=null,packV=new V
 const petTurn=(a,b)=>Math.atan2(sin(b-a),cos(b-a))
-function packLead(d){if(d<=0)return;let x=packAt?(P.x-packAt.x)/d:0,z=packAt?(P.z-packAt.z)/d:0,v=Math.hypot(x,z),k=1-Math.exp(-d*(v<.5?22:12))
-if(v>40)x=z=0;else if(v>9){x*=9/v;z*=9/v} // ışınlanma sayılmaz, atılma sınırlanır
+function packLead(d){if(d<=0)return;let top=globalThis.riding?.()?18:9,x=packAt?(P.x-packAt.x)/d:0,z=packAt?(P.z-packAt.z)/d:0,v=Math.hypot(x,z),k=1-Math.exp(-d*(v<.5?22:12))
+if(v>40)x=z=0;else if(v>top){x*=top/v;z*=top/v} // ışınlanma sayılmaz, atılma sınırlanır
 packAt=P.clone();packV.x+=(x-packV.x)*k;packV.z+=(z-packV.z)*k
 packFace=packFace===null?hero.rotation.y:packFace+petTurn(packFace,hero.rotation.y)*(1-Math.exp(-d*5))}
 // follow: hedef yeri şövalyeyle birlikte gidiyor, look: yerindeyken baktığı düşman
@@ -638,10 +638,10 @@ for(let [index,i] of team.entries()){
 let o=pets[i];o.cd-=d
 if(o.hp<=0){o.rest-=d;if(o.rest>0)continue;o.hp=petMax(i);o.position.copy(P);o.visible=true}
 if(regen<=0)o.hp=Math.min(petMax(i),o.hp+d*petMax(i)*.08)
-let a=i===carrier?loot[0]:null,ang=packFace+pi+(index-(team.length-1)/2)*1.45
+let a=i===carrier?loot[0]:null,rode=globalThis.riding?.(),ang=packFace+pi+(index-(team.length-1)/2+(rode&&team.length%2?.62:0))*1.45,off=rode?2.5:1.34 // atın ayağına dolaşmaz
 let hunt=fight&&en.includes(enemy)
 let turn=petSide(o,index,face),beside=face+turn
-let aim=a?a.position: hunt?P.clone().add(new V(sin(beside)*PETGAP,0,cos(beside)*PETGAP)):P.clone().add(new V(sin(ang)*1.34,0,cos(ang)*1.34))
+let aim=a?a.position: hunt?P.clone().add(new V(sin(beside)*PETGAP,0,cos(beside)*PETGAP)):P.clone().add(new V(sin(ang)*off,0,cos(ang)*off))
 if(!a&&o.position.distanceTo(P)>15){o.position.copy(P);o.trot=null}trot(o,aim,d,(7+D.pack[i]*.23)*stride(),!a,hunt?enemy.position:null);bound(o.position);let moving=o.trot?.go>.3
 o.bar.scale.x=o.hp/petMax(i);o.bar.rotation.y=yaw-o.rotation.y
 o.legs.forEach((l,k)=>l.rotation.x=moving?sin(t*14+k*3)*.36:0)

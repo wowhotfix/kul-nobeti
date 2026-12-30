@@ -56,7 +56,7 @@ function keepNear(p){let q=project(p);if(q.d>HALF){p.x=q.x+(p.x-q.x)*HALF/q.d;p.
 // uzak hedefe kuş uçuşu değil, patikayı izleyerek gidilir
 function lead(p,q){if(dg)return q;let a=project(p).s,b=project(q).s;return Math.abs(b-a)<8?q:along(a+Math.sign(b-a)*4)}
 // yakında düşman yokken biraz hızlı koşulur
-const stride=()=>dg||en.some(e=>dist(e)<8)?1:1.3
+const stride=()=>{let s=dg||en.some(e=>dist(e)<8)?1:1.3;return globalThis.horseStride?.(s)??s} // at.js binekte artırır
 // AFK'da boss kesilip ganimet toplanınca yeni tur başlangıçtan açılır; geri dönüş yolu avı yavaşlatmasın
 function newLap(){if(dg||D.boss||D.count||loot.length||project(P).s<ROAD*.6)return;roadStart()}
 function roadStart(){for(let a of loot)pickup(a);loot=[];dest=target=null;burst(P,0x6dffb0,1.6);P.set(0,0,0);yaw=0;pets.forEach((o,i)=>o.position.set(i-1,0,1));burst(P,0x6dffb0,1.6)}

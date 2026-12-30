@@ -4,7 +4,7 @@ const MILES=[
 {lv:4,n:'Kılıç Dalgası',i:'❱❱',d:'Yeni beceri'},{lv:5,n:'Rare sandık',i:'🎁',gift:1},{lv:10,n:'Zindan ve yüzükler',i:'🚪',d:'Kül Mahzeni’nin kapısı haritada açıldı · Artık yüzük düşebilir'},
 {lv:12,n:'Savaş Narası',i:'📯',d:'Yeni beceri'},{lv:15,n:'Rare sandık',i:'🎁',gift:1},{lv:20,n:'Maden mesleği',i:'⛏',soon:1},
 {lv:22,n:'Kan Darbesi',i:'🩸',d:'Yeni beceri'},{lv:25,n:'Rare sandık',i:'🎁',gift:1},{lv:30,n:'Fırtına ve yetenek ağacı',i:'🌪',d:'Yeni skill · X · Her seviyede 1 yetenek puanı'},
-{lv:35,n:'Epic sandık',i:'🎁',gift:2},{lv:40,n:'Epic sandık',i:'🎁',gift:2},
+{lv:35,n:'Epic sandık',i:'🎁',gift:2},{lv:40,n:'Binek at ve epic sandık',i:'🐴',gift:2,d:'Dövüş dışında yola çıkınca atın gelir'},
 {lv:45,n:'Epic sandık',i:'🎁',gift:2},{lv:50,n:'Ulti: Fırtına II',i:'⚡',d:'Fırtına 2 kat vurur'},
 {lv:55,n:'Epic sandık',i:'🎁',gift:2},{lv:60,n:'Küllerinden doğuş ve Tier 0',i:'🔥',d:'Nöbetçiler ve Kül Tahtı açıldı'}]
 let gifts=[],dropTimer
