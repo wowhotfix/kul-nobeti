@@ -6,6 +6,8 @@ Hareketler, doğa parçaları ve kamp eşyaları: [Quaternius](https://quaterniu
 
 Büyük haritanın yapraklı zemini, otları, eğreltisi, çam dalları ve kütüğü: [Poly Haven](https://polyhaven.com), CC0 (forest_leaves_02, grass_medium_01, fern_02, pine_sapling_small, dead_tree_trunk); `dunya/foto.py` ile küçültüldü.
 
+N haritasının resmi (`dunya/harita.webp`): Emre'nin ChatGPT ile çizdirdiği harita, `dunya/harita-ciz.py` ile hazırlandı.
+
 Büyük haritanın ağaç ve çalı biçimleri: [ez-tree](https://github.com/dgreenheck/ez-tree) ile üretildi (MIT, Copyright (c) 2024 Daniel Greenheck). Yaprak resimleri bu oyun için çizildi (`dunya/doku.py`), ez-tree'nin kendi resimleri kullanılmadı.
 
 İskeletler: [KayKit](https://kaylousberg.itch.io/kaykit-skeletons) (Kay Lousberg), CC0 1.0.

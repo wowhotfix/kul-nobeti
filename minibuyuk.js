@@ -1,17 +1,19 @@
 // Büyük mini harita: N tuşu ya da mini haritanın yuvarlağına dokunmak, onu yerinden büyüterek ekranın ortasına getirir. Oyun arkada sürer.
 let toggleRadar=()=>{}
 (()=>{let box=document.createElement('div'),shut=null;box.id='bigRadar';box.hidden=true
-box.innerHTML='<div role="dialog" aria-label="Mini harita"><header><b></b><button data-x aria-label="Kapat">✕</button></header><canvas width="1000" height="1000"></canvas><footer><span><i style="background:#a7f9ff"></i>Sen</span><span><i style="background:#ffd27a"></i>Kamp</span><span><i style="background:#d884e8"></i>Boss</span><span><i style="background:#fe8166"></i>Düşman</span><button data-go>Hedefe git</button></footer></div>'
+box.innerHTML='<div role="dialog" aria-label="Mini harita"><header><b></b><button data-x aria-label="Kapat">✕</button></header><canvas width="1400" height="1400"></canvas><footer><span><i style="background:#a7f9ff"></i>Sen</span><span><i style="background:#ffd27a"></i>Kamp</span><span><i style="background:#d884e8"></i>Boss</span><span><i style="background:#fe8166"></i>Düşman</span><button data-go>Hedefe git</button></footer></div>'
 document.body.append(box)
 let card=box.firstChild,c=box.querySelector('canvas'),g=c.getContext('2d'),name=box.querySelector('b')
+// büyük haritanın çizilmiş resmi (dunya/harita-ciz.py); inene kadar düz renkli hâli görünür
+let art=null
 function paint(){name.textContent=area[D.z];let big=inWorld()&&globalThis.worldInfo,x0,z0,k
 if(dg){k=1000/34;x0=z0=-17}
 else if(big){let w=worldInfo();k=1000/w.size;x0=-w.size/2-w.ox;z0=-w.size/2-w.oz}
 else{let xs=way.map(q=>q.x),zs=way.map(q=>q.z),a=Math.min(...xs),b=Math.max(...xs),d=Math.min(...zs),e=Math.max(...zs),s=Math.max(b-a,e-d)+34;k=1000/s;x0=(a+b-s)/2;z0=(d+e-s)/2}
 let at=p=>[(p.x-x0)*k,(p.z-z0)*k],dot=(p,r,ink,rim='#000b')=>{let [x,y]=at(p);g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=ink;g.fill();g.lineWidth=3;g.strokeStyle=rim;g.stroke()},word=(p,s,size=22)=>{let [x,y]=at(p);g.font='700 '+size+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#20140a';g.fillText(s,x,y+1)}
-g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,1000,1000)
-if(big){g.globalAlpha=.92;g.drawImage(worldInfo().base,0,0,1000,1000);g.globalAlpha=1;for(let p of worldInfo().places)if(!p.mine)dot(p,8,p.boss?'#9a6aa6':'#b9a789')}
-if(!dg){g.lineJoin=g.lineCap='round';for(let [w,ink] of [[big?11:Math.max(12,k*4.2+6),'#0009'],[big?6:Math.max(7,k*4.2),'#ecd19a']]){g.lineWidth=w;g.strokeStyle=ink;g.beginPath();for(let q of way)g.lineTo(...at(q));g.stroke()}}
+g.setTransform(1.4,0,0,1.4,0,0);g.clearRect(0,0,1000,1000)
+if(big){if(!art){art=new Image;art.onload=()=>{if(!box.hidden)paint()};art.src='dunya/harita.webp?v='+PV}g.drawImage(art.complete&&art.naturalWidth?art:worldInfo().base,0,0,1000,1000);for(let p of worldInfo().places)if(!p.mine)dot(p,8,p.boss?'#9a6aa6':'#b9a789')}
+if(!dg){g.lineJoin=g.lineCap='round';for(let [w,ink] of [[big?11:Math.max(12,k*4.2+6),'#0009'],[big?6:Math.max(7,k*4.2),big?'#fff3c4':'#ecd19a']]){g.lineWidth=w;g.strokeStyle=ink;g.beginPath();for(let q of way)g.lineTo(...at(q));g.stroke()}}
 else{g.beginPath();g.arc(500,500,14.6*k,0,7);g.fillStyle='#ffffff14';g.fill()}
 if(!big)for(let o of obstacles)dot(o,o.r*k,'#638785a0','#0000')
 gateDots((p,r,ink)=>dot(p,9,ink))
