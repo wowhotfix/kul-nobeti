@@ -608,7 +608,29 @@ const PETGAP=1.5,PETBITE=2.6 // şövalyeye uzaklık; hedef şövalyeye bu kadar
 // tek pet kendine yakın yanı seçer; iki ve üç petin yeri sabittir
 function petSide(o,index,face){if(index==2)return pi;if(team.length>1)return index?1.85:-1.85
 let a=Math.atan2(o.position.x-P.x,o.position.z-P.z)-face,s=sin(a);if(Math.abs(s)>.35||!o.side)o.side=s<0?-1:1;return o.side*1.85}
-function companions(d){
+// Petin koşusu: hızı ve yönü yumuşak değişir, şövalyenin hızına ayak uydurur. Yerine varınca durup bir kare sonra yeniden fırlamaz (titremenin sebebi buydu)
+const PACK={pull:4.5,ease:9,turn:8,spin:10} // yerine çekilme, hızlanma ve dönüş (1/sn); spin: en hızlı dönüş (radyan/sn)
+let packFace=null,packAt=null,packV=new V
+const petTurn=(a,b)=>Math.atan2(sin(b-a),cos(b-a))
+function packLead(d){if(d<=0)return;let x=packAt?(P.x-packAt.x)/d:0,z=packAt?(P.z-packAt.z)/d:0,v=Math.hypot(x,z),k=1-Math.exp(-d*(v<.5?22:12))
+if(v>40)x=z=0;else if(v>9){x*=9/v;z*=9/v} // ışınlanma sayılmaz, atılma sınırlanır
+packAt=P.clone();packV.x+=(x-packV.x)*k;packV.z+=(z-packV.z)*k
+packFace=packFace===null?hero.rotation.y:packFace+petTurn(packFace,hero.rotation.y)*(1-Math.exp(-d*5))}
+// follow: hedef yeri şövalyeyle birlikte gidiyor, look: yerindeyken baktığı düşman
+function trot(o,aim,d,top,follow,look){if(d<=0)return
+let m=o.trot??={x:0,z:0,rest:false},l=Math.hypot(aim.x-o.position.x,aim.z-o.position.z),hv=follow?Math.hypot(packV.x,packV.z):0
+top*=1+Math.min(.35,Math.max(0,l-2.5)*.1) // geride kalan hızlanıp yetişir
+m.rest=follow&&hv<(look?.35:1.6)&&l<(look?m.rest?.5:.2:m.rest?1.8:1.3) // şövalye durunca olduğu yerde durur, bir adım için geri dönmez
+let q=bend(o.position,lead(o.position,aim)),x=q.x-o.position.x,z=q.z-o.position.z,n=Math.hypot(x,z)||1,s=m.rest?0:Math.min(top,Math.max(follow?0:2,l*PACK.pull))
+x=x/n*s;z=z/n*s;if(follow&&!m.rest){x+=packV.x;z+=packV.z}
+let v=Math.hypot(x,z),most=Math.max(top,hv*1.1);if(v>most){x*=most/v;z*=most/v;v=most}
+// yönü tutmuyorsa önce döner, sonra hızlanır; yan yan kaymaz
+let near=look&&l<.7,to=near?Math.atan2(look.x-o.position.x,look.z-o.position.z):m.rest?packFace:v>.5?Math.atan2(x,z):o.rotation.y,a=petTurn(o.rotation.y,to)
+if(!near){let c=.35+.65*Math.max(0,cos(a));x*=c;z*=c}
+o.rotation.y+=Math.max(-PACK.spin*d,Math.min(PACK.spin*d,a*(1-Math.exp(-d*PACK.turn))))
+let k=1-Math.exp(-d*PACK.ease*(m.rest?2:1));m.x+=(x-m.x)*k;m.z+=(z-m.z)*k
+o.position.x+=m.x*d;o.position.z+=m.z*d;m.go=Math.hypot(m.x,m.z)}
+function companions(d){packLead(d)
 let enemy=nearest(),carrier=team.find(i=>pets[i].hp>0)
 // av sırasında petler hedefe değil şövalyeye göre yer tutar: iki yanında, üçüncüsü arkasında, hedefle arasında değil
 let fight=D.hunt&&enemy&&dist(enemy)<7&&clearShot(P,enemy.position),face=fight?Math.atan2(enemy.position.x-P.x,enemy.position.z-P.z):0
@@ -616,17 +638,16 @@ for(let [index,i] of team.entries()){
 let o=pets[i];o.cd-=d
 if(o.hp<=0){o.rest-=d;if(o.rest>0)continue;o.hp=petMax(i);o.position.copy(P);o.visible=true}
 if(regen<=0)o.hp=Math.min(petMax(i),o.hp+d*petMax(i)*.08)
-let a=i===carrier?loot[0]:null,ang=hero.rotation.y+pi+(index-(team.length-1)/2)*1.45
+let a=i===carrier?loot[0]:null,ang=packFace+pi+(index-(team.length-1)/2)*1.45
 let hunt=fight&&en.includes(enemy)
 let turn=petSide(o,index,face),beside=face+turn
 let aim=a?a.position: hunt?P.clone().add(new V(sin(beside)*PETGAP,0,cos(beside)*PETGAP)):P.clone().add(new V(sin(ang)*1.34,0,cos(ang)*1.34))
-let moving=o.position.distanceTo(aim)>.15
-if(!a&&o.position.distanceTo(P)>15)o.position.copy(P);if(moving)walk(o,lead(o.position,aim),d*(7+D.pack[i]*.23)*stride());bound(o.position)
+if(!a&&o.position.distanceTo(P)>15){o.position.copy(P);o.trot=null}trot(o,aim,d,(7+D.pack[i]*.23)*stride(),!a,hunt?enemy.position:null);bound(o.position);let moving=o.trot?.go>.3
 o.bar.scale.x=o.hp/petMax(i);o.bar.rotation.y=yaw-o.rotation.y
 o.legs.forEach((l,k)=>l.rotation.x=moving?sin(t*14+k*3)*.36:0)
 if(a&&a.age>.32&&a.position.distanceTo(o.position)<1){pickup(a,o);loot.shift();save()}
 else if(hunt&&dist(enemy)<PETBITE*Math.max(1,enemy.scale.x)&&o.position.distanceTo(aim)<.7&&o.cd<=0){
-o.cd=1.35-D.ps[1]*.07;walk(o,enemy.position,0)
+o.cd=1.35-D.ps[1]*.07
 if(i==2)D.h=Math.min(max(),D.h+(max()*.008+D.pack[i]*.6)*HEALK*healTal())
 hurt(enemy,strike(i),true);enemy=nearest()
 }
