@@ -2,7 +2,7 @@
 let hizTesti=()=>{}
 ;(()=>{let busy=false
 const wait=ms=>new Promise(ok=>setTimeout(ok,ms))
-hizTesti=async()=>{if(busy)return;busy=true;closeMenu();if(!openWorld)await enterWorld();if(!openWorld){busy=false;return}
+hizTesti=async()=>{if(busy)return;busy=true;closeMenu();if(!openWorld)await enterWorld();if(!openWorld){busy=false;return}if(!inWorld())go(0)
 let rich0=isRich(),god0=god,tired0=hqTired,frame0=frame,draw0=R.render,glow0=lightLayer,cpu=0,gaps=[],last=0,mode='',tuned=globalThis.tuneInfo?.()||'';god=true;let auto0=afk;afk=false
 let box=document.createElement('div');box.style.cssText='position:fixed;inset:64px 50% auto auto;transform:translateX(50%);z-index:90;width:min(94vw,430px);padding:12px 14px;border-radius:12px;background:#0b1016f5;border:1px solid #b98a45;color:#f3e3bd;font:13px/1.45 system-ui;white-space:pre-wrap;max-height:calc(100dvh - 90px);overflow:auto';document.body.append(box)
 let hidden=[],hide=f=>{S.traverse(o=>{if(o.isMesh&&o.visible&&f(o)){hidden.push(o);o.layers.set(7)}})},show=()=>{for(let o of hidden)o.layers.set(0);hidden=[]}

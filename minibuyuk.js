@@ -12,12 +12,14 @@ else if(big){let w=worldInfo();k=1000/w.size;x0=-w.size/2-w.ox;z0=-w.size/2-w.oz
 else{let xs=way.map(q=>q.x),zs=way.map(q=>q.z),a=Math.min(...xs),b=Math.max(...xs),d=Math.min(...zs),e=Math.max(...zs),s=Math.max(b-a,e-d)+34;k=1000/s;x0=(a+b-s)/2;z0=(d+e-s)/2}
 let at=p=>[(p.x-x0)*k,(p.z-z0)*k],dot=(p,r,ink,rim='#000b')=>{let [x,y]=at(p);g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=ink;g.fill();g.lineWidth=3;g.strokeStyle=rim;g.stroke()},word=(p,s,size=22)=>{let [x,y]=at(p);g.font='700 '+size+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#20140a';g.fillText(s,x,y+1)}
 g.setTransform(1.4,0,0,1.4,0,0);g.clearRect(0,0,1000,1000)
-if(big){if(!art){art=new Image;art.onload=()=>{if(!box.hidden)paint()};art.src='dunya/harita.webp?v='+PV}g.drawImage(art.complete&&art.naturalWidth?art:worldInfo().base,0,0,1000,1000);for(let p of worldInfo().places)if(!p.mine)dot(p,8,p.boss?'#9a6aa6':'#b9a789')}
+if(big){if(!art){art=new Image;art.onload=()=>{if(!box.hidden)paint()};art.src='dunya/harita.webp?v='+PV}g.drawImage(art.complete&&art.naturalWidth?art:worldInfo().base,0,0,1000,1000);for(let p of worldInfo().places)if(!p.mine)dot(p,p.boss?11:8,p.boss?'#9a6aa6':'#b9a789')}
 if(!dg){g.lineJoin=g.lineCap='round';for(let [w,ink] of [[big?11:Math.max(12,k*4.2+6),'#0009'],[big?6:Math.max(7,k*4.2),big?'#fff3c4':'#ecd19a']]){g.lineWidth=w;g.strokeStyle=ink;g.beginPath();for(let q of way)g.lineTo(...at(q));g.stroke()}}
 else{g.beginPath();g.arc(500,500,14.6*k,0,7);g.fillStyle='#ffffff14';g.fill()}
 if(!big)for(let o of obstacles)dot(o,o.r*k,'#638785a0','#0000')
 gateDots((p,r,ink)=>dot(p,9,ink))
 for(let i=1;i<trail.length;i++){let boss=i==trail.length-1,done=i<=stage();dot(trail[i],boss?21:17,boss?'#d884e8':done?'#8b8f86':'#ffd27a');word(trail[i],boss?'B':done?'✓':i)}
+// her yolun bossunun altında bölgesinin seviyesi
+if(big){g.font='800 25px system-ui';g.textAlign='center';g.lineWidth=7;g.lineJoin='round';for(let b of worldInfo().bosses){let [x,y]=at(b.at),s='Sv. '+levels[b.z];g.strokeStyle='#000c';g.fillStyle=b.z>D.open?'#c9c3b8':zoneInk[b.z];g.strokeText(s,x,y+42);g.fillText(s,x,y+42)}}
 for(let e of en)if(!e.b)dot(e.position,big?6:9,'#fe8166')
 let [x,y]=at(P);g.save();g.translate(x,y);g.rotate(pi-hero.rotation.y);g.beginPath();g.moveTo(0,-25);g.lineTo(17,19);g.lineTo(0,10);g.lineTo(-17,19);g.closePath();g.fillStyle='#a7f9ff';g.fill();g.lineWidth=5;g.strokeStyle='#071623';g.stroke();g.restore()}
 // kart, mini haritanın durduğu yerden ve onun boyundan başlar

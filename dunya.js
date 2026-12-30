@@ -172,31 +172,37 @@ for(let o of tiles.values()){for(let a of o.trees){let d=Math.hypot(a.x-P.x,a.z-
 for(let a of o.low){let d=Math.hypot(a.x-P.x,a.z-P.z),big=a.n[0]=='R'&&a.s>1;if(d>(big?VIEW:GRASS)||!seen(a.x,a.z,3))continue;mx.compose(v0.set(a.x,big?height(a.x,a.z)-.3:rich?dip(a.x,a.z)-.02:-.03,a.z),q0.setFromAxisAngle(UP,a.r),v1.setScalar(a.s));for(let h of herdOf(a.n))h.add(mx,a)}}
 for(let l of Object.values(herds))for(let h of l)h.end()}
 // --- oyunun yol işlevleri büyük haritada buradan okur
-// Yol beş ayaktır: her ayak üç kamp ve bir boss. Bir ayak bitince sıradaki başlar, sonuncudan sonra başa dönülür (sıra dunya/kurt.json'da).
+// Yol beş ayaktır: her ayak üç kamp ve bir boss (sıra dunya/kurt.json'da).
+// Seviye dilimleri: her bölgenin (0: Sv. 1-10, 1: 11-20, 2: 21-30, 3: 31-40) haritadaki yolları. Dilimi büyütüp küçültmek için yolların yerini değiştirmek yeter.
+const BANDS=[[0],[1],[2],[3,4]],zoneOf=n=>BANDS.findIndex(l=>l.includes(n))
 let legs=[],tour=[],leg=0,seenWon=0,wasAt=null
 const CAMPN=3,GROUPS=[[0,0,3],[-9,-3.4,2],[9,3.4,2],[0,9,2]],GAPM=36 // kamptaki öbekler [yol boyunca, yana, kaç düşman]; kamp aralarındaki ikililerin arası (m)
 function layLegs(){legs=W.legs.map(l=>{let w=l.way.map(([x,z])=>({x:x-ox,z:z-oz,s:0,h:0}));for(let i=1;i<w.length;i++)w[i].s=w[i-1].s+Math.hypot(w[i].x-w[i-1].x,w[i].z-w[i-1].z)
 for(let i=0,h=null;i<w.length;i++){let a=w[Math.max(0,i-2)],b=w[Math.min(w.length-1,i+2)],n=Math.atan2(b.x-a.x,a.z-b.z);h=h===null?n:h+Math.atan2(sin(n-h),cos(n-h));w[i].h=h}
 return {way:w,road:w.at(-1).s,marks:l.marks,route:l.route,count:0,slots:null}})
 tour=[];for(let l of legs){let s=tour.at(-1)?.s||0;for(let q of l.way)tour.push({...q,s:s+q.s})}
-leg=Math.min(legs.length-1,Math.max(0,D.leg|0));seenWon=D.won[0]}
+pickLeg()}
+// kayıttaki yol bölgesine uymuyorsa bölgenin ilk yolu
+function pickLeg(){let l=BANDS[D.z];if(!l)return;leg=l.includes(D.leg)?D.leg:l[0];D.leg=leg;seenWon=D.won[D.z]}
 function layWorld(){let l=legs[leg];CAMPS=CAMPN;campShift=leg*CAMPN%4;way=l.way;ROAD=l.road;stops=l.marks.slice(0,-1).concat(ROAD);trail=stops.map(along)
 places.forEach((p,i)=>p.mine=l.route.includes(i))
 if(l.slots){slots0=l.slots;LANDENDS=l.ends}else{placeFoes();l.slots=slots0;l.ends=LANDENDS}
 if(leg&&!P.x&&!P.z)P.copy(trail[0])
 obstacles=[];for(let i=0;i<=CAMPS;i++)for(let k=0;k<3;k++){let p=beside(i,(i+k)%3==2?5.2:-5.2,.25+k*.25);if(kindAt(p.x,p.z)!=SU)obstacles.push({x:p.x,z:p.z,r:1.22+(i+k)%3*.25,id:(i*2+k*3)%5})}}
 // başka ayağa geçiş: oyuncu yerinde kalır, o ayağın kaldığı yerden sürer
-function setLeg(n,count=legs[n].count){legs[leg].count=D.count;leg=n;D.leg=n;for(let e of en){remove(e.warn);remove(e)}en=[];for(let q of legs[n].slots||[]){q.e=null;q.dead=false}
-D.count=count;D.boss=false;target=null;seenWon=D.won[0];scenery();if(D.count>=campEnds().at(-2)){D.boss=true;D.count=campEnds().at(-2)}wave();save()}
-// her adımda: biten ayağın ardından sıradakine geçilir; serbest gezen oyuncu hangi ayağın yolundaysa oranın düşmanları çıkar
-let look=0,waited=0
+function setLeg(n,count=legs[n].count){let z=zoneOf(n),moved=z!=D.z;legs[leg].count=D.count;leg=n;D.leg=n;D.z=z;for(let e of en){remove(e.warn);remove(e)}en=[];for(let q of legs[n].slots||[]){q.e=null;q.dead=false}
+D.count=count;D.boss=false;target=null;bossLost=0;seenWon=D.won[z];scenery();if(D.count>=campEnds().at(-2)){D.boss=true;D.count=campEnds().at(-2)}wave();save();if(moved)toast(area[z]+' · '+levelText(z))}
+// biten yolun ardından: bölgenin öbür yolu; seviye dolduysa sonraki bölge; dolmadıysa aynı bölge baştan
+function nextLeg(){let z=D.z,l=BANDS[z],i=l.indexOf(leg);if(i<l.length-1){setLeg(l[i+1],0);return toast('Sıradaki yol · '+campName(0)+' kampı')}
+if(D.lv>(z+1)*10&&D.open>z&&autoGo(z+1)){if(z+1<WORLDZ)return setLeg(BANDS[z+1][0],0);if(afk)return travel(z+1)}
+if(afk)return roadStart();setLeg(l[0],0);toast(D.lv>(z+1)*10?z+1<WORLDZ?area[z+1]+' için güçlen · Yol yeniden doldu':'Geçit açık · '+area[z+1]:'Yol yeniden doldu · '+area[z+1]+' '+((z+1)*10+1)+'. seviyede')}
+// her adımda: biten yolun ardından sıradakine geçilir; serbest gezen oyuncu hangi yoldaysa oranın düşmanları çıkar
+let look=0,waited=0,warned=-1
 function worldTick(d){if(!inWorld()||!W||!legs.length)return;(wasAt??=new V).copy(P)
-if(D.won[0]>seenWon){if(loot.length&&(waited+=d)<5)return;waited=0;legs[leg].count=0;D.count=0
-if(leg==legs.length-1){if(afk)return roadStart();setLeg(0,0);toast('Bütün yol temizlendi · Yolun başına dön');return}
-setLeg(leg+1,0);toast('Sıradaki yol: '+(leg+1)+' / '+legs.length+' · '+campName(0)+' kampı');return}
+if(D.won[D.z]>seenWon){if(loot.length&&(waited+=d)<5)return;waited=0;legs[leg].count=0;D.count=0;return nextLeg()}
 if(afk||(look-=d)>0)return;look=.5;let here=project(P).d;if(here<45||en.some(e=>e.b&&dist(e)<20))return
 let best=30,to=-1;for(let i=0;i<legs.length;i++)if(i!=leg){let w=legs[i].way;for(let j=0;j<w.length;j+=3){let m=Math.hypot(w[j].x-P.x,w[j].z-P.z);if(m<best){best=m;to=i}}}
-if(to>=0)setLeg(to)}
+if(to<0)return;let z=zoneOf(to);if(z<=D.open&&!lvGap(z))setLeg(to);else if(warned!=to){warned=to;toast(area[z]+' · '+(z>D.open?'Önce '+bosses[z-1]+' yenilmeli':'Sv. '+z*10+' gerekli'))}}
 const edge=(x,z)=>{let u=(x+ox)/CELL+N/2-.5,v=(z+oz)/CELL+N/2-.5,i=Math.floor(u),j=Math.floor(v);if(i<0||j<0||i>=N-1||j>=N-1)return 1;u-=i;v-=j;let p=j*N+i;return (wall[p]*(1-u)+wall[p+1]*u)*(1-v)+(wall[p+N]*(1-u)+wall[p+N+1]*u)*v}
 const lineFree=(a,b)=>{let l=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(l);for(let i=1;i<=n;i++)if(edge(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n)>.5)return false;return true}
 const byRoad=new V,ahead=new V
@@ -225,7 +231,7 @@ for(let i=0;i<=CAMPS;i++){let a=stops[i]+(i?24:14),l=stops[i+1]-(i<CAMPS?24:16)-
 if(i<CAMPS){for(let [ds,off,m] of GROUPS)for(let k=0;k<m;k++)put(stops[i+1]+ds,off,(i+campShift)%4,k);slots0.sort((p,q)=>p.s-q.s)}
 if(i<CAMPS-1)LANDENDS.push(slots0.length)}LANDENDS.push(slots0.length,slots0.length+1)}
 // serbest gezintide düşman sırayla değil, yanına gelince doğar; uzakta kalan kaybolur, kesilen o tur geri gelmez
-fillRoad=()=>{if(!inWorld())return fill0();if(D.won[0]>seenWon)return;let gone=0
+fillRoad=()=>{if(!inWorld())return fill0();if(D.won[D.z]>seenWon)return;let gone=0
 for(let q of slots0)if(q.dead){if(!D.count)q.dead=false;else gone++}
 for(let q of slots0)if(q.e&&!en.includes(q.e)){q.e=null;if(gone<D.count){q.dead=true;gone++}}
 for(let q of slots0){if(gone>=D.count)break;if(!q.dead&&!q.e){q.dead=true;gone++}}
@@ -234,15 +240,15 @@ for(let q of slots0){let d=far(q);if(q.dead)continue;if(!q.e){if(d<sight())retur
 if(!en.length){let s=project(P).s,l=slots0.filter(q=>!q.dead);let q=l.find(q=>q.s>s-10)||l[0];if(q)put(q)}}
 restSpot=()=>{if(!inWorld())return rest0();let s=(D.boss?ROAD:project(P).s)-16;for(let q of stops)if(q&&Math.abs(s-q)<6)s=q-7;return along(Math.max(0,s))}
 const face=()=>{if(inWorld())yaw=-heading(Math.min(ROAD,project(P).s+4))}
-roadStart=()=>{if(inWorld()&&legs.length){start0();setLeg(0,0)}else start0();face()}
+roadStart=()=>{if(inWorld()&&legs.length){start0();setLeg(BANDS[D.z][0],0);P.copy(trail[0]);pets.forEach((o,i)=>o.position.set(P.x+i-1,0,P.z+1))}else start0();face()}
 const lap0=newLap;newLap=()=>{if(!inWorld())lap0()} // büyük haritada ayak ayak ilerlenir, bak worldTick
 let away1=false
-go=(...a)=>{let from=away1;away1=!!dg;if(inWorld()&&W&&!a[0]&&leg!=(D.leg|0))leg=Math.min(legs.length-1,D.leg|0);go0(...a);if(inWorld()&&W){seenWon=D.won[0];D.leg=leg
+go=(...a)=>{let from=away1;away1=!!dg;if(openWorld&&!dg&&a[0]<WORLDZ&&W){D.z=a[0];pickLeg()}go0(...a);if(inWorld()&&W){
 if(from&&wasAt)P.copy(wasAt);pets.forEach((o,i)=>o.position.set(P.x+i-1,0,P.z+1))}face()}
 {let place0=placeGates,tick0=gateTick;placeGates=()=>{if(!inWorld()||!tour.length)return place0();let w=way;way=tour;try{place0()}finally{way=w}}
 gateTick=d=>{worldTick(d);tick0(d)}}
-// kapılar yerinde durur: zindan yolun başında, sonraki bölge ve başa dönüş son bossun yanında
-gateSpot=k=>{if(!inWorld())return spot0(k);if(k=='lv'){let q=legs[0].way.find(q=>q.s>12),c=cos(q.h)*5.6,s=sin(q.h)*5.6;return kindAt(q.x+c,q.z+s)==SU?new V(q.x-c,0,q.z-s):new V(q.x+c,0,q.z+s)}let e=tour.at(-1),h=e.h,f=k=='next'?6.3:-1.6,r=k=='next'?0:5.6;return new V(e.x+sin(h)*f+cos(h)*r,0,e.z-cos(h)*f+sin(h)*r)}
+// zindan kapısı bölgenin başında, başa dönüş bölgenin son bossunda, geçit haritanın son bossunda
+gateSpot=k=>{if(!inWorld())return spot0(k);if(k=='lv'){let q=legs[BANDS[D.z][0]].way.find(q=>q.s>12),c=cos(q.h)*5.6,s=sin(q.h)*5.6;return kindAt(q.x+c,q.z+s)==SU?new V(q.x-c,0,q.z-s):new V(q.x+c,0,q.z+s)}let e=k=='next'?tour.at(-1):legs[BANDS[D.z].at(-1)].way.at(-1),h=e.h,f=k=='next'?6.3:-1.6,r=k=='next'?0:5.6;return new V(e.x+sin(h)*f+cos(h)*r,0,e.z-cos(h)*f+sin(h)*r)}
 growWild=()=>{if(!inWorld())return wild0();if(wildKey==='dunya')return;wildKey='dunya';for(let o of wild?.list||[]){S.remove(o);o.dispose()}
 // boss alanını sancaklar çevreler
 let list=[];for(let l of legs){let e=l.way.at(-1),h=e.h;for(let j=0;j<9;j++){let a=h+(j-4)*.5,x=e.x+sin(a)*9.6,z=e.z-cos(a)*9.6;list.push(j%2?{n:'Banner_1',x,z,s:1.15,r:-a}:{...thing(STONES[j%3],x,z,.95),h:1.5})}}
@@ -277,17 +283,17 @@ let busy=false
 enterWorld=async first=>{if(busy)return;busy=true;try{if(!W){if(!first)toast('Yeni harita açılıyor');let r=await fetch('dunya/kurt.json?v='+PV);if(!r.ok)throw r.status;let w=await r.json(),from=texWait.length;Object.assign(U,{tA:{value:tile('z-orman')},tB:{value:tile('z-toprak')},tC:{value:tile('z-tas')},kA:{value:plainTile('z-orman-k')},kB:{value:plainTile('z-toprak-k')},tR:{value:tile('z-tas-net')},kR:{value:plainTile('z-tas-net-k')},tD:{value:tile('z-yaprak')},kD:{value:plainTile('z-yaprak-k')}});treeSkins();skinTex('p-bitki');skinTex('p-kutuk');await plantTrees();await Promise.all(texWait.slice(from));W=w;build()
 ink=landFor(false);sea=new T.Mesh(new T.PlaneGeometry(320,320).rotateX(-pi/2),new T.MeshLambertMaterial({color:0x2c7f90,transparent:true,opacity:.78}));field.add(sea);S.add(field)}
 if(first){while(!worldKit)await new Promise(r=>setTimeout(r,50));if(!isOn('world'))return}
-if(dg&&!first)dgLeave();openWorld=true;gateKey='';last.x=1e9;if(!first)go(0);else if(inWorld()){for(let e of en){remove(e.warn);remove(e)}en=[];for(let a of loot)pickup(a);loot=[];target=dest=null;D.boss=false;D.count=0;P.set(0,0,0);scenery();P.copy(trail[0]);D.leg=leg;pets.forEach((o,i)=>o.position.set(P.x+i-1,0,P.z+1));yaw=-heading(4);wave();cameraPose()}}
+if(dg&&!first)dgLeave();openWorld=true;gateKey='';last.x=1e9;if(!first){if(D.z<WORLDZ)go(D.z)}else if(inWorld()){pickLeg();for(let e of en){remove(e.warn);remove(e)}en=[];for(let a of loot)pickup(a);loot=[];target=dest=null;D.boss=false;D.count=0;P.set(0,0,0);scenery();P.copy(trail[0]);pets.forEach((o,i)=>o.position.set(P.x+i-1,0,P.z+1));yaw=-heading(4);wave();cameraPose()}}
 catch(e){console.error('Büyük harita açılamadı',e);if(!first)toast('Yeni harita açılamadı, bağlantını kontrol edip tekrar dene')}finally{busy=false;worldWait=false}}
 // yeni harita varsayılandır; Ayarlar'dan eski yola dönülür
 worldWait=R.isWebGLRenderer&&isOn('world');if(worldWait)enterWorld(true)
 {let set0=setShow;setShow=k=>{set0(k);if(k=='world')isOn(k)?enterWorld():leaveWorld()}}
-leaveWorld=()=>{stoneRoad(false);if(dg)dgLeave();openWorld=false;gateKey='';D.boss=false;D.count=0;go(0)}
+leaveWorld=()=>{stoneRoad(false);if(dg)dgLeave();openWorld=false;gateKey='';if(D.z<WORLDZ)go(D.z)}
 // hava.js sorar: burası karlı mı
 globalThis.snowAt=(x,z)=>{let p=W?cellAt(x,z):-1;return p>=0&&land0[p]==KAR?1:0}
-globalThis.richWorld=on=>{rich=on;for(let k in herds){for(let h of herds[k]){field.remove(h.o);h.o.dispose()}delete herds[k]}masks.length=0;for(let o of tiles.values()){field.remove(o.mesh);o.mesh.geometry.dispose()}tiles.clear();last.x=1e9;wildKey='';go(0)}
+globalThis.richWorld=on=>{rich=on;for(let k in herds){for(let h of herds[k]){field.remove(h.o);h.o.dispose()}delete herds[k]}masks.length=0;for(let o of tiles.values()){field.remove(o.mesh);o.mesh.geometry.dispose()}tiles.clear();last.x=1e9;wildKey='';if(D.z<WORLDZ)go(D.z)}
 globalThis.isRich=()=>rich
-globalThis.worldInfo=()=>({field,ox,oz,base,size:SIZE,trees:shown,tiles:tiles.size,edge,places,slots:()=>slots0})
+globalThis.worldInfo=()=>({field,ox,oz,base,size:SIZE,trees:shown,tiles:tiles.size,edge,places,bosses:legs.map((l,i)=>({at:l.way.at(-1),z:zoneOf(i),on:i==leg})),slots:()=>slots0})
 })()
 // GM menüsünden açılan kare sayacı: çizilen gerçek kareyi sayar, eski yolla büyük haritayı karşılaştırmak için
 let fpsBox=null

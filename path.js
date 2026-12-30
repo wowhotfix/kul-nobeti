@@ -26,7 +26,7 @@ trail=stops.map(along);obstacles=[];placeFoes()
 for(let i=0;i<=CAMPS;i++)for(let far of i%3==2?[1,0]:[0]){let p=beside(i,far?4.6:-4.6);obstacles.push({x:p.x,z:p.z,r:1.22+i%3*.25,id:(i+far*2)%5})}}
 // uzun yolda av seyrekleşir; tecrübe, altın ve eşya bu katsayıyla eski kazancı korur (AFK'da ölçüldü)
 // büyük haritada tur uzun olduğu için av da boss da seyrek gelir; fark burada ve bossWorth'te kapanır
-const roadPay=()=>dg?1:(1.29+D.lv/900)*toughPay()*(inWorld()?1.18+.036*Math.min(14,D.lv-1):1),bossWorth=()=>inWorld()?2.4:1,bossWins=()=>inWorld()?2:1 // ayak eski turun iki katı sürer, bossu iki zafer sayılır
+const roadPay=()=>dg?1:(1.29+D.lv/900)*toughPay()*(inWorld()?(1.18+.036*Math.min(14,D.lv-1-D.z*10))*(1-.04*D.z):1),bossWorth=()=>inWorld()?2.4:1,bossWins=()=>inWorld()?2:1 // ayak eski turun iki katı sürer, bossu iki zafer sayılır
 const heading=s=>(way.find(q=>q.s>=s)||way.at(-1)).h
 // i. ara yolun ortasından yana kaydır; artı taraf ilerisi (kapılar orada, yüzü oyuncuya dönük)
 function beside(i,off,at=.5){let s=stops[i]+(stops[i+1]-stops[i])*at,q=along(s),h=heading(s),k=sin(h)>.01?-1:1
@@ -44,7 +44,8 @@ if(i<CAMPS-1)LANDENDS.push(slots0.length)}
 LANDENDS.push(slots0.length,slots0.length+1)}
 // yalnız sisin içinden görünecek kadar yakındaki düşmanlar doğar
 const sight=()=>(LITE?27:33)+(inWorld()?LITE?8:14:0)
-const inWorld=()=>openWorld&&!dg&&D.z===0
+// büyük harita ilk WORLDZ bölgeyi içine alır (Sv. 1-40); her bölge haritanın kendi yollarıdır (dunya.js BANDS). lookZ: ışık, hava ve süs hangi bölgeninki
+const WORLDZ=4,inWorld=()=>openWorld&&!dg&&D.z<WORLDZ,lookZ=()=>inWorld()?0:D.z,nextZ=()=>inWorld()?WORLDZ:D.z+1
 let slotNow=null
 function fillRoad(){if(!en.length)nextSlot=D.count
 let s=project(P).s;if(!D.count&&s>ROAD*.6)s=0
@@ -71,7 +72,7 @@ function followCam(d){if(dg||t-turnedAt<6||!afk&&(vector().length()||!dest&&!tar
 let s=project(P).s,want=-heading(Math.min(ROAD,s+5))*(inWorld()?1:.7),gap=Math.atan2(sin(want-yaw),cos(want-yaw));yaw+=gap*Math.min(1,d*1.1)}
 function plant(){let list=[],masks=[];for(let arr of Object.values(batches)){let o=new T.InstancedMesh(arr[0].geometry,arr[0].material,arr.length);arr.forEach((a,i)=>{a.updateMatrix();o.setMatrixAt(i,a.matrix)});S.add(o);list.push(o)
 if(arr.some(a=>a.position.y>.65))masks.push({mesh:o,list:arr.map((a,i)=>[i,a]).filter(([,a])=>a.position.y>.45)})}batches={};return {list,masks}}
-function growWild(){if(wildKey===D.z)return;wildKey=D.z;for(let o of wild?.list||[]){S.remove(o);o.dispose()}
+function growWild(){if(wildKey===lookZ())return;wildKey=lookZ();for(let o of wild?.list||[]){S.remove(o);o.dispose()}
 let end=trail.at(-1)
 for(let i=0;i<3600;i++){let {x,z}=roadside(),r=project({x,z}).d,s=.6+rand()
 if(r>10&&i%3==0){part(null,0x45322a,x,1,z,.4,2,.4);for(let j=0;j<3;j++)part(null,[0x102e2e,0x174036,0x235346][j],x,(1.38+j*.81)*s,z,(3-j*.6)*s,2.7*s,(3-j*.6)*s,cone)}

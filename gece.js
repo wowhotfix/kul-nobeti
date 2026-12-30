@@ -10,7 +10,7 @@ const clockNow=()=>Date.now()/1000%CYCLE
 const nightGoal=()=>{if(nightForce)return+(nightForce>0);let s=clockNow();return+(s>=DAY&&s<DAY+TURN+NIGHT)}
 // günün neresindeyiz: 0 sabah, 1 akşam
 const dayPart=()=>{if(nightForce<0)return .2;let s=clockNow();return s<DAY?s/DAY:s<DAY+TURN+NIGHT?1:0}
-const nightOn=()=>!!NIGHTS[D.z]&&!dg&&!moodOff&&feels('dn')
+const nightOn=()=>!!NIGHTS[lookZ()]&&!dg&&!moodOff&&feels('dn')
 // light.js bölgenin rengini seçerken sorar
 globalThis.nightMood=()=>null
 if(R.isWebGLRenderer){
@@ -50,7 +50,7 @@ let tall=list.map((x,i)=>[i,{position:{x:x.elements[12],y:1.75,z:x.elements[14]}
 const ca=new T.Color,cb=new T.Color,blend=(a,b,k)=>ca.set(a).lerp(cb.set(b),k).getHex(),line=(a,b,k)=>a.map((x,i)=>x+(b[i]-x)*k),DAYRAIN=new T.Color,glassDay=new T.Color(.16,.13,.1),glassNight=glassMat.color.clone()
 // gündüz ile gece arasındaki renk; akşam ve sabah güneş kızıllaşır
 // gündüz güneş soldan doğar, öne doğru yükselir, sağdan batar. Yön, ışığın en az olduğu anda aya geçer
-function mixMood(k){let dull=.65*wet,p=dayPart(),base=MOODS[D.z],a={...base,...DAYS[D.z]},b=NIGHTS[D.z],red=4*k*(1-k),low=Math.pow(Math.abs(p*2-1),2.5)
+function mixMood(k){let dull=.65*wet,p=dayPart(),base=MOODS[lookZ()],a={...base,...DAYS[lookZ()]},b=NIGHTS[lookZ()],red=4*k*(1-k),low=Math.pow(Math.abs(p*2-1),2.5)
 a.sun=blend(a.sun,0xffa860,low*.75);for(let q of ['fog','glow'])a[q]=line(a[q],base[q],dull);a.fog=line(a.fog,[.235,.135,.085],low*.6*(1-wet));a.back=blend(a.back,base.back,dull);a.power*=1-.3*wet-.2*low
 Object.assign(live,a);let turn=-1.3+2.4*p,rise=.36+.22*sin(pi*p),flat=Math.sqrt(1-rise*rise);live.from=k<.5?[sin(turn)*flat,rise,-cos(turn)*flat]:b.from;shots3?.sunDir.value.set(...live.from).normalize()
 for(let q of ['sky','earth','back','fire'])live[q]=blend(a[q],b[q],k);live.sun=blend(blend(a.sun,b.sun,k),0xff7a3c,red*.6)

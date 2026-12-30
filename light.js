@@ -13,7 +13,7 @@ const MOODS=[
 {sun:0xc2d8ff,power:2.9,from:[-.58,.66,-.48],sky:0x7796d0,earth:0x222e4c,fill:1.2,fog:[.06,.1,.2],glow:[.45,.66,1],back:0x1b2a48,fire:0x5c9cff},
 {sun:0xecc6f0,power:3,from:[.58,.66,-.48],sky:0x8468b4,earth:0x2e1834,fill:1.3,fog:[.085,.058,.11],glow:[.9,.58,.95],back:0x281736,fire:0xe45cff}]
 // boss odası, ruh adası ve kule katında ateşler odanın kendi rengiyle yanar
-const moodHere=()=>{let m=globalThis.nightMood?.()||MOODS[D.z],R=room();return m&&(R?.ink?{...m,fire:R.ink}:m)}
+const moodHere=()=>{let m=globalThis.nightMood?.()||MOODS[lookZ()],R=room();return m&&(R?.ink?{...m,fire:R.ink}:m)}
 let moodLit=false
 // adresin sonuna ?isiksiz eklenirse eski görünüm açılır (karşılaştırma için)
 let mood=null,moodOff=/isiksiz/.test(location.search),plain=false

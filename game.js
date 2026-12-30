@@ -15,9 +15,9 @@ let layer=document.createElement('canvas');layer.width=layer.height=2560
 let g=layer.getContext('2d'),seed=3200+z,rr=()=>((seed=seed*16807%2147483647)/2147483647)
 g.imageSmoothingQuality='high';g.drawImage(tile,512,512,1024,1024,0,0,2560,2560)
 if(globalThis.terrainArt?.naturalWidth){
-let q=[0,1,2,2,2,3,0,1,2,2][D.z%10],a=terrainArt.width/2
+let q=[0,1,2,2,2,3,0,1,2,2][lookZ()%10],a=terrainArt.width/2
 for(let i=0;i<4;i++)for(let j=0;j<4;j++){
-g.save();g.globalAlpha=D.z==3?.38:.64;g.translate((i+i%2)*640,(j+j%2)*640);g.scale(i%2?-1:1,j%2?-1:1);g.drawImage(terrainArt,q%2*a+5,(q>>1)*a+5,a-10,a-10,0,0,640,640);g.restore()}}
+g.save();g.globalAlpha=lookZ()==3?.38:.64;g.translate((i+i%2)*640,(j+j%2)*640);g.scale(i%2?-1:1,j%2?-1:1);g.drawImage(terrainArt,q%2*a+5,(q>>1)*a+5,a-10,a-10,0,0,640,640);g.restore()}}
 let noise=document.createElement('canvas');noise.width=noise.height=512;let n=noise.getContext('2d'),img=n.createImageData(512,512)
 for(let k=0;k<img.data.length;k+=4){let v=rr()*255;img.data[k]=img.data[k+1]=img.data[k+2]=v;img.data[k+3]=255}
 n.putImageData(img,0,0);let pat=g.createPattern(noise,'repeat')
@@ -280,9 +280,9 @@ function stage(){let e=campEnds(),i=e.findIndex(n=>D.count<n);return D.boss||i<0
 let trail=[],obstacles=[]
 function chart(){
 if(!dg)return layRoute()
-let theta=D.z*1.13
+let theta=lookZ()*1.13
 trail=[new V()]
-for(let i=0;i<5;i++){let a=theta+i*1.2566,r=i===4?11.8:8.2+1.5*sin(i*31+D.z)
+for(let i=0;i<5;i++){let a=theta+i*1.2566,r=i===4?11.8:8.2+1.5*sin(i*31+lookZ())
 trail.push(new V(r*sin(a),0,-r*cos(a)))}
 obstacles=[]
 for(let i=0;i<5;i++){
@@ -321,14 +321,14 @@ for(let {x,z,r,id} of obstacles){
 let a=group(land,x,0,z)
 if(id===1||id===4){
 part(a,0x192629,0,.018,0,r*1.97,.11,r*1.97,roundGem)
-part(a,D.z===2?0xcf4b17:0x2c6471,0,.045,0,r*1.64,.11,r*1.64,roundGem)
+part(a,lookZ()===2?0xcf4b17:0x2c6471,0,.045,0,r*1.64,.11,r*1.64,roundGem)
 for(let k=0;k<12;k++)part(a,0x566568,sin(k*.524)*r*.87,.08,cos(k*.524)*r*.87,.42+rand()*.5,.25+rand()*.39,.64,rock)
 }else{
-part(a,D.z===3?0x99bdcb:0x465749,0,-.15,0,2.36*r,1.65,2.2*r,roundGem)
+part(a,lookZ()===3?0x99bdcb:0x465749,0,-.15,0,2.36*r,1.65,2.2*r,roundGem)
 for(let k=0;k<6;k++)part(a,k%2?0x57605c:0x69716c,sin(k*2.4)*r*.65,.25,cos(k*2.4)*r*.65,1.04,.61+rand()*.84,1.2,rock)
 if(id!=2){
 part(a,0x513b2e,0,1.35,0,.38,2.1,.38,soft)
-for(let j=0;j<5;j++)part(a,D.z==3?0x9ab7c3:j%2?0x215441:0x347052,sin(j*2.41)*.55,2.25+j*.19,cos(j*2.41)*.55,1.92,1.39,1.93,rock)
+for(let j=0;j<5;j++)part(a,lookZ()==3?0x9ab7c3:j%2?0x215441:0x347052,sin(j*2.41)*.55,2.25+j*.19,cos(j*2.41)*.55,1.92,1.39,1.93,rock)
 }}
 }
 
@@ -375,7 +375,7 @@ for(let x of [-4,4])for(let z of [-4,5]){part(S,0x513b2b,x,.7,z,.18,1.4,.18);par
 let sparks=new T.BufferGeometry(),points=new Float32Array(600)
 for(let i=0;i<600;i++)points[i]=i%3==1?rand()*6:rand()*36-18
 sparks.setAttribute('position',new T.BufferAttribute(points,3));let dust=new T.Points(sparks,new T.PointsMaterial({size:.055,color:0xffdc98,alphaTest:.5,map:(()=>{let c=document.createElement('canvas');c.width=c.height=32;let g=c.getContext('2d');g.fillStyle='#fff';g.arc(16,16,15,0,7);g.fill();return new T.CanvasTexture(c)})()}));dust.frustumCulled=false;S.add(dust)
-function biome(){let m=Math.min(4,D.z);groundMat.color.set([0x9cb2a9,0xc7a085,0x93675c,0xd7edff,0x867987][m]);sun.color.set([0xffe9c2,0xffb382,0xff9364,0xc4eaff,0xeeb1ff][m]);S.fog.color.set([0x253d47,0x69443c,0x532e2d,0x99c5de,0x423351][m]);dust.material.color.set([0xffda81,0xffc166,0xff6326,0xffffff,0xd794ff][m]);trees.forEach(o=>o.material.color.set([0x194132,0x55422d,0x372626,0x87afba,0x322544][m]))}
+function biome(){let m=Math.min(4,lookZ());groundMat.color.set([0x9cb2a9,0xc7a085,0x93675c,0xd7edff,0x867987][m]);sun.color.set([0xffe9c2,0xffb382,0xff9364,0xc4eaff,0xeeb1ff][m]);S.fog.color.set([0x253d47,0x69443c,0x532e2d,0x99c5de,0x423351][m]);dust.material.color.set([0xffda81,0xffc166,0xff6326,0xffffff,0xd794ff][m]);trees.forEach(o=>o.material.color.set([0x194132,0x55422d,0x372626,0x87afba,0x322544][m]))}
 const levels=['1–10','11–20','21–30','31–40','41–50','51–60'],ratings=[68,215,560,1000,1850,3000],ZONES=6,labels=['Çok kolay','Dengeli','Zor · Fazla iksir','Ölümcül'],tones=['#73ebb0','#ffdf68','#ff9e4d','#ff737e'],zoneInk=['#76d4ad','#f4c36f','#ff8052','#91e2ff','#c89dff']
 const classes=['Savaşçı','Mage','Okçu','Rogue'],weapons=['Kılıç','Asa','Yay','Hançer'],icons=['⚔','✧','➶','⚡'],accents=[0xffc366,0x82ddff,0x69f5b4,0xe1a4ff]
 const acts=[['Vur','Atıl','Deprem','İksir','Fırtına'],['Küre','Işınlan','Meteor','İksir','Nova'],['Ok','Kaçış','Salvo','İksir','Ok yağmuru'],['Kes','Gölge','Pusu','İksir','İnfaz']]
@@ -464,7 +464,7 @@ if(j==2){for(let e of en.filter(e=>dist(e)<9&&clearShot(P,e.position)))fire(e,po
 if(j==3){let v=w.position.clone().sub(P).normalize();P.copy(w.position).addScaledVector(v,-.68);burst(P,c,3);for(let e of en.slice())if(dist(e)<3.15)hurt(e,power()*(e==w?4:2))}
 }
 function showTerrain(){
-let z=D.z,m=(z-5)%5,theme=z<5?[['#152e24','#486544','#9f8760','#c7ffac'],['#472d21','#91613c','#dbb277','#ffc356'],['#271923','#55343b','#856057','#ff8024'],['#47667d','#92b4c4','#e0edf0','#baffff'],['#201728','#493653','#9c87aa','#dd93ff']][z]:zones[m]
+let z=lookZ(),m=(z-5)%5,theme=z<5?[['#152e24','#486544','#9f8760','#c7ffac'],['#472d21','#91613c','#dbb277','#ffc356'],['#271923','#55343b','#856057','#ff8024'],['#47667d','#92b4c4','#e0edf0','#baffff'],['#201728','#493653','#9c87aa','#dd93ff']][z]:zones[m]
 let tile=document.createElement('canvas');tile.width=tile.height=2048
 let g=tile.getContext('2d'),seed=888+z,random=()=>((seed=seed*16807%2147483647)/2147483647)
 let path=(x,y)=>Math.abs(105*sin(x/213+z)+y-1024)
@@ -525,7 +525,7 @@ function guide(j){return '<div class="route" style="--tone:'+tones[danger(j)]+';
 function atlas(){return road()}
 // haritanın seviyesi geçilince her seviyede yeniden sorulur; AFK'da yanıt gelmezse kendiliğinden geçilir ki tecrübe düşen haritada takılıp kalınmasın
 const askKey=()=>D.z*100+(fit(D.z)<1?D.lv:0),autoGo=j=>danger(j)<2||danger(j)==2&&fit(D.z)<1&&score()>=ratings[j]*.5
-function recommend(){let j=D.z+1;if(dg||!started||loot.length||D.boss||j>D.open||j>=area.length||lastAsked==askKey()||!panel.hidden||danger(D.z)!=0&&fit(D.z)==1||danger(j)>(fit(D.z)<1?2:1)||arriving>t)return
+function recommend(){let j=D.z+1;if(dg||inWorld()||!started||loot.length||D.boss||j>D.open||j>=area.length||lastAsked==askKey()||!panel.hidden||danger(D.z)!=0&&fit(D.z)==1||danger(j)>(fit(D.z)<1?2:1)||arriving>t)return
 lastAsked=askKey();asking=true;tab=-1;if(afk)setTimeout(()=>{if(asking&&afk&&panel.hidden==false&&(!document.hidden||away.on)){if(D.boss){lastAsked=-1;closeMenu()}else if(autoGo(j))travel(j);else closeMenu()}},15000);hold=false;keys={};joy=[0,0];panel.hidden=false;document.querySelector('nav').innerHTML='';$('wealth').innerHTML=scoreText()
 document.querySelector('article').innerHTML='<h2>Burası sana kolay geliyor.</h2><p>'+area[j]+' bölgesine geçmek ister misin? Orada daha çok XP kazanır, daha güçlü ekipman bulursun.'+(fit(D.z)<1?' Seviyen bu bölgeyi aştı; burada tecrüben %'+Math.round(fit(D.z)*100)+' oranına düştü.':'')+'</p>'+guide(D.z)+guide(j)+'<p>'+(danger(j)==2?'İksirini hazır tut. ':'')+'Geçişte av sayacı sıfırlanır. Burada kalırsan Harita üzerinden daha sonra geçebilirsin.</p>'+(afk?'<p>15 saniye yanıt vermezsen '+(autoGo(j)?area[j]+' bölgesine geçilir.':'av burada devam eder.')+'</p>':'')+''+btn('Burada kal','closeMenu()')+btn(area[j]+' →','travel('+j+')');document.querySelector('article').scrollTop=0}
 function outfit(){
@@ -553,7 +553,7 @@ if(r.v){let orbit=ring(ornaments,gem(r),.93+tier(r)*.045);orbit.position.y=.09;f
 }
 function scenery(){chart();
 for(let o of land.children.slice())remove(o)
-let z=Math.min(D.z,4);ctx.putImageData(originalMap,0,0)
+let z=Math.min(lookZ(),4);ctx.putImageData(originalMap,0,0)
 if(z){ctx.fillStyle=['','#95572f','#342831','#add6e8','#36304c'][z];ctx.fillRect(0,0,1024,1024)
 for(let y=260;y<770;y+=z==4?11:17)for(let x=245;x<780;x+=z==4?21:17){ctx.fillStyle=rand()<.5?'#ffffff12':'#03071b2b';ctx.fillRect(x+(z==4&&y%2?10:0),y,z==4?20:16,z==4?10:16)}
 for(let k=0;k<25;k++){let x=270+rand()*470,y=280+rand()*470;ctx.beginPath();ctx.moveTo(x,y);for(let l=0;l<9;l++)ctx.lineTo(x+=rand()*23-11,y+=rand()*16);ctx.strokeStyle=['','#d4924a99','#ff6c21','#4080a3','#9971d5'][z];ctx.lineWidth=z==2?2.2:1;ctx.stroke()}
@@ -563,7 +563,7 @@ for(let k=0;k<8;k++){let x=(k%2?1:-1)*(3.18+(k%4>1?2:0)),q=[-3,-3,1,1,6,6,-9,-9]
 if(z==0){for(let u=0;u<3;u++){part(o,0xe8d29d,u*.26,.18,0,.12,.35,.12);part(o,0xb02d23,u*.26,.39,0,.47,.32,.47,rock)}}
 if(z==1){for(let i=-1;i<=1;i++)part(o,0x512f24,i*.37,.8,0,.27,1.6,.3);part(o,0xad7032,0,1.36,.13,1.68,.24,.18);part(o,0xc02321,0,1,.24,.51,1.23,.09);part(o,gold,0,1.13,.31,.26,.38,.08,rock)}
 if(z==2||z==3){part(o,z==2?0x322b34:0xc9e7ff,0,.25,0,1.7,.95,1.43,rock);for(let u=-1;u<2;u++){let h=u?1.36:2.25;part(o,z==2?0xd44112:0x63c8ff,u*.4,h/2,0,.59,h,.55,cone).rotation.z=-u*.42;glow(o,z==2?0xff9e23:0xe3ffff,u*.4,h*.48,.18,.16,h*.69,.15,cone).rotation.z=-u*.42}}
-if(z==4&&D.z==4){part(o,0x221c34,0,1,0,.89,2,.89);for(let y of [.22,1.86])part(o,0xb89053,0,y,0,1.13,.22,1.13);glow(o,0xcc87ff,0,2.46,0,.56,.92,.56,rock);glow(o,0xe096ff,0,1,.46,.1,1.33,.07)}}
+if(z==4&&lookZ()==4){part(o,0x221c34,0,1,0,.89,2,.89);for(let y of [.22,1.86])part(o,0xb89053,0,y,0,1.13,.22,1.13);glow(o,0xcc87ff,0,2.46,0,.56,.92,.56,rock);glow(o,0xe096ff,0,1,.46,.1,1.33,.07)}}
 lamps.forEach(l=>l.color.set([0xff831f,0xffab4a,0xff4f12,0x82deff,0xb153ff][z]));flames.forEach(l=>l.material.color.set([0xffb434,0xff9234,0xff5225,0xadffff,0xe28bff][z]))
 showTerrain()}
 
@@ -905,7 +905,7 @@ a.i=dg?dgLoot(e):prize||rand()<(e.b?.95:drop[0]*roadPay())*dropMul()*slotRate()?
 glow(a,a.i?inkOf(a.i):0xffc032,0,.3,0,.36,a.i?.8:.36,.36,rock);if(a.i){let beam=glow(a,inkOf(a.i),0,.95+a.i.r*.8,0,.08+a.i.r*.05,1.9+a.i.r*1.6,.08+a.i.r*.05);beam.material.transparent=true;beam.material.opacity=.5}loot.push(a)
 remove(e.warn);remove(e);en.splice(en.indexOf(e),1);if(target==e){target=dest=null}D.k++;{let n=dg?dgXp(e):Math.round(xpHere()*(e.b?4*bossWorth():1)*roadPay()*(t-combatTime<3?1.3:1));if(n&&D.lv<60)float(a.position,'+'+n.toLocaleString('tr')+' XP','#b9e4ff','xp');exp(n)}
 if(dg&&e.b)dgWin()
-else if(e.b){bossLost=0;let first=!D.won[D.z];D.won[D.z]+=bossWins();D.boss=false;D.count=0;D.open=Math.min(ZONES-1,Math.max(D.open,D.z+1));if(D.z>=ZONES-1)toast(bosses[D.z]+' yenildi');else{toast(area[D.z+1]+' kapısı açık');if(first){celebrate(area[D.z+1]+' açıldı',inWorld()?'Yolun sonundaki kapıdan ya da haritadan (M) geç':'Bossun arkasındaki kapıdan geç');burst(gates.next.position,GATES.next.c,2.6)}}}
+else if(e.b){bossLost=0;let first=!D.won[D.z];D.won[D.z]+=bossWins();D.boss=false;D.count=0;D.open=Math.min(ZONES-1,Math.max(D.open,D.z+1));if(D.z>=ZONES-1)toast(bosses[D.z]+' yenildi');else{toast(area[D.z+1]+' kapısı açık');if(first){celebrate(area[D.z+1]+' açıldı',inWorld()&&D.z<WORLDZ-1?'Seviyen yetince yol buradan devam eder':inWorld()?'Buradaki geçitten geç':'Bossun arkasındaki kapıdan geç');burst(gates.next.position,GATES.next.c,2.6)}}}
 else if(!D.boss&&++D.count>=campEnds().at(-2)){D.boss=true;toast(bosses[D.z]+' ortaya çıktı!')}
 if(dg&&!dg.done)Object.assign(dg.run,{count:D.count,boss:D.boss})
 if(!en.length||D.boss)wave();if(dg?!en.length&&!D.boss&&D.count:!e.b&&!D.boss&&LANDENDS.includes(D.count)){toast('Kamp temizlendi · '+campName(stage())+' kampına ilerle')}
@@ -1042,13 +1042,13 @@ if(D.mine?.core){for(let i=0;i<=D.mine.core;i++)for(let j=0;j<9;j++){
 let a=t*2.5+i*2*pi/(D.mine.core+1)-j*.055,x=w/2+cos(a)*u*.87,y=h/2+(.36*sin(a)-.56)*u
 dot(x,y,'#49f4ff',j?4:16,j?.6-j*.06:.72);if(!j)dot(x,y,'#fffefe',5,1)}g.globalAlpha=1}
 function pixel(p,y=0){let a=new V(p.x,y,p.z).project(C);return a.z>1||a.z< -1?[-500,-500]:[(1+a.x)*w/2,(1-a.y)*h/2]}
-for(let l of lamps)dot(...pixel(l.userData.home||l.position,1.75),zoneInk[D.z],u*1.3,.31+.08*sin(t*12))
+for(let l of lamps)dot(...pixel(l.userData.home||l.position,1.75),zoneInk[lookZ()],u*1.3,.31+.08*sin(t*12))
 for(let {o} of shots)dot(...pixel(o.position,o.position.y),'#'+o.material.color.getHexString(),u*.6,.67)
 for(let o of loot)if(o.i)dot(...pixel(o.position,.4),inkOf(o.i),u*.85,.37)
 for(let i=0;i<(globalThis.phoneRatio?16:42);i++){
-let x=(w*(.5+.5*sin(i*78))+.12*w*sin(i+t*.55)+w)%w,y=(h*1.6+i*57+(D.z==3?34:-13)*t)%(h+100)
+let x=(w*(.5+.5*sin(i*78))+.12*w*sin(i+t*.55)+w)%w,y=(h*1.6+i*57+(lookZ()==3?34:-13)*t)%(h+100)
 if(y<0)y+=h+100
-dot(x,y-50,zoneInk[D.z],2+i%5,.32+.25*sin(t*1.8+i))
+dot(x,y-50,zoneInk[lookZ()],2+i%5,.32+.25*sin(t*1.8+i))
 }
 for(let o of en)if(o.warn)dot(...pixel(o.warn.position),'#ff4313',u*3.3,.32)
 let col='#'+new T.Color(roleColor()).getHexString()
@@ -1070,7 +1070,7 @@ function step(dt){t+=dt
 if(started&&t>=arriving){let n=Math.ceil(dt/.04);for(let i=0;i<n;i++)update(dt/n)}
 for(let a of fx.slice()){a.life-=dt;if(a.vel){a.vel.y-=11*dt;a.position.addScaledVector(a.vel,dt)}else{a.material.opacity=Math.max(0,a.life*3.5);a.scale.multiplyScalar(1+dt*.42)}if(a.life<=0){remove(a);fx.splice(fx.indexOf(a),1)}}
 lamps.forEach((l,i)=>{l.intensity=15+sin(t*13+i)*2;flames[i].scale.y=.84+sin(t*12+i)*.14})
-for(let i=1;i<points.length;i+=3){points[i]=(points[i]+dt*(D.z==3?-1:.36)+6)%6;points[i-1]-=36*Math.round((points[i-1]-P.x)/36);points[i+1]-=36*Math.round((points[i+1]-P.z)/36)};sparks.attributes.position.needsUpdate=true}
+for(let i=1;i<points.length;i+=3){points[i]=(points[i]+dt*(lookZ()==3?-1:.36)+6)%6;points[i-1]-=36*Math.round((points[i-1]-P.x)/36);points[i+1]-=36*Math.round((points[i+1]-P.z)/36)};sparks.attributes.position.needsUpdate=true}
 function chores(){recommend();autoQuest();checkTasks()}
 if(!dg){D.count=0;D.boss=false}wave()
 $('tasks').onclick=()=>menu(3);$('navigate').onclick=followTrail;goal.onclick=()=>{if(panel.hidden)menu(dg?5:4)}
@@ -1088,9 +1088,9 @@ canvas=document.createElement('canvas')
 let g=canvas.getContext('2d'),ratio=1,lastBiome=-1,back=document.createElement('canvas'),bg=back.getContext('2d')
 back.width=2200;back.height=1556
 function floor(){
-lastBiome=D.z
+lastBiome=lookZ()
 bg.drawImage(groundMat.map.image,0,0,2560,2560,0,0,2200,1556)
-bg.fillStyle=['#0b362c99','#61392099','#431d1daa','#b6dfed88','#241e32aa'][Math.min(4,D.z)].slice(0,7)+"33";bg.fillRect(0,0,2200,1556)
+bg.fillStyle=['#0b362c99','#61392099','#431d1daa','#b6dfed88','#241e32aa'][Math.min(4,lookZ())].slice(0,7)+"33";bg.fillRect(0,0,2200,1556)
 for(let k=0;k<750;k++){let x=rand()*2200,y=rand()*1556
 bg.fillStyle=k%2?'#162c3044':'#ebe4bb1f';bg.beginPath();bg.ellipse(x,y,2+rand()*14,1+rand()*4,0,0,7);bg.fill()}
 let list=Object.values(batches).flat().sort((a,b)=>a.position.z-b.position.z||a.position.y-b.position.y)
@@ -1099,7 +1099,7 @@ bg.fillStyle=o.material.color.getStyle();bg.beginPath();if(o.geometry===cone){bg
 else if(o.geometry===rock)bg.ellipse(x,y,w/2,h/2+6,0,0,7)
 else bg.rect(x-w/2,y-h/2,w,h);bg.fill()}}
 return {domElement:canvas,setPixelRatio(r){ratio=r},setSize(w,h){canvas.width=w*ratio;canvas.height=h*ratio;canvas.style.width=w+'px';canvas.style.height=h+'px'},render(scene,cam){
-if(D.z!=lastBiome||back.tex!==groundMat.map){floor();back.tex=groundMat.map}
+if(lookZ()!=lastBiome||back.tex!==groundMat.map){floor();back.tex=groundMat.map}
 cam.updateMatrixWorld();scene.updateMatrixWorld()
 let cx=canvas.width/2,cy=canvas.height/2,f=cam.projectionMatrix.elements[5]*cy,k=f/radius,unit=k
 let mat=new T.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse),m0=cam.matrixWorld.elements
