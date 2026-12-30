@@ -154,8 +154,8 @@ gem.material.emissive.setHex(spellLook().gem||0xff4a12);gem.material.emissiveInt
 fxMore.push(d=>{if(!spellFx)return;if(!live()||!staff){if(cast.shown){cast.shown=false;spellFx.rest();for(let n of ['skin_head','hair_beard'])rig?.parts[n].material.emissive.set(0)}return}cast.shown=true;hero.updateMatrixWorld(true);tipOf(cast.tip)
 spellFx.draw(d,{tip:cast.tip,left:cast.on?cast.left:null,after:cast.after,seed:cast.seed,get ember(){return cast.ember},set ember(v){cast.ember=v}},bolts)})
 // GM menüsündeki sınıf seçimi; düğmeleri kukla.js'in menüsünün başındadır
-globalThis.classMenu=b=>'<h2>Sınıf · '+(isMage()?'Büyücü':'Savaşçı')+'</h2>'+b('Savaşçı',"setClass('');gmDone()")+b('Büyücü (deneme)',"setClass('mage');gmDone()")+b('5 yanan düşman (FPS)','spellBurnTest()')+(globalThis.DRAFTS?'<h2>Büyüler (deneme)</h2>'+Object.keys(DRAFTS).map(k=>b(DRAFTS[k].n,"draftShow('"+k+"')")).join(''):'')
+globalThis.classMenu=b=>'<h2>Sınıf · '+(isMage()?'Büyücü':'Savaşçı')+'</h2>'+b('Savaşçı',"setClass('');gmDone()")+b('Büyücü (deneme)',"setClass('mage');gmDone()")+b('5 yanan düşman (FPS)','spellBurnTest()')+(isMage()?'<h2>Ateş sesleri</h2>'+[['a','Dengeli'],['b','Tok'],['c','Keskin']].map(([k,n])=>b((spellKit()==k?'✓ ':'')+n,"spellKit('"+k+"');gmMenu()")).join(''):'')+(globalThis.DRAFTS?'<h2>Büyüler (deneme)</h2>'+Object.keys(DRAFTS).map(k=>b(DRAFTS[k].n,"draftShow('"+k+"')")).join(''):'')
 // taslak büyü: aynı şarjla başlar, atış anında topun yerine spell çalışır
-globalThis.draftCast=(el,form,slow,spell)=>{begin_(target||nearest());if(cast.on&&!cast.spell)Object.assign(cast,{spell,form,slow}),SPELL.el=el;return cast.on}
+globalThis.draftCast=(el,form,slow,spell)=>{begin_(target||nearest());if(cast.on&&!cast.spell)Object.assign(cast,{spell,form,slow}),SPELL.el=el;if(cast.on&&el!='fire')spellHush('charge',.01);return cast.on} // öteki elementlerin sesi henüz yok, ateş sesi çalmasın
 globalThis.setClass=k=>{cast.on=false;bolts.length=0;if(k)D.cls=k;else delete D.cls;styleHero()}
 if(rig)wearHero()})()

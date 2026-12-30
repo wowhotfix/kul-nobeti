@@ -129,12 +129,12 @@ const mist=(p,n,w,sp,a=.4,o={})=>{for(let i=few(n);i--;){let g=i/n*6.283+rr(-.3,
 const wisp=(p,n,w,a=.4,o={})=>{for(let i=0;i<n;i++)boom.add({at:(q=>q.addScaledVector(q.clone().sub(C.position).normalize(),1.75))(new V(p.x+rr(-.15,.15),p.y||0,p.z+rr(-.15,.15))),born:t+i*(o.gap||.3),w:w*rr(.8,1.2),tall:1.25,len:rr(1.3,1.9),from:rr(36,42),to:62,a,hot:0,smoke:.7,fade:[.35,1],v:new V(rr(-.1,.1),rr(.5,.8),rr(-.1,.1)),drag:.4,grow:.7})}
 // ============ ATEŞ · Meteor (alan)
 let craterEnd=0
-function castMeteor(e,to){loadSheets();cutGround();let c=flatP(e?e.position:to),dir=away({position:c},P),sd=sideOf(dir),R0=2.7,fall=.78,from=c.clone().addScaledVector(dir,-2.2).addScaledVector(sd,-3.4).setY(8.5),land=c.clone().setY(.3),v=land.clone().sub(from).normalize(),back=v.clone().negate(),at=from.clone(),size=.82
+function castMeteor(e,to){spellSay('fall');loadSheets();cutGround();let c=flatP(e?e.position:to),dir=away({position:c},P),sd=sideOf(dir),R0=2.7,fall=.78,from=c.clone().addScaledVector(dir,-2.2).addScaledVector(sd,-3.4).setY(8.5),land=c.clone().setY(.3),v=land.clone().sub(from).normalize(),back=v.clone().negate(),at=from.clone(),size=.82
 decal(3,c,R0,fall+.03,[1.5,.4,.04],(a,b)=>[.12+.88*ease(a/fall),Math.min(1,a*6)]);let puff=0
 wake.add({at,ax:back,w:3.3,tall:1.05,len:fall,loop:34,fade:[.05,.01],hot:1.05,smoke:.8})
 run(fall,(k,d)=>{let q=k**1.35;at.lerpVectors(from,land,q);meteor.visible=true;meteor.position.copy(at);meteor.scale.setScalar(size);meteor.rotation.set(t*2.6,t*1.7,0);F.lightUp(at,0xff6a22,55,.12,null,Math.max(1,at.y))
 if((puff-=d)<0){puff=LITE?.09:.05;boom.add({at:at.clone().addScaledVector(back,2.6),w:rr(2,2.8),len:rr(1.1,1.6),from:rr(30,36),to:62,a:.55,hot:.5,smoke:.75,fade:[.12,.8],v:new V(rr(-.2,.2),rr(.2,.5),rr(-.2,.2)),grow:.5})}
-for(let i=LITE?1:3;i--;)F.dotFx(at.clone().add(new V(rr(-.5,.5),rr(-.5,.5),rr(-.5,.5))),[back.x*rr(1,5)+rr(-1.2,1.2),back.y*rr(1,5),back.z*rr(1,5)+rr(-1.2,1.2)],[1.6,.42,.04],{life:rr(.3,.8),size:rr(.015,.035),g:4,drag:1.4})},()=>{meteor.visible=false
+for(let i=LITE?1:3;i--;)F.dotFx(at.clone().add(new V(rr(-.5,.5),rr(-.5,.5),rr(-.5,.5))),[back.x*rr(1,5)+rr(-1.2,1.2),back.y*rr(1,5),back.z*rr(1,5)+rr(-1.2,1.2)],[1.6,.42,.04],{life:rr(.3,.8),size:rr(.015,.035),g:4,drag:1.4})},()=>{meteor.visible=false;spellHush('fall',.05);spellSay('hit');later(.25,()=>spellSay('ground'))
 let m=c.clone().setY(.5),dk=dimK(),big=R0*1.02
 boom.add({at:c.clone().setY(.02),w:8.4,len:2.9,ease:1.7,a:1,hot:1.05*(.6+.4*dk),smoke:.9,fade:[.01,.9]})
 // çarpmayla yere yayılan toz: dumanın geç karelerinden, dışa kayan alçak bulutlar
@@ -228,7 +228,7 @@ globalThis.draftStage=k=>{loadSheets();cutGround();let q=DR[k],a=hero.rotation.y
 globalThis.draftGo=k=>{let q=DR[k];target=en[0]||target;cd[0]=0;let ok=draftCast(q.el,k,q.slow,q.go);target=null;return ok}
 globalThis.draftShow=k=>{if(!isMage())setClass('mage');draftStage(k);draftNow=k;draftAt=t+.8}
 let draftNow='',draftAt=0
-const wipe=()=>{for(let c of coats.slice())thaw(c);jobs.length=arcs.length=0;for(let p of [ice,rocks])p.list.length=0;for(let q of decals)q.end=0;meteor.visible=crater.visible=pit.visible=mound.visible=stone.visible=false;buried.length=0;graveNo++;sunk.length=0;for(let q of sheets)q.list.length=0;for(let i of [0,1])hole(i,P,0,0,0,0);draftNow=''}
+const wipe=()=>{for(let c of coats.slice())thaw(c);jobs.length=arcs.length=0;for(let p of [ice,rocks])p.list.length=0;for(let q of decals)q.end=0;meteor.visible=crater.visible=pit.visible=mound.visible=stone.visible=false;for(let n of ['fall','ground'])spellHush(n,.1);buried.length=0;graveNo++;sunk.length=0;for(let q of sheets)q.list.length=0;for(let i of [0,1])hole(i,P,0,0,0,0);draftNow=''}
 fxMore.push(d=>{if(draftNow){if(!dummies||!isMage())draftNow='';else if(t>draftAt&&!cast.on&&cd[0]<=0){draftGo(draftNow);draftAt=t+4.2}}
 for(let j of jobs.slice()){if(j.fn&&j.at!==undefined){if(t>=j.at){jobs.splice(jobs.indexOf(j),1);j.fn()}continue}let a=t-j.from,k=Math.min(1,a/j.len);j.fn(k,d,a);if(k>=1||j.stop){let i=jobs.indexOf(j);if(i>=0)jobs.splice(i,1);if(!j.stop)j.end?.()}}
 sunkTick();buryTick();sheetTick(d);ice.tick(d);rocks.tick(d);arcTick();decalTick();coatTick()})

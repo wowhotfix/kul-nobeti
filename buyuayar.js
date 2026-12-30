@@ -30,7 +30,7 @@ late:.5, // ölümden bu kadar sonra "+XP" yazısı ve ganimet ışığı çıka
 burn:{time:1.5,wide:.034,flame:.036}, // kenardaki ateş çizgisi ve küçük alevler: süre, çizginin kalınlığı (m), alev bırakma aralığı. Hasar vermez
 ash:{time:.6,ring:1.5,flames:16}, // ölüm: kora dönüp dağılma süresi, yerdeki ateş halkası
 num:{me:[18,1.25,40,560],crit:[36,1.45,58,1000],ink:'#ffd08a',hot:'#ff7a2c'}, // sayı: boy, ilk büyüme, yükseliş, ömür (ms)
-snd:{charge:.5,cast:.75,fly:.28,boom:.9,burn:.4,crit:.75}, // ses yükseklikleri
+snd:{charge:.38,cast:.55,fly:.36,boom:.7,burn:.42,ash:.55,fall:.62,hit:1,ground:.55,crit:.6}, // ses yükseklikleri
 light:{charge:15,fly:26,cast:34,floor:2.6,face:.5}, // iki gerçek ışık: asa ucu ve top. floor: yere serilen parıltının boyu, face: telefonda gerçek ışık yerine cübbe ve yüzün ısınması
 // core: en sıcak yer, mid: gövde, edge: dış alev, dark: sönen uç, rim: topun koyu dış çizgisi; hex: ışığın rengi
 looks:{fire:{core:[2.8,2.1,1.0],mid:[1.9,.6,.05],edge:[1.15,.15,.01],dark:[.42,.03,.004],rim:[.5,.018,0],hex:0xff8a35,ragged:1},
