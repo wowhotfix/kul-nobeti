@@ -3,15 +3,14 @@ var spellSay=()=>{},spellHush=()=>{}
 ;(()=>{
 // --- sesler: büyücü ilk kez seçilince iner. Ayarlar'daki "Vuruş sesleri" ve AFK kısılması ortak yoldan geçer
 // ElevenLabs ile üretilen ham seslerden katman katman karıştırıldı. ates.bin büyücüyle, buyuler.bin (buz, yıldırım, mezar) deneme büyüsü açılınca iner
-// c1..c4: asada toplanmanın dört seçeneği (nefes, uğultu, tını, parlama), GM menüsünden denenir. cast: çıkış, fly: uçuş, boom: patlama, burn: yanma, ash: küle dönüş, fall/hit/ground: Meteor
+// charge: asada toplanma (körük gibi bir nefes), cast: çıkış, fly: uçuş, boom: patlama, burn: yanma, ash: küle dönüş, fall/hit/ground: Meteor
 // sonu C olanlar öteki elementlerin şarjı. pit, .3 sn koşan yarıkla başlar; fill .42 sn'de kapanır; climb .45 sn kıpırdanmayla başlar
-const BANKS={ates:{cast:[16299,16299,16299],fly:[14627,14627,14627],boom:[28838,28838,28838],burn:[28420,28420,28420],ash:[29674,29674,29674],fall:[14627,14627],hit:[55587,55587],ground:[47646,47646],c1:[9194,9194,9194],c2:[9194,9194,9194],c3:[9194,9194,9194],c4:[9194,9194,9194]},
-buyuler:{iceC:[9194,9194],iceGo:[12119,12119,12119],iceHit:[21732,21732,21732],iceBreak:[29674,29674],nova:[31346,31346],boltC:[9194,9194],boltLead:[6686,6686],bolt:[48900,48900],boltTail:[28420,28420],earthC:[9194,9194],pit:[36361,36361],fill:[20061,20061],stone:[18807,18807],climb:[31346,31346]}},now={},asked={};let gather=2
+const BANKS={ates:{charge:[9194,9194,9194],cast:[16299,16299,16299],fly:[14627,14627,14627],boom:[28838,28838,28838],burn:[28420,28420,28420],ash:[29674,29674,29674],fall:[14627,14627],hit:[55587,55587],ground:[47646,47646]},
+buyuler:{iceC:[9194,9194],iceGo:[12119,12119,12119],iceHit:[21732,21732,21732],iceBreak:[29674,29674],nova:[31346,31346],boltC:[9194,9194],boltLead:[6686,6686],bolt:[48900,48900],boltTail:[28420,28420],earthC:[9194,9194],pit:[36361,36361],fill:[20061,20061],stone:[18807,18807],climb:[31346,31346]}},now={},asked={}
 for(let n of ['boom','cast','hit','iceGo','iceHit','iceBreak','nova','bolt','stone'])PUNCH.add('b_'+n)
 async function bank(f){if(!sound||asked[f]>Date.now())return;asked[f]=1/0;try{let r=await fetch(f+'.bin?v=1');if(!r.ok)throw Error(r.status);let all=await r.arrayBuffer(),at=0,B=BANKS[f];for(let n in B){let l=[];B[n].forEach((size,i)=>{let part=all.slice(at,at+=size);new Promise((ok,no)=>sound.decodeAudioData(part,ok,no)).then(b=>{l[i]=b;if(!PUNCH.has('b_'+n))b.lead=0;SOUNDS['b_'+n]=l}).catch(()=>{})})}}catch(e){asked[f]=Date.now()+15000;console.warn('büyü sesi',e)}}
 globalThis.spellBank=()=>{bank('ates');bank('buyuler')}
-globalThis.spellGather=k=>{if(k)gather=k;return gather}
-spellSay=(n,speed=1,loud=1)=>{bank(n in BANKS.buyuler?'buyuler':'ates');let k=n=='charge'?'c'+gather:n;globalThis.spellLog?.push([n,t,speed,loud]);now[n]=play('b_'+k,.03,SPELL.snd[n]*loud,speed)}
+spellSay=(n,speed=1,loud=1)=>{bank(n in BANKS.buyuler?'buyuler':'ates');globalThis.spellLog?.push([n,t,speed,loud]);now[n]=play('b_'+n,.03,SPELL.snd[n]*loud,speed)}
 spellHush=(n,fade=.06)=>{let v=now[n];now[n]=null;globalThis.spellLog?.push(['-'+n,t]);if(v&&sound)try{let a=sound.currentTime;v.g.gain.cancelScheduledValues(a);v.g.gain.setTargetAtTime(0,a,fade/3);v.s.stop(a+fade*2)}catch{}}
 if(!spellFx||!fxKit)return
 const F=fxKit,B=SPELL.burst,rr=F.rr,mul=(a,k)=>a.map(x=>x*k),spin=()=>rand()*6.283
