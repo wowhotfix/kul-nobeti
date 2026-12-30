@@ -613,7 +613,7 @@ const PACK={pull:4.5,ease:9,turn:8,spin:10} // yerine çekilme, hızlanma ve dö
 let packFace=null,packAt=null,packV=new V
 const petTurn=(a,b)=>Math.atan2(sin(b-a),cos(b-a))
 function packLead(d){if(d<=0)return;let x=packAt?(P.x-packAt.x)/d:0,z=packAt?(P.z-packAt.z)/d:0,v=Math.hypot(x,z),k=1-Math.exp(-d*(v<.5?22:12))
-if(v>40)x=z=0;else if(v>9){x*=9/v;z*=9/v} // ışınlanma sayılmaz, atılma sınırlanır
+if(v>40)x=z=0;else if(v>14){x*=14/v;z*=14/v} // ışınlanma sayılmaz, atılma sınırlanır
 packAt=P.clone();packV.x+=(x-packV.x)*k;packV.z+=(z-packV.z)*k
 packFace=packFace===null?hero.rotation.y:packFace+petTurn(packFace,hero.rotation.y)*(1-Math.exp(-d*5))}
 // follow: hedef yeri şövalyeyle birlikte gidiyor, look: yerindeyken baktığı düşman
@@ -898,19 +898,19 @@ return a.i?takeLoot(a.i):false}
 function pickup(a,o=pet){let kept=storeLoot(a);float(o.position,'+'+a.money+' ◆','#ffd15f');feedLoot(a,kept);if(kept)lootCard(a.i);remove(a)}
 const skillWait=()=>{if(!D.role)cd[0]=Math.max(0,cd[0])+beatNow().skill/haste()}
 const beatNow=()=>HIT.beat[holdsScythe()?'scythe':'sword']
-function hurt(e,n,petHit=false){if(!en.includes(e)||!clearShot(P,e.position))return;if(!petHit)combatTime=t;let big=rand()<crit();n=petHit=='e'?Math.round(n):Math.round(n*(petHit?1:HEROK*setHero())*(big?1.8:1)*foeMul(e,!petHit)*(!petHit&&rage>0?rageMul():1)/(petHit=='e'?1:foeTough()));if(!petHit)for(let o of ghosts)o.echo+=n;float(e.position,n,petHit==='g'||petHit==='e'?'#c9b0ff':petHit?'#6ff0d2':big?'#ffd23f':hitKind=='skill'?'#ff9f45':'#ffffff',petHit?'pet':big?'crit':hitKind);e.hp-=n;e.flash=.24
+function hurt(e,n,petHit=false){if(!en.includes(e)||!clearShot(P,e.position))return;lastHit=t;if(!petHit)combatTime=t;let big=rand()<crit();n=petHit=='e'?Math.round(n):Math.round(n*(petHit?1:HEROK*setHero())*(big?1.8:1)*foeMul(e,!petHit)*(!petHit&&rage>0?rageMul():1)/(petHit=='e'?1:foeTough()));if(!petHit)for(let o of ghosts)o.echo+=n;float(e.position,n,petHit==='g'||petHit==='e'?'#c9b0ff':petHit?'#6ff0d2':big?'#ffd23f':hitKind=='skill'?'#ff9f45':'#ffffff',petHit?'pet':big?'crit':hitKind);e.hp-=n;e.flash=.24
 if(e.hp>0)return
-let a=group();a.position.copy(e.position);let prize=e.b&&(D.won[D.z]+1)%PRIZE===0
+let a=group();a.position.copy(e.position);let prize=e.b&&(dg?(D.won[D.z]+1)%PRIZE===0:D.won[D.z]%PRIZE+bossWins()>=PRIZE)
 a.i=dg?dgLoot(e):prize||rand()<(e.b?.95:drop[0]*roadPay())*dropMul()*slotRate()?item(e.b,prize):null;a.money=(7+D.z*6+Math.floor(rand()*6))*(e.b?dg?6:10*bossWorth():1);a.money=Math.round(a.money*(t-combatTime<3?1.3:1)*income[D.mode]*petBonus()*roadPay());a.extra=e.camp===0&&!dg?'fang':rand()<.18?'food':null;a.age=0;a.flask=potDrop(e);if(a.flask){glow(a,0xeb3546,.32,.24,0,.34,.38,.34,rock);glow(a,gold,.32,.49,0,.16,.18,.16)}
 glow(a,a.i?inkOf(a.i):0xffc032,0,.3,0,.36,a.i?.8:.36,.36,rock);if(a.i){let beam=glow(a,inkOf(a.i),0,.95+a.i.r*.8,0,.08+a.i.r*.05,1.9+a.i.r*1.6,.08+a.i.r*.05);beam.material.transparent=true;beam.material.opacity=.5}loot.push(a)
 remove(e.warn);remove(e);en.splice(en.indexOf(e),1);if(target==e){target=dest=null}D.k++;{let n=dg?dgXp(e):Math.round(xpHere()*(e.b?4*bossWorth():1)*roadPay()*(t-combatTime<3?1.3:1));if(n&&D.lv<60)float(a.position,'+'+n.toLocaleString('tr')+' XP','#b9e4ff','xp');exp(n)}
 if(dg&&e.b)dgWin()
-else if(e.b){bossLost=0;D.won[D.z]++;D.boss=false;D.count=0;D.open=Math.min(ZONES-1,Math.max(D.open,D.z+1));if(D.z>=ZONES-1)toast(bosses[D.z]+' yenildi');else{toast(area[D.z+1]+' kapısı açık');if(D.won[D.z]==1){celebrate(area[D.z+1]+' açıldı','Bossun arkasındaki kapıdan geç');burst(gates.next.position,GATES.next.c,2.6)}}}
+else if(e.b){bossLost=0;let first=!D.won[D.z];D.won[D.z]+=bossWins();D.boss=false;D.count=0;D.open=Math.min(ZONES-1,Math.max(D.open,D.z+1));if(D.z>=ZONES-1)toast(bosses[D.z]+' yenildi');else{toast(area[D.z+1]+' kapısı açık');if(first){celebrate(area[D.z+1]+' açıldı',inWorld()?'Yolun sonundaki kapıdan ya da haritadan (M) geç':'Bossun arkasındaki kapıdan geç');burst(gates.next.position,GATES.next.c,2.6)}}}
 else if(!D.boss&&++D.count>=campEnds().at(-2)){D.boss=true;toast(bosses[D.z]+' ortaya çıktı!')}
 if(dg&&!dg.done)Object.assign(dg.run,{count:D.count,boss:D.boss})
 if(!en.length||D.boss)wave();if(dg?!en.length&&!D.boss&&D.count:!e.b&&!D.boss&&LANDENDS.includes(D.count)){toast('Kamp temizlendi · '+campName(stage())+' kampına ilerle')}
 save()}
-function damage(n){if(dash>0||spin>.19)return;let v=Math.max(1,Math.round((n-blockValue())*(1-D.st[2]*.015)));v=Math.round(protect(v));if(!v)return;D.h-=v;regen=2;shake=.08;float(P,'−'+v.toLocaleString('tr'),'#ff2d2d','hurt')
+function damage(n){lastHit=t;if(dash>0||spin>.19)return;let v=Math.max(1,Math.round((n-blockValue())*(1-D.st[2]*.015)));v=Math.round(protect(v));if(!v)return;D.h-=v;regen=2;shake=.08;float(P,'−'+v.toLocaleString('tr'),'#ff2d2d','hurt')
 if(D.h<=0){D.h=max();P.copy(dg?new V:restSpot());for(let e of en){remove(e.warn);e.warn=null;e.position.copy(e.home);if(!dg)e.hp=e.max}dest=target=null;retreat=!dg&&lvGap()>0;if(!dg&&afk&&D.boss)bossLost++;toast(dgDeath())}}
 // AFK'da kırmızı alandan dışarı kaçan yön; alan yoksa sıfır
 function flee(){for(let e of en)if(e.warn&&!e.stuck&&P.distanceTo(e.warn.position)<3.6){let v=P.clone().sub(e.warn.position);v.y=0;if(v.length()<.1)v.set(1,0,0);return v.normalize()}return new V()}

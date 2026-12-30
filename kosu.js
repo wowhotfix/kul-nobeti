@@ -31,7 +31,7 @@ springTo(runPush,0,9,dt);springTo(runHeft,0,5.5,dt);stopFor+=dt
 gait+=((moving?1:0)-gait)*(1-Math.exp(-dt*(moving?11:swingOn?14:7.5)));gait=moving?Math.min(1,gait+dt*.35):Math.max(0,gait-dt*.35)
 fastK=gait<.05?+fast:k(fastK,+fast,moving?6:0);nearK=k(nearK,+near,9)
 if(dt>0){let l=Math.hypot(P.x-runLast.x,P.z-runLast.z)/dt;runLast.copy(P);if(l<14&&moving)runV=k(runV,l,22)}
-let beat=mixG('beat')*Math.max(.72,Math.min(1.4,runV/mixG('speed'))),go=dt*beat;if(!moving){go=Math.min(stopAt,dt*Math.max(beat,stopAt/Math.max(.02,.13-stopFor)));stopAt-=go}runPh=(runPh+go)%1
+let beat=mixG('beat')*Math.max(.72,Math.min(1.6,runV/mixG('speed'))),go=dt*beat;if(!moving){go=Math.min(stopAt,dt*Math.max(beat,stopAt/Math.max(.02,.13-stopFor)));stopAt-=go}runPh=(runPh+go)%1
 // dönüş: kahraman anında döner, kalça ve göğüs arkasından yetişir
 let yawNow=hero.rotation.y,d=runYaw===null?0:Math.atan2(sin(yawNow-runYaw),Math.cos(yawNow-runYaw));runYaw=yawNow
 if(moving||gait>.3){for(let s of [runLag,runChest,runHead,runArm])s.x=Math.max(-3.3,Math.min(3.3,s.x-d))}springTo(runHead,0,RUN.turn[2],dt);springTo(runLag,0,RUN.turn[0],dt);springTo(runChest,0,RUN.turn[1],dt);springTo(runArm,0,8,dt)}
@@ -50,7 +50,7 @@ if(!RUN.on||gait<.01||runLay<.01)return
 let w=runLay,b=rig.b,two=holdsScythe(),pel=b.pelvis,set=(n,parent,world)=>b[n].quaternion.slerp(rQ[7].copy(parent).invert().multiply(world),w)
 // klibin kalçası, göğsü ve ayakları
 let q0=rQ[0].copy(pel.quaternion);rP.copy(pel.position);let qc=rQ[1].copy(q0);for(let n of SPINE3)qc.multiply(b[n].quaternion)
-let step=[mixAt('step',0),mixAt('step',1),mixAt('step',2),mixAt('step',3)],xs=[phIn(runPh,step[0],step[1]),phIn(runPh,step[2],step[3])],T_=1/mixG('beat')/Math.max(.72,Math.min(1.4,runV/mixG('speed'))),V_=runV/rig.root.scale.z/.855
+let step=[mixAt('step',0),mixAt('step',1),mixAt('step',2),mixAt('step',3)],xs=[phIn(runPh,step[0],step[1]),phIn(runPh,step[2],step[3])],T_=1/mixG('beat')/Math.max(.72,Math.min(1.6,runV/mixG('speed'))),V_=runV/rig.root.scale.z/.855
 let feetQ=[rQ[2],rQ[3]],toeUp=[0,0]
 for(let i=0;i<2;i++){let s=i?'_r':'_l',q=rQ[7].copy(q0);rA.copy(b['thigh'+s].home).applyQuaternion(q).add(rP);q.multiply(b['thigh'+s].quaternion);rB.copy(b['calf'+s].home).applyQuaternion(q).add(rA);q.multiply(b['calf'+s].quaternion);let f=rF[i].copy(b['foot'+s].home).applyQuaternion(q).add(rB);q.multiply(b['foot'+s].quaternion);feetQ[i].copy(q)
 rKnee[i].copy(rB).sub(rA.add(f).multiplyScalar(.5));let ball=rA.copy(b['ball'+s].home).applyQuaternion(q).add(f);rK.copy(ball).sub(f)

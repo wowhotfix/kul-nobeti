@@ -4,7 +4,9 @@ let way=[],stops=[],slots0=[],nextSlot=0,wild=null,wildKey='',ribbon=null
 // yolun boyu ve kamp sayısı: trail[0] başlangıç, 1..CAMPS kamplar, sonuncusu boss
 // openWorld: dunya.js'in büyük haritası açık mı; açıkken yolun boyu haritadan gelir
 let openWorld=false,ROAD=204
-const CAMPS=8,FIRST=24
+// kamp sayısı eski yolda 8, büyük haritanın her ayağında 3; campShift ayağın ilk kampının türü
+let CAMPS=8,campShift=0
+const FIRST=24
 // her bölgenin yol şekli: [yön derecesi (0 ileri, 90 sağ, -90 sol), düz gidilen pay]. Yön hep 0'da biter; ters yöne dönen iki kol arasında pay en az 10 olsun ki kollar yaklaşmasın
 const SHAPES=[
 [[0,5],[42,8],[-42,14],[38,9],[90,20],[0,14],[-48,14],[0,4]],
@@ -14,7 +16,7 @@ const SHAPES=[
 [[0,4],[50,12],[0,6],[-90,26],[-20,14],[48,16],[-40,12],[0,4]],
 [[0,6],[-40,10],[40,10],[90,22],[0,18],[-90,18],[-35,8],[0,6]]]
 const BEND=8 // dönüş yarıçapı
-function layRoute(){ROAD=204;let list=SHAPES[D.z]||SHAPES[0],arc=0,run=0,h=0
+function layRoute(){ROAD=204;CAMPS=8;let list=SHAPES[D.z]||SHAPES[0],arc=0,run=0,h=0
 for(let [a,n] of list){arc+=Math.abs(a-h)*pi/180*BEND;run+=n;h=a}
 let k=(ROAD-arc)/run,x=0,z=0,s=0;h=0;way=[{x,z,s,h}]
 let go2=(len,to)=>{let n=Math.ceil(len),from=h;for(let i=1;i<=n;i++){let mid=from+(to-from)*(i-.5)/n;x+=sin(mid)*len/n;z-=cos(mid)*len/n;s+=len/n;h=from+(to-from)*i/n;way.push({x,z,s,h})}}
@@ -24,7 +26,7 @@ trail=stops.map(along);obstacles=[];placeFoes()
 for(let i=0;i<=CAMPS;i++)for(let far of i%3==2?[1,0]:[0]){let p=beside(i,far?4.6:-4.6);obstacles.push({x:p.x,z:p.z,r:1.22+i%3*.25,id:(i+far*2)%5})}}
 // uzun yolda av seyrekleşir; tecrübe, altın ve eşya bu katsayıyla eski kazancı korur (AFK'da ölçüldü)
 // büyük haritada tur uzun olduğu için av da boss da seyrek gelir; fark burada ve bossWorth'te kapanır
-const roadPay=()=>dg?1:(1.29+D.lv/900)*toughPay()*(inWorld()?1.15:1),bossWorth=()=>inWorld()?2.4:1
+const roadPay=()=>dg?1:(1.29+D.lv/900)*toughPay()*(inWorld()?1.18+.036*Math.min(14,D.lv-1):1),bossWorth=()=>inWorld()?2.4:1,bossWins=()=>inWorld()?2:1 // ayak eski turun iki katı sürer, bossu iki zafer sayılır
 const heading=s=>(way.find(q=>q.s>=s)||way.at(-1)).h
 // i. ara yolun ortasından yana kaydır; artı taraf ilerisi (kapılar orada, yüzü oyuncuya dönük)
 function beside(i,off,at=.5){let s=stops[i]+(stops[i+1]-stops[i])*at,q=along(s),h=heading(s),k=sin(h)>.01?-1:1
@@ -51,12 +53,15 @@ while(nextSlot<slots0.length&&(!en.length||slots0[nextSlot].s<s+sight())){slotNo
 function restSpot(){let s=D.boss?ROAD:Math.min(slots0[D.count]?.s??ROAD,...en.map(e=>e.s??ROAD));s-=16;for(let q of stops)if(q&&Math.abs(s-q)<6)s=q-7;return along(Math.max(0,s))}
 function project(p){let best={d:1e9};for(let i=1;i<way.length;i++){let a=way[i-1],b=way[i],x=b.x-a.x,z=b.z-a.z,u=Math.min(1,Math.max(0,((p.x-a.x)*x+(p.z-a.z)*z)/(x*x+z*z))),qx=a.x+x*u,qz=a.z+z*u,d=Math.hypot(p.x-qx,p.z-qz)
 if(d<best.d)best={d,x:qx,z:qz,s:a.s+(b.s-a.s)*u}}return best}
-function along(s){let i=way.findIndex(q=>q.s>=s);if(i<0)i=way.length-1;if(!i)return new V();let a=way[i-1],b=way[i],u=Math.max(0,(s-a.s)/(b.s-a.s));return new V(a.x+(b.x-a.x)*u,0,a.z+(b.z-a.z)*u)}
+function along(s){let i=way.findIndex(q=>q.s>=s);if(i<0)i=way.length-1;if(!i)return new V(way[0].x,0,way[0].z);let a=way[i-1],b=way[i],u=Math.max(0,(s-a.s)/(b.s-a.s));return new V(a.x+(b.x-a.x)*u,0,a.z+(b.z-a.z)*u)}
 function keepNear(p){let q=project(p);if(q.d>HALF){p.x=q.x+(p.x-q.x)*HALF/q.d;p.z=q.z+(p.z-q.z)*HALF/q.d}}
 // uzak hedefe kuş uçuşu değil, patikayı izleyerek gidilir
 function lead(p,q){if(dg)return q;let a=project(p).s,b=project(q).s;return Math.abs(b-a)<8?q:along(a+Math.sign(b-a)*4)}
-// yakında düşman yokken biraz hızlı koşulur
-const stride=()=>dg||en.some(e=>dist(e)<8)?1:1.3
+// yakında düşman yokken biraz hızlı koşulur; son vuruştan (verilen ya da yenen) FREE.after saniye sonra yürüyüş FREE.gain kadar hızlanır, ilk vuruşta normale döner
+const FREE={after:3,gain:.5,ease:.7}
+let lastHit=-9
+const freeRun=()=>1+FREE.gain*Math.max(0,Math.min(1,(t-lastHit-FREE.after)/FREE.ease))
+const stride=()=>(dg||en.some(e=>dist(e)<8)?1:1.3)*freeRun()
 // AFK'da boss kesilip ganimet toplanınca yeni tur başlangıçtan açılır; geri dönüş yolu avı yavaşlatmasın
 function newLap(){if(dg||D.boss||D.count||loot.length||project(P).s<ROAD*.6)return;roadStart()}
 function roadStart(){for(let a of loot)pickup(a);loot=[];dest=target=null;burst(P,0x6dffb0,1.6);P.set(0,0,0);yaw=0;pets.forEach((o,i)=>o.position.set(i-1,0,1));burst(P,0x6dffb0,1.6)}
