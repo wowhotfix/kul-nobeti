@@ -887,7 +887,7 @@ else if(!D.boss&&++D.count>=campEnds().at(-2)){D.boss=true;toast(bosses[D.z]+' o
 if(dg&&!dg.done)Object.assign(dg.run,{count:D.count,boss:D.boss})
 if(!en.length||D.boss)wave();if(dg?!en.length&&!D.boss&&D.count:!e.b&&!D.boss&&LANDENDS.includes(D.count)){toast('Kamp temizlendi · '+campName(stage())+' kampına ilerle')}
 save()}
-function damage(n){if(dash>0||spin>.19)return;let v=Math.max(1,Math.round((n-blockValue())*(1-D.st[2]*.015)));v=protect(v);if(!v)return;D.h-=v;regen=2;shake=.08;float(P,'−'+v.toLocaleString('tr'),'#ff2d2d','hurt')
+function damage(n){if(dash>0||spin>.19)return;let v=Math.max(1,Math.round((n-blockValue())*(1-D.st[2]*.015)));v=Math.round(protect(v));if(!v)return;D.h-=v;regen=2;shake=.08;float(P,'−'+v.toLocaleString('tr'),'#ff2d2d','hurt')
 if(D.h<=0){D.h=max();P.copy(dg?new V:restSpot());for(let e of en){remove(e.warn);e.warn=null;e.position.copy(e.home);if(!dg)e.hp=e.max}dest=target=null;retreat=!dg&&lvGap()>0;if(!dg&&afk&&D.boss)bossLost++;toast(dgDeath())}}
 // AFK'da kırmızı alandan dışarı kaçan yön; alan yoksa sıfır
 function flee(){for(let e of en)if(e.warn&&!e.stuck&&P.distanceTo(e.warn.position)<3.6){let v=P.clone().sub(e.warn.position);v.y=0;if(v.length()<.1)v.set(1,0,0);return v.normalize()}return new V()}
