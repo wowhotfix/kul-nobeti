@@ -16,7 +16,7 @@ let g=new T.BufferGeometry,a=new T.InstancedBufferAttribute(new Float32Array(o.i
 Object.assign(g.attributes,o.geometry.attributes);g.index=o.geometry.index;g.groups=o.geometry.groups;g.boundingSphere=o.geometry.boundingSphere;g.boundingBox=o.geometry.boundingBox
 g.setAttribute('veil',a);o.geometry=g;veilPatch(o.material);return o.userData.veil=a}
 function veilGroup(o,k){let v=o.userData.veil;if(!v){if(!k)return;v=o.userData.veil={own:{value:0},list:[]}
-o.traverse(m=>{if(!m.isMesh||m.material.isShaderMaterial)return;veilPatch(m.material);let c=m.material.clone();c.userData={};c.onBeforeCompile=()=>{};veilPatch(c,v.own);v.list.push([m,m.material,c])})}
+o.traverse(m=>{if(!m.isMesh||m.material.isShaderMaterial)return;veilPatch(m.material);let c=m.material.clone();c.userData={};let own=m.material.userData.rich;c.onBeforeCompile=own?.make||(()=>{});if(own)c.customProgramCacheKey=()=>own.key;veilPatch(c,v.own);v.list.push([m,m.material,c])})}
 if(!v.own.value!==!k)for(let [m,was,c] of v.list)m.material=k?c:was
 v.own.value=k}
 const veilBox=new T.Box3
