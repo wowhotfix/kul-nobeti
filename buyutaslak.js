@@ -129,8 +129,8 @@ const SNOW=[.55,.95,1.25],shards=(p,n,h,fast=3)=>{for(let i=few(n);i--;){let a=s
 const shatter=(p,h,n)=>{let q=new V(p.x,h*.5,p.z);chips(q,Math.ceil(n/2),[.4,.55,.65],3,3.2,.035);shards(q,LITE?1:2,h*.34,2.6)}
 // soğuk buhar: gerçek duman kareleri, yere yakın ve alçak
 const mist=(p,n,w,sp,a=.4,o={})=>{for(let i=few(n);i--;){let g=i/n*6.283+rr(-.3,.3),q=o.from??.4;boom.add({at:new V(p.x+cos(g)*q,(p.y||0)-.1,p.z+sin(g)*q),w:w*rr(.8,1.2),tall:o.tall??.42,len:rr(1.2,1.9)*(o.len||1),from:rr(28,34),to:62,a,hot:0,smoke:-.62,fade:[.14,.9],v:new V(cos(g)*sp*rr(.7,1.1),.05,sin(g)*sp*rr(.7,1.1)),drag:2,grow:.6,born:t+(o.wait||0)})}}
-// ince duman: vurulan yerden tüten
-const wisp=(p,n,w,a=.4,o={})=>{for(let i=0;i<n;i++)boom.add({at:new V(p.x+rr(-.15,.15),p.y||0,p.z+rr(-.15,.15)),born:t+i*(o.gap||.3),w:w*rr(.8,1.2),tall:1.25,len:rr(1.3,1.9),from:rr(36,42),to:62,a,hot:0,smoke:.7,fade:[.35,1],v:new V(rr(-.1,.1),rr(.5,.8),rr(-.1,.1)),drag:.4,grow:.7})}
+// ince duman: vurulan yerden tüter, düşmanı örtmesin diye arkasında durur
+const wisp=(p,n,w,a=.4,o={})=>{for(let i=0;i<n;i++)boom.add({at:(q=>q.addScaledVector(q.clone().sub(C.position).normalize(),1.75))(new V(p.x+rr(-.15,.15),p.y||0,p.z+rr(-.15,.15))),born:t+i*(o.gap||.3),w:w*rr(.8,1.2),tall:1.25,len:rr(1.3,1.9),from:rr(36,42),to:62,a,hot:0,smoke:.7,fade:[.35,1],v:new V(rr(-.1,.1),rr(.5,.8),rr(-.1,.1)),drag:.4,grow:.7})}
 // ============ ATEŞ · Meteor (alan)
 let craterEnd=0
 function castMeteor(e,to){loadSheets();cutGround();let c=flatP(e?e.position:to),dir=away({position:c},P),sd=sideOf(dir),R0=2.7,fall=.78,from=c.clone().addScaledVector(dir,-2.2).addScaledVector(sd,-3.4).setY(8.5),land=c.clone().setY(.3),v=land.clone().sub(from).normalize(),back=v.clone().negate(),at=from.clone(),size=.82
