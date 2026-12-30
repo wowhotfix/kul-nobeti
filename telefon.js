@@ -1,6 +1,6 @@
-// Telefon: saniyede en çok 30 kare çizilir (ısınma). Sahne SCENE kadar noktayla çizilir, light.js son geçişte onu SCREEN netliğine büyütüp keskinleştirir.
-// 30 kare tutmazsa basamak kendiliğinden iner, rahatlayınca geri çıkar.
-const SCENE=[1.65,1.5,1.35,1.15,1,.85,.75],SCREEN=[2.5,2.5,2.2,2,1.75,1.5,1.3],GAP=33.3 // ekranın her noktasına düşen çizim
+// Telefon ve tablet: saniyede en çok 30 kare çizilir (ısınma). Bilgisayarda sınır yok; penceresi küçük olduğu için bu sade görünüme düşen bilgisayar 60 kareyi hedefler. Sahne SCENE kadar noktayla çizilir, light.js son geçişte onu SCREEN netliğine büyütüp keskinleştirir.
+// Hedef kare sayısı tutmazsa basamak kendiliğinden iner, rahatlayınca geri çıkar.
+const SCENE=[1.65,1.5,1.35,1.15,1,.85,.75],SCREEN=[2.5,2.5,2.2,2,1.75,1.5,1.3],GAP=matchMedia('(pointer:coarse)').matches?33.3:16.7 // ekranın her noktasına düşen çizim
 let sharpAt=0,drawnAt=0,slowFor=0,smoothFor=0,avgGap=0
 const phoneShadow=()=>sharpAt>4?5:3
 const sharpTop=()=>feels('sharp')?0:2 // Ayarlar'daki "Keskin görüntü" kapalıyken en üst iki basamak kullanılmaz
@@ -9,7 +9,7 @@ globalThis.phoneRatio=()=>Math.min(devicePixelRatio,SCREEN[sharpAt])
 globalThis.sceneShare=()=>Math.min(1,SCENE[sharpAt]/phoneRatio())
 let climb=20000,trial=null,top=sharpTop(),calmFrom=0
 sharpAt=top
-globalThis.skipFrame=()=>{let now=performance.now(),gap=now-drawnAt;if(gap<GAP-5)return true
+globalThis.skipFrame=()=>{let now=performance.now(),gap=now-drawnAt;if(gap<GAP-(GAP>20?5:4))return true
 drawnAt=now;if(top!==sharpTop()){let was=top;top=sharpTop();climb=20000;trial=null;if(top<was||sharpAt<top)sharpen(top-sharpAt)}
 // açılıştaki ve harita geçişindeki takılmalar telefonun yavaş olduğu anlamına gelmez
 if(!guard.ready||!$('loading').hidden)calmFrom=now+4000
