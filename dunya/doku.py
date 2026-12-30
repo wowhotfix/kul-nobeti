@@ -12,11 +12,15 @@ def relief(name):
     stone=blur(np.clip((.62 if name=='z-toprak' else .5)-sat,0,.35)/.35*np.clip((lum-.12)*6,0,1),n/170);stone=np.clip((stone-.35)*2.6,0,1)
     mid=blur(lum,n/170)-blur(lum,n/22);fine=lum-blur(lum,n/200)
     h=.30+.42*blur(stone,n/300)+.30*blur(green,n/250)*(.4+lum)+1.1*mid+.55*blur(fine,.7)
-    if name=='z-tas': h=.35+.5*np.clip((blur(lum,n/220)-.13)*4,0,1)*(1-green)+1.*mid+.6*blur(fine,.7)
+    if name.startswith('z-tas'): h=.35+.5*np.clip((blur(lum,n/220)-.13)*4,0,1)*(1-green)+1.*mid+.6*blur(fine,.7)
     lo,hi=np.percentile(h,[1,99]);h=np.clip((h-lo)/(hi-lo),0,1);k=n/512*5.5
     gx=np.gradient(blur(h,.6),axis=1)*k*1.0;gz=np.gradient(blur(h,.6),axis=0)*k
     out=np.stack([np.clip(-gx,-1,1)*.5+.5,np.clip(-gz,-1,1)*.5+.5,h],2)
     Image.fromarray((out*255+.5).astype('uint8')).save(f'tex/{name}-k.webp',quality=88,method=6);print(name,'taş payı',round(stone.mean(),2),'ortalama yükseklik',round(h.mean(),2))
+def crisp(name):
+    # 512'lik resmi 1024'e çıkarır; eksik ince ayrıntıyı resmin kendi küçültülmüş kopyasından alır
+    im=Image.open(f'tex/{name}.webp').convert('RGB');b=np.asarray(im.resize((1024,1024),Image.LANCZOS)).astype(float);t=np.asarray(im).astype(float);m=np.block([[[t],[t[:,::-1]]],[[t[::-1]],[t[::-1,::-1]]]]);hp=lambda x,q:x-G(x,(q,q,0),mode='mirror')
+    o=b+hp(b,1.6)*1.1+hp(m@np.array([[.3],[.59],[.11]]),3.)*.62;Image.fromarray(o.clip(0,255).astype('uint8')).save(f'tex/{name}-net.webp',quality=80,method=6)
 S=1024
 def leaf(im,x,y,l,w,ang,tone,point=.62):
     # tek yaprak: iki yarısı farklı aydınlık, orta damar ve yan damarlar
@@ -79,5 +83,7 @@ def spray():
     twig(S/2,S*.99,up,S*.93,.55,54);finish(im,'dal-cam')
 if sys.argv[1]=='yaprak':leaves()
 elif sys.argv[1]=='dal':spray()
+elif sys.argv[1]=='net':
+    for n in sys.argv[2:]:crisp(n)
 else:
     for n in sys.argv[2:]:relief(n)
