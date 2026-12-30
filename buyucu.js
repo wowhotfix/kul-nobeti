@@ -12,6 +12,9 @@ const COIL=pose([-.04,-.17,-.19, -40,-12,-2, -29,-23,-5, .28,-.05,.31, 8,0,-54],
 // atış: arka bacak iter, sol ayak öne basar, omuz ve asa topun ardından uzanır
 const THROW=pose([.05,-.2,.17, 16,9,2, 20,17,4, .4,-.16,-.02, 0,34,-26],[-.1,.0,.5],[.02,.3,1],[-.1,-.7,.7],[.18,0,.44,-.19,0,-.3])
 const KICK=pose([.03,-.14,.06, 2,2,0, 2,2,1, .36,-.14,.12, 0,18,-32],[-.2,.0,.33],[.03,.86,.68],[-.05,-.5,.8],[.18,0,.44,-.19,0,-.3])
+// alan büyüsü: asa iki elle göğe kalkar, sonra dibi yere vurulur
+const LIFT=pose([-.01,-.03,-.06, -10,-8,0, -8,-14,0, .1,.42,.2, 10,6,-44],[-.16,.4,.22],[.03,1,.12],[.1,-.1,1],[.18,0,.2,-.19,0,-.3])
+const SLAM=pose([.02,-.24,.1, 4,14,0, 6,16,2, .3,-.2,.3, 0,24,-34],[-.2,-.12,.42],[.0,1,.1],[0,-.1,1],[.2,0,.36,-.2,0,-.3])
 const now=pose(REST.n.slice(0,15),[0,0,0],[0,1,0],[0,0,1],REST.feet.slice()),from=pose(REST.n.slice(0,15),[0,0,0],[0,1,0],[0,0,1],REST.feet.slice())
 const copy=(o,a)=>{for(let i=0;i<21;i++)o.n[i]=a.n[i];for(let i=0;i<6;i++)o.feet[i]=a.feet[i];o.hand.copy(a.hand);o.dir.copy(a.dir);o.edge.copy(a.edge)}
 // lift: yer değiştiren ayağın kalkması
@@ -20,11 +23,11 @@ o.hand.lerpVectors(a.hand,b.hand,k);o.dir.lerpVectors(a.dir,b.dir,k).normalize()
 copy(now,REST);copy(from,REST)
 let w=1,seen=0,carryK=0
 // süreler saldırı hızıyla kısalır; cast.left ve cast.after hız 1'e göre sayılır
-function castPose(){let c=cast,C0=SPELL.cast
-if(c.on){let k=1-c.left/SPELL.charge,a=.62,b=.84;if(k<a)mix(now,from,LOAD_,1-(1-k/a)**2.4,.04);else if(k<b)mix(now,LOAD_,COIL,ease((k-a)/(b-a)));else mix(now,COIL,THROW,((k-b)/(1-b))**2.2,.05);c.was=true;return}
+function castPose(){let c=cast,C0=SPELL.cast,[LOAD,TOP,OUT_,BACK]=c.form?[LIFT,LIFT,SLAM,SLAM]:[LOAD_,COIL,THROW,KICK]
+if(c.on){let k=1-c.left/SPELL.charge,a=.62,b=.84;if(k<a)mix(now,from,LOAD,1-(1-k/a)**2.4,.04);else if(k<b)mix(now,LOAD,TOP,ease((k-a)/(b-a)));else mix(now,TOP,OUT_,((k-b)/(1-b))**2.2,.05);c.was=true;return}
 if(c.was===true&&c.after>=9){c.was='drop';copy(from,now);c.drop=0} // iptal: bulunduğu yerden duruşa döner
 let a=c.after,r=C0.recoil
-if(a<.045)mix(now,THROW,THROW,1);else if(a<r)mix(now,THROW,KICK,ease((a-.045)/(r-.045)));else if(a<r+C0.back)mix(now,KICK,REST,ease((a-r)/C0.back),.05)
+if(a<.045)mix(now,OUT_,OUT_,1);else if(a<r)mix(now,OUT_,BACK,ease((a-.045)/(r-.045)));else if(a<r+C0.back)mix(now,BACK,REST,ease((a-r)/C0.back),.05)
 else if(c.was=='drop'&&c.drop<.22)mix(now,from,REST,ease(c.drop/.22),.03);else{copy(now,REST);let s=sin(t*1.7);now.n[1]+=.005*s;now.n[7]+=.9*s;now.n[19]+=.6*s;now.hand.y+=.006*s;now.n[10]+=.008*sin(t*1.7-.7)}}
 // koşarken yalnız asayı taşıyan kol hesaplanır, gövde ve sol kol koşu klibindedir
 const inv=new T.Matrix4,mt=new T.Matrix4,c0=new V,qk=new T.Quaternion,sc=new V,sh=new V,hd=new V,cq=new T.Quaternion,X=new V,Y=new V,Z=new V
@@ -91,10 +94,11 @@ const speedy=()=>Math.max(1,haste()),still=()=>!vector().length()&&!dest&&dash<=
 function cancel(){if(!cast.on)return;cast.on=false;cast.after=9;cd[0]=SPELL.retry;spellHush('charge')}
 const near=e=>e&&en.includes(e)&&dist(e)<SPELL.range&&clearShot(P,e.position)
 function begin_(w){if(!near(w))w=near(nearest())?nearest():null;if(!w||!still()||cd[0]>0||cast.on||!panel.hidden&&!afk||!live())return
-walk(hero,w.position,0);copy(from,now);Object.assign(cast,{on:true,left:SPELL.charge,e:w,seed:rand()*6,ember:0});spellSay('charge',speedy());cd[0]=SPELL.every/speedy();tapAt=-9;combatTime=t}
+walk(hero,w.position,0);copy(from,now);Object.assign(cast,{on:true,left:SPELL.charge,e:w,seed:rand()*6,ember:0,spell:null,form:0,slow:1});SPELL.el='fire';spellSay('charge',speedy());cd[0]=SPELL.every/speedy();tapAt=-9;combatTime=t}
 const midOf=e=>new V(e.position.x+(e.foot?.x||0),(e.b?1.35:.85)*Math.max(1,e.scale.y*.85),e.position.z+(e.foot?.z||0))
 function launch(){cast.on=false;cast.after=0;if(!near(cast.e))cast.e=near(nearest())?nearest():null;hero.updateMatrixWorld(true);tipOf(cast.tip)
 let e=cast.e,to=e?midOf(e):cast.tip.clone().add(new V(sin(hero.rotation.y),0,cos(hero.rotation.y)).multiplyScalar(5)),dir=to.clone().sub(cast.tip).normalize()
+if(cast.spell){let s=cast.spell;cast.spell=null;spellHush('charge',.03);return s(e,to,dir)}
 bolts.push({at:cast.tip.clone(),e,to,dir,age:0,gone:0,seed:rand()*9,wisp:0,ember:0});spellFx?.cast(cast.tip,dir);spellHush('charge',.03);spellSay('cast');spellSay('fly')}
 // top hedefi izler; hedef yolda ölürse son yerine kadar gider
 function fly(d){for(let b of bolts.slice()){b.age+=d;if(b.e&&en.includes(b.e))b.to=midOf(b.e);let v=b.to.clone().sub(b.at),l=v.length(),go=SPELL.speed*d;if(l>1e-4)b.dir.copy(v.divideScalar(l))
@@ -102,7 +106,7 @@ if(l>go+.25){b.at.addScaledVector(b.dir,go);b.gone+=go;continue}
 bolts.splice(bolts.indexOf(b),1);if(b.e&&en.includes(b.e)){spellHit(b)}}}
 {let update0=update,go0=go,attack0=attack,ult0=ultimate,afk0=afkPick,burn0=burnBlade
 update=d=>{if(!live()){if(cast.on||bolts.length){cast.on=false;bolts.length=0}return update0(d)}
-let x=P.x,z=P.z,fire=false;if(cast.on){if(!still())cancel();else{cast.left-=d*speedy();if(cast.left<=d*.5){cast.left=0;fire=true}if(near(cast.e))walk(hero,cast.e.position,0)}}else if(cast.after<9)cast.after+=d*speedy()
+let x=P.x,z=P.z,fire=false;if(cast.on){if(!still())cancel();else{cast.left-=d*speedy()*cast.slow;if(cast.left<=d*.5){cast.left=0;fire=true}if(near(cast.e))walk(hero,cast.e.position,0)}}else if(cast.after<9)cast.after+=d*speedy()
 fly(d);update0(d);if(cast.on&&Math.hypot(P.x-x,P.z-z)>.012)return cancel();if(fire&&cast.on)launch()}
 go=(...a)=>{cast.on=false;cast.after=9;bolts.length=0;spellFx?.rest();return go0(...a)}
 // savaşçının becerileri büyücüde kapalı; Atıl ve İksir ortak
@@ -112,10 +116,12 @@ afkPick=()=>isMage()?0:afk0()
 burnBlade=s=>{burn0(s);if(!live()||!staff)return;bladeFire.visible=bladeSparks.visible=bladeGlow.visible=false;let l=spellFx?.tipLight,k=l?l.k:0;bladeLight.decay=1.7;bladeLight.color.setHex(spellLook().hex);bladeLight.position.copy(l?l.at:P);if(k){bladeLight.position.x+=(P.x-l.at.x)*.12;bladeLight.position.z+=(P.z-l.at.z)*.12}bladeLight.intensity=LITE?0:k
 // telefonda gerçek ışık yok: cübbe ve yüz ateşin rengine ısınır
 if(LITE){let h=Math.min(1.4,k/SPELL.light.charge)*SPELL.light.face,c=spellLook().edge;for(let m of [robeMat,robe.plain,...Object.values(tint)])m.emissive.setRGB(c[0]*h*.045,c[1]*h*.05,c[2]*h*.05);for(let n of ['skin_head','hair_beard']){let m=rig.parts[n].material;m.emissive.setRGB(.2*h,.065*h,.01*h)}}
-gem.material.emissiveIntensity=.7+.25*sin(t*2.6)+3*Math.min(1,k/SPELL.light.charge)}}
+gem.material.emissive.setHex(spellLook().gem||0xff4a12);gem.material.emissiveIntensity=.7+.25*sin(t*2.6)+3*Math.min(1,k/SPELL.light.charge)}}
 fxMore.push(d=>{if(!spellFx)return;if(!live()||!staff){if(cast.shown){cast.shown=false;spellFx.rest();for(let n of ['skin_head','hair_beard'])rig?.parts[n].material.emissive.set(0)}return}cast.shown=true;hero.updateMatrixWorld(true);tipOf(cast.tip)
 spellFx.draw(d,{tip:cast.tip,left:cast.on?cast.left:null,after:cast.after,seed:cast.seed,get ember(){return cast.ember},set ember(v){cast.ember=v}},bolts)})
 // GM menüsündeki sınıf seçimi; düğmeleri kukla.js'in menüsünün başındadır
-globalThis.classMenu=b=>'<h2>Sınıf · '+(isMage()?'Büyücü':'Savaşçı')+'</h2>'+b('Savaşçı',"setClass('');gmDone()")+b('Büyücü (deneme)',"setClass('mage');gmDone()")+b('5 yanan düşman (FPS)','spellBurnTest()')
+globalThis.classMenu=b=>'<h2>Sınıf · '+(isMage()?'Büyücü':'Savaşçı')+'</h2>'+b('Savaşçı',"setClass('');gmDone()")+b('Büyücü (deneme)',"setClass('mage');gmDone()")+b('5 yanan düşman (FPS)','spellBurnTest()')+(globalThis.DRAFTS?'<h2>Büyü taslakları</h2>'+Object.keys(DRAFTS).map(k=>b(DRAFTS[k].n,"draftShow('"+k+"')")).join(''):'')
+// taslak büyü: aynı şarjla başlar, atış anında topun yerine spell çalışır
+globalThis.draftCast=(el,form,slow,spell)=>{begin_(target||nearest());if(cast.on&&!cast.spell)Object.assign(cast,{spell,form,slow}),SPELL.el=el;return cast.on}
 globalThis.setClass=k=>{cast.on=false;bolts.length=0;if(k)D.cls=k;else delete D.cls;styleHero()}
 if(rig)wearHero()})()

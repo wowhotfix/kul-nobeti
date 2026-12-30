@@ -33,7 +33,10 @@ num:{me:[18,1.25,40,560],crit:[36,1.45,58,1000],ink:'#ffd08a',hot:'#ff7a2c'}, //
 snd:{charge:.5,cast:.75,fly:.28,boom:.9,burn:.4,crit:.75}, // ses yükseklikleri
 light:{charge:15,fly:26,cast:34,floor:2.6,face:.5}, // iki gerçek ışık: asa ucu ve top. floor: yere serilen parıltının boyu, face: telefonda gerçek ışık yerine cübbe ve yüzün ısınması
 // core: en sıcak yer, mid: gövde, edge: dış alev, dark: sönen uç, rim: topun koyu dış çizgisi; hex: ışığın rengi
-looks:{fire:{core:[2.8,2.1,1.0],mid:[1.9,.6,.05],edge:[1.15,.15,.01],dark:[.42,.03,.004],rim:[.5,.018,0],hex:0xff8a35,ragged:1}}}
+looks:{fire:{core:[2.8,2.1,1.0],mid:[1.9,.6,.05],edge:[1.15,.15,.01],dark:[.42,.03,.004],rim:[.5,.018,0],hex:0xff8a35,ragged:1},
+ice:{core:[1.3,2.1,2.6],mid:[.22,.85,1.6],edge:[.04,.32,.95],dark:[.01,.06,.25],rim:[0,.04,.2],hex:0x6fd0ff,gem:0x2aa8ff,ragged:.5},
+bolt:{core:[2.3,2.2,3],mid:[.75,.7,2.2],edge:[.32,.14,1.3],dark:[.07,.02,.35],rim:[.05,0,.22],hex:0xa090ff,gem:0x8a5cff,ragged:1.4},
+earth:{core:[2.1,1.5,.65],mid:[.95,.58,.15],edge:[.42,.22,.05],dark:[.12,.06,.015],rim:[.12,.05,.01],hex:0xe0a050,gem:0xd08a20,ragged:.8}}}
 const isMage=()=>D.cls=='mage'
 const spellLook=()=>SPELL.looks[SPELL.el]
 const spellView=p=>{let v=SPELL.view;return Math.min(1,Math.max(0,(C.position.distanceTo(p)-v.near)/(v.full-v.near)))} // 0 yakın çekim, 1 oyun kamerası
