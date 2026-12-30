@@ -52,8 +52,8 @@ const HAND2={dual:true,grip:[-.2,.03],gap:[.46,.41,.36,.42,.44],trail:.2,stance:
 const WEAPONS={
 OneHandSword:{...HAND1,visualMass:1,inertia:.1,swingRadius:1,anticipationStrength:1,followThroughStrength:1,recoveryWeight:.25,torsoContribution:1,wristLag:.1},
 TwoHandScythe:{...HAND2,visualMass:2.35,inertia:1,swingRadius:1.06,anticipationStrength:1.26,followThroughStrength:1.26,recoveryWeight:1.15,torsoContribution:1.18,wristLag:.8}}
-WEAPONS.TwoHandSword={...WEAPONS.TwoHandScythe,visualMass:1.7,inertia:.6,wristLag:.5};WEAPONS.TwoHandAxe={...WEAPONS.TwoHandScythe,visualMass:2.6,inertia:1.1};WEAPONS.TwoHandHammer={...WEAPONS.TwoHandScythe,visualMass:3,inertia:1.25,recoveryWeight:1.4}
-const weaponOf=()=>holdsScythe()?WEAPONS.TwoHandScythe:WEAPONS.OneHandSword,YAWMAX=62
+WEAPONS.TwoHandSword={...WEAPONS.TwoHandScythe,visualMass:2.35,inertia:.9,wristLag:.65,gap:[.3,.28,.26,.27,.3],trail:.45};WEAPONS.TwoHandAxe={...WEAPONS.TwoHandScythe,visualMass:2.6,inertia:1.1};WEAPONS.TwoHandHammer={...WEAPONS.TwoHandScythe,visualMass:3,inertia:1.25,recoveryWeight:1.4}
+const weaponOf=()=>holdsScythe()?WEAPONS.TwoHandSword:WEAPONS.OneHandSword,YAWMAX=62
 // vuruş tablosu profile göre bir kez hesaplanır; değme anının duruşu hep aynı kalır
 // silahın modeli sonradan inebilir (tırpan) ya da karakterin boyu değişebilir: o zaman bütün çözümler yenilenir
 function madeOf(w){let k=(rig?rig.root.scale.x:0)+(holdsScythe()?'t':'k');if(w.madeKey!==k){w.madeKey=k;w.made={}}return w.made}
@@ -72,7 +72,7 @@ STROKES[6]=STROKES[0]
 // önden sola süpürür, elde bir tur döner, ayak yere vururken sağ üstten sol alta iner. İki iniş göğüste X çizer.
 // via: hazırlıkta elin ve sapın geçtiği ara yer · keys: hazırlığın ara duruşları (at: hazırlığın oranı; body, hand, dir, edge, foot: sol ayak) · ph: bölümler · hity: değme yüksekliği (m)
 // free: değdikten sonra silah takılmaz, momentumunu sürdürüp doğal yavaşlar; kalça önce durulur, silah en son
-STROKES[1].dual={tilt:-50,R:.46,O:[-.02,-.05,.2],hity:1,ph:[.24,.4,.45,.84],settle:1.12,free:1,flow:1.6,via:{hand:[.1,.05,.3],dir:[1,.25,-.3]},blade:[132,8,-112,-122],arm:[72,8,-10,-46],shift:[-.1,-.32,-.3,-.3],rise:[0,0,.08,.05],
+STROKES[1].dual={tilt:-50,R:.46,O:[-.02,-.05,.1],hity:1,ph:[.24,.4,.45,.84],settle:1.12,free:1,flow:1.6,via:{hand:[.1,.05,.3],dir:[1,.25,-.3]},blade:[132,8,-112,-122],arm:[72,8,-10,-46],shift:[-.1,-.32,-.3,-.3],rise:[0,0,.08,.05],
 steps:[[.23,.38,-.23,-.29],[.23,.38,-.4,-.06],[.23,.38,-.4,-.06]],body:[
 [.11,-.15,.05, 36,1,4, 34,-6,7, .24,.05,.2, 0,26,-24],
 [.03,-.26,.13, -14,11,1, -3,14,0, .3,-.1,.2, 0,12,-34],
@@ -188,7 +188,7 @@ if(!aimSolving&&S.reach){let z=Math.max(-.3,Math.min(.2,reachGap))*ease(u/.36)*(
 // kesen ağzın başı, ortası ve ucu: gerçek kemiklerle, kahramana göre (m, x sol, y yukarı, z ön)
 function edgeLocal(o){torsoOf(o);let k=rig.root.scale.y,l=o.dir.length();dirE.copy(o.dir).divideScalar(l)
 if(holdsScythe()){ // sapın yumruktaki yeri ve yere eğilme sınırı kilic.js'teki vuruş tutuşuyla aynıdır
-let e=scythe.userData.edge,L=SCYTHE.len;sideE.copy(o.edge).multiplyScalar(.6).add(xa.copy(pH).sub(pS).normalize());if(dirE.y<-.16){dirE.y=-.16;dirE.normalize()}sideE.addScaledVector(dirE,-sideE.dot(dirE)).normalize().negate();acrE.crossVectors(sideE,dirE)
+let e=scythe.userData.edge,L=SCYTHE.len;sideE.copy(o.edge).multiplyScalar(.6).add(xa.copy(pH).sub(pS).normalize());lowDir(dirE,dipOf(pH.y));sideE.addScaledVector(dirE,-sideE.dot(dirE)).normalize().negate();acrE.crossVectors(sideE,dirE)
 gripE.copy(pH).addScaledVector(acrE,PALM.x).addScaledVector(sideE,PALM.y).addScaledVector(dirE,PALM.z-SCYTHE.strike*L);hookE.copy(o.edge).addScaledVector(dirE,-o.edge.dot(dirE)).normalize()
 let q=(v,i)=>v.copy(gripE).addScaledVector(hookE,e[i][0]*L).addScaledVector(dirE,e[i][1]*L);q(edgeA,0);q(edgeM,e.length>>1);q(edgeB,e.length-1)}
 else{let r=(v,x)=>v.copy(pH).addScaledVector(dirE,x);r(edgeA,.35);r(edgeM,.6);r(edgeB,.85)}

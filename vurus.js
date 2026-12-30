@@ -185,7 +185,7 @@ function pathTo(b,c,q){pathTip(b.u+(c.u-b.u)*q);let [t0,h0,t1,h1]=ends4;tipA.add
 function trailArc(b,c){if(c.u<=.2)return;pathFit(b,c);let n=Math.min(16,Math.ceil(b.tip.distanceTo(c.tip)/.1)+(c.u-b.u>.03?4:1)),span=Math.max(1e-4,(c.u-b.u)*SWING_T);arcAt.copy(b.tip);if(b.tip.distanceTo(trailTip)>.02){trailPut(b.tip,b.tip,c.T-c.d,0);trailS=0}
 for(let i=1;i<=n;i++){let q=i/n;pathTo(b,c,q);let fast=tipA.distanceTo(arcAt)/(span/n),w=ease((fast-6)/13),turned=arcQ.copy(tipA).sub(arcAt).normalize()
 if(turned.dot(trailDir)<.3&&trailS>0){w=0;trailS=0}trailDir.lerp(turned,.6) // ağız yön değiştirince eski iz kesilir, yenisi sıfırdan açılır
-hiltA.copy(tipA).lerp(handA,holdsScythe()?trailWide*.72||.2:trailWide||.8) // tırpanda iz yalnız ağzın süpürdüğü halkadır, sap iz bırakmaz
+hiltA.copy(tipA).lerp(handA,holdsScythe()?trailWide*.72||.42:trailWide||.8) // dev kılıçta iz namlunun uç yarısının süpürdüğü geniş şerittir
 // savrulma yönünde kopan parçacıklar
 if(w>.3&&(sparkAt+=tipA.distanceTo(arcAt)*trailSpark*(LITE?.5:1))>.5){sparkAt=0;{let v=arcQ.multiplyScalar(Math.min(9,fast*.22)),k=trailMat.uniforms.core.value;dotFx(tipA,[v.x+rr(-1,1),v.y+rr(-.5,1.2),v.z+rr(-1,1)],trailWide?[1.9,rr(.5,1.1),.1]:[k.x*.8,k.y*.8,k.z*.8],{life:rr(.18,.4)*(trailWide?1.5:1),size:rr(.025,.045),g:7,drag:2.2})}}
 trailPut(hiltA,tipA,c.T-c.d*(1-q),w);arcAt.copy(tipA)}}

@@ -1,4 +1,4 @@
-// Tırpanın 2. ve 3. vuruşunun X izi: iki çizgi de ağzın o vuruşta gerçekten geçtiği yerlerden örneklenir ve başı ağızla birlikte ilerler.
+// Dev kılıcın 2. ve 3. vuruşunun X izi: iki çizgi de ağzın o vuruşta gerçekten geçtiği yerlerden örneklenir ve başı ağızla birlikte ilerler.
 // İlki parlar, soğuyup kızıl bir ize iner; ikinci kesişte yeniden parlayıp X'i tamamlar, sonra ikisi birlikte çözülür. Tek çizimdir.
 if(fxKit){
 const K=fxKit,X=HIT.cross,N=LITE?18:28,pos=new Float32Array((N+1)*12),geo=new T.BufferGeometry,at=new T.BufferAttribute(pos,3).setUsage(T.DynamicDrawUsage)
