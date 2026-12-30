@@ -334,9 +334,10 @@ for(let j=0;j<5;j++)part(a,D.z==3?0x9ab7c3:j%2?0x215441:0x347052,sin(j*2.41)*.55
 
 }
 function routeHUD(){
-let g=$('radar').getContext('2d');g.setTransform(5.95,0,0,5.95,104,104);g.clearRect(-18,-18,36,36)
+let g=$('radar').getContext('2d'),wide=inWorld()?2.6:1;g.setTransform(5.95/wide,0,0,5.95/wide,104,104);g.clearRect(-48,-48,96,96)
 g.save();g.rotate(yaw);if(!dg)g.translate(-P.x,-P.z)
-function dot(p,r,col){g.fillStyle=col;g.beginPath();g.arc(p.x,p.z,r,0,7);g.fill()}
+function dot(p,r,col){g.fillStyle=col;g.beginPath();g.arc(p.x,p.z,r*(1+(wide-1)*.6),0,7);g.fill()}
+if(wide>1)worldRadar(g,dot)
 if(!dg){g.strokeStyle='#d8bd8a90';g.lineWidth=2.4;g.lineCap='round';g.beginPath();for(let q of way)g.lineTo(q.x,q.z);g.stroke()}
 for(let o of obstacles)dot(o,o.r,'#63878560')
 for(let o of en)dot(o.position,o.b?1.55:.87,o.b?'#ffba58':'#fe8166')
@@ -594,7 +595,8 @@ o.previous=petMax(i)
 function changePet(j){let n=D.pack[j]?0:[0,260,720][j];pay(n,()=>{D.petType=j;D.pet=D.pack[j]||1;D.pack[j]=D.pet;rally()})}
 function train(i){if(D.pack[i])pay(petCost(D.pack[i]),()=>{D.pack[i]++;D.pet=D.pack[D.petType];rally()})}
 // petin senin yerine yediği pay. Kapılı bosslarda ve kulede yüksektir; zindanda ve Ruhlar Kıtası'nda en çok %30, yoksa 60'ta yaratıklar hiç can götüremiyordu
-const petShare=()=>dg&&(!room()||room().soul)?D.ps[2]*.06:Math.min(.85,.25+D.ps[2]*.12)
+const bleeds=()=>!!dg&&(!room()||!!room().soul) // iksir harcatan yerler: zindan ve Ruhlar Kıtası
+const petShare=()=>bleeds()?D.ps[2]*.06:Math.min(.85,.25+D.ps[2]*.12)
 function protect(v){
 if(!D.ps[2])return v
 let i=team.filter(i=>pets[i].hp>0&&pets[i].position.distanceTo(P)<5).sort((a,b)=>pets[b].hp-pets[a].hp)[0]
@@ -606,7 +608,29 @@ const PETGAP=1.5,PETBITE=2.6 // şövalyeye uzaklık; hedef şövalyeye bu kadar
 // tek pet kendine yakın yanı seçer; iki ve üç petin yeri sabittir
 function petSide(o,index,face){if(index==2)return pi;if(team.length>1)return index?1.85:-1.85
 let a=Math.atan2(o.position.x-P.x,o.position.z-P.z)-face,s=sin(a);if(Math.abs(s)>.35||!o.side)o.side=s<0?-1:1;return o.side*1.85}
-function companions(d){
+// Petin koşusu: hızı ve yönü yumuşak değişir, şövalyenin hızına ayak uydurur. Yerine varınca durup bir kare sonra yeniden fırlamaz (titremenin sebebi buydu)
+const PACK={pull:4.5,ease:9,turn:8,spin:10} // yerine çekilme, hızlanma ve dönüş (1/sn); spin: en hızlı dönüş (radyan/sn)
+let packFace=null,packAt=null,packV=new V
+const petTurn=(a,b)=>Math.atan2(sin(b-a),cos(b-a))
+function packLead(d){if(d<=0)return;let x=packAt?(P.x-packAt.x)/d:0,z=packAt?(P.z-packAt.z)/d:0,v=Math.hypot(x,z),k=1-Math.exp(-d*(v<.5?22:12))
+if(v>40)x=z=0;else if(v>9){x*=9/v;z*=9/v} // ışınlanma sayılmaz, atılma sınırlanır
+packAt=P.clone();packV.x+=(x-packV.x)*k;packV.z+=(z-packV.z)*k
+packFace=packFace===null?hero.rotation.y:packFace+petTurn(packFace,hero.rotation.y)*(1-Math.exp(-d*5))}
+// follow: hedef yeri şövalyeyle birlikte gidiyor, look: yerindeyken baktığı düşman
+function trot(o,aim,d,top,follow,look){if(d<=0)return
+let m=o.trot??={x:0,z:0,rest:false},l=Math.hypot(aim.x-o.position.x,aim.z-o.position.z),hv=follow?Math.hypot(packV.x,packV.z):0
+top*=1+Math.min(.35,Math.max(0,l-2.5)*.1) // geride kalan hızlanıp yetişir
+m.rest=follow&&hv<(look?.35:1.6)&&l<(look?m.rest?.5:.2:m.rest?1.8:1.3) // şövalye durunca olduğu yerde durur, bir adım için geri dönmez
+let q=bend(o.position,lead(o.position,aim)),x=q.x-o.position.x,z=q.z-o.position.z,n=Math.hypot(x,z)||1,s=m.rest?0:Math.min(top,Math.max(follow?0:2,l*PACK.pull))
+x=x/n*s;z=z/n*s;if(follow&&!m.rest){x+=packV.x;z+=packV.z}
+let v=Math.hypot(x,z),most=Math.max(top,hv*1.1);if(v>most){x*=most/v;z*=most/v;v=most}
+// yönü tutmuyorsa önce döner, sonra hızlanır; yan yan kaymaz
+let near=look&&l<.7,to=near?Math.atan2(look.x-o.position.x,look.z-o.position.z):m.rest?packFace:v>.5?Math.atan2(x,z):o.rotation.y,a=petTurn(o.rotation.y,to)
+if(!near){let c=.35+.65*Math.max(0,cos(a));x*=c;z*=c}
+o.rotation.y+=Math.max(-PACK.spin*d,Math.min(PACK.spin*d,a*(1-Math.exp(-d*PACK.turn))))
+let k=1-Math.exp(-d*PACK.ease*(m.rest?2:1));m.x+=(x-m.x)*k;m.z+=(z-m.z)*k
+o.position.x+=m.x*d;o.position.z+=m.z*d;m.go=Math.hypot(m.x,m.z)}
+function companions(d){packLead(d)
 let enemy=nearest(),carrier=team.find(i=>pets[i].hp>0)
 // av sırasında petler hedefe değil şövalyeye göre yer tutar: iki yanında, üçüncüsü arkasında, hedefle arasında değil
 let fight=D.hunt&&enemy&&dist(enemy)<7&&clearShot(P,enemy.position),face=fight?Math.atan2(enemy.position.x-P.x,enemy.position.z-P.z):0
@@ -614,17 +638,16 @@ for(let [index,i] of team.entries()){
 let o=pets[i];o.cd-=d
 if(o.hp<=0){o.rest-=d;if(o.rest>0)continue;o.hp=petMax(i);o.position.copy(P);o.visible=true}
 if(regen<=0)o.hp=Math.min(petMax(i),o.hp+d*petMax(i)*.08)
-let a=i===carrier?loot[0]:null,ang=hero.rotation.y+pi+(index-(team.length-1)/2)*1.45
+let a=i===carrier?loot[0]:null,ang=packFace+pi+(index-(team.length-1)/2)*1.45
 let hunt=fight&&en.includes(enemy)
 let turn=petSide(o,index,face),beside=face+turn
 let aim=a?a.position: hunt?P.clone().add(new V(sin(beside)*PETGAP,0,cos(beside)*PETGAP)):P.clone().add(new V(sin(ang)*1.34,0,cos(ang)*1.34))
-let moving=o.position.distanceTo(aim)>.15
-if(!a&&o.position.distanceTo(P)>15)o.position.copy(P);if(moving)walk(o,lead(o.position,aim),d*(7+D.pack[i]*.23)*stride());bound(o.position)
+if(!a&&o.position.distanceTo(P)>15){o.position.copy(P);o.trot=null}trot(o,aim,d,(7+D.pack[i]*.23)*stride(),!a,hunt?enemy.position:null);bound(o.position);let moving=o.trot?.go>.3
 o.bar.scale.x=o.hp/petMax(i);o.bar.rotation.y=yaw-o.rotation.y
 o.legs.forEach((l,k)=>l.rotation.x=moving?sin(t*14+k*3)*.36:0)
 if(a&&a.age>.32&&a.position.distanceTo(o.position)<1){pickup(a,o);loot.shift();save()}
 else if(hunt&&dist(enemy)<PETBITE*Math.max(1,enemy.scale.x)&&o.position.distanceTo(aim)<.7&&o.cd<=0){
-o.cd=1.35-D.ps[1]*.07;walk(o,enemy.position,0)
+o.cd=1.35-D.ps[1]*.07
 if(i==2)D.h=Math.min(max(),D.h+(max()*.008+D.pack[i]*.6)*HEALK*healTal())
 hurt(enemy,strike(i),true);enemy=nearest()
 }
@@ -764,7 +787,7 @@ const POT={most:.2,least:0,few:10,many:40}
 const potStock=()=>amount('flask')+(D.pending.flask||0)
 const potChance=()=>Math.max(POT.least,POT.most-(POT.most-POT.least)*Math.max(0,potStock()-POT.few)/(POT.many-POT.few))
 const potDrop=e=>dg?e.b?2:rand()<.14?1:0:e.b?potStock()<POT.many/2?2:potStock()<POT.many?1:0:rand()<potChance()?1:0
-const REGEN=[.045,.03] // saniyede yenilenen can: zindan ve kule, bölgeler
+const REGEN=[.02,.045,.03] // saniyede yenilenen can: zindan ve Ruhlar Kıtası, kapılı bosslar ve kule, bölgeler
 const FOEHIT=[32,95,245,500,870,1350],FOEBITE=[5.5,17,52,122,260,395] // kırmızı alan, düz vuruş
 let bossLost=0 // AFK'da bossa üst üste 2 kez yenilen baştan avlanıp güçlenir, bossun önünde takılıp kalmaz
 let retreat=false // seviyesi yetmeyen haritada ölen kendi haritasına döner
@@ -878,9 +901,9 @@ const beatNow=()=>HIT.beat[holdsScythe()?'scythe':'sword']
 function hurt(e,n,petHit=false){if(!en.includes(e)||!clearShot(P,e.position))return;if(!petHit)combatTime=t;let big=rand()<crit();n=petHit=='e'?Math.round(n):Math.round(n*(petHit?1:HEROK*setHero())*(big?1.8:1)*foeMul(e,!petHit)*(!petHit&&rage>0?rageMul():1)/(petHit=='e'?1:foeTough()));if(!petHit)for(let o of ghosts)o.echo+=n;float(e.position,n,petHit==='g'||petHit==='e'?'#c9b0ff':petHit?'#6ff0d2':big?'#ffd23f':hitKind=='skill'?'#ff9f45':'#ffffff',petHit?'pet':big?'crit':hitKind);e.hp-=n;e.flash=.24
 if(e.hp>0)return
 let a=group();a.position.copy(e.position);let prize=e.b&&(D.won[D.z]+1)%PRIZE===0
-a.i=dg?dgLoot(e):prize||rand()<(e.b?.95:drop[0]*roadPay())*dropMul()*slotRate()?item(e.b,prize):null;a.money=(7+D.z*6+Math.floor(rand()*6))*(e.b?dg?6:10:1);a.money=Math.round(a.money*(t-combatTime<3?1.3:1)*income[D.mode]*petBonus()*roadPay());a.extra=e.camp===0&&!dg?'fang':rand()<.18?'food':null;a.age=0;a.flask=potDrop(e);if(a.flask){glow(a,0xeb3546,.32,.24,0,.34,.38,.34,rock);glow(a,gold,.32,.49,0,.16,.18,.16)}
+a.i=dg?dgLoot(e):prize||rand()<(e.b?.95:drop[0]*roadPay())*dropMul()*slotRate()?item(e.b,prize):null;a.money=(7+D.z*6+Math.floor(rand()*6))*(e.b?dg?6:10*bossWorth():1);a.money=Math.round(a.money*(t-combatTime<3?1.3:1)*income[D.mode]*petBonus()*roadPay());a.extra=e.camp===0&&!dg?'fang':rand()<.18?'food':null;a.age=0;a.flask=potDrop(e);if(a.flask){glow(a,0xeb3546,.32,.24,0,.34,.38,.34,rock);glow(a,gold,.32,.49,0,.16,.18,.16)}
 glow(a,a.i?inkOf(a.i):0xffc032,0,.3,0,.36,a.i?.8:.36,.36,rock);if(a.i){let beam=glow(a,inkOf(a.i),0,.95+a.i.r*.8,0,.08+a.i.r*.05,1.9+a.i.r*1.6,.08+a.i.r*.05);beam.material.transparent=true;beam.material.opacity=.5}loot.push(a)
-remove(e.warn);remove(e);en.splice(en.indexOf(e),1);if(target==e){target=dest=null}D.k++;{let n=dg?dgXp(e):Math.round(xpHere()*(e.b?4:1)*roadPay()*(t-combatTime<3?1.3:1));if(n&&D.lv<60)float(a.position,'+'+n.toLocaleString('tr')+' XP','#b9e4ff','xp');exp(n)}
+remove(e.warn);remove(e);en.splice(en.indexOf(e),1);if(target==e){target=dest=null}D.k++;{let n=dg?dgXp(e):Math.round(xpHere()*(e.b?4*bossWorth():1)*roadPay()*(t-combatTime<3?1.3:1));if(n&&D.lv<60)float(a.position,'+'+n.toLocaleString('tr')+' XP','#b9e4ff','xp');exp(n)}
 if(dg&&e.b)dgWin()
 else if(e.b){bossLost=0;D.won[D.z]++;D.boss=false;D.count=0;D.open=Math.min(ZONES-1,Math.max(D.open,D.z+1));if(D.z>=ZONES-1)toast(bosses[D.z]+' yenildi');else{toast(area[D.z+1]+' kapısı açık');if(D.won[D.z]==1){celebrate(area[D.z+1]+' açıldı','Bossun arkasındaki kapıdan geç');burst(gates.next.position,GATES.next.c,2.6)}}}
 else if(!D.boss&&++D.count>=campEnds().at(-2)){D.boss=true;toast(bosses[D.z]+' ortaya çıktı!')}
@@ -962,14 +985,14 @@ view.onlostpointercapture=view.onpointercancel=e=>contacts.delete(e.pointerId)
 
 $('packBtn').onclick=()=>{if(!panel.hidden)return;D.hunt=!D.hunt;started=true;combatGear();save();toast(D.hunt?'Petler ava çıktı':'Petler takipte · Saldırı kapalı')}
 $('classBtn').onclick=()=>menu(1)
-// Ruhlar Kıtası bossu alan saldırılarının arasında yakındakine düz vuruş da yapar (alan döngüsü başına yaklaşık iki); üst seviyelerde sertliği alan saldırısı taşır. AFK üç alandan birine yakalanır
+// Ruhlar Kıtası bossu alan saldırılarının arasında yakındakine düz vuruş da yapar (alan döngüsü başına yaklaşık iki); üst seviyelerde sertliği alan saldırısı taşır. AFK burada ve zindanda üç alandan birine yakalanır
 const SOULHIT=.15,CAUGHT=.35
 function jab(e,l,d){e.jab=(e.jab??1)-d;if(e.jab>0||l>2.2||e.cd<.35)return;e.jab=1.4;e.act=0;e.slow=false;if(e.foot)e.foot.lunge=.35;damage(dgHit(SOULHIT/room().hit))}
 function mobs(d){
 
 for(let e of en.slice()){let l=dist(e);e.cd-=d;e.flash=(e.flash||0)-d;e.rotation.z=e.flash>.11?.19:0
 if(e.warn){e.warn.scale.setScalar(1+(.85-e.cd)*2.4);if(e.cd<=0){let pos=e.warn.position;slamFx(pos);if(P.distanceTo(pos)<3.25)damage(dg?dgHit(.27):FOEHIT[D.z]*foeHard());remove(e.warn);e.warn=null;e.cd=2.9}}
-else if(l<5.2&&clearShot(P,e.position)&&P.distanceTo(e.home)<6){if(e.b&&room()?.soul)jab(e,l,d);if((e.b||e.mini)&&l<(D.z>0?5:3.1)&&e.cd<=0){e.cd=.85;e.warn=ring(S,0xff3d24,1);e.stuck=afk&&!!room()?.soul&&rand()<CAUGHT;e.warn.position.copy(D.z>0?P:e.position);e.warn.position.y=.09;let disk=glow(e.warn,0xff2100,0,0,0,1,1,1,warnShape);disk.material.transparent=true;disk.material.opacity=.28;disk.material.side=T.DoubleSide}
+else if(l<5.2&&clearShot(P,e.position)&&P.distanceTo(e.home)<6){if(e.b&&room()?.soul)jab(e,l,d);if((e.b||e.mini)&&l<(D.z>0?5:3.1)&&e.cd<=0){e.cd=.85;e.warn=ring(S,0xff3d24,1);e.stuck=afk&&bleeds()&&rand()<CAUGHT;e.warn.position.copy(D.z>0?P:e.position);e.warn.position.y=.09;let disk=glow(e.warn,0xff2100,0,0,0,1,1,1,warnShape);disk.material.transparent=true;disk.material.opacity=.28;disk.material.side=T.DoubleSide}
 else if(l>1.32)walk(e,P,d*(e.b?2.6:Math.min(4,1.6+D.z*.2)));else if(e.cd<=0){damage(dg?dgHit(.055):FOEBITE[D.z]*foeHard());e.cd=1.65}}
 else if(e.position.distanceTo(e.home)>.15)walk(e,e.home,d*2);bound(e.position);for(let b of en)if(b!=e&&b.position.distanceTo(e.position)<1)e.position.addScaledVector(e.position.clone().sub(b.position).normalize(),d*1.4)
 e.bar.rotation.y=yaw-e.rotation.y;e.bar.scale.x=e.hp/e.max;e.legs.forEach((o,i)=>o.rotation.x=started&&l<6&&l>1.25?sin(t*12+i*3)*.62:0)}
@@ -986,7 +1009,7 @@ else if(v.length())walk(hero,P.clone().add(v),d*5.6*stride()*haste())
 else if(q&&(P.distanceTo(q)>(w?isMage()?range()-.4:Math.min(4.6,range()-.5):.15)||!clearShot(P,q)))walk(hero,lead(P,q),d*5.3*stride()*haste())
 if(afk)newLap();followCam(d);if(!dg&&!D.boss)fillRoad()
 bound(P)
-if(afk){if(D.h<max()*(room()?.soul?.75:.6))attack(3);if(v.length()&&!cd[1])attack(1);if(!cd[7]&&D.lv>=30&&w&&dist(w)<9&&clearShot(P,w.position)&&(w.b||w.mini||en.filter(e=>dist(e)<9).length>1))ultimate() // uzun bekleme tek yaratığa harcanmasın
+if(afk){if(D.h<max()*(bleeds()?.75:.6))attack(3);if(v.length()&&!cd[1])attack(1);if(!cd[7]&&D.lv>=30&&w&&dist(w)<9&&clearShot(P,w.position)&&(w.b||w.mini||en.filter(e=>dist(e)<9).length>1))ultimate() // uzun bekleme tek yaratığa harcanmasın
 }
 if(w&&clearShot(P,w.position)&&dist(w)<range())attack(afk?afkPick():0)
 // beklerken basılan vuruş kaybolmaz: süre dolunca çıkar
@@ -995,7 +1018,7 @@ let moving=old.distanceTo(P)>.01
 body.position.y=spin>.21?leapAt(.62-spin)*1.56:dash>0?sin(dash/.23*pi)*.6:Math.abs(sin(t*11))*(moving?.12:.018)
 body.rotation.y=spin>0?spin>.38?(1-((1-Math.min(1,(spin-.38)/.17))**1.4))*2*pi:0:hit>0&&(D.role==0||D.role==3)?(hit*8-1.1)*(streak==1?-1:1):0;body.rotation.x=dash>0?.64:0;sword.rotation.x=spin>.21?-.6:hit>0?1.73:.78;cape.rotation.x=moving?.94+sin(t*14)*.1:.32
 flutter(moving);boots.forEach((o,i)=>o.rotation.x=moving?sin(t*14+i*pi)*.57:0);cape.rotation.z=.06*sin(t*5);atelier.rotation.z=moving?.035*sin(t*14):0
-mobs(d);if(regen<=0)D.h=Math.min(max(),D.h+d*max()*REGEN[dg?0:1])
+mobs(d);if(regen<=0)D.h=Math.min(max(),D.h+d*max()*REGEN[bleeds()?0:dg?1:2])
 for(let a of loot){a.age+=d;a.position.y=Math.max(0,sin(Math.min(1,a.age*2)*pi))*.77;a.rotation.y=t*4}
 companions(d);ghostUpdate(d);dgTick(d);gateTick(d);if(shopWalk&&P.distanceTo(npc.position)<2.2){shopWalk=false;dest=null;menu(7)}
 

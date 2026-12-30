@@ -130,3 +130,9 @@ body:not(.menuOpen) #dock:not(#x){display:none}
 #compass:not(#x){left:auto;right:max(12px,env(safe-area-inset-right));top:calc(var(--safe) + 48px)}
 }
 @media(prefers-reduced-motion:reduce){#menuBtn svg{transition:none}}
+#bigRadar{position:fixed;inset:0;z-index:7;display:grid;place-items:center}#bigRadar[hidden]{display:none}
+#bigRadar>div{width:min(92vw,calc(100dvh - 150px),720px);min-width:220px;overflow:hidden;border-radius:12px;border:2px solid #b98a45;background:#0f1417f2;box-shadow:0 10px 44px #000c;color:#f3e3bd}
+#bigRadar header{all:unset;display:flex;align-items:center;justify-content:space-between;padding:4px 4px 4px 14px;font-size:16px}#bigRadar canvas{position:static;display:block;width:100%!important;height:auto!important;aspect-ratio:1;background:radial-gradient(#2b3a34,#0d1114 78%)}
+#bigRadar footer{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:6px 6px 6px 14px;font-size:12.5px}#bigRadar footer i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}#bigRadar footer button{margin-left:auto}
+#bigRadar button{min-width:44px;min-height:40px;padding:4px 12px}
+@media(min-width:701px) and (min-height:531px){#bigRadar>div{width:min(92vw,calc(100dvh - 250px),760px);margin-bottom:40px}}

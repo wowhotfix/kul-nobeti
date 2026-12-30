@@ -50,7 +50,7 @@ function ripple(x,z,k){IZU.izR.value[waveNo].set(x,z,t,k);waveNo=(waveNo+1)%IZU.
 function step1(x,z,turn,size,kind,own){let road_=!dg&&project({x,z}).d<1.75,k=own?1:.6
 if(fine()){if(inWater(x,z)){ripple(x,z,k);if(fxKit)for(let i=0,n=own?7:3;i<n;i++){let a=rand()*6.3,f=.5+rand()*1.3;fxKit.dotFx({x,y:.1,z},[sin(a)*f,1.1+rand()*1.5,cos(a)*f],[.34,.42,.5],{life:.3+rand()*.15,size:.018+rand()*.016,g:11,drag:.6})}if(!road_)return}
 else if(soak>.35)ripple(x,z,k*.45)}
-else if(wet>.35)stamp(x,z,0,own?.3:.2,2,1,.8)
+else if(rainy>.35)stamp(x,z,0,own?.3:.2,2,1,.8)
 stamp(x,z,turn,size,kind,road_?.42:1,road_?LIFE*.5:LIFE)}
 // kahramanın ayağı: bilek kalkıp yeniden yere inince basmış sayılır
 const soles=['l','r'].map(s=>({s,low:9,up:false,x:0,z:0,at:-9})),ankle=new V,toe=new V
