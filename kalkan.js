@@ -10,28 +10,35 @@ let s=D.gear[GUARD],set=s?.v&&s.set,mine=WARDS[set];if(mine&&!mine.asked)loadWar
 if(rig.ward)rig.ward.visible=!mine?.o
 let k=rig.arm.scale.x;for(let w of Object.values(WARDS))if(w.o){w.o.visible=w==mine;w.o.scale.setScalar(w.size/k);w.o.position.set(0,w.up/k,w.out/k)}}}
 
-// --- Sırttaki kalkan: tırpan kuşanılıyken dövüş başlayınca kalkan sol omzun üstünden sırta geçer, ortalık sakinleşince kola döner.
-// Yalnız görüntüdür; blok ve can kalkan nerede olursa olsun aynıdır. y yükseklik, z sırttan uzaklık (iskelet ölçüsü), tilt yana yatış
-const SLING={time:.45,calm:5,near:8,x:.11,y:1.2,z:-.305,tilt:-.2,lean:.06}
+// --- Sırttaki kalkan: tırpan kuşanılıyken dövüş başlayınca kalkan sol böğrün yanından sırta geçer, ortalık sakinleşince kola döner.
+// Yalnız görüntüdür; blok ve can kalkan nerede olursa olsun aynıdır. via: geçişte böğrün yanından geçtiği yer, free: kalkanı bırakan elin göğse göre yeri, y yükseklik, z sırttan uzaklık (iskelet ölçüsü), tilt yana yatış
+const SLING={time:.6,via:[.37,1.17,-.1],free:[.26,-.3,.24],calm:5,near:8,x:.11,y:1.2,z:-.305,tilt:-.2,lean:.06}
 const slingE=new T.Euler(SLING.lean,pi,SLING.tilt,'YXZ');let sling=0,slingAt=0,slingSeen=-99,slingStill=false
 const slingPos=new V,slingQuat=new T.Quaternion,armPos=new V(.09,-.17,.02),armQuat=new T.Quaternion().setFromAxisAngle(new V(0,1,0),pi/2),slingMat=new T.Matrix4,slingQ=new T.Quaternion,slingV=new V
 // sırttaki yer, üst omurga kemiğinin kendi uzayında
 function slingSpot(){let i=rig.bones.indexOf(rig.b.spine_03);slingMat.compose(slingPos.set(SLING.x,SLING.y,SLING.z),slingQuat.setFromEuler(slingE),slingV.set(1,1,1)).premultiply(rig.skel.boneInverses[i]).decompose(slingPos,slingQuat,slingV)}
 function holdShield(k){let o=rig.arm,home=k>0?rig.b.spine_03:rig.b.lowerarm_l;if(o.parent!=home)home.add(o)
 if(k<=0){o.position.copy(armPos);o.quaternion.copy(armQuat);return}
-slingSpot();if(k>=1){o.position.copy(slingPos);o.quaternion.copy(slingQuat);return}
-hero.updateMatrixWorld(true);let e=k*k*(3-2*k),low=rig.b.lowerarm_l;slingMat.copy(home.matrixWorld).invert().multiply(low.matrixWorld)
-o.position.copy(armPos).applyMatrix4(slingMat).lerp(slingPos,e);o.position.x+=.3*sin(pi*e);o.position.y+=.22*sin(pi*e)
-low.getWorldQuaternion(slingQ).premultiply(home.getWorldQuaternion(qd).invert());o.quaternion.copy(slingQ).multiply(armQuat).slerp(slingQuat,e)}
+if(k>=1){slingSpot();o.position.copy(slingPos);o.quaternion.copy(slingQuat);return}
+o.position.copy(slingP0);o.quaternion.copy(slingQ0)}
+// geçişin yolu: ön koldan, sol böğrün yanından sırta. Gövdeye yakın bir yaydır; ne yukarı kalkar ne yana açılır. Eller kalkanı bırakana kadar kol da aynı yolu izler
+const slingP0=new V,slingQ0=new T.Quaternion,slingVia=new V,slingArm=new T.Quaternion
+function carryShield(k){let b=rig.b,home=b.spine_03,low=b.lowerarm_l;hero.updateMatrixWorld(true);slingSpot()
+let e=k*k*k*(k*(k*6-15)+10);slingMat.copy(home.matrixWorld).invert().multiply(low.matrixWorld)
+slingP0.copy(armPos).applyMatrix4(slingMat);slingVia.set(...SLING.via).sub(slingV.set(0,1.3109,-.0072)) // omurganın kendi uzayı
+slingP0.multiplyScalar((1-e)**2).addScaledVector(slingVia,2*e*(1-e)).addScaledVector(slingPos,e*e)
+low.getWorldQuaternion(slingQ).premultiply(home.getWorldQuaternion(qd).invert());slingQ0.copy(slingQ).multiply(armQuat).slerp(slingQuat,ease((e-.12)/.88))
+// kol: el kalkanı sırta kadar götürür, bırakıp sapa döner. Bütün yol iki elli tutuşla aynı çözümdür, o yüzden kol ters dönmez
+let w=ease(k/.18);duInv.copy(rig.root.matrixWorld).invert();duM.multiplyMatrices(duInv,home.matrixWorld).decompose(duC,duK,duB)
+slingArm.setFromAxisAngle(slingV.set(0,1,0),-pi/2).premultiply(slingQ0);duT.copy(b.hand_l.home).sub(armPos).applyQuaternion(slingArm).add(slingP0).lerp(slingV.set(...SLING.free),ease((k-.32)/.4)).applyQuaternion(duK).add(duC)
+duQ.copy(duK).multiply(b.clavicle_l.quaternion);duS.copy(b.upperarm_l.home).applyQuaternion(duQ).add(duA.copy(b.clavicle_l.home).applyQuaternion(duK)).add(duC)
+pole.set(.75,-.7,-.25).applyQuaternion(duK);limb('upperarm_l','lowerarm_l','hand_l',duS,duT,BACK_Z);setBone('upperarm_l',duQ,qW1,w);setBone('lowerarm_l',qW1,qW2,w)}
 {let pose0=poseHero,pic0=gearPicture
 poseHero=m=>{pose0(m);if(!rig||D.role)return
 let dt=Math.min(.1,Math.max(0,t-slingAt)),able=!slingStill&&holdsScythe()&&rig.arm.visible;slingAt=t;dualDt=dt*Math.max(1,haste())
 if(swingOn||en.some(e=>dist(e)<SLING.near))slingSeen=t;if(slingSeen>t)slingSeen=t
 if(able)sling=clamp01(sling+(t-slingSeen<SLING.calm?dt:-dt)/SLING.time)
-// geçiş sırasında sol kol omzun üstünden arkaya uzanır
-let w=able?sin(pi*sling):0;if(w>.02){hero.updateMatrixWorld(true);body.getWorldQuaternion(qa);let b=rig.b
-aimBone(b.upperarm_l,slingV.copy(b.lowerarm_l.home).normalize(),vf.set(.62,.6,.1).normalize().applyQuaternion(qa),w);hero.updateMatrixWorld(true)
-aimBone(b.lowerarm_l,slingV.copy(b.hand_l.home).normalize(),vf.set(-.45,.3,-.8).normalize().applyQuaternion(qa),w)}
+if(able&&sling>0&&sling<1)carryShield(sling)
 holdShield(able?sling:0);if(able)twoHands()}
 gearPicture=()=>{slingStill=true;try{pic0()}finally{slingStill=false}}}
 // pelerin kalkanın altında kalır: kalkanın iç yüzünün düzlemi, karakterin kendi uzayında

@@ -48,19 +48,20 @@ function dyeGear(o,a){for(let m of o.children){m.material.userData.dye.value.set
 // Hareketler hazır paketten gelir; vuruş gövdenin üstünde, koşu bacaklarda aynı anda oynar
 const upper=n=>!/pelvis|thigh|calf|foot|ball/.test(n)
 const shieldArm=n=>/^(clavicle|upperarm|lowerarm|hand)_l$/.test(n)
-let gait=0,slash=9,seenStroke=0,aimed=null,poseAt=0,runAt=0
+let gait=0,slash=9,seenStroke=0,aimed=null,poseAt=0
 function poseHero(moving){if(!rig||D.role)return
-let dt=Math.min(.1,Math.max(0,t-poseAt));poseAt=t;gait+=((moving?1:0)-gait)*Math.min(1,dt*11+.02)
+let dt=Math.min(.1,Math.max(0,t-poseAt));poseAt=t
 // kılıcın yeri vuruşun kalan süresinden okunur: hasarın işlediği karede kılıç tam değme noktasındadır
 if(strokeNo!=seenStroke){seenStroke=strokeNo;slash=0;swingKind=stroke;aimed=blow;beginStroke()}else if(spin>.21&&swingKind==2)slash=CONTACT[2]*heavyClock(1-(spin-.21)/HIT.pace[1]) // Deprem: kılıç havada kalkar, yere inerken vurur
 else if(!aimed){if(spin>0&&swingKind==2)slash=Math.max(slash,CONTACT[2]);slash+=swingClock(dt)}
 if(aimed){if(blow==aimed){let k=1-blow.left*blow.rate/blow.lead;slash=CONTACT[swingKind]*(COMBO.includes(swingKind)?leadClock(swingKind,k,blow.lead):HEAVY_KIND[swingKind]?heavyClock(k):Math.max(0,k))}else{slash=CONTACT[swingKind];aimed=null}}
-let c=rig.clips,fast=moving&&stride()>1,near=en.some(e=>dist(e)<8);runAt+=dt*(fast?1.5:1.35)
+let c=rig.clips,fast=moving&&stride()>1,near=en.some(e=>dist(e)<8);runClock(dt,moving,fast,near)
 if(spin<=0&&dash<=0)body.position.y=0
 if(spin<=.21)body.rotation.y=0
 if(dash>0)body.rotation.x=.25
-playClip(rig,near?c.guard:c.idle,t)
-playClip(rig,fast?c.sprint:c.run,runAt,gait)
+// koşu kosu.js'te düzeltilir, duruşla gait oranında karışır
+if(gait>.01){playRun(c);runLayer(dt,moving);let k=1-gait;if(k>.005){if(nearK>.99)playClip(rig,c.guard,t,k);else{let g=k*nearK,i=k-g;playClip(rig,c.idle,t,i/(1-g));if(g>.005)playClip(rig,c.guard,t,g)}}}
+else{runLayer(dt,moving);playClip(rig,nearK>.99?c.guard:c.idle,t);if(nearK>.01&&nearK<=.99)playClip(rig,c.guard,t,nearK)}
 if(spin>.21&&!leapOn)playClip(rig,c.jump,.4,.8)
 if(dash>0)swingOn=false
 // nara hazır kliptir, bütün kılıç vuruşları kombo.js'te hesaplanır
