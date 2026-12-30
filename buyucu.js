@@ -116,6 +116,6 @@ gem.material.emissiveIntensity=.7+.25*sin(t*2.6)+3*Math.min(1,k/SPELL.light.char
 fxMore.push(d=>{if(!spellFx)return;if(!live()||!staff){if(cast.shown){cast.shown=false;spellFx.rest();for(let n of ['skin_head','hair_beard'])rig?.parts[n].material.emissive.set(0)}return}cast.shown=true;hero.updateMatrixWorld(true);tipOf(cast.tip)
 spellFx.draw(d,{tip:cast.tip,left:cast.on?cast.left:null,after:cast.after,seed:cast.seed,get ember(){return cast.ember},set ember(v){cast.ember=v}},bolts)})
 // GM menüsündeki sınıf seçimi; düğmeleri kukla.js'in menüsünün başındadır
-globalThis.classMenu=b=>'<h2>Sınıf · '+(isMage()?'Büyücü':'Savaşçı')+'</h2>'+b('Savaşçı',"setClass('');gmDone()")+b('Büyücü (deneme)',"setClass('mage');gmDone()")
+globalThis.classMenu=b=>'<h2>Sınıf · '+(isMage()?'Büyücü':'Savaşçı')+'</h2>'+b('Savaşçı',"setClass('');gmDone()")+b('Büyücü (deneme)',"setClass('mage');gmDone()")+b('5 yanan düşman (FPS)','spellBurnTest()')
 globalThis.setClass=k=>{cast.on=false;bolts.length=0;if(k)D.cls=k;else delete D.cls;styleHero()}
 if(rig)wearHero()})()

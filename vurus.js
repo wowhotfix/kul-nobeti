@@ -132,7 +132,7 @@ let p=e.position,a=q?t-q.at:9,x0=p.x,y0=p.y,z0=p.z,rx=e.rotation.x,rz=e.rotation
 if(q){let shiver=e.b?sin(now*.09)*HIT.heavy.boss.shake*(q.heavy?1:.45)*(1-clamp01(a/.3)):a<q.hold?sin(now*.09)*.018*Math.min(1,q.a):0;p.x+=q.z*shiver;p.z-=q.x*shiver}
 if(e.rig){if(e.position.distanceToSquared(P)<196){stagPose(e.rig,s,stagFeet(e,q,y));let b=e.rig.b;if(b.hips)p.y-=.5*(1-cos(s.kn))*e.rig.root.scale.y*e.scale.y}}
 else{e.rotation.order='YXZ';e.rotation.x=s.z*.62;e.rotation.z=-s.x*.62;e.rotation.y=y-s.tw;p.y-=s.kn*.12;if(q?.legs&&a<q.hold)e.legs.forEach((o,i)=>o.rotation.x=q.legs[i])}
-let mats=null;if(q&&!q.heavy&&(a<.036||!q.shown)){q.shown=true;mats=[];e.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial){mats.push([o,o.material]);o.material=hotOf(o.material,(a<.022&&!calm()?2:0)+(e.b||calm()?1:0))}})}
+let mats=null;if(q&&!q.heavy&&!q.pale&&(a<.036||!q.shown)){q.shown=true;mats=[];e.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial){mats.push([o,o.material]);o.material=hotOf(o.material,(a<.022&&!calm()?2:0)+(e.b||calm()?1:0))}})}
 undo.push(()=>{p.set(x0,y0,z0);if(!e.rig){e.rotation.order='XYZ';e.rotation.set(rx,y,rz)}if(mats)for(let [o,m] of mats)o.material=m})}
 // ölen gövde darbenin tepkisini düşüşe taşır, düşerken söner
 for(let f of fallen)if(f.stag?.on){if(f.wait>0)f.q&&stagStep(f.stag,f.q,f.yaw0,d);else stagStep(f.stag,null,0,d*.35);stagPose(f.rig,f.stag,null)}
