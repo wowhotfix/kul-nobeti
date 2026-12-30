@@ -21,7 +21,7 @@ let to=m/.9*(m>.9?1.04:1);fitK+=(to-fitK)*(1-Math.exp(-d*(to>fitK?22:2.6)))}else
 put(fitK,fitUp)
 let back=q.face+a+pi;darkRim.position.set(x+sin(back+.5)*9,4,z+Math.cos(back+.5)*9);darkRim.target.position.set(x,.8,z);darkRim.target.updateMatrixWorld()}
 R.render=(s,c)=>{if(!darkOn||s!==S)return render0(s,c)
-let keep=new Set([hero,sun,sun.target,sky,darkFloor,darkRim,darkRim.target,bladeLight,...en,...(fxKit?[fxKit.dots.o,fxKit.flats.o,fxKit.trailOn,fxKit.blast,...fxMesh]:[])]),undo=[],hide=o=>{if(o?.visible){o.visible=false;undo.push(()=>o.visible=true)}},set=(o,k,v)=>{let w=o[k];o[k]=v;undo.push(()=>o[k]=w)},ink=(o,v)=>{let w=o.getHex();o.set(v);undo.push(()=>o.set(w))}
+let keep=new Set([hero,sun,sun.target,sky,darkFloor,darkRim,darkRim.target,bladeLight,...en,...fallen.map(f=>f.box),...(fxKit?[fxKit.dots.o,fxKit.flats.o,fxKit.trailOn,fxKit.blast,...fxMesh]:[])]),undo=[],hide=o=>{if(o?.visible){o.visible=false;undo.push(()=>o.visible=true)}},set=(o,k,v)=>{let w=o[k];o[k]=v;undo.push(()=>o[k]=w)},ink=(o,v)=>{let w=o.getHex();o.set(v);undo.push(()=>o.set(w))}
 for(let o of S.children)if(!keep.has(o))hide(o)
 for(let o of hero.children)if(/Ring|Circle/.test(o.geometry?.type))hide(o)
 for(let e of en){hide(e.bar);for(let o of e.children)if(/Ring/.test(o.geometry?.type)||o.isSprite)hide(o)}

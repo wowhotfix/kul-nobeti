@@ -18,7 +18,7 @@ vec4 m=viewMatrix*vec4(at,1.);m.xyz+=o;gl_Position=projectionMatrix*m;}`,
 float d=abs(u.y+(n-.5)*.7*s*rag),f=1.-d-(1.-n)*.75*s*rag;float b=smoothstep(0.,.28,f);if(b<.004)discard;float h=clamp(f*1.05*(1.12-s*.95)+.12-u.y*.12,0.,1.);
 gl_FragColor=vec4(heat(h)*b,b*.35)*a*mix(1.,dim,.5);}`,ribU))
 // --- alev topu: head'den tail'e uzanan damla. Uzunluk sıfırken yuvarlak çekirdektir. Uçuşta kopan alev dilleri de aynı şekildir
-const N=28,flGeo=new T.InstancedBufferGeometry,buf=(k,s)=>{let a=new T.InstancedBufferAttribute(new Float32Array(N*s),s);a.setUsage(T.DynamicDrawUsage);flGeo.setAttribute(k,a);return a}
+const N=LITE?44:72,flGeo=new T.InstancedBufferGeometry,buf=(k,s)=>{let a=new T.InstancedBufferAttribute(new Float32Array(N*s),s);a.setUsage(T.DynamicDrawUsage);flGeo.setAttribute(k,a);return a}
 {let q=new T.PlaneGeometry(1,1);flGeo.index=q.index;flGeo.setAttribute('position',q.attributes.position)}const aH=buf('head',3),aT=buf('tail',3),aP=buf('form',4) // form: yarıçap, sıcaklık, tohum, opaklık
 const flames_=add(flGeo,mat(`attribute vec3 head,tail;attribute vec4 form;varying vec2 q;varying float len;varying vec3 f;
 void main(){vec3 h=(viewMatrix*vec4(head,1.)).xyz,b=(viewMatrix*vec4(tail,1.)).xyz;vec2 d=b.xy-h.xy;float l=length(d),r=form.x;d=l>1e-4?d/l:vec2(0.,-1.);len=l/r;f=form.yzw;
@@ -34,10 +34,10 @@ let n=0;const put=(h,q,r,hot,seed,a=1)=>{if(n>=N||a<=.004||r<=.002)return;h.toAr
 // --- yere serilen parıltı: asa ucu ve top için birer tane, gerçek ışık eklemez
 const floors=[0,1].map(()=>{let m=bladeGlow.material.clone(),o=new T.Mesh(bladeGlow.geometry,m);o.visible=false;o.renderOrder=1;S.add(o);fxMesh.push(o);return o})
 function floorAt(i,p,k){let o=floors[i];o.visible=k>.01;if(!o.visible)return;o.position.set(p.x,.06+i*.004,p.z);o.scale.setScalar(SPELL.light.floor*(1+.05*sin(t*31+i))/(.75+.25*Math.max(.6,p.y)));o.material.opacity=Math.min(1,k)*(LITE?.62:.4);o.material.color.setHex(spellLook().hex)}
-const wisps=[],v0=new V,v1=new V,rr=F.rr
+const wisps=[],gobs=[],pops=[],v0=new V,v1=new V,rr=F.rr
 function inks(){let l=spellLook();for(let k of ['core','mid','edge','dark'])U[k].value.set(...l[k]);U.rag.value=l.ragged}
 const lightOf=()=>F.calm()?HIT.calm.light:1
-spellFx={tipLight:{k:0,at:new V},rest(){ribs.visible=false;flames_.visible=false;for(let o of floors)o.visible=false;wisps.length=0;this.tipLight.k=0},
+spellFx={wisps,gobs,pops,heat:HEAT,mat,tipLight:{k:0,at:new V},rest(){ribs.visible=false;flames_.visible=false;for(let o of floors)o.visible=false;wisps.length=gobs.length=pops.length=0;this.tipLight.k=0},
 // her karede bir kez: s = {tip, left (T'ye kalan, şarj oranıyla ölçekli sn) ya da null, seed}, bolts = uçan toplar
 draw(d,s,bolts){inks();U.now.value=t%600;U.dim.value=F.calm()?HIT.calm.line:1;n=0;let C0=SPELL.core,look=spellLook(),tl=this.tipLight
 let on=s.left!==null;ribs.visible=on;let glow=0
@@ -52,7 +52,14 @@ let lead=null
 for(let b of bolts){let f=SPELL.fly,g=ease(b.age/f.grow),long=Math.min(f.long,b.gone*1.02)*g;v0.copy(b.dir).multiplyScalar(-long).add(b.at);v0.y+=.03*sin(t*30)*g;put(b.at,v0,f.r*(1+.06*sin(t*53+b.seed))*(1-.12*g),1,b.seed);lead=b
 b.wisp-=d;while(b.wisp<0){b.wisp+=f.wisps*(LITE?1.7:1);wisps.push({p:b.at.clone().addScaledVector(b.dir,-long*rr(.25,.75)).add(v1.set(rr(-.07,.07),rr(-.06,.08),rr(-.07,.07))),v:b.dir.clone().multiplyScalar(rr(1.5,4)).setY(rr(.2,.9)),dir:b.dir.clone(),born:t,life:f.wispLife*rr(.7,1.2),r:rr(.035,.075),long:rr(.22,.5),seed:rand()})}
 b.ember-=d;while(b.ember<0){b.ember+=f.embers*(LITE?2:1);v1.copy(b.at).addScaledVector(b.dir,-rr(.1,long*.6+.1));F.dotFx(v1,[b.dir.x*rr(-1,4)+rr(-1.1,1.1),rr(-.4,1.6),b.dir.z*rr(-1,4)+rr(-1.1,1.1)],rand()<.4?look.mid:look.edge,{kind:rand()<.6?0:1,life:rr(.2,.5),size:rr(.02,.045),g:4,drag:2.4})}}
-for(let i=wisps.length;i--;){let w=wisps[i],k=(t-w.born)/w.life;if(k>=1||k<0){wisps.splice(i,1);continue}w.p.addScaledVector(w.v,d);w.v.multiplyScalar(Math.exp(-d*5));v0.copy(w.p).addScaledVector(w.dir,-w.long*(1-.4*k));v0.y+=.05*k;put(w.p,v0,w.r*(1-k*k*.8),.5*(1-k),w.seed,.7*(1-k*k))}
+for(let i=wisps.length;i--;){let w=wisps[i],k=(t-w.born)/w.life;if(k>=1||k<-9){wisps.splice(i,1);continue}if(k<0)continue;w.p.addScaledVector(w.v,d);w.v.multiplyScalar(Math.exp(-d*5));v0.copy(w.p).addScaledVector(w.dir,-w.long*(1-.4*k));v0.y+=.05*k;put(w.p,v0,w.r*(1-k*k*.8),(w.hot||.5)*(1-k),w.seed,(w.hot?.95:.7)*(1-k*k))}
+// patlamanın parlak çekirdeği: kısa sürede büyür ve söner
+for(let i=pops.length;i--;){let w=pops[i],k=(t-w.born)/w.life;if(k>=1||k<0){pops.splice(i,1);continue}put(w.p,w.p,w.r*(.45+.55*Math.sqrt(k)),1,w.seed,(1-k*k)*w.a)}
+// seken alevler: havada kavis çizer, yere değince sıçrar ve küçülür
+for(let i=gobs.length;i--;){let w=gobs[i],k=(t-w.born)/w.life;if(k>=1||k<0){gobs.splice(i,1);continue}w.v.y-=SPELL.burst.gob.g*d;w.v.multiplyScalar(Math.exp(-d*.9));w.p.addScaledVector(w.v,d);let low=.06+w.r*.6
+if(w.p.y<low&&w.v.y<0){w.p.y=low;if(w.v.y<-1)for(let j=0;j<(LITE?2:4);j++)F.dotFx(w.p,[rr(-1.6,1.6),rr(1,2.8),rr(-1.6,1.6)],look.mid,{life:rr(.18,.34),size:rr(.02,.034),g:9,drag:2});w.v.y*=-SPELL.burst.gob.hop;w.v.x*=.72;w.v.z*=.72;w.r*=.86}
+let l=w.v.length(),s=Math.min(.55,.1+l*.085)*(1-.5*k);v0.copy(w.p).addScaledVector(w.v,-s/(l||1));v0.y+=.1*(1-Math.min(1,l/4));put(w.p,v0,w.r*(1-k*k*.75),.95-.6*k,w.seed,1-k**4)
+if((w.drip=(w.drip||0)-d)<0){w.drip=LITE?.09:.045;F.dotFx(w.p,[rr(-.4,.4),rr(.2,1.1),rr(-.4,.4)],look.edge,{kind:1,life:rr(.2,.4),size:rr(.03,.05),g:-.6,drag:2})}}
 flGeo.instanceCount=n;flames_.visible=n>0;if(n)for(let a of [aH,aT,aP])a.needsUpdate=true
 if(lead){let k=ease(lead.age/.05);F.lightUp(lead.at,look.hex,SPELL.light.fly*k*(1+.1*sin(t*43)),.12,null,Math.max(.55,lead.at.y-.15));floorAt(1,lead.at,k)}else floorAt(1,s.tip,0)},
 // T anı: küçük parlama, atış yönüne dik ince halka, öne saçılan kıvılcım

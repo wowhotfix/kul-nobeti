@@ -1,6 +1,7 @@
 // Büyücü sınıfı: cübbe, asa, duruş ve temel saldırı Ateş Topu. Süreler ve renkler buyuayar.js'te, çizim buyu.js'te; savaşçının hiçbir hesabı değişmez.
 // Şimdilik yalnız GM menüsünden seçilir. Asa, silah yuvasındaki eşyanın gücünü kullanır.
 const cast={on:false,left:0,e:null,after:9,seed:0,tip:new V,ember:0},bolts=[]
+let spellHit=b=>{spellQuiet=true;try{hurt(b.e,power()*SPELL.power)}finally{spellQuiet=false}} // buyuvur.js isabet efektleriyle sarar
 ;(()=>{const live=()=>!!rig&&isMage()&&!D.role
 // --- duruşlar, kombo.js'in iskelet ölçüsüyle: [kalça x y z, kalça dönüş/eğim/yatış, bel dönüş/eğim/yatış, sol el x y z (göğse göre), sol/sağ topuk, sağ ayak yönü]
 const pose=(b,hand,dir,edge,feet)=>({n:[...b,b[6],b[7],b[8],b[6],b[7],b[8]],hand:new V(...hand),dir:new V(...dir).normalize(),edge:new V(...edge).normalize(),feet})
@@ -87,18 +88,18 @@ castPose();lockFeet(now,dt,m||gait>.35||busy);if(w>.01)solvePose(now,w,1);carryK
 {let pic0=gearPicture;gearPicture=()=>{if(live()&&staff){w=1;warm=true}pic0();warm=true}}
 // --- atış. Şarj sırasında kahraman yerinden oynarsa iptal olur
 const speedy=()=>Math.max(1,haste()),still=()=>!vector().length()&&!dest&&dash<=0&&spin<=0
-function cancel(){if(!cast.on)return;cast.on=false;cast.after=9;cd[0]=SPELL.retry}
+function cancel(){if(!cast.on)return;cast.on=false;cast.after=9;cd[0]=SPELL.retry;spellHush('charge')}
 const near=e=>e&&en.includes(e)&&dist(e)<SPELL.range&&clearShot(P,e.position)
 function begin_(w){if(!near(w))w=near(nearest())?nearest():null;if(!w||!still()||cd[0]>0||cast.on||!panel.hidden&&!afk||!live())return
-walk(hero,w.position,0);copy(from,now);Object.assign(cast,{on:true,left:SPELL.charge,e:w,seed:rand()*6,ember:0});cd[0]=SPELL.every/speedy();tapAt=-9;combatTime=t}
+walk(hero,w.position,0);copy(from,now);Object.assign(cast,{on:true,left:SPELL.charge,e:w,seed:rand()*6,ember:0});spellSay('charge',speedy());cd[0]=SPELL.every/speedy();tapAt=-9;combatTime=t}
 const midOf=e=>new V(e.position.x+(e.foot?.x||0),(e.b?1.35:.85)*Math.max(1,e.scale.y*.85),e.position.z+(e.foot?.z||0))
 function launch(){cast.on=false;cast.after=0;if(!near(cast.e))cast.e=near(nearest())?nearest():null;hero.updateMatrixWorld(true);tipOf(cast.tip)
 let e=cast.e,to=e?midOf(e):cast.tip.clone().add(new V(sin(hero.rotation.y),0,cos(hero.rotation.y)).multiplyScalar(5)),dir=to.clone().sub(cast.tip).normalize()
-bolts.push({at:cast.tip.clone(),e,to,dir,age:0,gone:0,seed:rand()*9,wisp:0,ember:0});spellFx?.cast(cast.tip,dir)}
+bolts.push({at:cast.tip.clone(),e,to,dir,age:0,gone:0,seed:rand()*9,wisp:0,ember:0});spellFx?.cast(cast.tip,dir);spellHush('charge',.03);spellSay('cast');spellSay('fly')}
 // top hedefi izler; hedef yolda ölürse son yerine kadar gider
 function fly(d){for(let b of bolts.slice()){b.age+=d;if(b.e&&en.includes(b.e))b.to=midOf(b.e);let v=b.to.clone().sub(b.at),l=v.length(),go=SPELL.speed*d;if(l>1e-4)b.dir.copy(v.divideScalar(l))
 if(l>go+.25){b.at.addScaledVector(b.dir,go);b.gone+=go;continue}
-bolts.splice(bolts.indexOf(b),1);if(b.e&&en.includes(b.e)){spellQuiet=true;try{hurt(b.e,power()*SPELL.power)}finally{spellQuiet=false}}}}
+bolts.splice(bolts.indexOf(b),1);if(b.e&&en.includes(b.e)){spellHit(b)}}}
 {let update0=update,go0=go,attack0=attack,ult0=ultimate,afk0=afkPick,burn0=burnBlade
 update=d=>{if(!live()){if(cast.on||bolts.length){cast.on=false;bolts.length=0}return update0(d)}
 let x=P.x,z=P.z,fire=false;if(cast.on){if(!still())cancel();else{cast.left-=d*speedy();if(cast.left<=d*.5){cast.left=0;fire=true}if(near(cast.e))walk(hero,cast.e.position,0)}}else if(cast.after<9)cast.after+=d*speedy()

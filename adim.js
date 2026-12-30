@@ -30,7 +30,7 @@ let x=P.x-e.position.x,z=P.z-e.position.z,l=Math.hypot(x,z),fight=started&&l<nea
 // saldırı anı: bekleme sayacı yeniden kurulduğunda öne atılır, hemen öncesinde geriye yaslanır
 if(e.cd>f.cd+.3&&!e.warn&&fight)f.lunge=e.b?.35:Math.max(.2,Math.min(.8,f.r-(e.stand?.least??1)));f.cd=e.cd
 if(q&&q!==f.seen&&q.heavy){f.seen=q;let h=HIT.heavy.foe,a=e.b?0:h.push*(e.mini||e.kind=='dragon'?.55:1);f.vx=-f.ux*a*SLIDE;f.vz=-f.uz*a*SLIDE;f.rest=h.back;if(!e.b){f.reel=h.back;f.jerk=.22}}
-else if(q&&q!==f.seen){f.seen=q;let x1=q.x*.6-f.ux*.7,z1=q.z*.6-f.uz*.7,a=e.b?0:HIT.light.push*Math.min(1,q.a/.5)*SLIDE/(Math.hypot(x1,z1)||1);f.vx=x1*a;f.vz=z1*a;f.rest=HIT.light.back*.5;if(q.a>.3&&!e.b){f.reel=[.17,.26,.42][q.lv??0];f.jerk=.25*Math.min(1,q.a)}}
+else if(q&&q!==f.seen){f.seen=q;let x1=q.x*.6-f.ux*.7,z1=q.z*.6-f.uz*.7,a=e.b?0:(q.push||HIT.light.push)*Math.min(1,q.a/.5)*SLIDE/(Math.hypot(x1,z1)||1);f.vx=x1*a;f.vz=z1*a;f.rest=HIT.light.back*.5;if(q.a>.3&&!e.b){f.reel=[.17,.26,.42][q.lv??0];f.jerk=.25*Math.min(1,q.a)}}
 let held=globalThis.foeHeld?.(e);if(!held)space(e,d,l)
 if(held){let mx=(f.wx??e.position.x)-e.position.x,mz=(f.wz??e.position.z)-e.position.z;if(Math.hypot(mx,mz)<.5){f.sx+=mx;f.sz+=mz;f.x+=mx;f.z+=mz}f.wx=e.position.x;f.wz=e.position.z;f.go=0;f.moved=0;return} // darbede donan gövde görünen yerinde kalır
 let ox=e.position.x+f.x,oz=e.position.z+f.z,k=Math.exp(-SLIDE*d);f.kx+=f.vx*(1-k)/SLIDE;f.kz+=f.vz*(1-k)/SLIDE;f.vx*=k;f.vz*=k;f.rest-=d;f.reel-=d;f.beat+=d*g.beat

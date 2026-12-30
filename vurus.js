@@ -106,8 +106,8 @@ const STAG={deg:[8,14.5,27],time:[.17,.26,.42],turn:[4,10,15],knee:[.1,.2,.42],s
 const bendAx=new V,twistQ=new T.Quaternion,HUMAN=[['hips',.18],['spine',.36],['chest',.46]],BEAST=[['Body',.55],['Neck',.35]]
 const stagOf=o=>o.stag??={x:0,z:0,hx:0,hz:0,tw:0,kn:0,on:false}
 // zaman içinde tepki: hızlı yükselir, yumuşak iner, ağır darbede sonunda çok az öne tartılır; taşma ve sallanma yok
-function stagEnv(q,late=0){let a=t-q.at,u=Math.min(a,q.hold)*.45+Math.max(0,a-q.hold)-late,T1=STAG.time[q.lv],p=T1*.24;if(u<=0)return 0;if(u<p)return sin(u/p*pi/2);if(u<T1)return 1-ease((u-p)/(T1-p));return q.lv==2&&u<T1+STAG.settle?-.1*sin(pi*(u-T1)/STAG.settle):0}
-const stagOver=q=>t-q.at>q.hold+STAG.time[q.lv]+(q.lv==2?STAG.settle:.06)
+function stagEnv(q,late=0){let a=t-q.at,u=Math.min(a,q.hold)*.45+Math.max(0,a-q.hold)-late,T1=(q.time||STAG.time[q.lv]),p=T1*.24;if(u<=0)return 0;if(u<p)return sin(u/p*pi/2);if(u<T1)return 1-ease((u-p)/(T1-p));return q.lv==2&&u<T1+STAG.settle?-.1*sin(pi*(u-T1)/STAG.settle):0}
+const stagOver=q=>t-q.at>q.hold+(q.time||STAG.time[q.lv])+(q.lv==2?STAG.settle:.06)
 // hedef değere hızla ama kesintisiz yaklaşır: üst üste darbede açı birikmez, duruş sıçramaz
 function stagStep(s,q,yawNow,d){let k=1-Math.exp(-d*34),A=0,H=0,W=0,N=0,lx=0,lz=0;if(q){let c=cos(yawNow),n=sin(yawNow);lx=q.x*c-q.z*n;lz=q.x*n+q.z*c;let v=stagEnv(q),r=q.deg*D2R*(q.down?.78:1);A=r*v;H=r*(stagEnv(q,.05)*.75-v*.5);W=STAG.turn[q.lv]*D2R*(q.deg/STAG.deg[q.lv])*(q.side||(q.foot?.35:-.35))*stagEnv(q,.012);N=STAG.knee[q.lv]*(q.down?1.35:1)*Math.min(1,q.deg/STAG.deg[q.lv])*Math.max(0,stagEnv(q,.03))}
 s.x+=(lx*A-s.x)*k;s.z+=(lz*A-s.z)*k;s.hx+=(lx*H-s.hx)*k;s.hz+=(lz*H-s.hz)*k;s.tw+=(W-s.tw)*k;s.kn+=(N-s.kn)*k;return s.on=!!q||Math.abs(s.x)+Math.abs(s.z)+Math.abs(s.tw)+s.kn>.004}
@@ -120,8 +120,8 @@ let up=s.tw*.8;turnBone(b['upperarm.l'],s.z*.5,0,-s.x*.4+Math.abs(s.x)*.2+Math.a
 for(let i=0;i<2;i++){let n=i?'.r':'.l',f=feet?feet[i]:null,k=s.kn+(f?f[2]:0);turnBone(b['upperleg'+n],-k-s.z*.18-(f?f[1]:0),0,s.x*.18+(f?f[0]:0));turnBone(b['lowerleg'+n],k*2,0,0);turnBone(b['foot'+n],-k+(f?f[1]:0),0,f?-f[0]:0)}}
 // adımlar: gövde geri kayarken önce bir ayak kalkıp arkaya basar, sonra öteki yetişir; yerde kalan ayak olduğu yerde durur
 const stepFeet2=[[0,0,0],[0,0,0]]
-function stagFeet(e,q,yawNow){let f=e.foot;if(!f||!q||q.lv<1||e.b)return null;let dx=f.kx-q.fx,dz=f.kz-q.fz,X=dx*q.x+dz*q.z,D=q.lv==2?HIT.heavy.foe.push:HIT.light.push*1.6;if(X<.01)return null
-let u=(t-q.at-q.hold)/STAG.time[q.lv],leg=.56*e.rig.root.scale.y*e.scale.y,c=cos(yawNow),n=sin(yawNow),lx=q.x*c-q.z*n,lz=q.x*n+q.z*c;if(u>1.05)return null
+function stagFeet(e,q,yawNow){let f=e.foot;if(!f||!q||q.lv<1||e.b)return null;let dx=f.kx-q.fx,dz=f.kz-q.fz,X=dx*q.x+dz*q.z,D=q.lv==2?HIT.heavy.foe.push:(q.push||HIT.light.push)*1.6;if(X<.01)return null
+let u=(t-q.at-q.hold)/(q.time||STAG.time[q.lv]),leg=.56*e.rig.root.scale.y*e.scale.y,c=cos(yawNow),n=sin(yawNow),lx=q.x*c-q.z*n,lz=q.x*n+q.z*c;if(u>1.05)return null
 for(let i=0;i<2;i++){let first=i==q.foot,w=clamp01(first?(u+.02)/.46:(u-.42)/.5),at=ease(w)*(D+(first?.08:0)*(1-clamp01((u-.8)/.25))),r=Math.max(-.6,Math.min(.6,(X-at)/leg))*(1-clamp01((u-.9)/.15)),o=stepFeet2[i];o[0]=-lx*r;o[1]=-lz*r;o[2]=sin(pi*w)*(q.lv==2?.5:.3)}return stepFeet2}
 globalThis.feelSwitch=(k,v)=>k=='stop'?stopOn=v:trailShow=v
 globalThis.foeHeld=e=>e.kick&&t-e.kick.at<e.kick.hold
@@ -345,7 +345,7 @@ if(rage>0&&t>auraAt){auraAt=t+(LITE?.12:.06);let a=rand()*pi*2;dotFx(new V(P.x+s
 unRed();areaTick(d);
 for(let f of fallen)if(f.push&&!(f.wait>0)){if(f.fly<HIT.kill.air){f.fly+=d;f.box.position.y=Math.max(0,sin(f.fly/HIT.kill.air*pi))*HIT.kill.lift}if(f.turn){let r=f.turn*Math.min(1,d*14);f.box.rotation.y+=r;f.turn-=r}let k=Math.exp(-d*6);f.box.position.x+=f.push[0]*d;f.box.position.z+=f.push[1]*d;f.push[0]*=k;f.push[1]*=k}
 for(let f of corpses.slice()){if(f.wait>0){f.wait-=d;continue}f.age+=d;let k=Math.exp(-d*6),o=f.o;o.position.x+=f.push[0]*d;o.position.z+=f.push[1]*d;f.push[0]*=k;f.push[1]*=k;o.rotation.z=f.side*1.5*Math.min(1,f.age/.28)**2;o.position.y=f.age<.28?sin(f.age/.28*pi)*.35+.2:f.age>1?.2-(f.age-1)*1.6:.2;if(f.age>1.6){o.removeFromParent();corpses.splice(corpses.indexOf(f),1)}}}
-fxKit={waveDim:()=>u0.area.value[waveGroup],areaId:()=>areaNow?.s||0,areaDim:s=>u0.area.value[s],u0,glsl,few,rr,dotFx,flat,spray,onGround,crackFx,ringFx,glowFx,lightUp,quakeCam,stop,heavyBeat,buzz,calm,trailOn,dots,flats,blast,foot,wide:HEAVY,tip:()=>{bladeEnds();return tipW},RINGW,CRACK,STAR,GLOW,STREAK,RAYS,FLAME,nowAt:()=>t-epoch,quakeNow:()=>quakeT=t}
+fxKit={kick,holdFor,stagOf,bossDeath,slow:s=>slowFlow=s,waveDim:()=>u0.area.value[waveGroup],areaId:()=>areaNow?.s||0,areaDim:s=>u0.area.value[s],u0,glsl,few,rr,dotFx,flat,spray,onGround,crackFx,ringFx,glowFx,lightUp,quakeCam,stop,heavyBeat,buzz,calm,trailOn,dots,flats,blast,foot,wide:HEAVY,tip:()=>{bladeEnds();return tipW},RINGW,CRACK,STAR,GLOW,STREAK,RAYS,FLAME,nowAt:()=>t-epoch,quakeNow:()=>quakeT=t}
 {let render0=R.render.bind(R),pic0=gearPicture,still=false,go0=go
 gearPicture=()=>{still=true;let l=[dots.o,flats.o,trailOn,...fxMesh,...corpses.map(f=>f.o)].filter(Boolean),v=l.map(o=>o.visible);l.forEach(o=>o.visible=false);try{pic0()}finally{still=false;l.forEach((o,i)=>o.visible=v[i])}}
 go=(...a)=>{unRed(true);for(let f of corpses)f.o.removeFromParent();corpses=[];slowFlow=debt=0;trailN=0;seen.length=0;return go0(...a)}

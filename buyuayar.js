@@ -13,6 +13,15 @@ ribbon:{n:3,from:.8,to:.2,turn:1.7,sweep:2.5,wide:.105,wait:.055}, // alev şeri
 core:{r:.155,born:.3,squeeze:.08,tight:.76}, // top: yarıçap, büyümeye başladığı an (T'den önce), sıkışma süresi, sıkışınca kalan boy
 cast:{flash:.62,flashLife:.1,ring:.72,ringLife:.24,sparks:12,recoil:.15,back:.42}, // fırlatma parlaması ve halkası, geri tepme, duruşa dönüş
 fly:{r:.17,long:1.35,grow:.09,wisps:.026,wispLife:.24,embers:.017}, // uçan top: yarıçap, kuyruk boyu, uzama süresi; alev dili ve kıvılcım bırakma aralığı
+// isabet (normal, kritik): flash: beyaz-sarı parlamanın süresi (0,1 sn'yi geçmez) ve yarıçapı; back/thru: geriye ve düşmanın içinden saçılan kıvılcım; tongue: açılan alev dili; gobs: seken alev
+burst:{flash:.1,r:[.3,.46],back:[20,34],thru:[9,16],tongue:[9,14],gobs:[9,15],ring:[.8,1.5],stop:[.05,.09],light:[46,80],
+gob:{g:13,hop:.55,life:[.6,1.05],r:[.07,.125]}, // seken alev: yer çekimi, yerden sıçrama payı, ömrü, yarıçapı
+foe:{push:[.55,.85],deg:[16,25],time:[.15,.24]}, // geri itilme (m), gövdenin eğimi (derece), toparlanma (sn)
+cam:{push:.34,life:.2,zoom:.02}}, // yalnız kritikte kamera itmesi
+burn:{time:1.5,wide:.034,flame:.036}, // kenardaki ateş çizgisi ve küçük alevler: süre, çizginin kalınlığı (m), alev bırakma aralığı. Hasar vermez
+ash:{time:.6,ring:1.5,flames:16}, // ölüm: kora dönüp dağılma süresi, yerdeki ateş halkası
+num:{me:[18,1.25,40,560],crit:[36,1.45,58,1000],ink:'#ffd08a',hot:'#ff7a2c'}, // sayı: boy, ilk büyüme, yükseliş, ömür (ms)
+snd:{charge:.5,cast:.75,fly:.28,boom:.9,burn:.4,crit:.75}, // ses yükseklikleri
 light:{charge:15,fly:26,cast:34,floor:2.6,face:.5}, // iki gerçek ışık: asa ucu ve top. floor: yere serilen parıltının boyu, face: telefonda gerçek ışık yerine cübbe ve yüzün ısınması
 // core: en sıcak yer, mid: gövde, edge: dış alev, dark: sönen uç; hex: ışığın rengi
 looks:{fire:{core:[2.8,2.1,1.0],mid:[1.9,.6,.05],edge:[1.15,.15,.01],dark:[.42,.03,.004],hex:0xff8a35,ragged:1}}}
