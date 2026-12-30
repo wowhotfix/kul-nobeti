@@ -593,11 +593,13 @@ o.previous=petMax(i)
 }
 function changePet(j){let n=D.pack[j]?0:[0,260,720][j];pay(n,()=>{D.petType=j;D.pet=D.pack[j]||1;D.pack[j]=D.pet;rally()})}
 function train(i){if(D.pack[i])pay(petCost(D.pack[i]),()=>{D.pack[i]++;D.pet=D.pack[D.petType];rally()})}
+// petin senin yerine yediği pay. Kapılı bosslarda ve kulede yüksektir; zindanda ve Ruhlar Kıtası'nda en çok %30, yoksa 60'ta yaratıklar hiç can götüremiyordu
+const petShare=()=>dg&&(!room()||room().soul)?D.ps[2]*.06:Math.min(.85,.25+D.ps[2]*.12)
 function protect(v){
 if(!D.ps[2])return v
 let i=team.filter(i=>pets[i].hp>0&&pets[i].position.distanceTo(P)<5).sort((a,b)=>pets[b].hp-pets[a].hp)[0]
 if(i===undefined)return v
-let o=pets[i],taken=Math.min(o.hp,Math.ceil(v*Math.min(.85,.25+D.ps[2]*.12)))
+let o=pets[i],taken=Math.min(o.hp,Math.ceil(v*petShare()))
 o.hp-=taken;float(o.position,'▣ '+taken,'#75e7ff','block');if(!o.hp){o.rest=10;o.visible=false}
 return v-taken}
 const PETGAP=1.5,PETBITE=2.6 // şövalyeye uzaklık; hedef şövalyeye bu kadar yaklaşınca pet ısırır
@@ -888,7 +890,7 @@ save()}
 function damage(n){if(dash>0||spin>.19)return;let v=Math.max(1,Math.round((n-blockValue())*(1-D.st[2]*.015)));v=protect(v);if(!v)return;D.h-=v;regen=2;shake=.08;float(P,'−'+v.toLocaleString('tr'),'#ff2d2d','hurt')
 if(D.h<=0){D.h=max();P.copy(dg?new V:restSpot());for(let e of en){remove(e.warn);e.warn=null;e.position.copy(e.home);if(!dg)e.hp=e.max}dest=target=null;retreat=!dg&&lvGap()>0;if(!dg&&afk&&D.boss)bossLost++;toast(dgDeath())}}
 // AFK'da kırmızı alandan dışarı kaçan yön; alan yoksa sıfır
-function flee(){for(let e of en)if(e.warn&&P.distanceTo(e.warn.position)<3.6){let v=P.clone().sub(e.warn.position);v.y=0;if(v.length()<.1)v.set(1,0,0);return v.normalize()}return new V()}
+function flee(){for(let e of en)if(e.warn&&!e.stuck&&P.distanceTo(e.warn.position)<3.6){let v=P.clone().sub(e.warn.position);v.y=0;if(v.length()<.1)v.set(1,0,0);return v.normalize()}return new V()}
 function vector(){return afk?flee():new V(joy[0]+(keys.KeyD||0)-(keys.KeyA||0),0,joy[1]+(keys.KeyS||0)-(keys.KeyW||0)).applyAxisAngle(new V(0,1,0),yaw)}
 // Vuruş: tuşa basınca kılıç kalkar, hasar ve bütün etkiler kılıcın hedefe değdiği anda (CONTACT) işler.
 // kind: 0 omuzdan çapraz, 1 ters kesiş, 5 yatay biçme, 2 kombo sonunda yere, 3 nara, 4 kılıç dalgası, 6 Kan Darbesi, 7 Fırtına. Değme, vuruş süresinin (0,44 sn) %40'ındadır
@@ -960,11 +962,14 @@ view.onlostpointercapture=view.onpointercancel=e=>contacts.delete(e.pointerId)
 
 $('packBtn').onclick=()=>{if(!panel.hidden)return;D.hunt=!D.hunt;started=true;combatGear();save();toast(D.hunt?'Petler ava çıktı':'Petler takipte · Saldırı kapalı')}
 $('classBtn').onclick=()=>menu(1)
+// Ruhlar Kıtası bossu alan saldırılarının arasında yakındakine düz vuruş da yapar (alan döngüsü başına yaklaşık iki); üst seviyelerde sertliği alan saldırısı taşır. AFK üç alandan birine yakalanır
+const SOULHIT=.15,CAUGHT=.35
+function jab(e,l,d){e.jab=(e.jab??1)-d;if(e.jab>0||l>2.2||e.cd<.35)return;e.jab=1.4;e.act=0;e.slow=false;if(e.foot)e.foot.lunge=.35;damage(dgHit(SOULHIT/room().hit))}
 function mobs(d){
 
 for(let e of en.slice()){let l=dist(e);e.cd-=d;e.flash=(e.flash||0)-d;e.rotation.z=e.flash>.11?.19:0
 if(e.warn){e.warn.scale.setScalar(1+(.85-e.cd)*2.4);if(e.cd<=0){let pos=e.warn.position;slamFx(pos);if(P.distanceTo(pos)<3.25)damage(dg?dgHit(.27):FOEHIT[D.z]*foeHard());remove(e.warn);e.warn=null;e.cd=2.9}}
-else if(l<5.2&&clearShot(P,e.position)&&P.distanceTo(e.home)<6){if((e.b||e.mini)&&l<(D.z>0?5:3.1)&&e.cd<=0){e.cd=.85;e.warn=ring(S,0xff3d24,1);e.warn.position.copy(D.z>0?P:e.position);e.warn.position.y=.09;let disk=glow(e.warn,0xff2100,0,0,0,1,1,1,warnShape);disk.material.transparent=true;disk.material.opacity=.28;disk.material.side=T.DoubleSide}
+else if(l<5.2&&clearShot(P,e.position)&&P.distanceTo(e.home)<6){if(e.b&&room()?.soul)jab(e,l,d);if((e.b||e.mini)&&l<(D.z>0?5:3.1)&&e.cd<=0){e.cd=.85;e.warn=ring(S,0xff3d24,1);e.stuck=afk&&!!room()?.soul&&rand()<CAUGHT;e.warn.position.copy(D.z>0?P:e.position);e.warn.position.y=.09;let disk=glow(e.warn,0xff2100,0,0,0,1,1,1,warnShape);disk.material.transparent=true;disk.material.opacity=.28;disk.material.side=T.DoubleSide}
 else if(l>1.32)walk(e,P,d*(e.b?2.6:Math.min(4,1.6+D.z*.2)));else if(e.cd<=0){damage(dg?dgHit(.055):FOEBITE[D.z]*foeHard());e.cd=1.65}}
 else if(e.position.distanceTo(e.home)>.15)walk(e,e.home,d*2);bound(e.position);for(let b of en)if(b!=e&&b.position.distanceTo(e.position)<1)e.position.addScaledVector(e.position.clone().sub(b.position).normalize(),d*1.4)
 e.bar.rotation.y=yaw-e.rotation.y;e.bar.scale.x=e.hp/e.max;e.legs.forEach((o,i)=>o.rotation.x=started&&l<6&&l>1.25?sin(t*12+i*3)*.62:0)}
@@ -981,7 +986,7 @@ else if(v.length())walk(hero,P.clone().add(v),d*5.6*stride()*haste())
 else if(q&&(P.distanceTo(q)>(w?isMage()?range()-.4:Math.min(4.6,range()-.5):.15)||!clearShot(P,q)))walk(hero,lead(P,q),d*5.3*stride()*haste())
 if(afk)newLap();followCam(d);if(!dg&&!D.boss)fillRoad()
 bound(P)
-if(afk){if(D.h<max()*.5)attack(3);if(v.length()&&!cd[1])attack(1);if(!cd[7]&&D.lv>=30&&w&&dist(w)<9&&clearShot(P,w.position)&&(w.b||w.mini||en.filter(e=>dist(e)<9).length>1))ultimate() // uzun bekleme tek yaratığa harcanmasın
+if(afk){if(D.h<max()*(room()?.soul?.75:.6))attack(3);if(v.length()&&!cd[1])attack(1);if(!cd[7]&&D.lv>=30&&w&&dist(w)<9&&clearShot(P,w.position)&&(w.b||w.mini||en.filter(e=>dist(e)<9).length>1))ultimate() // uzun bekleme tek yaratığa harcanmasın
 }
 if(w&&clearShot(P,w.position)&&dist(w)<range())attack(afk?afkPick():0)
 // beklerken basılan vuruş kaybolmaz: süre dolunca çıkar
