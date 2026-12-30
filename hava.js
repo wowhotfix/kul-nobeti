@@ -19,6 +19,6 @@ if(t>wetTill){wetGoal=1-wetGoal;wetTill=t+(wetGoal?70:80)+rand()*70}
 let goal=wetForce?+(wetForce>0):wetGoal;wet+=Math.max(-d/6,Math.min(d/6,goal-wet))
 if(mood)sun.intensity=mood.power*(1-k.dim*wet)
 if(wet<=0){if(sleet)sleet.visible=false;return}
-sleet??=makeSleet();let u=sleet.material.uniforms,few=LITE?.26*Math.max(0,1-sharpAt*.3):1;sleet.visible=true;sleet.geometry.instanceCount=Math.floor(k.n*few*wet)
+sleet??=makeSleet();let u=sleet.material.uniforms,few=LITE?.26*Math.max(0,1-Math.max(0,sharpAt-2)*.3):1;sleet.visible=true;sleet.geometry.instanceCount=Math.floor(k.n*few*wet)
 u.time.value=t%2000;for(let q of ['fall','wind','sway'])u[q].value=k[q];u.alpha.value=k.a;u.streak.value=+(k.fall>5);u.size.value.set(k.w*(LITE?1.35:1),k.h);u.c.value.set(k.c);u.c2.value.set(k.c2)}
 if(R.isWebGLRenderer){let pose0=cameraPose,seen=0;cameraPose=()=>{pose0();let d=Math.min(.2,Math.max(0,t-seen));seen=t;weather(d);globalThis.rainSound?.(!dg&&SKYFALL[D.z]?.fall>5?wet:0)}}

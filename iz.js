@@ -1,12 +1,12 @@
 // Dünya oyuncuya cevap verir: ayak izi, izlere dolan su, adım halkası, silahın rün ışığı ve Deprem'in rün çemberi.
 // Yalnız IZZONES içindeki haritalarda çalışır; yeni harita eklemek için numarasını yazmak yeter. Hasar ve hız değişmez.
 // Yüksek grafikte izler oyuncuyu izleyen bir iz haritasına basılır, zemin ve son geçiş (parlak.js, light.js) onu okuyup çöküntüyü, suyu ve yansımayı çizer.
-// Telefonda ve yüksek grafik kapalıyken aynı izler yere serilen koyu lekelerdir; harita, ışık ve ek geçiş yoktur. İki durumda da bütün izler tek çizimdir.
+// Telefonda ve yüksek grafik kapalıyken aynı izler yere serilen lekelerdir; güneşe bakan kenarı aydınlık, öbürü koyudur. Harita ve ek geçiş yoktur. İki durumda da bütün izler tek çizimdir.
 const IZZONES=[0]
 if(R.isWebGLRenderer){
 const here=()=>!dg&&IZZONES.includes(D.z)&&!!mood,fine=()=>!LITE&&hqOn()&&!!globalThis.hqReady
 // --- iz havuzu. kind: 0 ayak, 1 pati, 2 su halkası (yalnız hafif hal). deep: toprakta 1, taş yolda sığ ve ıslak
-const MAX=LITE?64:360,LIFE=LITE?14:48,SPAN=34,MAP=2048
+const MAX=LITE?160:360,LIFE=LITE?30:48,SPAN=34,MAP=2048
 const geo=new T.InstancedBufferGeometry,q0=new T.PlaneGeometry(2,2);geo.index=q0.index;geo.setAttribute('position',q0.attributes.position);geo.instanceCount=MAX
 const put=(k,n)=>{let a=new T.InstancedBufferAttribute(new Float32Array(MAX*n).fill(k=='spot'?-99:0),n);a.setUsage(T.DynamicDrawUsage);geo.setAttribute(k,a);return a}
 const spot=put('spot',4),form=put('form',4) // spot: x, z, yön, doğuş · form: boy, tür, derinlik, ömür
@@ -18,7 +18,7 @@ const SHAPE=`float oval(vec2 p,vec2 c,vec2 r){return length((p-c)/r);}
 float sole(vec2 p,float kind){float d;if(kind<.5){d=min(oval(p,vec2(.04,.3),vec2(.3,.44)),oval(p,vec2(-.02,-.5),vec2(.24,.27)));d=min(d,max(abs(p.x)/.2,abs(p.y+.15)/.4)*1.12);}
 else{d=oval(p,vec2(0.,-.22),vec2(.42,.34));for(int i=0;i<4;i++){float x=(float(i)-1.5)*.33;d=min(d,oval(p,vec2(x,.5-abs(x)*.42),vec2(.16,.24)));}}return d;}
 float press(vec2 p,float kind){float d=sole(p,kind);return smoothstep(1.12,.72,d)-.3*exp(-pow((d-1.32)*4.2,2.));}\n`
-const UNI={now:{value:0},mid:{value:new T.Vector2},half_:{value:SPAN/2}}
+const UNI={now:{value:0},mid:{value:new T.Vector2},half_:{value:SPAN/2},sun_:{value:new T.Vector2(.7,.7)}}
 const VARY='varying vec2 u;varying float K,k,dp;varying vec2 way;',HEADV='attribute vec4 spot,form;uniform float now;'+VARY+'\nvoid main(){float a=now-spot.w;k=a/form.w;if(k<0.||k>=1.){gl_Position=vec4(2.,2.,2.,1.);return;}K=form.y;dp=form.z;way=vec2(sin(spot.z),cos(spot.z));float z=form.x;u=position.xy*1.9;'
 const PLACE='vec2 p=spot.xy+(vec2(way.y,-way.x)*u.x+way*u.y)*z;'
 // --- iz haritası: rg eğim, b derinlik, a çevresinde ezilip çamurlaşan toprak
@@ -39,7 +39,7 @@ let was=R.getRenderTarget();R.setRenderTarget(map.to);draw(map.s,flatCam);R.setR
 // --- hafif hal: aynı izler yere serilen lekeler
 const leafMat=new T.ShaderMaterial({uniforms:UNI,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
 vertexShader:HEADV+'if(K>1.5)z*=.25+1.5*k;'+PLACE+'gl_Position=projectionMatrix*viewMatrix*vec4(p.x,.045,p.y,1.);}',
-fragmentShader:VARY+SHAPE+'void main(){if(K>1.5){float r=length(u),w=(exp(-pow((r-1.2)*9.,2.))+.5*exp(-pow((r-.75)*10.,2.)))*(1.-k)*(1.-k)*.34;gl_FragColor=vec4(vec3(.62,.78,.86)*w,w*.3);return;}float h=press(u,K),f=smoothstep(1.,.5,k);float dark=max(h,0.)*mix(.4,.62,step(.5,dp))*f,rim=max(-h,0.)*.3*dp*f;gl_FragColor=vec4(vec3(.42,.36,.28)*rim,dark+rim*.4);}'})
+fragmentShader:'uniform vec2 sun_;'+VARY+SHAPE+'void main(){if(K>1.5){float r=length(u),w=(exp(-pow((r-1.2)*9.,2.))+.5*exp(-pow((r-.75)*10.,2.)))*(1.-k)*(1.-k)*.34;gl_FragColor=vec4(vec3(.62,.78,.86)*w,w*.3);return;}float e=.06,h=press(u,K),f=smoothstep(1.,.6,k);vec2 g=vec2(press(u+vec2(e,0.),K)-h,press(u+vec2(0.,e),K)-h)/e*.16;float lit=dot(vec2(way.y,-way.x)*g.x+way*g.y,sun_),in_=max(h,0.),mud=smoothstep(1.75,1.,sole(u,K))*.35;vec3 c=vec3(.2,.15,.095)*max(lit,0.)*.8+vec3(.03,.02,.012)*in_;float a=clamp(in_*.72+mud+max(-lit,0.)*.7,0.,.9);gl_FragColor=vec4(c+vec3(.045,.031,.019)*mud,a)*f*mix(.75,1.,step(.5,dp));}'})
 const leaf=new T.Mesh(geo,leafMat);leaf.frustumCulled=false;leaf.visible=false;leaf.renderOrder=1;S.add(leaf)
 // --- su: birikinti hesabının işlemcideki eşi (light.js PUDDLE), adımın suya denk gelip gelmediğini söyler
 const nd=noiseTex.image.data,ns1=(x,y)=>{x-=.5;y-=.5;let i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,g=(a,b)=>nd[(b&63)*64+(a&63)]/255;return(g(i,j)*(1-u)+g(i+1,j)*u)*(1-v)+(g(i,j+1)*(1-u)+g(i+1,j+1)*u)*v}
@@ -108,6 +108,6 @@ for(let i=0;i<3;i++)if(fine())ripple(P.x+rand()-.5,P.z+rand()-.5,1.6)}}
 let seen=t
 {let pose0=cameraPose;cameraPose=()=>{pose0();let d=Math.min(.1,Math.max(0,t-seen));seen=t;UNI.now.value=now();flare=Math.max(0,flare-d*1.5)
 let a=t-ringAt;if(warm>0&&here()){warm--;ringU.tR.value??=ringMap();ringU.dim.value=0;ring.visible=true}else{ring.visible=a<RINGLIFE&&here();ringU.a.value=a;ringU.k.value=a/RINGLIFE;ringU.dim.value=(feels('calm')?HIT.calm.area:1)*(fxKit?.areaDim(ringArea)??1)} // üst üste alan becerisinde diğer efektlerle birlikte solar
-let on=here();leaf.visible=on&&!fine()&&now()<last;IZU.izM.value.w=on&&fine()&&map?1:0;if(!on||d<=0||!started)return;heroFeet();others()}}
+let on=here();if(on&&shots3){let s=shots3.sunDir.value;UNI.sun_.value.set(s.x,s.z).normalize()}leaf.visible=on&&!fine()&&now()<last;IZU.izM.value.w=on&&fine()&&map?1:0;if(!on||d<=0||!started)return;heroFeet();others()}}
 {let render0=R.render.bind(R);R.render=(s,c)=>{if(s===S&&here()&&fine())drawMap(render0);render0(s,c)}}
 }

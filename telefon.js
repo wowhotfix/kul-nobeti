@@ -1,15 +1,30 @@
-// Telefon: ısınmayı azaltır. Saniyede en çok 30 kare çizilir, görüntü daha az noktayla çizilir; 30 kare tutmazsa çözünürlük kendiliğinden iner.
-const SHARP=[1.35,1.2,1,.85,.75],GAP=33.3 // kalite basamakları: ekranın her noktasına düşen çizim
+// Telefon: saniyede en çok 30 kare çizilir (ısınma). Sahne SCENE kadar noktayla çizilir, light.js son geçişte onu SCREEN netliğine büyütüp keskinleştirir.
+// 30 kare tutmazsa basamak kendiliğinden iner, rahatlayınca geri çıkar.
+const SCENE=[1.65,1.5,1.35,1.15,1,.85,.75],SCREEN=[2.5,2.5,2.2,2,1.75,1.5,1.3],GAP=33.3 // ekranın her noktasına düşen çizim
 let sharpAt=0,drawnAt=0,slowFor=0,smoothFor=0,avgGap=0
-const phoneShadow=()=>sharpAt>2?5:3
+const phoneShadow=()=>sharpAt>4?5:3
+const sharpTop=()=>feels('sharp')?0:2 // Ayarlar'daki "Keskin görüntü" kapalıyken en üst iki basamak kullanılmaz
 if(LITE&&R.isWebGLRenderer){
-globalThis.phoneRatio=()=>Math.min(devicePixelRatio,SHARP[sharpAt])
+globalThis.phoneRatio=()=>Math.min(devicePixelRatio,SCREEN[sharpAt])
+globalThis.sceneShare=()=>Math.min(1,SCENE[sharpAt]/phoneRatio())
+let climb=20000,trial=null,top=sharpTop(),calmFrom=0
+sharpAt=top
 globalThis.skipFrame=()=>{let now=performance.now(),gap=now-drawnAt;if(gap<GAP-5)return true
-drawnAt=now;if(gap>400){avgGap=0;return false}
+drawnAt=now;if(top!==sharpTop()){let was=top;top=sharpTop();climb=20000;trial=null;if(top<was||sharpAt<top)sharpen(top-sharpAt)}
+// açılıştaki ve harita geçişindeki takılmalar telefonun yavaş olduğu anlamına gelmez
+if(!guard.ready||!$('loading').hidden)calmFrom=now+4000
+if(gap>400||now<calmFrom){avgGap=slowFor=0;return false}
 avgGap=avgGap?avgGap*.95+gap*.05:gap
-// 2 sn hedefin altında kalırsa bir basamak iner, 90 sn rahat giderse bir basamak çıkar
+if(trial){trial.left-=gap;if(trial.left>0)return false
+let q=trial;trial=null
+// inmek hızlandırmadıysa sorun çözünürlük değildir: geri çıkar, 5 dakika bir daha denemez
+if(q.down&&avgGap>q.was*.93){calmFrom=now+300000;sharpen(-1);return false}
+// çıkınca yavaşladıysa iner ve bir sonraki denemeyi geciktirir
+if(!q.down&&avgGap>GAP*1.2){climb=Math.min(climb*3,600000);sharpen(1);return false}
+if(!q.down)climb=Math.max(20000,climb/3)}
+// 2 sn hedefin altında kalırsa bir basamak iner, bir süre rahat giderse bir basamak çıkar
 if(avgGap>GAP*1.2){slowFor+=gap;smoothFor=0}else{slowFor=0;smoothFor+=gap}
-if(slowFor>2000&&sharpAt<SHARP.length-1)sharpen(1);else if(smoothFor>90000&&sharpAt>0)sharpen(-1)
+if(slowFor>2000&&sharpAt<SCENE.length-1){let was=avgGap;sharpen(1);trial={down:true,was,left:3000}}else if(smoothFor>climb&&sharpAt>top){sharpen(-1);trial={left:3000}}
 return false}
 const sharpen=k=>{sharpAt+=k;slowFor=smoothFor=avgGap=0;resize()}
 resize()}
