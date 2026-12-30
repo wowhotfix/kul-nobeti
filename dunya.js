@@ -145,11 +145,11 @@ sea.position.set(P.x,-.3,P.z);stream()}
 let busy=false
 enterWorld=async()=>{if(busy)return;busy=true;try{if(!W){toast('Büyük harita açılıyor');let r=await fetch('dunya/kurt.json?v='+PV);if(!r.ok)throw r.status;let w=await r.json(),from=texWait.length;Object.assign(U,{tA:{value:tile('z-orman')},tB:{value:tile('z-toprak')},tC:{value:tile('z-tas')}});await Promise.all(texWait.slice(from));W=w;build()
 ink=dryLand=landMat(new T.MeshLambertMaterial,'kuru');sea=new T.Mesh(new T.PlaneGeometry(320,320).rotateX(-pi/2),new T.MeshLambertMaterial({color:0x2c7f90,transparent:true,opacity:.78}));field.add(sea);S.add(field)}
-if(dg)dgLeave();openWorld=true;last.x=1e9;D.boss=false;D.count=0;go(0)}catch(e){console.error('Büyük harita açılamadı',e);toast('Büyük harita açılamadı, bağlantını kontrol edip tekrar dene')}busy=false}
-leaveWorld=()=>{if(dg)dgLeave();openWorld=false;D.boss=false;D.count=0;go(0)}
+if(dg)dgLeave();openWorld=true;gateKey='';last.x=1e9;D.boss=false;D.count=0;go(0)}catch(e){console.error('Büyük harita açılamadı',e);toast('Büyük harita açılamadı, bağlantını kontrol edip tekrar dene')}busy=false}
+leaveWorld=()=>{if(dg)dgLeave();openWorld=false;gateKey='';D.boss=false;D.count=0;go(0)}
 // hava.js sorar: burası karlı mı
 globalThis.snowAt=(x,z)=>{let p=W?cellAt(x,z):-1;return p>=0&&land0[p]==KAR?1:0}
-globalThis.worldInfo=()=>({ox,oz,trees:shown,tiles:tiles.size,edge,places,slots:()=>slots0})
+globalThis.worldInfo=()=>({ox,oz,base,size:SIZE,trees:shown,tiles:tiles.size,edge,places,slots:()=>slots0})
 })()
 // GM menüsünden açılan kare sayacı: çizilen gerçek kareyi sayar, eski yolla büyük haritayı karşılaştırmak için
 let fpsBox=null
