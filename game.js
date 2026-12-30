@@ -334,9 +334,10 @@ for(let j=0;j<5;j++)part(a,D.z==3?0x9ab7c3:j%2?0x215441:0x347052,sin(j*2.41)*.55
 
 }
 function routeHUD(){
-let g=$('radar').getContext('2d');g.setTransform(5.95,0,0,5.95,104,104);g.clearRect(-18,-18,36,36)
+let g=$('radar').getContext('2d'),wide=inWorld()?2.6:1;g.setTransform(5.95/wide,0,0,5.95/wide,104,104);g.clearRect(-48,-48,96,96)
 g.save();g.rotate(yaw);if(!dg)g.translate(-P.x,-P.z)
-function dot(p,r,col){g.fillStyle=col;g.beginPath();g.arc(p.x,p.z,r,0,7);g.fill()}
+function dot(p,r,col){g.fillStyle=col;g.beginPath();g.arc(p.x,p.z,r*(1+(wide-1)*.6),0,7);g.fill()}
+if(wide>1)worldRadar(g,dot)
 if(!dg){g.strokeStyle='#d8bd8a90';g.lineWidth=2.4;g.lineCap='round';g.beginPath();for(let q of way)g.lineTo(q.x,q.z);g.stroke()}
 for(let o of obstacles)dot(o,o.r,'#63878560')
 for(let o of en)dot(o.position,o.b?1.55:.87,o.b?'#ffba58':'#fe8166')
@@ -879,9 +880,9 @@ const beatNow=()=>HIT.beat[holdsScythe()?'scythe':'sword']
 function hurt(e,n,petHit=false){if(!en.includes(e)||!clearShot(P,e.position))return;if(!petHit)combatTime=t;let big=rand()<crit();n=petHit=='e'?Math.round(n):Math.round(n*(petHit?1:HEROK*setHero())*(big?1.8:1)*foeMul(e,!petHit)*(!petHit&&rage>0?rageMul():1)/(petHit=='e'?1:foeTough()));if(!petHit)for(let o of ghosts)o.echo+=n;float(e.position,n,petHit==='g'||petHit==='e'?'#c9b0ff':petHit?'#6ff0d2':big?'#ffd23f':hitKind=='skill'?'#ff9f45':'#ffffff',petHit?'pet':big?'crit':hitKind);e.hp-=n;e.flash=.24
 if(e.hp>0)return
 let a=group();a.position.copy(e.position);let prize=e.b&&(D.won[D.z]+1)%PRIZE===0
-a.i=dg?dgLoot(e):prize||rand()<(e.b?.95:drop[0]*roadPay())*dropMul()*slotRate()?item(e.b,prize):null;a.money=(7+D.z*6+Math.floor(rand()*6))*(e.b?dg?6:10:1);a.money=Math.round(a.money*(t-combatTime<3?1.3:1)*income[D.mode]*petBonus()*roadPay());a.extra=e.camp===0&&!dg?'fang':rand()<.18?'food':null;a.age=0;a.flask=potDrop(e);if(a.flask){glow(a,0xeb3546,.32,.24,0,.34,.38,.34,rock);glow(a,gold,.32,.49,0,.16,.18,.16)}
+a.i=dg?dgLoot(e):prize||rand()<(e.b?.95:drop[0]*roadPay())*dropMul()*slotRate()?item(e.b,prize):null;a.money=(7+D.z*6+Math.floor(rand()*6))*(e.b?dg?6:10*bossWorth():1);a.money=Math.round(a.money*(t-combatTime<3?1.3:1)*income[D.mode]*petBonus()*roadPay());a.extra=e.camp===0&&!dg?'fang':rand()<.18?'food':null;a.age=0;a.flask=potDrop(e);if(a.flask){glow(a,0xeb3546,.32,.24,0,.34,.38,.34,rock);glow(a,gold,.32,.49,0,.16,.18,.16)}
 glow(a,a.i?inkOf(a.i):0xffc032,0,.3,0,.36,a.i?.8:.36,.36,rock);if(a.i){let beam=glow(a,inkOf(a.i),0,.95+a.i.r*.8,0,.08+a.i.r*.05,1.9+a.i.r*1.6,.08+a.i.r*.05);beam.material.transparent=true;beam.material.opacity=.5}loot.push(a)
-remove(e.warn);remove(e);en.splice(en.indexOf(e),1);if(target==e){target=dest=null}D.k++;{let n=dg?dgXp(e):Math.round(xpHere()*(e.b?4:1)*roadPay()*(t-combatTime<3?1.3:1));if(n&&D.lv<60)float(a.position,'+'+n.toLocaleString('tr')+' XP','#b9e4ff','xp');exp(n)}
+remove(e.warn);remove(e);en.splice(en.indexOf(e),1);if(target==e){target=dest=null}D.k++;{let n=dg?dgXp(e):Math.round(xpHere()*(e.b?4*bossWorth():1)*roadPay()*(t-combatTime<3?1.3:1));if(n&&D.lv<60)float(a.position,'+'+n.toLocaleString('tr')+' XP','#b9e4ff','xp');exp(n)}
 if(dg&&e.b)dgWin()
 else if(e.b){bossLost=0;D.won[D.z]++;D.boss=false;D.count=0;D.open=Math.min(ZONES-1,Math.max(D.open,D.z+1));if(D.z>=ZONES-1)toast(bosses[D.z]+' yenildi');else{toast(area[D.z+1]+' kapısı açık');if(D.won[D.z]==1){celebrate(area[D.z+1]+' açıldı','Bossun arkasındaki kapıdan geç');burst(gates.next.position,GATES.next.c,2.6)}}}
 else if(!D.boss&&++D.count>=campEnds().at(-2)){D.boss=true;toast(bosses[D.z]+' ortaya çıktı!')}

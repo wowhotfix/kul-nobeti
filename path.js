@@ -2,7 +2,9 @@
 const HALF=7.5 // yolun iki yanında yürünebilen genişlik
 let way=[],stops=[],slots0=[],nextSlot=0,wild=null,wildKey='',ribbon=null
 // yolun boyu ve kamp sayısı: trail[0] başlangıç, 1..CAMPS kamplar, sonuncusu boss
-const ROAD=204,CAMPS=8,FIRST=24
+// openWorld: dunya.js'in büyük haritası açık mı; açıkken yolun boyu haritadan gelir
+let openWorld=false,ROAD=204
+const CAMPS=8,FIRST=24
 // her bölgenin yol şekli: [yön derecesi (0 ileri, 90 sağ, -90 sol), düz gidilen pay]. Yön hep 0'da biter; ters yöne dönen iki kol arasında pay en az 10 olsun ki kollar yaklaşmasın
 const SHAPES=[
 [[0,5],[42,8],[-42,14],[38,9],[90,20],[0,14],[-48,14],[0,4]],
@@ -12,7 +14,7 @@ const SHAPES=[
 [[0,4],[50,12],[0,6],[-90,26],[-20,14],[48,16],[-40,12],[0,4]],
 [[0,6],[-40,10],[40,10],[90,22],[0,18],[-90,18],[-35,8],[0,6]]]
 const BEND=8 // dönüş yarıçapı
-function layRoute(){let list=SHAPES[D.z]||SHAPES[0],arc=0,run=0,h=0
+function layRoute(){ROAD=204;let list=SHAPES[D.z]||SHAPES[0],arc=0,run=0,h=0
 for(let [a,n] of list){arc+=Math.abs(a-h)*pi/180*BEND;run+=n;h=a}
 let k=(ROAD-arc)/run,x=0,z=0,s=0;h=0;way=[{x,z,s,h}]
 let go2=(len,to)=>{let n=Math.ceil(len),from=h;for(let i=1;i<=n;i++){let mid=from+(to-from)*(i-.5)/n;x+=sin(mid)*len/n;z-=cos(mid)*len/n;s+=len/n;h=from+(to-from)*i/n;way.push({x,z,s,h})}}
@@ -21,7 +23,8 @@ stops=[0];for(let i=0;i<CAMPS;i++)stops.push(FIRST+i*(ROAD-FIRST)/CAMPS);stops.p
 trail=stops.map(along);obstacles=[];placeFoes()
 for(let i=0;i<=CAMPS;i++)for(let far of i%3==2?[1,0]:[0]){let p=beside(i,far?4.6:-4.6);obstacles.push({x:p.x,z:p.z,r:1.22+i%3*.25,id:(i+far*2)%5})}}
 // uzun yolda av seyrekleşir; tecrübe, altın ve eşya bu katsayıyla eski kazancı korur (AFK'da ölçüldü)
-const roadPay=()=>dg?1:(1.29+D.lv/900)*toughPay()
+// büyük haritada tur uzun olduğu için av da boss da seyrek gelir; fark burada ve bossWorth'te kapanır
+const roadPay=()=>dg?1:(1.29+D.lv/900)*toughPay()*(inWorld()?1.15:1),bossWorth=()=>inWorld()?2.4:1
 const heading=s=>(way.find(q=>q.s>=s)||way.at(-1)).h
 // i. ara yolun ortasından yana kaydır; artı taraf ilerisi (kapılar orada, yüzü oyuncuya dönük)
 function beside(i,off,at=.5){let s=stops[i]+(stops[i+1]-stops[i])*at,q=along(s),h=heading(s),k=sin(h)>.01?-1:1
@@ -38,7 +41,8 @@ if(i<CAMPS)for(let k=0;k<(i%2?2:3);k++)slots0.push({s:stops[i+1],camp:i%4,at:tra
 if(i<CAMPS-1)LANDENDS.push(slots0.length)}
 LANDENDS.push(slots0.length,slots0.length+1)}
 // yalnız sisin içinden görünecek kadar yakındaki düşmanlar doğar
-const sight=()=>LITE?27:33
+const sight=()=>(LITE?27:33)+(inWorld()?LITE?8:14:0)
+const inWorld=()=>openWorld&&!dg&&D.z===0
 let slotNow=null
 function fillRoad(){if(!en.length)nextSlot=D.count
 let s=project(P).s;if(!D.count&&s>ROAD*.6)s=0
@@ -59,7 +63,7 @@ function roadStart(){for(let a of loot)pickup(a);loot=[];dest=target=null;burst(
 // yol dönünce kamera da yumuşakça döner; elle çevrilirse 6 saniye karışmaz
 let turnedAt=-9
 function followCam(d){if(dg||t-turnedAt<6||!afk&&(vector().length()||!dest&&!target))return
-let s=project(P).s,want=-heading(Math.min(ROAD,s+5))*.7,gap=Math.atan2(sin(want-yaw),cos(want-yaw));yaw+=gap*Math.min(1,d*1.1)}
+let s=project(P).s,want=-heading(Math.min(ROAD,s+5))*(inWorld()?1:.7),gap=Math.atan2(sin(want-yaw),cos(want-yaw));yaw+=gap*Math.min(1,d*1.1)}
 function plant(){let list=[],masks=[];for(let arr of Object.values(batches)){let o=new T.InstancedMesh(arr[0].geometry,arr[0].material,arr.length);arr.forEach((a,i)=>{a.updateMatrix();o.setMatrixAt(i,a.matrix)});S.add(o);list.push(o)
 if(arr.some(a=>a.position.y>.65))masks.push({mesh:o,list:arr.map((a,i)=>[i,a]).filter(([,a])=>a.position.y>.45)})}batches={};return {list,masks}}
 function growWild(){if(wildKey===D.z)return;wildKey=D.z;for(let o of wild?.list||[]){S.remove(o);o.dispose()}

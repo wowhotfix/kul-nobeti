@@ -21,6 +21,7 @@ gP=puddle(vG.xz,soak*1.12)*smoothstep(.78,.42,gH.b);gP=max(gP,puddle(vG.xz,soak)
 float roughnessFactor=mix(1.,.86,soak);{float w=soak*.55;diffuseColor.rgb*=mix(1.,.62,w);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.3,.34,.36),gP);roughnessFactor=mix(roughnessFactor-${road?.3:.1}*soak*gH.b,.36,gP);}`)
 .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>\nreflectedLight.directSpecular*=mix(${road?.16:.03},.13,gP);`).replace('#include <normal_fragment_maps>',`{vec2 g=(gH.rg*2.-1.)*mix(${road?'1.15':'.95'},.04,gP);g=vec2(g.x,-g.y)-gI.rg*4.*(1.-izWater(gI.b,soak)*.8);normal=normalize((viewMatrix*vec4(g.x,1.,g.y,0.)).xyz);}`)}
 return m}
+globalThis.wetLand=()=>wetMat(false) // dunya.js aynı ıslak zemini büyük haritaya serer
 // karakterlerin (oyuncu, düşman, pet) arkadan vuran kenar ışığı; süsler başka malzeme kullandığı için etkilenmez
 const rimInk=globalThis.rimInk=new Float32Array(4)
 for(let k of ['physical','standard'])if(T.ShaderLib[k]&&!T.ShaderLib[k].uniforms.rimInk){let s=T.ShaderLib[k];s.uniforms.rimInk={value:rimInk};if(!s.fragmentShader.includes('uniform vec4 rimInk'))s.fragmentShader='uniform vec4 rimInk;\n'+s.fragmentShader.replace('#include <opaque_fragment>','\n#if defined(USE_MAP)||defined(USE_COLOR)\nif(rimInk.a>0.){float q=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);vec3 up=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;outgoingLight+=rimInk.rgb*q*q*q*smoothstep(-.35,.7,dot(normal,up)+normal.x*.35)*(.35+diffuseColor.rgb)+diffuseColor.rgb*rimInk.a;}\n#endif\n#include <opaque_fragment>')}
