@@ -1,6 +1,6 @@
 // Büyücü sınıfı: cübbe, asa, duruş ve temel saldırı Ateş Topu. Süreler ve renkler buyuayar.js'te, çizim buyu.js'te; savaşçının hiçbir hesabı değişmez.
 // Şimdilik yalnız GM menüsünden seçilir. Asa, silah yuvasındaki eşyanın gücünü kullanır.
-const cast={on:false,left:0,e:null,after:9,seed:0,tip:new V,ember:0},bolts=[]
+const cast={on:false,left:0,e:null,after:9,seed:0,tip:new V,ember:0,say:'charge'},bolts=[]
 let spellHit=b=>{spellQuiet=true;try{hurt(b.e,power()*SPELL.power)}finally{spellQuiet=false}} // buyuvur.js isabet efektleriyle sarar
 ;(()=>{const live=()=>!!rig&&isMage()&&!D.role
 // --- duruşlar, kombo.js'in iskelet ölçüsüyle: [kalça x y z, kalça dönüş/eğim/yatış, bel dönüş/eğim/yatış, sol el x y z (göğse göre), sol/sağ topuk, sağ ayak yönü]
@@ -125,15 +125,16 @@ castPose();lockFeet(now,dt,m||gait>.35||busy);if(w>.01)solvePose(now,w,1);carryK
 {let pic0=gearPicture;gearPicture=()=>{if(live()&&staff){w=1;warm=true}pic0();warm=true}}
 // --- atış. Şarj sırasında kahraman yerinden oynarsa iptal olur
 const speedy=()=>Math.max(1,haste()),still=()=>!vector().length()&&!dest&&dash<=0&&spin<=0
-function cancel(){if(!cast.on)return;cast.on=false;cast.after=9;cd[0]=SPELL.retry;spellHush('charge')}
+let sayAs=null // taslak büyünün şarj sesi ve hızı
+function cancel(){if(!cast.on)return;cast.on=false;cast.after=9;cd[0]=SPELL.retry;spellHush(cast.say)}
 const near=e=>e&&en.includes(e)&&dist(e)<SPELL.range&&clearShot(P,e.position)
 function begin_(w){if(!near(w))w=near(nearest())?nearest():null;if(!w||!still()||cd[0]>0||cast.on||!panel.hidden&&!afk||!live())return
-walk(hero,w.position,0);copy(from,now);Object.assign(cast,{on:true,left:SPELL.charge,e:w,seed:rand()*6,ember:0,spell:null,form:0,slow:1});SPELL.el='fire';spellSay('charge',speedy());cd[0]=SPELL.every/speedy();tapAt=-9;combatTime=t}
+walk(hero,w.position,0);copy(from,now);Object.assign(cast,{on:true,left:SPELL.charge,e:w,seed:rand()*6,ember:0,spell:null,form:0,slow:1});SPELL.el='fire';cast.say=sayAs?sayAs[0]:'charge';spellSay(cast.say,speedy()*(sayAs?sayAs[1]:1));cd[0]=SPELL.every/speedy();tapAt=-9;combatTime=t}
 const midOf=e=>new V(e.position.x+(e.foot?.x||0),(e.b?1.35:.85)*Math.max(1,e.scale.y*.85),e.position.z+(e.foot?.z||0))
 function launch(){cast.on=false;cast.after=0;if(!near(cast.e))cast.e=near(nearest())?nearest():null;hero.updateMatrixWorld(true);tipOf(cast.tip)
 let e=cast.e,to=e?midOf(e):cast.tip.clone().add(new V(sin(hero.rotation.y),0,cos(hero.rotation.y)).multiplyScalar(5)),dir=to.clone().sub(cast.tip).normalize()
-if(cast.spell){let s=cast.spell;cast.spell=null;spellHush('charge',.03);return s(e,to,dir)}
-bolts.push({at:cast.tip.clone(),e,to,dir,age:0,gone:0,seed:rand()*9,wisp:0,ember:0});spellFx?.cast(cast.tip,dir);spellHush('charge',.03);spellSay('cast');spellSay('fly')}
+if(cast.spell){let s=cast.spell;cast.spell=null;spellHush(cast.say,.03);return s(e,to,dir)}
+bolts.push({at:cast.tip.clone(),e,to,dir,age:0,gone:0,seed:rand()*9,wisp:0,ember:0});spellFx?.cast(cast.tip,dir);spellHush(cast.say,.03);spellSay('cast');spellSay('fly')}
 // top hedefi izler; hedef yolda ölürse son yerine kadar gider
 function fly(d){for(let b of bolts.slice()){b.age+=d;if(b.e&&en.includes(b.e))b.to=midOf(b.e);let v=b.to.clone().sub(b.at),l=v.length(),go=SPELL.speed*d;if(l>1e-4)b.dir.copy(v.divideScalar(l))
 if(l>go+.25){b.at.addScaledVector(b.dir,go);b.gone+=go;continue}
@@ -154,8 +155,9 @@ gem.material.emissive.setHex(spellLook().gem||0xff4a12);gem.material.emissiveInt
 fxMore.push(d=>{if(!spellFx)return;if(!live()||!staff){if(cast.shown){cast.shown=false;spellFx.rest();for(let n of ['skin_head','hair_beard'])rig?.parts[n].material.emissive.set(0)}return}cast.shown=true;hero.updateMatrixWorld(true);tipOf(cast.tip)
 spellFx.draw(d,{tip:cast.tip,left:cast.on?cast.left:null,after:cast.after,seed:cast.seed,get ember(){return cast.ember},set ember(v){cast.ember=v}},bolts)})
 // GM menüsündeki sınıf seçimi; düğmeleri kukla.js'in menüsünün başındadır
-globalThis.classMenu=b=>'<h2>Sınıf · '+(isMage()?'Büyücü':'Savaşçı')+'</h2>'+b('Savaşçı',"setClass('');gmDone()")+b('Büyücü (deneme)',"setClass('mage');gmDone()")+b('5 yanan düşman (FPS)','spellBurnTest()')+(isMage()?'<h2>Ateş sesleri</h2>'+[['a','Dengeli'],['b','Tok'],['c','Keskin']].map(([k,n])=>b((spellKit()==k?'✓ ':'')+n,"spellKit('"+k+"');gmMenu()")).join(''):'')+(globalThis.DRAFTS?'<h2>Büyüler (deneme)</h2>'+Object.keys(DRAFTS).map(k=>b(DRAFTS[k].n,"draftShow('"+k+"')")).join(''):'')
+globalThis.classMenu=b=>'<h2>Sınıf · '+(isMage()?'Büyücü':'Savaşçı')+'</h2>'+b('Savaşçı',"setClass('');gmDone()")+b('Büyücü (deneme)',"setClass('mage');gmDone()")+b('5 yanan düşman (FPS)','spellBurnTest()')+(isMage()?'<h2>Asada toplanma sesi (ateş)</h2>'+['Nefes','Uğultu','Tını','Parlama'].map((n,i)=>b((spellGather()==i+1?'✓ ':'')+n,'spellGather('+(i+1)+');gmMenu()')).join(''):'')+(globalThis.DRAFTS?'<h2>Büyüler (deneme)</h2>'+Object.keys(DRAFTS).map(k=>b(DRAFTS[k].n,"draftShow('"+k+"')")).join(''):'')
 // taslak büyü: aynı şarjla başlar, atış anında topun yerine spell çalışır
-globalThis.draftCast=(el,form,slow,spell)=>{begin_(target||nearest());if(cast.on&&!cast.spell)Object.assign(cast,{spell,form,slow}),SPELL.el=el;if(cast.on&&el!='fire')spellHush('charge',.01);return cast.on} // öteki elementlerin sesi henüz yok, ateş sesi çalmasın
+const CHARGE={fire:'charge',ice:'iceC',bolt:'boltC',earth:'earthC'}
+globalThis.draftCast=(el,form,slow,spell)=>{sayAs=[CHARGE[el],slow];try{begin_(target||nearest())}finally{sayAs=null}if(cast.on&&!cast.spell)Object.assign(cast,{spell,form,slow}),SPELL.el=el;return cast.on}
 globalThis.setClass=k=>{cast.on=false;bolts.length=0;if(k)D.cls=k;else delete D.cls;styleHero()}
 if(rig)wearHero()})()

@@ -2,15 +2,16 @@
 var spellSay=()=>{},spellHush=()=>{}
 ;(()=>{
 // --- sesler: büyücü ilk kez seçilince iner. Ayarlar'daki "Vuruş sesleri" ve AFK kısılması ortak yoldan geçer
-// ElevenLabs ile üretilen 76 ham sesten katman katman karıştırıldı. Üç takım var: a dengeli, b tok, c keskin; GM menüsünden denenir
-// charge: asada toplanma, cast: çıkış, fly: uçuş, boom: patlama, burn: yanma, ash: küle dönüş, fall/hit/ground: Meteor'un inişi, çarpması ve yer ateşi
-const BANKS={a:{charge:[9194,9194,9194],cast:[16299,16299,16299],fly:[14627,14627,14627],boom:[28838,28838,28838],burn:[28420,28420,28420],ash:[29674,29674,29674],fall:[14627,14627],hit:[55587,55587],ground:[47646,47646]},
-b:{charge:[9194,9194,9194],cast:[16299,16299,16299],fly:[14627,14627,14627],boom:[28838,28838,28838],burn:[28420,28420,28420],ash:[29674,29674,29674],fall:[14627,14627],hit:[55587,55587],ground:[47646,47646]},
-c:{charge:[9194,9194,9194],cast:[16299,16299,16299],fly:[14627,14627,14627],boom:[28838,28838,28838],burn:[28420,28420,28420],ash:[29674,29674,29674],fall:[14627,14627],hit:[55587,55587],ground:[47646,47646]}},now={};let asked='',kit='a',retryAt=0
-for(let n of ['boom','cast','hit'])PUNCH.add('b_'+n)
-async function bank(){if(asked==kit||!sound||Date.now()<retryAt)return;let k=asked=kit;try{let r=await fetch('ates-'+k+'.bin?v=1');if(!r.ok)throw Error(r.status);let all=await r.arrayBuffer(),at=0,B=BANKS[k];for(let n in B){let l=[];B[n].forEach((size,i)=>{let part=all.slice(at,at+=size);new Promise((ok,no)=>sound.decodeAudioData(part,ok,no)).then(b=>{l[i]=b;if(n=='fall')b.lead=0;if(k==kit)SOUNDS['b_'+n]=l}).catch(()=>{})})}}catch(e){if(asked==k)asked='';retryAt=Date.now()+15000;console.warn('büyü sesi',e)}}
-globalThis.spellKit=k=>{if(k){kit=k;wakeSound();bank()}return kit}
-spellSay=(n,speed=1,loud=1)=>{bank();globalThis.spellLog?.push([n,t,speed,loud]);now[n]=play('b_'+n,.03,SPELL.snd[n]*loud,speed)}
+// ElevenLabs ile üretilen ham seslerden katman katman karıştırıldı. ates.bin büyücüyle, buyuler.bin (buz, yıldırım, mezar) deneme büyüsü açılınca iner
+// c1..c4: asada toplanmanın dört seçeneği (nefes, uğultu, tını, parlama), GM menüsünden denenir. cast: çıkış, fly: uçuş, boom: patlama, burn: yanma, ash: küle dönüş, fall/hit/ground: Meteor
+// sonu C olanlar öteki elementlerin şarjı. pit, .3 sn koşan yarıkla başlar; fill .42 sn'de kapanır; climb .45 sn kıpırdanmayla başlar
+const BANKS={ates:{cast:[16299,16299,16299],fly:[14627,14627,14627],boom:[28838,28838,28838],burn:[28420,28420,28420],ash:[29674,29674,29674],fall:[14627,14627],hit:[55587,55587],ground:[47646,47646],c1:[9194,9194,9194],c2:[9194,9194,9194],c3:[9194,9194,9194],c4:[9194,9194,9194]},
+buyuler:{iceC:[9194,9194],iceGo:[12119,12119,12119],iceHit:[21732,21732,21732],iceBreak:[29674,29674],nova:[31346,31346],boltC:[9194,9194],boltLead:[6686,6686],bolt:[48900,48900],boltTail:[28420,28420],earthC:[9194,9194],pit:[36361,36361],fill:[20061,20061],stone:[18807,18807],climb:[31346,31346]}},now={},asked={};let gather=2
+for(let n of ['boom','cast','hit','iceGo','iceHit','iceBreak','nova','bolt','stone'])PUNCH.add('b_'+n)
+async function bank(f){if(!sound||asked[f]>Date.now())return;asked[f]=1/0;try{let r=await fetch(f+'.bin?v=1');if(!r.ok)throw Error(r.status);let all=await r.arrayBuffer(),at=0,B=BANKS[f];for(let n in B){let l=[];B[n].forEach((size,i)=>{let part=all.slice(at,at+=size);new Promise((ok,no)=>sound.decodeAudioData(part,ok,no)).then(b=>{l[i]=b;if(!PUNCH.has('b_'+n))b.lead=0;SOUNDS['b_'+n]=l}).catch(()=>{})})}}catch(e){asked[f]=Date.now()+15000;console.warn('büyü sesi',e)}}
+globalThis.spellBank=()=>{bank('ates');bank('buyuler')}
+globalThis.spellGather=k=>{if(k)gather=k;return gather}
+spellSay=(n,speed=1,loud=1)=>{bank(n in BANKS.buyuler?'buyuler':'ates');let k=n=='charge'?'c'+gather:n;globalThis.spellLog?.push([n,t,speed,loud]);now[n]=play('b_'+k,.03,SPELL.snd[n]*loud,speed)}
 spellHush=(n,fade=.06)=>{let v=now[n];now[n]=null;globalThis.spellLog?.push(['-'+n,t]);if(v&&sound)try{let a=sound.currentTime;v.g.gain.cancelScheduledValues(a);v.g.gain.setTargetAtTime(0,a,fade/3);v.s.stop(a+fade*2)}catch{}}
 if(!spellFx||!fxKit)return
 const F=fxKit,B=SPELL.burst,rr=F.rr,mul=(a,k)=>a.map(x=>x*k),spin=()=>rand()*6.283
@@ -85,7 +86,7 @@ mark={crit:false,n:0};let f0=numberFor;numberFor=e;try{hit0(b)}finally{numberFor
 let dead=e.hp<=0||!en.includes(e),hold=F.holdFor(B.stop[c]),q=B.foe;burstAt(p,dir,e,c);F.kick(e,dir,.85,hold);Object.assign(e.kick,{lv:1,time:q.time[c],push:q.push[c]*(e.b?0:1),deg:q.deg[c]*(e.b?.3:1),x:dir.x,z:dir.z,side:0});if(spellView(p)>.5)e.kick.shown=e.kick.pale=true;F.stop(B.stop[c]);heldTill=t+hold
 spellSay('boom',c?.86:1,c?1.1:1);if(c){play('thump',.05,SPELL.snd.crit);let m=B.cam;F.quakeCam(m.push,dir,m.life,m.zoom);F.buzz(20)}
 if(dead){for(let o of loot.slice(drops)){o.visible=false;veiled.push({o,at:t+SPELL.late})}ashes.fallen=fallen.length>falls?fallen.at(-1):null;let b=burns.find(b=>b.e==e);if(b)douse(b);toAsh(e,dir,c);spellSay('ash')}else{ignite(e);spellSay('burn')}}
-fxMore.push(d=>{if(isMage())bank();burnTick();ashTick(d);lateTick();if(burnTest&&dummies){for(let e of en)if(!burns.some(b=>b.e==e&&b.end-t>.75))ignite(e)}else burnTest=false})
+fxMore.push(d=>{if(isMage())bank('ates');burnTick();ashTick(d);lateTick();if(burnTest&&dummies){for(let e of en)if(!burns.some(b=>b.e==e&&b.end-t>.75))ignite(e)}else burnTest=false})
 // GM denemesi: beş düşman durmadan yanar, alttaki satır FPS'i gösterir
 let burnTest=false;globalThis.spellBurnTest=()=>{dummySet('savasci',5);burnTest=true}
 let go0=go;go=(...a)=>{for(let b of burns.slice())douse(b);for(let a of ashes){if(a.f){a.f.wait=0;a.f.age=9}else a.o.removeFromParent()}ashes.length=later.length=veiled.length=0;return go0(...a)}
