@@ -1,4 +1,4 @@
-// Büyü taslakları: ateş, buz, elektrik ve toprak için ilk denemeler. Yalnız GM menüsünden açılır; hasar sayıları gösterim içindir, denge sonra ayarlanır.
+// Büyücünün seçilen beş büyüsü: Meteor, Buz Mızrağı, Ayaz Çemberi, Yıldırım, Mezar. Şimdilik yalnız GM menüsünden denenir; hasar sayıları gösterim içindir, denge sonra ayarlanır.
 // Ortak parçalar: buz kristali ve kaya havuzu (tek çizim), şimşek şeridi (tek çizim), yer lekeleri, düşmanı saran buz kabuğu.
 ;(()=>{if(!spellFx||!fxKit)return
 const F=fxKit,rr=F.rr,mul=(a,k)=>a.map(x=>x*k),spin=()=>rand()*6.283,UP=new V(0,1,0),look=()=>spellLook(),dimK=()=>F.calm()?HIT.calm.line:1,few=n=>LITE?Math.ceil(n*.6):n
@@ -32,7 +32,6 @@ gl_FragColor=vec4(k,mix(mix(.66,.95,f),.98,fr));
 const ice=solids(facet(6,[[0,.7],[.12,.92],[.6,1]],.3,17,[.18,1,-.1]),iceMat,LITE?90:230)
 const stoneMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.95,flatShading:true});stoneMat.onBeforeCompile=s=>{s.uniforms.tN={value:noiseTex};s.vertexShader='varying vec3 lp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlp=position;');s.fragmentShader=NOISE+'varying vec3 lp;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat rn=ns(vec2(lp.x*4.+lp.z*3.,lp.y*7.))*.6+ns(vec2(lp.z*11.,lp.y*17.+lp.x*9.))*.4;diffuseColor.rgb*=mix(.5,1.45,smoothstep(.25,.75,rn));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.4,.33,.22),smoothstep(.6,1.,lp.y)*.3);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.085,.052,.03)*(.6+rn),smoothstep(.42,.05,lp.y+(rn-.5)*.45)*.85);').replace('#include <normal_fragment_maps>','{vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);float hx=clamp(dFdx(rn),-.12,.12),hy=clamp(dFdy(rn),-.12,.12);vec3 r1=cross(py,normal),r2=cross(normal,px);float dt=dot(px,r1);normal=normalize(abs(dt)*normal-sign(dt)*(hx*r1+hy*r2)*.018);}')}
 const ROCK=[0x57432f,0x463829,0x654d34,0x3c3128].map(c=>new T.Color(c)),rockInk=()=>ROCK[rand()*4|0]
-const fang=solids(facet(6,[[0,1],[.3,.86],[.62,.55],[.84,.27]],.42,29,[.1,1,.06]),stoneMat,LITE?50:90)
 const lump=(()=>{let g=new T.IcosahedronGeometry(1,1),p=g.attributes.position,q=new V;for(let i=0;i<p.count;i++){q.fromBufferAttribute(p,i);let k=1+.2*sin(q.x*5.1+1)*cos(q.y*4.3)+.14*sin(q.z*7.7+q.y*3);p.setXYZ(i,q.x*k,q.y*k*.92,q.z*k)}g.computeVertexNormals();return g})()
 const rocks=solids(lump,stoneMat,LITE?60:120)
 // --- duman ve alev kareleri: gerçek duman simülasyonundan (kendi hesabımız) alınmış film şeritleri. Kanallar: r güneş gören duman, g alev ısısı, b alevin dumana vuran ışığı, a örtücülük
@@ -57,10 +56,10 @@ g.instanceCount=n;o.visible=n>0;if(n)for(let k in A)A[k].needsUpdate=true}};shee
 const boom=sheet('patlama',8,8,1,.8/7,LITE?14:30),wake=sheet('kuyruk',8,4,2,.72/5.2,2,-.9),blaze=sheet('yer-ates',8,4,1,.25/2.2,LITE?10:22),loadSheets=()=>sheets.forEach(s=>s.load())
 function sheetTick(d){let night=shots3?.mix?.uniforms.night?.value??0,k=sun.intensity*.30;keyC.value.set(sun.color.r,sun.color.g,sun.color.b).multiplyScalar(k);ambC.value.set(sky.color.r,sky.color.g,sky.color.b).multiplyScalar(sky.intensity*.28);for(let s of sheets)s.tick(d)}
 // --- yerde gerçek çukur: zemin malzemesi bu alanlarda çizilmez, içi ayrı ağdır. a: x, z, yön; b: yarı en, yarı boy, tür (0 kapalı, 1 oval, 2 dikdörtgen), kenar pürüzü
-const holeU={hA:{value:[0,1,2].map(()=>new T.Vector4)},hB:{value:[0,1,2].map(()=>new T.Vector4)}},cutDone=new WeakSet
+const holeU={hA:{value:[0,1].map(()=>new T.Vector4)},hB:{value:[0,1].map(()=>new T.Vector4)}},cutDone=new WeakSet
 function cutGround(){for(let o of [ground,ribbon]){let m=o?.material;if(!m||cutDone.has(m)||!m.isMaterial)continue;cutDone.add(m);let f0=m.onBeforeCompile,key0=m.customProgramCacheKey();m.onBeforeCompile=(s,r)=>{f0.call(m,s,r);Object.assign(s.uniforms,holeU);if(!/tN;/.test(s.fragmentShader)){s.fragmentShader=NOISE+'\n'+s.fragmentShader;s.uniforms.tN={value:noiseTex}}
 s.vertexShader='varying vec3 cutP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ncutP=(modelMatrix*vec4(position,1.)).xyz;')
-let at=s.fragmentShader.lastIndexOf('void main');s.fragmentShader=s.fragmentShader.slice(0,at)+'uniform vec4 hA[3],hB[3];varying vec3 cutP;\n'+s.fragmentShader.slice(at).replace('{',`{for(int i=0;i<3;i++){if(hB[i].z<.5)continue;vec2 v=cutP.xz-hA[i].xy,q=abs(vec2(v.x*hA[i].w-v.y*hA[i].z,v.x*hA[i].z+v.y*hA[i].w))/max(hB[i].xy,vec2(.001));float n=(ns(cutP.xz*5.)-.5)*hB[i].w;if((hB[i].z<1.5?length(q):max(q.x,q.y))+n<1.)discard;}`)};m.customProgramCacheKey=()=>key0+'cukur3';m.needsUpdate=true}}
+let at=s.fragmentShader.lastIndexOf('void main');s.fragmentShader=s.fragmentShader.slice(0,at)+'uniform vec4 hA[2],hB[2];varying vec3 cutP;\n'+s.fragmentShader.slice(at).replace('{',`{for(int i=0;i<2;i++){if(hB[i].z<.5)continue;vec2 v=cutP.xz-hA[i].xy,q=abs(vec2(v.x*hA[i].w-v.y*hA[i].z,v.x*hA[i].z+v.y*hA[i].w))/max(hB[i].xy,vec2(.001));float n=(ns(cutP.xz*5.)-.5)*hB[i].w;if((hB[i].z<1.5?length(q):max(q.x,q.y))+n<1.)discard;}`)};m.customProgramCacheKey=()=>key0+'cukur';m.needsUpdate=true}}
 function hole(i,p,turn,w,l,kind,rough=0){holeU.hA.value[i].set(p.x,p.z,sin(turn),cos(turn));holeU.hB.value[i].set(w,l,kind,rough)}
 // toprak: çukurun duvarı, kraterin içi ve mezar tümseği aynı malzemeyi kullanır
 function soilMat(o={}){let u={burn:{value:0},ember:{value:0},deep:{value:0},tN:{value:noiseTex},now:F.u0.now},m=new T.MeshStandardMaterial({color:0xffffff,roughness:1,...o});m.userData.u=u;m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader='varying vec3 lp,wp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlp=position;wp=(modelMatrix*vec4(position,1.)).xyz;\n#ifdef USE_INSTANCING\nwp=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;\n#endif')
@@ -110,15 +109,12 @@ let c={e,m,list,born:t,end:t+life};coats.push(c);return c}
 function thaw(c){for(let q of c.list)q.removeFromParent();c.m.dispose();coats.splice(coats.indexOf(c),1)}
 function coatTick(){for(let c of coats.slice()){c.m.userData.u.k.value=ease(clamp01((t-c.born)/.16));if(t>c.end||!en.includes(c.e)){thaw(c);if(en.includes(c.e))c.crack?.()}}}
 {let h0=globalThis.foeHeld;globalThis.foeHeld=e=>coats.some(c=>c.e==e)||h0?.(e)}
-// --- havaya kalkan düşman: yalnız görüntü
-const tossed=[];const toss=(e,h,s)=>{tossed.push({e,h,s,at:t})}
 // --- hasar ve tepki
 let hitNo=0
 function strike(e,dmg,dir,{a=.85,hold=.05,push=.5,deg=16,time=.2}={}){if(!en.includes(e))return;let was=[spellQuiet,hitKind,numberFor];spellQuiet=true;hitKind='skill';numberFor=e;try{hurt(e,power()*dmg)}finally{[spellQuiet,hitKind,numberFor]=was}
 if(!en.includes(e))return;F.kick(e,dir,a,F.holdFor(hold));if(e.kick)Object.assign(e.kick,{lv:1,time,push:e.b?0:push,deg:e.b?deg*.3:deg,x:dir.x,z:dir.z,side:0,shown:true,pale:true})}
 const bodyOf=e=>new V(e.position.x+(e.foot?.x||0),.85*Math.max(1,e.scale.y*.85),e.position.z+(e.foot?.z||0)),inside=(p,r)=>en.filter(e=>Math.hypot(e.position.x-p.x,e.position.z-p.z)<r)
 const away=(e,p)=>{let v=new V(e.position.x-p.x,0,e.position.z-p.z);return v.lengthSq()<.02?new V(sin(hero.rotation.y),0,cos(hero.rotation.y)):v.normalize()}
-const dust=(p,n,s=.7,c=[.2,.165,.125])=>{for(let i=few(n);i--;){let a=spin(),v=rr(.4,2.2);F.dotFx(new V(p.x+cos(a)*.2,rr(.1,.4),p.z+sin(a)*.2),[cos(a)*v,rr(.4,1.5),sin(a)*v],c,{kind:2,life:rr(.6,1.2),size:s*rr(.6,1.2),g:-.3,drag:2.4})}}
 const chips=(p,n,c,fast=5,up=5,size=.05)=>{for(let i=few(n);i--;){let a=spin(),v=fast*rr(.3,1);F.dotFx(p,[cos(a)*v,up*rr(.2,1.1),sin(a)*v],mul(c,rr(.6,1.2)),{kind:3,life:rr(.45,.95),size:size*rr(.5,1.5),g:13,drag:.8})}}
 const debris=(p,n,s=.12,fast=4,up=5)=>{for(let i=few(n);i--;){let a=spin(),v=fast*rr(.3,1),k=s*rr(.45,1.3);rocks.add({p:p.clone(),v:new V(cos(a)*v,up*rr(.35,1.1),sin(a)*v),w:rr(4,14),ax:new V(rr(-1,1),rr(-1,1),rr(-1,1)).normalize(),low:k*.6,s:new V(k,k*rr(.7,1),k*rr(.8,1.2)),grow:0,life:rr(1,1.7),out:.3,c:rockInk()})}}
 const quake=(a,len=.22,dir=null,z=.015)=>F.quakeCam(a,dir,len,z)
@@ -181,11 +177,6 @@ arc(sky,foot,{w:.6,life:.4,jag:.13,forks:7});arc(sky.clone().add(new V(.3,0,.2))
 flash(m,look().core,2,.1);F.lightUp(m,0xb8b0ff,150,.32,null,2.4);F.ringFx(c,mul(ELEC(),1.1*dimK()),1.9,.3);F.crackFx(c,mul(look().edge,1.2),1.3,.9);decal(4,c,1.9,6,mul(ELEC(),1.5),(a,b)=>[Math.exp(-a*1.5),clamp01(b/1.4)*Math.min(1,a*30)]);puffs(c,LITE?4:7,2,2.6,.7);clods(c,16,.09,4,6.5,.25,.25);wisp(c,LITE?3:6,1.7,.72,{gap:.3});for(let i=0;i<4;i++){let a=i*2.1+.4,q=rr(.45,.95);blaze.add({at:new V(c.x+cos(a)*q,.02,c.z+sin(a)*q),born:t+.12+rand()*.1,w:rr(.42,.75),len:rr(.9,1.9),loop:28,from:rand()*31|0,fade:[.12,.5],hot:1,smoke:.5})}run(1.8,k=>F.lightUp(c,0xff7a30,16*(1-k)*(1+.2*sin(t*27)),.1,null,.6));quake(.45,.24)
 for(let i=0;i<7;i++){let a=i/7*6.283+rr(-.3,.3),r=rr(1.1,2.1);arc(foot.clone(),new V(c.x+cos(a)*r,.07,c.z+sin(a)*r),{w:.1,life:rr(.18,.36),jag:.2,forks:1})}
 F.spray(m,34,look().core,{fast:9,up:6,life:.4,size:.04,g:12,drag:1.4});chips(foot,14,[.1,.09,.1],5,6);if(e&&en.includes(e)){strike(e,5,away(e,P),{push:.55,deg:22,time:.28,hold:.09});tingle(e,.9)}})}
-// ============ ELEKTRİK · Zincir Şimşek (alan): düşmandan düşmana sıçrar
-function castChain(e){let list=[],left=en.slice(),at=P;if(e)list.push(e);left=left.filter(x=>x!=e);while(list.length<6&&left.length){let l=list.at(-1)||{position:at};left.sort((a,b)=>a.position.distanceTo(l.position)-b.position.distanceTo(l.position));if(left[0].position.distanceTo(l.position)>5)break;list.push(left.shift())}
-flash(tipNow(),look().core,.9);let step=.1;list.forEach((f,i)=>later(i*step,()=>{if(!en.includes(f))return;let from=i?bodyOf(list[i-1]):tipNow,to_=bodyOf(f),hold=.42+(list.length-i)*.07,a=i?()=>bodyOf(list[i-1]):()=>cast.tip;arc(a,()=>bodyOf(f),{w:.34,life:hold,jag:.2,forks:3});arc(a,()=>bodyOf(f),{w:.16,life:hold*.9,jag:.34,forks:1})
-flash(to_,look().core,.95,.09);F.lightUp(to_,look().hex,55,.2,null,1.4);F.ringFx(f.position,mul(ELEC(),.8*dimK()),1,.25);F.spray(to_,14,look().core,{fast:6,up:4,life:.32,size:.035,g:10});for(let j=0;j<3;j++){let g=spin(),r=rr(.6,1.1);arc(to_.clone(),new V(to_.x+cos(g)*r,.07,to_.z+sin(g)*r),{w:.07,life:.2,jag:.2})}
-let d=i?away(f,list[i-1].position):away(f,P);strike(f,2.4*.9**i,d,{push:.35,deg:14});tingle(f,.8);decal(4,flatP(f.position),.95,3.4,mul(ELEC(),1.1),(a,b)=>[Math.exp(-a*2.2),clamp01(b/1)*Math.min(1,a*30)*.9]);wisp(to_.clone().setY(.5),LITE?1:2,1.2,.62,{gap:.35});clods(flatP(f.position),4,.05,2.6,4,.2,.2);if(!i)quake(.18,.16,d)}))}
 // ============ TOPRAK · Mezar (tekil): yer açılır, düşman içine düşer, üstü kapanır. Ölmeyen tırmanıp çıkar, ölen içeride kalır
 const pitMat=soilMat({side:T.DoubleSide});pitMat.userData.u.deep.value=1
 const PITD=2.3,pit=(()=>{let g=new T.BoxGeometry(2,1,2,8,8,12),p=g.attributes.position,ix=[...g.index.array],q=new V,keep=[];for(let i=0;i<ix.length;i+=3){let y=(p.getY(ix[i])+p.getY(ix[i+1])+p.getY(ix[i+2]))/3;if(y<.499)keep.push(ix[i],ix[i+1],ix[i+2])}g.setIndex(keep);for(let i=0;i<p.count;i++){q.fromBufferAttribute(p,i);let y=q.y-.5,k=1.07+.05*sin(q.z*7+y*9)+.04*sin(q.x*6+y*13);p.setXYZ(i,q.x*k,y,q.z*(1.05+.03*sin(q.x*9+y*11)))}g.computeVertexNormals();let o=new T.Mesh(g,pitMat);o.visible=false;o.frustumCulled=false;o.receiveShadow=true;S.add(o);fxMesh.push(o);return o})()
@@ -193,9 +184,6 @@ const moundMat=soilMat(),mound=(()=>{let N=34,M=9,p=[],ix=[];for(let j=0;j<=M;j+
 const stone=(()=>{let s=new T.Shape;s.moveTo(-.34,-.4);s.lineTo(-.36,.62);s.absarc(0,.62,.36,pi,0,true);s.lineTo(.34,-.4);s.closePath();let h=new T.Shape;h.absarc(0,.62,.19,-.9,pi+.9,false);h.lineTo(-.1,.32);h.lineTo(.1,.32);h.closePath();for(let x of [-.075,.075]){let e=new T.Path;e.absarc(x,.6,.05,0,6.3,true);h.holes.push(e)}
 let g=new T.ExtrudeGeometry(s,{depth:.15,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,bevelSegments:2,curveSegments:10});g.translate(0,0,-.075)
 let m=stoneMat.clone();m.onBeforeCompile=stoneMat.onBeforeCompile;m.color.set(0x8d8878);let o=new T.Mesh(g,m),x=new T.Mesh(new T.ShapeGeometry(h,10),new T.MeshBasicMaterial({color:0x16130f}));x.position.z=.112;o.add(x);o.castShadow=true;o.visible=false;S.add(o);fxMesh.push(o);return o})()
-const trench=(()=>{let o=new T.Mesh(pit.geometry,pitMat);o.visible=false;o.frustumCulled=false;o.receiveShadow=true;S.add(o);fxMesh.push(o);return o})();let tornNo=0
-// yarığın iki yanına yığılan toprak
-const heap=solids(facet(9,[[0,1],[.35,.86],[.7,.5]],.34,41,[.05,.86,0]),soilMat(),LITE?26:60)
 const SOIL=[.16,.105,.065],DIRT=[0x3a2618,0x2c1d12,0x4a3422].map(c=>new T.Color(c)),clods=(p,n,s,fast,up,wx=.5,wz=.9)=>{for(let i=few(n);i--;){let k=s*rr(.4,1.3),a=spin(),v=fast*rr(.3,1);rocks.add({p:new V(p.x+rr(-wx,wx),rr(.02,.2),p.z+rr(-wz,wz)),v:new V(cos(a)*v,up*rr(.4,1.1),sin(a)*v),w:rr(3,11),ax:new V(rr(-1,1),rr(-1,1),rr(-1,1)).normalize(),low:k*.5,s:new V(k,k*rr(.7,1),k*rr(.8,1.3)),grow:0,life:rr(1.1,2),out:.4,c:DIRT[rand()*3|0]})}}
 // yerden kalkan toprak tozu: gerçek duman kareleri, alevsiz
 const puffs=(p,n,w,sp,a=.6)=>{a*=.55;w*=.75;for(let i=few(n);i--;){let g=i/n*6.283+rr(-.3,.3);boom.add({at:new V(p.x+cos(g)*(.35+sp*.45),-.12,p.z+sin(g)*(.35+sp*.45)),w:w*rr(.8,1.2),tall:.7,len:rr(.9,1.5),from:rr(24,32),to:62,a,hot:0,smoke:1.7,fade:[.05,.8],v:new V(cos(g)*sp*rr(.6,1.1),.15,sin(g)*sp*rr(.6,1.1)),drag:2.6,grow:.4})}}
@@ -229,31 +217,20 @@ if(q.mode=='fall'){let k=clamp01((a-.1)/.42);y=-2.05*k*k;arms=Math.min(1,a/.16);
 else if(q.mode=='under'){y=-2.6;show=false}
 else{let k=a<.3?.52*ease(a/.3):a<.62?.52+.03*sin((a-.3)*20):.52+.48*ease(clamp01((a-.62)/.42));y=-1.55*(1-k)+(a>.62?.16*sin(clamp01((a-.62)/.42)*pi):0);arms=a<.95?1:Math.max(0,1-(a-.95)/.2);wave=sin(t*19)*.3*(a<1?1:0);e.rotation.z=.12*sin(t*15)*(1-k);if(a>1.2){e.position.y=0;e.bar.visible=true;buried.splice(i,1);continue}}
 e.position.y=y;if(e.bar)e.bar.visible=show&&y>-.5;if(b&&arms>.01){lift(b['upperarm.l'],0,1.9*arms+wave*arms);lift(b['upperarm.r'],0,-1.9*arms+wave*arms)}}}
-// ============ TOPRAK · Yer Yaran (alan): öne doğru koşan kaya dişleri düşmanları havaya kaldırır
-function castFangs(e,to){let fw=away({position:e?e.position:to},P),sd=sideOf(fw),v=13,L0=7.6,stay=1.5;quake(.3,.55);cutGround();puffs(flatP(P).addScaledVector(fw,.9),3,1.6,1.1)
-// yer gerçekten yarılır: ince uzun çukur büyücünün önünden ileri koşar, sonra kapanır
-let no=++tornNo,o0=flatP(P),turn=Math.atan2(fw.x,fw.z),hold=stay+1.1,run_=(L0-.9)/v;run(hold+.7,(k,d,a)=>{if(no!=tornNo)return;let q=Math.min(1,a/run_),shut=1-ease(clamp01((a-hold)/.7)),l=Math.max(.06,(L0-.9)*q/2),w=.34*Math.min(1,a*9)*shut,c=o0.clone().addScaledVector(fw,.9+l);if(w<.02){hole(2,c,0,0,0,0);trench.visible=false;return}hole(2,c,turn,w,l,1,.5);trench.visible=true;trench.position.set(c.x,.0,c.z);trench.rotation.y=turn;trench.scale.set(w*1.5,1.2,l*1.12)},()=>{if(no==tornNo){hole(2,o0,0,0,0,0);trench.visible=false}})
-for(let x=1.1,i=0;x<L0;x+=.42,i++){let k=x/L0,wide=.25+.75*k,wait=(x-1)/v,c=flatP(P).addScaledVector(fw,x);later(wait,()=>{for(let j=0,n=i%2?2:3;j<n;j++){let s=(j-(n-1)/2)*(1.15*wide)+rr(-.16,.16),mid=1-Math.abs(s)/(1.3*wide+.3),h=(.55+1.15*k)*(.5+.7*mid)*rr(.8,1.2),w=h*rr(.3,.42),p=c.clone().addScaledVector(sd,s).setY(-.06);fang.add({p,q:turnTo(fw.clone().multiplyScalar(rr(.25,.5)).addScaledVector(sd,s*.35).setY(1),spin()),s:new V(w,h,w),grow:.11,life:stay+rr(0,.25),out:.3,sink:true,c:rockInk()})}
-for(let j of [-1,1])for(let m=LITE?1:2;m--;){let s=j*rr(.38,.5+.55*wide),w=rr(.16,.34);heap.add({p:c.clone().addScaledVector(sd,s).addScaledVector(fw,rr(-.2,.2)).setY(-.04),q:turnTo(new V(rr(-.15,.15),1,rr(-.15,.15)),spin()),s:new V(w*rr(.9,1.5),w*rr(.5,.9),w*rr(.9,1.5)),grow:.14,life:stay+1.2+rr(0,.4),out:.5,sink:true})}clods(c,LITE?2:5,.075,2.8,5.4,.3,.3);chips(c.clone().setY(.2),5,SOIL,2.6,5.5,.04);if(i%(LITE?4:2)==0)puffs(c.clone().addScaledVector(sd,rr(-.4,.4)*wide),2,1.5+k*.7,1.3,.75)})}
-later(stay+.15,()=>{for(let x=2;x<L0;x+=1.5)puffs(o0.clone().addScaledVector(fw,x),2,1.4,.7,.5)})
-for(let f of en.slice()){let r=f.position.clone().sub(P).setY(0),x=r.dot(fw),s=Math.abs(r.dot(sd));if(x>.4&&x<L0+.4&&s<.5+1.3*x/L0)later((x-1)/v,()=>{toss(f,1.7,.7);strike(f,3.6,fw,{push:.5,deg:20,time:.5,hold:.05})})}}
 // --- liste ve GM denemesi. foes: kuklaların büyücüye göre yerleri [ileri, yan]
 const DR=globalThis.DRAFTS={
 meteor:{n:'Ateş · Meteor',el:'fire',form:1,slow:.7,go:castMeteor,foes:[[5.4,0],[4.6,1.5],[4.6,-1.5],[6.5,1.1],[6.5,-1.1]]},
 mizrak:{n:'Buz · Buz Mızrağı',el:'ice',form:0,slow:1,go:castLance,foes:[[5.4,0]]},
 ayaz:{n:'Buz · Ayaz Çemberi',el:'ice',form:1,slow:.75,go:castNova,foes:[[2.5,.3],[2,2.1],[2,-1.9],[-.6,2.8],[-.5,-2.9],[3.1,-1.6]]},
 yildirim:{n:'Elektrik · Yıldırım',el:'bolt',form:1,slow:.8,go:castBolt,foes:[[5,0]]},
-zincir:{n:'Elektrik · Zincir Şimşek',el:'bolt',form:0,slow:1,go:castChain,foes:[[4,.4],[4.6,2.9],[7,2.2],[7.2,-.8],[4.9,-2.6]]},
-mezar:{n:'Toprak · Mezar',el:'earth',form:1,slow:.85,go:castGrave,foes:[[4.6,0]]},
-diken:{n:'Toprak · Yer Yaran',el:'earth',form:1,slow:.75,go:castFangs,foes:[[2.9,.1],[4.6,-.9],[5.2,.9],[7,-.7],[7.3,1.3]]}}
+mezar:{n:'Toprak · Mezar',el:'earth',form:1,slow:.85,go:castGrave,foes:[[4.6,0]]}}
 globalThis.draftStage=k=>{loadSheets();cutGround();let q=DR[k],a=hero.rotation.y;dummySet('savasci',q.foes.length);en.forEach((e,i)=>{let [f,s]=q.foes[i];e.position.set(P.x+sin(a)*f+cos(a)*s,0,P.z+cos(a)*f-sin(a)*s);let y=Math.atan2(P.x-e.position.x,P.z-e.position.z);e.rotation.y=y;e.home.copy(e.position);e.spot=[e.position.x,e.position.z,y];if(e.was)e.was.copy(e.position)});target=null}
 globalThis.draftGo=k=>{let q=DR[k];target=en[0]||target;cd[0]=0;let ok=draftCast(q.el,q.form,q.slow,q.go);target=null;return ok}
 globalThis.draftShow=k=>{if(!isMage())setClass('mage');draftStage(k);draftNow=k;draftAt=t+.8}
 let draftNow='',draftAt=0
-const wipe=()=>{for(let c of coats.slice())thaw(c);jobs.length=arcs.length=tossed.length=0;for(let p of [ice,fang,heap,rocks])p.list.length=0;for(let q of decals)q.end=0;meteor.visible=crater.visible=pit.visible=mound.visible=stone.visible=trench.visible=false;buried.length=0;graveNo++;sunk.length=0;for(let q of sheets)q.list.length=0;for(let i of [0,1,2])hole(i,P,0,0,0,0);draftNow=''}
+const wipe=()=>{for(let c of coats.slice())thaw(c);jobs.length=arcs.length=0;for(let p of [ice,rocks])p.list.length=0;for(let q of decals)q.end=0;meteor.visible=crater.visible=pit.visible=mound.visible=stone.visible=false;buried.length=0;graveNo++;sunk.length=0;for(let q of sheets)q.list.length=0;for(let i of [0,1])hole(i,P,0,0,0,0);draftNow=''}
 fxMore.push(d=>{if(draftNow){if(!dummies||!isMage())draftNow='';else if(t>draftAt&&!cast.on&&cd[0]<=0){draftGo(draftNow);draftAt=t+4.2}}
 for(let j of jobs.slice()){if(j.fn&&j.at!==undefined){if(t>=j.at){jobs.splice(jobs.indexOf(j),1);j.fn()}continue}let a=t-j.from,k=Math.min(1,a/j.len);j.fn(k,d,a);if(k>=1||j.stop){let i=jobs.indexOf(j);if(i>=0)jobs.splice(i,1);if(!j.stop)j.end?.()}}
-for(let q of tossed.slice()){let k=(t-q.at)/q.s;if(k>=1||!en.includes(q.e)){q.e.position.y=0;tossed.splice(tossed.indexOf(q),1);if(k>=1){dust(q.e.position,4,.6)}continue}q.e.position.y=q.h*4*k*(1-k)}
-sunkTick();buryTick();sheetTick(d);ice.tick(d);fang.tick(d);heap.tick(d);rocks.tick(d);arcTick();decalTick();coatTick()})
+sunkTick();buryTick();sheetTick(d);ice.tick(d);rocks.tick(d);arcTick();decalTick();coatTick()})
 let go0=go;go=(...a)=>{wipe();return go0(...a)}
 })()
