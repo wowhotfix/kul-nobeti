@@ -2,11 +2,11 @@
 // tür: [ad, boss mu, görünüş (0: kurt), boy, küçük boss mu]
 const DUMMY={kurt:['Kurt',false,0,.77],iskelet:['İskelet',false,['minion',0xffffff],.81],savasci:['Zırhlı savaşçı',false,['warrior',0xc3b4da],.9],balcik:['Balçık',false,['slime',0x5fd6c0],.9],mini:['Küçük boss',false,['rogue',0xff9ae0],1.3,true],boss:['Boss',true,['warrior',0xff8a78],1.5],ejder:['Ejder boss',true,['dragon',0xff7a4d],1.6]}
 let dummies='',dummySlow=1,dummyStop=true,dummyTrail=true,dummyPets=true,dummySkill=true,dummyLog=[],dummyBox=null
-function dummyMenu(b){return '<h2>Dövüş denemesi</h2><small>Ölmeyen kuklalar. Onlar sana vurmaz.</small><br>'+Object.keys(DUMMY).map(k=>b(DUMMY[k][0],"dummySet('"+k+"')")).join('')+b('4’lü kurt grubu',"dummySet('kurt',4)")+b('6’lı kurt grubu',"dummySet('kurt',6)")+b('Karışık grup',"dummySet('karma')")+(dummies?b('Kuklaları kaldır','dummyEnd()'):'')
+function dummyMenu(b){return classMenu(b)+'<h2>Dövüş denemesi</h2><small>Ölmeyen kuklalar. Onlar sana vurmaz.</small><br>'+Object.keys(DUMMY).map(k=>b(DUMMY[k][0],"dummySet('"+k+"')")).join('')+b('4’lü kurt grubu',"dummySet('kurt',4)")+b('6’lı kurt grubu',"dummySet('kurt',6)")+b('Karışık grup',"dummySet('karma')")+(dummies?b('Kuklaları kaldır','dummyEnd()'):'')
 +'<br>'+b('Hız: '+(dummySlow<1?'¼ ağır çekim':'normal'),'dummySlow=dummySlow<1?1:.25;gmMenu()')+b('Vuruş duraksaması: '+(dummyStop?'açık':'kapalı'),"feelSwitch('stop',dummyStop=!dummyStop);gmMenu()")+b('Kılıç izi: '+(dummyTrail?'açık':'kapalı'),"feelSwitch('trail',dummyTrail=!dummyTrail);gmMenu()")+b('Petler: '+(dummyPets?'açık':'gizli'),'dummyPets=!dummyPets;gmMenu()')+b('AFK beceri: '+(dummySkill?'açık':'kapalı'),'dummySkill=!dummySkill;gmMenu()')}
 function clearFoes(){for(let e of en){remove(e.warn);remove(e)}en=[];target=dest=null}
 function dummySet(kind,n=1){if(dg)dgLeave();clearFoes();dummies=kind;dummyLog=[];D.boss=false
-let list=kind=='karma'?['iskelet','kurt','balcik','savasci']:Array(n).fill(kind),boss=DUMMY[kind]?.[1],far=boss?1.9:1.6,face=hero.rotation.y
+let list=kind=='karma'?['iskelet','kurt','balcik','savasci']:Array(n).fill(kind),boss=DUMMY[kind]?.[1],far=isMage()?SPELL.test:boss?1.9:1.6,face=hero.rotation.y
 list.forEach((k,i)=>{let [name,b,look,size,mini]=DUMMY[k],had=dressFoe,keep=slotNow
 dressFoe=()=>{};slotNow={camp:look?1:0,at:P.clone(),s:0};try{spawn(b,true)}finally{dressFoe=had;slotNow=keep}
 let e=en.at(-1),a=face+(list.length>1?(i-(list.length-1)/2)*.62:0),r=far+(list.length>1?.35:0);e.look=look;e.mini=!!mini;e.dummy=name;dressFoe(e);e.scale.setScalar(size)

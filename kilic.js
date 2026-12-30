@@ -43,7 +43,7 @@ async function loadBlade(b){b.asked=true;let p=await loadPack(b.file+'.bin'),mat
 let o=new T.Mesh(p.geo(p.info.meta[0]),mat);o.visible=false;o.rotation.y=.7;rig.hand.add(o);b.o=o;gearIn()}
 // eski kayıtlardaki T2 kılıcının adı tırpan olur
 for(let a of [...D.gear,...D.stash,...D.spirits.flatMap(x=>x.gear)])if(a?.set=='T2'&&!a.s&&a.title)a.title=a.title.replace('Kılıcı','Tırpanı')
-const swordSet=()=>rig&&!D.role&&D.gear[0]?.v?D.gear[0].set:'',holdsScythe=()=>swordSet()=='T2'&&!!scythe
+const swordSet=()=>rig&&!D.role&&!isMage()&&D.gear[0]?.v?D.gear[0].set:'',holdsScythe=()=>swordSet()=='T2'&&!!scythe
 {let wear0=wearHero,burn0=burnBlade,pose0=poseHero
 wearHero=()=>{wear0();if(scythe)scythe.visible=false;if(!rig||D.role)return
 let set=swordSet(),mine=BLADES[set]

@@ -265,7 +265,7 @@ if(j===null)return '<span></span>'
 if(j==='set'){let k=setCount(D.gear,'T2')?2:setCount(D.gear,'T1')?1:0;return '<span class="setTag '+(k?'t'+k:'')+'">Tier '+k+'<b>'+setCount(D.gear,'T'+k)+'/5</b></span>'}
 let o=D.gear[j],k=typeOf(j)
 return '<button class="gearSlot '+(o.v?'':'none ')+(chosenSlot===j?'lit':'')+'" style="--t:'+(o.v?inkOf(o):'#5d7280')+'" data-tip="g:'+j+'" aria-label="'+slots[k]+'" onclick="bagView(1,'+j+')">'+(o.v?iconOf(o):symbols[k])+'<small>'+(o.v&&o.set=='T2'&&!k?'Tırpan':slots[k])+'</small>'+(o.gem?'<u style="color:'+goods[gems[o.gem]][2]+'">♦</u>':'')+'</button>'}
-function charSheet(){return '<div class="charSheet"><div class="who"><canvas id="look" width="448" height="448"></canvas><h2>'+scoreText()+'</h2><small>'+classes[D.role]+' · Sv. '+D.lv+'</small><div class="whoStats"><span>⚔ '+power()+'</span><span>♥ '+max()+'</span><span>⬟ '+blockValue()+'</span><span>✧ %'+Math.round(crit()*100)+'</span><span>🐾 '+petDamage()+'</span></div></div><div class="doll">'+DOLL.map(dollSlot).join('')+'</div></div>'}
+function charSheet(){return '<div class="charSheet"><div class="who"><canvas id="look" width="448" height="448"></canvas><h2>'+scoreText()+'</h2><small>'+(isMage()?'Büyücü':classes[D.role])+' · Sv. '+D.lv+'</small><div class="whoStats"><span>⚔ '+power()+'</span><span>♥ '+max()+'</span><span>⬟ '+blockValue()+'</span><span>✧ %'+Math.round(crit()*100)+'</span><span>🐾 '+petDamage()+'</span></div></div><div class="doll">'+DOLL.map(dollSlot).join('')+'</div></div>'}
 function inventory(){
 let n=D.stash.length,weak=D.stash.filter(weaker).length
 let notice='<div class="packNote">'+bagNotice+'</div>' // boşken de yer tutar, çanta kaymaz
@@ -393,13 +393,13 @@ expand()
 area[9]=DG.name;bosses[9]=DG.boss;zoneInk[9]='#ff7be9';ratings[9]=1
 let combatTime=-100,shots=[],aimRing=ring(S,0x8cf9dc,.44),costume=group(body),swing=0,storm=0
 aimRing.visible=false
-const range=()=>[2.35,7.2,8.4,2.55][D.role],roleColor=()=>accents[D.role]
+const range=()=>isMage()?SPELL.range:[2.35,7.2,8.4,2.55][D.role],roleColor=()=>accents[D.role]
 function combatGear(){
 for(let child of costume.children.slice())remove(child)
 sword.visible=D.role==0;shield.visible=D.role==0
 for(let o of body.children)if(o.isMesh&&Math.abs(o.position.x-.62)<.01&&o.position.z>.4)o.visible=!D.role
 for(let o of ornaments.children)if(o.position.x>0&&o.position.z>.42)o.visible=!D.role
-slots[0]=weapons[D.role]
+slots[0]=weapons[isMage()?1:D.role]
 let c=roleColor(),metal=D.up>4?0xffc36a:c
 if(D.role){
 cape.material.color.set([0,0x252069,0x126343,0x471843][D.role])
@@ -423,7 +423,7 @@ for(let k=0;k<3;k++)part(costume,c,.48+k*.11,2.06,-.41,.07,.47,.08).rotation.z=-
 if(D.role==3){for(let s of [-1,1]){part(costume,ink,s*.64,1.36,0,.5,.32,.57,rock)
 glow(costume,metal,s*.68,1.03,.79,.19,1.36,.17,cone).rotation.x=1.35;part(costume,gold,s*.68,.9,.34,.51,.08,.14)}
 part(costume,ink,0,1.58,.31,.51,.23,.16)}
-dress();$('classBtn').innerHTML=icons[D.role]+' '+classes[D.role]
+dress();$('classBtn').innerHTML=icons[D.role]+' '+(isMage()?'Büyücü':classes[D.role])
 $('packBtn').textContent=D.hunt?'🐾 Avda':'🐾 Pasif';$('packBtn').classList.toggle('on',D.hunt)
 }
 function pickRole(j){blow=null;for(let b of shots)remove(b.o);shots=[];D.role=j;dest=target=null;spin=dash=hit=0;styleHero();save();menu(1)}
@@ -978,7 +978,7 @@ let v=vector(),w=afk?nearest():target,q=w?w.position:dest,old=P.clone()
 if(dash>0){P.addScaledVector(dir,d*18);for(let e of en.slice())if(!e.cut&&dist(e)<1.8){e.cut=true;skillHurt(e,power()*1.5,1)}}
 else if(spin>0){if(spin<.21&&!skillHit){skillHit=true;shake=.19;quakeFx();for(let e of en.slice())if(dist(e)<3.8)skillHurt(e,power()*3,2)}}
 else if(v.length())walk(hero,P.clone().add(v),d*5.6*stride()*haste())
-else if(q&&(P.distanceTo(q)>(w?Math.min(4.6,range()-.5):.15)||!clearShot(P,q)))walk(hero,lead(P,q),d*5.3*stride()*haste())
+else if(q&&(P.distanceTo(q)>(w?isMage()?range()-.4:Math.min(4.6,range()-.5):.15)||!clearShot(P,q)))walk(hero,lead(P,q),d*5.3*stride()*haste())
 if(afk)newLap();followCam(d);if(!dg&&!D.boss)fillRoad()
 bound(P)
 if(afk){if(D.h<max()*.5)attack(3);if(v.length()&&!cd[1])attack(1);if(!cd[7]&&D.lv>=30&&w&&dist(w)<9&&clearShot(P,w.position)&&(w.b||w.mini||en.filter(e=>dist(e)<9).length>1))ultimate() // uzun bekleme tek yaratığa harcanmasın

@@ -263,7 +263,7 @@ const turnBy=(a,b)=>{let d=(b-a)%(2*pi);if(d>pi)d-=2*pi;if(d<-pi)d+=2*pi;return 
 const inkHit={g:[.5,.3,1.6],e:[.5,.3,1.6]}
 {let hurt0=hurt,pop0=popNumber,damage0=damage
 popNumber=(p,s,c,kind)=>{lastKind=kind;pop0(p,s,c,kind)}
-hurt=(e,n,petHit=false)=>{if(!en.includes(e))return hurt0(e,n,petHit)
+hurt=(e,n,petHit=false)=>{if(!en.includes(e)||spellQuiet)return hurt0(e,n,petHit)
 let was=e.hp,dir=dirTo(e),falls=fallen.length,noisy=e.position.distanceTo(P)<14,cut0=hitting;if(waveHit)hitting=4;try{lastKind='';let heavy=!petHit&&!D.role&&(hitting==2||hitting==6||quakeT==t&&hitKind=='skill');if(heavy)numberBig=HIT.heavy.number;numberFor=e;try{hurt0(e,n,petHit)}finally{numberBig=1;numberFor=null}if(e.hp>=was||!noisy)return
 let dead=e.hp<=0,kind=lastKind=='pet'?petHit?'pet':'me':[ 'crit','skill'].includes(lastKind)?lastKind:'me'
 if(lastKind==''||lastKind=='xp'||lastKind=='info')kind=petHit?'pet':hitKind=='skill'?'skill':'me'
