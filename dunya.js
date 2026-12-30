@@ -149,3 +149,7 @@ if(dg)dgLeave();openWorld=true;last.x=1e9;D.boss=false;D.count=0;go(0)}catch(e){
 leaveWorld=()=>{if(dg)dgLeave();openWorld=false;D.boss=false;D.count=0;go(0)}
 globalThis.worldInfo=()=>({ox,oz,trees:shown,tiles:tiles.size,edge,places,slots:()=>slots0})
 })()
+// GM menüsünden açılan kare sayacı: çizilen gerçek kareyi sayar, eski yolla büyük haritayı karşılaştırmak için
+let fpsBox=null
+function showFps(){if(fpsBox){fpsBox.remove();fpsBox=null;return closeMenu()}fpsBox=document.createElement('div');fpsBox.style.cssText='position:fixed;left:50%;top:calc(var(--safe,8px) + 104px);transform:translateX(-50%);z-index:6;padding:3px 9px;border-radius:8px;background:#000b;color:#fff;font:600 13px system-ui;pointer-events:none';fpsBox.textContent='… FPS';document.body.append(fpsBox);closeMenu()}
+{let shake0=shakeView,n=0,from=performance.now();shakeView=(...a)=>{n++;let now=performance.now();if(now-from>1000){if(fpsBox)fpsBox.textContent=Math.round(n*1000/(now-from))+' FPS';n=0;from=now}return shake0(...a)}}
