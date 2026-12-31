@@ -4,7 +4,7 @@ import fs from 'fs';import path from 'path';import * as T from 'three';import {M
 const [,,GLB,BIN,OUT]=process.argv,{g,pr,acc,image}=glb(GLB),m0=g.materials[0]
 fs.writeFileSync(path.join(OUT,'s-renk.jpg'),image(m0.pbrMetallicRoughness.baseColorTexture.index));fs.writeFileSync(path.join(OUT,'s-orm.jpg'),image(m0.pbrMetallicRoughness.metallicRoughnessTexture.index));fs.writeFileSync(path.join(OUT,'s-norm.png'),image(m0.normalTexture.index))
 const P=acc(pr.attributes.POSITION),N=acc(pr.attributes.NORMAL),U=acc(pr.attributes.TEXCOORD_0),I=acc(pr.indices),n=P.length/3
-const OLCU={boss1:{THIN:.68,LEN:.56,GRIP:-.2,EL:[-.262,.482,.022]},boss2:{THIN:1,YASSI:.6,LEN:.62,GRIP:-.32,EL:[-.226,.482,.034]},boss3:{THIN:.66,LEN:.6,GRIP:-.32,EL:[-.263,.476,.055],SAP:[-.4,-.22],GEC:-.23}},NAME=path.basename(BIN,'.bin')
+const OLCU={boss1:{THIN:.68,LEN:.56,GRIP:-.2,EL:[-.262,.482,.022]},boss2:{THIN:1,YASSI:.6,LEN:.62,GRIP:-.32,EL:[-.226,.482,.034]},boss3:{THIN:.66,LEN:.6,GRIP:-.32,EL:[-.263,.476,.055],SAP:[-.4,-.22],GEC:-.23},boss5:{THIN:.62,LEN:1,GRIP:.03,EL:[-.236,.468,.05],SAP:[-.2,.1],GEC:.2}},NAME=path.basename(BIN,'.bin')
 // thin: sapın inceltilmesi, yassi: tüm silahın kalınlığı, len: boy, grip: avucun saptaki yeri, el: avucun gövdedeki yeri, sap: sapın aralığı, gec: inceltmenin bittiği yer
 const {THIN,LEN,GRIP,EL,YASSI=1,SAP=[-.35,-.05],GEC=.13}=OLCU[NAME]
 let lo=9,hi=-9;for(let i=0;i<n;i++)if(P[i*3+1]<SAP[1]&&P[i*3+1]>SAP[0]){lo=Math.min(lo,P[i*3+2]);hi=Math.max(hi,P[i*3+2])}const AX=(lo+hi)/2;console.log('sap ekseni',AX,'kalınlık',hi-lo)

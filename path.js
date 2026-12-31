@@ -47,9 +47,9 @@ const sight=()=>(LITE?27:33)+(inWorld()?LITE?8:14:0)
 // büyük harita ilk WORLDZ bölgeyi içine alır (Sv. 1-40); her bölge haritanın kendi yollarıdır (dunya.js BANDS). lookZ: ışık, hava ve süs hangi bölgeninki
 const WORLDZ=4,inWorld=()=>openWorld&&!dg&&D.z<WORLDZ,lookZ=()=>inWorld()?0:D.z,nextZ=()=>inWorld()?WORLDZ:D.z+1
 let slotNow=null
-function fillRoad(){if(!en.length)nextSlot=D.count
+function fillRoad(){let foes=en.filter(e=>!e.b).length;if(!foes)nextSlot=D.count
 let s=project(P).s;if(!D.count&&s>ROAD*.6)s=0
-while(nextSlot<slots0.length&&(!en.length||slots0[nextSlot].s<s+sight())){slotNow=slots0[nextSlot++];spawn(false,true);en.at(-1).s=slotNow.s}}
+while(nextSlot<slots0.length&&(!foes||slots0[nextSlot].s<s+sight())){slotNow=slots0[nextSlot++];spawn(false,true);en.at(-1).s=slotNow.s;foes++}}
 // ölünce ya da zindandan dönünce sıradaki düşmanın gerisinde, kampın dışında başlanır
 function restSpot(){let s=D.boss?ROAD:Math.min(slots0[D.count]?.s??ROAD,...en.map(e=>e.s??ROAD));s-=16;for(let q of stops)if(q&&Math.abs(s-q)<6)s=q-7;return along(Math.max(0,s))}
 function project(p){let best={d:1e9};for(let i=1;i<way.length;i++){let a=way[i-1],b=way[i],x=b.x-a.x,z=b.z-a.z,u=Math.min(1,Math.max(0,((p.x-a.x)*x+(p.z-a.z)*z)/(x*x+z*z))),qx=a.x+x*u,qz=a.z+z*u,d=Math.hypot(p.x-qx,p.z-qz)

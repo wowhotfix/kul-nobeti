@@ -1,4 +1,4 @@
-// Tripo insan bosslarını oyuna hazırlar: node boss/yap.mjs <model.glb> <AnimationLibrary_Godot_Standard.gltf> <boss1|boss2|boss3> <hazırlık klasörü>  (npm: three meshoptimizer)
+// Tripo insan bosslarını oyuna hazırlar: node boss/yap.mjs <model.glb> <AnimationLibrary_Godot_Standard.gltf> <boss1|boss2|boss3|boss5|boss6> <hazırlık klasörü>  (npm: three meshoptimizer)
 // Modeli küçültür, iskelet ve ağırlık takar, Quaternius hareketlerini (CC0) yeni ölçüye uyarlar. Çıktı: <ad>.bin, renk.img, orm.img, norm.img
 import fs from 'fs';import path from 'path';import * as T from 'three';import {yukle,yumusat,zemin,paketle} from './ortak.mjs'
 const [,,GLB,ANIM,NAME,OUT]=process.argv,V=T.Vector3,Q=T.Quaternion
@@ -9,6 +9,12 @@ function iskelet(){if(NAME=='boss1'){J=[['pelvis',-1,[0,.535,0]],['spine_01','pe
 for(let [s,x] of [['l',1],['r',-1]])J.push(['clavicle_'+s,'spine_03',[x*.03,.8,-.01]],['upperarm_'+s,'clavicle_'+s,[x*.135,.785,-.02]],['lowerarm_'+s,'upperarm_'+s,[x*.207,.665,-.01]],['hand_'+s,'lowerarm_'+s,[x*.263,.538,.015]],['fingers_'+s,'hand_'+s,[x*.277,.488,.022]],['thigh_'+s,'pelvis',[x*.068,.52,.003]],['calf_'+s,'thigh_'+s,[x*.107,.34,.018]],['foot_'+s,'calf_'+s,[x*.145,.078,-.015]],['ball_'+s,'foot_'+s,[x*.152,.022,.06]])
 }else if(NAME=='boss2'){J=[['pelvis',-1,[0,.55,0]],['spine_01','pelvis',[0,.63,0]],['spine_02','spine_01',[0,.67,0]],['spine_03','spine_02',[0,.71,-.005]],['neck_01','spine_03',[0,.855,-.01]],['Head','neck_01',[0,.88,-.005]]]
 for(let [s,x] of [['l',1],['r',-1]])J.push(['clavicle_'+s,'spine_03',[x*.03,.79,-.02]],['upperarm_'+s,'clavicle_'+s,[x*.125,.775,-.025]],['lowerarm_'+s,'upperarm_'+s,[x*.177,.65,-.02]],['hand_'+s,'lowerarm_'+s,[x*.226,.53,.025]],['fingers_'+s,'hand_'+s,[x*.24,.485,.035]],['thigh_'+s,'pelvis',[x*.058,.525,0]],['calf_'+s,'thigh_'+s,[x*.092,.292,-.005]],['foot_'+s,'calf_'+s,[x*.112,.085,-.028]],['ball_'+s,'foot_'+s,[x*.118,.022,.04]])
+}else if(NAME=='boss5'){J=[['pelvis',-1,[0,.54,-.005]],['spine_01','pelvis',[0,.6,-.005]],['spine_02','spine_01',[0,.65,-.005]],['spine_03','spine_02',[0,.7,-.01]],['neck_01','spine_03',[0,.825,-.015]],['Head','neck_01',[0,.85,-.005]]]
+for(let [s,x] of [['l',1],['r',-1]])J.push(['clavicle_'+s,'spine_03',[x*.03,.775,-.02]],['upperarm_'+s,'clavicle_'+s,[x*.12,.745,-.018]],['lowerarm_'+s,'upperarm_'+s,[x*.18,.625,-.012]],['hand_'+s,'lowerarm_'+s,[x*.23,.52,.035]],['fingers_'+s,'hand_'+s,[x*.245,.465,.055]],['thigh_'+s,'pelvis',[x*.06,.52,-.005]],['calf_'+s,'thigh_'+s,[x*.093,.3,-.005]],['foot_'+s,'calf_'+s,[x*.11,.085,-.03]],['ball_'+s,'foot_'+s,[x*.117,.022,.045]])
+// Gelgit Pençesi: ortası x=.028, kolları eşit değil, sağ kıskaç büyük. fingers: kıskacın oynayan iç parmağı
+}else if(NAME=='boss6'){const c=.028;J=[['pelvis',-1,[c,.54,-.065]],['spine_01','pelvis',[c,.61,-.07]],['spine_02','spine_01',[c,.665,-.07]],['spine_03','spine_02',[c,.72,-.075]],['neck_01','spine_03',[c,.86,-.07]],['Head','neck_01',[c,.885,-.05]]]
+for(let [s,x] of [['l',1],['r',-1]]){let [u,e,h,f]=s=='l'?[[.225,.77,-.09],[.325,.655,-.1],[.385,.55,-.05],[.365,.475,.02]]:[[-.185,.77,-.085],[-.262,.69,-.08],[-.32,.6,.02],[-.27,.51,.1]]
+J.push(['clavicle_'+s,'spine_03',[c+x*.05,.81,-.08]],['upperarm_'+s,'clavicle_'+s,u],['lowerarm_'+s,'upperarm_'+s,e],['hand_'+s,'lowerarm_'+s,h],['fingers_'+s,'hand_'+s,f],['thigh_'+s,'pelvis',[c+x*.1,.51,-.06]],['calf_'+s,'thigh_'+s,[c+x*.142,.33,-.055]],['foot_'+s,'calf_'+s,[c+x*.163,.1,-.09]],['ball_'+s,'foot_'+s,[c+x*.175,.025,.02]])}
 }else{J=[['pelvis',-1,[0,.53,0]],['spine_01','pelvis',[0,.59,0]],['spine_02','spine_01',[0,.64,0]],['spine_03','spine_02',[0,.7,-.005]],['neck_01','spine_03',[0,.835,-.02]],['Head','neck_01',[0,.865,-.01]]]
 for(let [s,x] of [['l',1],['r',-1]])J.push(['clavicle_'+s,'spine_03',[x*.03,.79,-.02]],['upperarm_'+s,'clavicle_'+s,[x*.125,.775,-.025]],['lowerarm_'+s,'upperarm_'+s,[x*.198,.65,-.01]],['hand_'+s,'lowerarm_'+s,[x*.262,.53,.045]],['fingers_'+s,'hand_'+s,[x*.28,.478,.055]],['thigh_'+s,'pelvis',[x*.062,.52,0]],['calf_'+s,'thigh_'+s,[x*.075,.3,.005]],['foot_'+s,'calf_'+s,[x*.1,.075,-.035]],['ball_'+s,'foot_'+s,[x*.108,.022,.04]])
 }}
@@ -43,6 +49,35 @@ let hd=x<.075?sm(.862,.878,h):0;if(x<.075)mix(o,'neck_01',sm(.85,.868,h)*(1-hd)*
 if(h<.56){let plate=h>.5&&h<.62?sm(.07,.095,x)*.45:0,w=sm(.555,.465,h)*(1-plate),near=h>.38?.5*(1-sm(0,.025,x)):0
 mix(o,'thigh_'+s,w);if(near){let k=o['thigh_'+s]*near;o['thigh_'+s]-=k;let t='thigh_'+(s=='l'?'r':'l');o[t]=(o[t]||0)+k}
 mix(o,'calf_'+s,sm(.315,.27,h));mix(o,'foot_'+s,sm(.1,.068,h));mix(o,'ball_'+s,sm(.02,.055,d)*sm(.08,.055,h))}
+return o}
+}else if(NAME=='boss5'){const edge=[[.38,.165],[.5,.16],[.55,.148],[.58,.135],[.61,.118],[.64,.106],[.68,.1],[.7,.096],[1,.096]]
+weigh=(x0,h,d)=>{let s=x0>=0?'l':'r',x=Math.abs(x0),o={}
+if(x>lin(edge,h)&&h>.38&&h<.86){
+let e=pos[ix['lowerarm_l']],w=pos[ix['hand_l']],f=pos[ix['fingers_l']],p=new V(x,h,d),along=(u,v)=>{let k=v.clone().sub(u);return p.clone().sub(u).dot(k)/k.length()}
+o['upperarm_'+s]=1;mix(o,'lowerarm_'+s,sm(-.02,.012,along(e,w)));mix(o,'hand_'+s,sm(-.01,.012,along(w,f)));mix(o,'fingers_'+s,sm(-.006,.01,along(f,new V(.257,.41,.07))))
+// dikenli omuzluk tek parça kalsın: üst yarısı köprücükle, alt katı kolla
+mix(o,'clavicle_'+s,sm(.665,.75,h)*(1-sm(.15,.24,x)*.3)*.8);return o}
+o.pelvis=1
+if(h>.54){mix(o,'spine_01',sm(.59,.63,h));mix(o,'spine_02',sm(.635,.67,h));mix(o,'spine_03',sm(.67,.71,h))
+if(h>.69)mix(o,'clavicle_'+s,sm(.05,.1,x)*sm(.69,.76,h)*.7)
+let r=Math.hypot(x,d+.005),hd=x<.07&&(h>.858||r<.052||d>.03&&h>.828)?sm(.828,.85,h):0;if(h<.86&&x<.045&&r<.05)mix(o,'neck_01',sm(.8,.825,h)*(1-hd)*.7);mix(o,'Head',hd)}
+// zırh etek: ön ve arka levha iki bacağa ortak, yanlar kendi bacağına; bacağın kendisi tam uyar
+if(h<.6){let t=(.52-h)/.22,ax=.06+.033*t,rr=Math.hypot(x-ax,d+.005),etek=h>.345?sm(.046,.058,h<.4?rr:9):0,w=sm(.59,.42,h)*(1-etek*.3),pay=etek?.5+.5*sm(0,.09,x):1
+let t2='thigh_'+(s=='l'?'r':'l');mix(o,'thigh_'+s,w);if(pay<1){let k=o['thigh_'+s]*(1-pay);o['thigh_'+s]-=k;o[t2]=(o[t2]||0)+k}
+if(!etek)mix(o,'calf_'+s,sm(.325,.275,h));mix(o,'foot_'+s,sm(.105,.07,h));mix(o,'ball_'+s,sm(.02,.055,d)*sm(.085,.055,h))}
+return o}
+}else if(NAME=='boss6'){const sag=[[.23,.208],[.5,.206],[.6,.2],[.64,.175],[.68,.15],[.72,.142],[.8,.138],[1,.138]],sol=[[.23,.285],[.5,.28],[.6,.245],[.65,.21],[.7,.187],[.75,.18],[.8,.178],[1,.178]]
+weigh=(x0,h,d)=>{let X=x0-.028,s=X>=0?'l':'r',x=Math.abs(X),o={}
+if(Math.abs(x0)>lin(s=='l'?sol:sag,h)&&h>.23&&h<.945){let e=pos[ix['lowerarm_'+s]],w=pos[ix['hand_'+s]],f=pos[ix['fingers_'+s]],p=new V(x0,h,d),along=(u,v)=>{let k=v.clone().sub(u);return p.clone().sub(u).dot(k)/k.length()}
+o['upperarm_'+s]=1;mix(o,'lowerarm_'+s,sm(-.03,.02,along(e,w)));mix(o,'hand_'+s,sm(-.015,.03,along(w,f)))
+let ic=s=='r'?h>.285&&h<.5&&-x0<lin([[.29,.268],[.35,.28],[.42,.305],[.5,.315]],h):h>.325&&h<.485&&x0<lin([[.33,.362],[.4,.377],[.48,.392]],h)
+if(ic)mix(o,'fingers_'+s,sm(.5,.465,h));mix(o,'clavicle_'+s,sm(.745,.81,h)*.85);return o}
+o.pelvis=1
+if(h>.54){mix(o,'spine_01',sm(.59,.635,h));mix(o,'spine_02',sm(.645,.685,h));mix(o,'spine_03',sm(.69,.735,h))
+if(h>.72)mix(o,'clavicle_'+s,sm(.09,.16,x)*sm(.72,.79,h)*.6)
+let hd=x<.158?Math.max(sm(-.01,.012,h-(.893-.27*d)),x<.085&&d>.015?sm(.815,.835,h):0):0;if(x<.12)mix(o,'neck_01',sm(.84,.88,h)*(1-hd)*.6);mix(o,'Head',hd)}
+if(h<.62){let kasik=sm(.05,.09,x),plak=h>.41?sm(.15,.185,x)*.3:0,w=sm(.6,.45,h)*(h>.47?kasik:1)*(1-plak)
+mix(o,'thigh_'+s,w);mix(o,'calf_'+s,sm(.37,.3,h));mix(o,'foot_'+s,sm(.13,.09,h));mix(o,'ball_'+s,sm(-.01,.035,d)*sm(.1,.06,h))}
 return o}
 }else{const edge=[[.4,.17],[.5,.17],[.55,.16],[.6,.138],[.64,.115],[.67,.102],[.7,.1],[.75,.1],[1,.1]]
 weigh=(x0,h,d)=>{let s=x0>=0?'l':'r',x=Math.abs(x0),o={}
@@ -82,6 +117,14 @@ if(edit)edit(q,hipT,cnt)
 return{n:cnt,fps:(cnt-1)/(to-from),q,hipT,ground}}
 // oyunda hasar, saldırının beşte dördünde iner: silah önce kalkar, tam o anda çarpar
 const swing=u=>lin([[0,0],[.35,.2],[.6,.27],[.8,.46],[1,.66]],u)
-const list={idle:clip('Idle_Loop',{fps:12}),walk:clip('Walk_Loop',{}),atk:clip('Sword_Attack',{fps:20,warp:swing}),hit:clip('Hit_Chest',{fps:20}),die:clip('Death01',{fps:15})}
+// eklemi, kemiğin üstündeki parçaya göre ek açıyla çevirir
+const ek=(q,k,ax,a,f)=>q[ix[k]][f].premultiply(new Q().setFromAxisAngle(new V(...ax),a))
+let ed=()=>undefined,grip=1
+// Küllerin Beyi asasını yere dik tutar: sağ dirsek bükük durur, vururken açılır
+if(NAME=='boss5')ed=k=>(q,h,n)=>{for(let f=0;f<n;f++){let u=f/(n-1),b=k=='atk'?1-sm(0,.2,u)+sm(.85,1,u):k=='die'?1-sm(0,.5,u):1;ek(q,'upperarm_l',[0,0,1],.14,f);ek(q,'upperarm_r',[0,0,1],-.14-.1*b,f);ek(q,'lowerarm_r',[1,0,0],-1.05*b,f)}}
+// Gelgit Pençesi: kıskaçlar bacaklara değmesin diye kollar açık; iç parmak nefesle oynar, vuruşta kapanır
+if(NAME=='boss6'){grip=0;ed=k=>(q,h,n)=>{for(let f=0;f<n;f++){let u=f/(n-1),b=k=='atk'?.45:1,ac=k=='idle'?.12+.1*Math.sin(u*Math.PI*2):k=='walk'?.1:k=='atk'?.42*sm(0,.4,u)*(1-sm(.7,.8,u))-.12*sm(.72,.8,u)*(1-sm(.9,1,u)):.25
+ek(q,'upperarm_l',[0,0,1],.5,f);ek(q,'upperarm_r',[0,0,1],-.5*b,f);ek(q,'fingers_l',[0,0,1],-ac,f);ek(q,'fingers_r',[0,0,1],ac,f)}}}
+const C=(k,nm,o)=>clip(nm,{...o,grip,edit:ed(k)}),list={idle:C('idle','Idle_Loop',{fps:12}),walk:C('walk','Walk_Loop',{}),atk:C('atk','Sword_Attack',{fps:20,warp:swing}),hit:C('hit','Hit_Chest',{fps:20}),die:C('die','Death01',{fps:15})}
 zemin(list,M,W,pos,par)
 paketle(path.join(OUT,NAME+'.bin'),NAME,J,par,M,W,list,{agirlik:[.25,.25,.25,4,4]})

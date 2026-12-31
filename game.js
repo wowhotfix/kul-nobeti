@@ -906,7 +906,7 @@ glow(a,a.i?inkOf(a.i):0xffc032,0,.3,0,.36,a.i?.8:.36,.36,rock);if(a.i){let beam=
 remove(e.warn);remove(e);en.splice(en.indexOf(e),1);if(target==e){target=dest=null}D.k++;{let n=dg?dgXp(e):Math.round(xpHere()*(e.b?4*bossWorth():1)*roadPay()*(t-combatTime<3?1.3:1));if(n&&D.lv<60)float(a.position,'+'+n.toLocaleString('tr')+' XP','#b9e4ff','xp');exp(n)}
 if(dg&&e.b)dgWin()
 else if(e.b){bossLost=0;let first=!D.won[D.z];D.won[D.z]+=bossWins();D.boss=false;D.count=0;D.open=Math.min(ZONES-1,Math.max(D.open,D.z+1));if(D.z>=ZONES-1)toast(bosses[D.z]+' yenildi');else{toast(area[D.z+1]+' kapısı açık');if(first){celebrate(area[D.z+1]+' açıldı',inWorld()&&D.z<WORLDZ-1?'Seviyen yetince yol buradan devam eder':inWorld()?'Buradaki geçitten geç':'Bossun arkasındaki kapıdan geç');burst(gates.next.position,GATES.next.c,2.6)}}}
-else if(!D.boss&&++D.count>=campEnds().at(-2)){D.boss=true;toast(inWorld()?'Yol temizlendi · '+bosses[D.z]+' seni bekliyor':bosses[D.z]+' ortaya çıktı!')}
+else if(!D.boss&&++D.count>=campEnds().at(-2)){D.boss=true;toast(dg?bosses[D.z]+' ortaya çıktı!':'Yol temizlendi · '+bosses[D.z]+' seni bekliyor')}
 if(dg&&!dg.done)Object.assign(dg.run,{count:D.count,boss:D.boss})
 if(!en.length||D.boss)wave();if(dg?!en.length&&!D.boss&&D.count:!e.b&&!D.boss&&LANDENDS.includes(D.count)){toast('Kamp temizlendi · '+campName(stage())+' kampına ilerle')}
 save()}
