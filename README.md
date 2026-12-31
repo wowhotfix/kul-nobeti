@@ -16,3 +16,5 @@ N haritasının resmi (`dunya/harita.webp`): Emre'nin ChatGPT ile çizdirdiği h
 Büyük haritanın ağaç ve çalı biçimleri: [ez-tree](https://github.com/dgreenheck/ez-tree) ile üretildi (MIT, Copyright (c) 2024 Daniel Greenheck). Yaprak resimleri bu oyun için çizildi (`dunya/doku.py`), ez-tree'nin kendi resimleri kullanılmadı.
 
 İskeletler: [KayKit](https://kaylousberg.itch.io/kaykit-skeletons) (Kay Lousberg), CC0 1.0.
+
+**SATIŞTAN ÖNCE KONTROL ET:** Kızıl Alfa ve baltası (`boss1.bin`, `tex/boss1*.webp`) Tripo AI'nin 3 günlük ücretli plan denemesinde üretildi; ticari kullanım hakkı doğrulanmadı. `boss.js` içinde `BOSSKIT.on=false` yapınca CC0 olan eski boss gelir. Hareketler: Quaternius Universal Animation Library, CC0.
