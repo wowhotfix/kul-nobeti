@@ -16,7 +16,7 @@ for k,(b,l) in T.items():
     if 'Cali' not in k:
         f=np.clip(1-P[:,1]/1.1,0,1)**2*1.1;P[:,0]*=1+f;P[:,2]*=1+f
         a=np.arctan2(P[:,2],P[:,0]);r=1+.22*np.cos(a*3+1)*np.clip(1-P[:,1]/.8,0,1);P[:,0]*=r;P[:,2]*=r;b['p']=P.ravel().tolist()
-    pine='Cam' in k;bark='Bark_DeadTree' if pine else 'Bark_NormalTree';leaf='Leaves_Cam' if pine else 'Leaves_TwistedTree' if 'Hus' in k or 'Cali' in k else 'Leaves_NormalTree'
+    pine='Cam' in k;bark='Kabuk';leaf='Leaves_Cam' if pine else 'Leaves_TwistedTree' if 0 else 'Leaves_Mese'
     n=len(b['x'])
     info['models'][k]=[pack(bark,b,n),pack(leaf,l,0)]
     print(k,n//3,len(l['x'])//3)

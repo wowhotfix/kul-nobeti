@@ -4,7 +4,7 @@
 // Telefonda ve yüksek grafik kapalıyken aynı izler yere serilen lekelerdir; güneşe bakan kenarı aydınlık, öbürü koyudur. Harita ve ek geçiş yoktur. İki durumda da bütün izler tek çizimdir.
 const IZZONES=[0]
 if(R.isWebGLRenderer){
-const here=()=>!dg&&IZZONES.includes(D.z)&&!!mood,fine=()=>!LITE&&hqOn()&&!!globalThis.hqReady
+const here=()=>!dg&&IZZONES.includes(lookZ())&&!!mood,fine=()=>!LITE&&hqOn()&&!!globalThis.hqReady
 // --- iz havuzu. kind: 0 ayak, 1 pati, 2 su halkası (yalnız hafif hal). deep: toprakta 1, taş yolda sığ ve ıslak
 const MAX=LITE?160:360,LIFE=LITE?30:48,SPAN=34,MAP=2048
 const geo=new T.InstancedBufferGeometry,q0=new T.PlaneGeometry(2,2);geo.index=q0.index;geo.setAttribute('position',q0.attributes.position);geo.instanceCount=MAX

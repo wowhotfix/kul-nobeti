@@ -2,7 +2,7 @@
 // Ayarlar'dan kapanır; bilgisayar zorlanırsa kendiliğinden kapanır. Yeni harita eklemek için numarasını HQZONES'a yazmak yeter.
 const HQZONES=[0]
 let hqTired=false,soak=0
-const hqOn=()=>!LITE&&R.isWebGLRenderer&&!hqTired&&!dg&&HQZONES.includes(D.z)&&feels('hq')
+const hqOn=()=>!LITE&&R.isWebGLRenderer&&!hqTired&&!dg&&HQZONES.includes(lookZ())&&feels('hq')
 if(!LITE&&R.isWebGLRenderer){
 const wetU={tN:{value:noiseTex},soak:{value:0}},data=f=>{let x=skinTex(f);x.colorSpace=T.NoColorSpace;x.anisotropy=8;return x}
 // dokular inmeden zemin değişmez, yoksa yol bir an siyah görünür
@@ -61,7 +61,7 @@ if(avg>lag()){heavy+=gap;easy=0}else{heavy=0;easy+=gap}
 if(heavy>2000&&step3<SCALES.length-1){trial={down:true,was:avg,left:3000};step3++}else if(easy>90000&&step3){trial={left:3000};step3--}}
 {let lay0=layRibbon;layRibbon=tone=>{if(ribbon&&plainPath)ribbon.material=plainPath;lay0(tone)}
 let set0=setMood;setMood=()=>{set0();was=null}}
-cameraPose=()=>{pose0();if(!asked&&mood&&hqOn())fetchSkins();let on=hqOn()&&!!mood&&hqReady,key=on+'|'+D.z+'|'+groundMat.map?.uuid;if(key!==was){was=key;dressHq()}
+cameraPose=()=>{pose0();if(!asked&&mood&&hqOn())fetchSkins();let on=hqOn()&&!!mood&&hqReady,key=on+'|'+lookZ()+'|'+groundMat.map?.uuid;if(key!==was){was=key;dressHq()}
 let d=Math.min(.2,Math.max(0,t-seen));seen=t
 // yağmur dinince zemin 26 saniyede kurur; karlı yere girince birikinti 6 saniyede kaybolur
 soak+=Math.max(-d/(26-20*snowy),Math.min(d/7,rainy-soak));wetU.soak.value=soak;sharpness(on);if(!on)return

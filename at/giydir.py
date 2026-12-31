@@ -73,14 +73,27 @@ def agirlik(p,col,orm):
     for (W,L),k in zip(Lw,(s,1-s)):
       w=L*k*yer;g=g*(1-w)[:,None]+W/np.maximum(W.sum(1,keepdims=True),1e-9)*w[:,None]
   parla=np.where(red,np.where(z<0,sm(.02,-.27,y)*.9,.12+.35*sm(.12,-.03,y)),0)
-  return g/g.sum(1,keepdims=True),parla
+  # saçın dipten uca serbestliği (0 dip, 1 uç): yele ense çizgisinden, kuyruk kökünden ölçülür; at.js dalgalandırır
+  C=np.array([[.12,.10],[.21,.145],[.30,.20],[.37,.25],[.415,.31],[.41,.36]]);dm=np.full(len(p),9.)
+  for i in range(len(C)-1):
+    v=C[i+1]-C[i];r=np.stack([y,z],1)-C[i];u=np.clip(r@v/(v@v),0,1);dm=np.minimum(dm,np.linalg.norm(r-u[:,None]*v,axis=1))
+  ym=np.where(red&(z>.06),np.clip((dm-.012)/.13,0,1),0);ku=np.where(red&(z<-.27),np.clip((.2-y)/.5+np.clip(-.3-z,0,.1)*1.2,0,1),0)
+  return g/g.sum(1,keepdims=True),parla,ym,ku
+def yumusat(p,F,a,k=3):
+  # komşu köşelerle ortalanır ki saçta tek tek sivrilen üçgen kalmasın
+  _,b=np.unique(p.round(5),axis=0,return_inverse=True);b=b.ravel();n=b.max()+1;G=b[F];x=np.bincount(b,a,n)/np.bincount(b,minlength=n)
+  for _ in range(k):
+    t=np.zeros(n);c=np.zeros(n)
+    for i,j in ((0,1),(1,2),(2,0),(1,0),(2,1),(0,2)):np.add.at(t,G[:,i],x[G[:,j]]);np.add.at(c,G[:,i],1)
+    x=.5*x+.5*t/np.maximum(c,1)
+  return x[b]
 blob=bytearray()
 def yaz(a):
   while len(blob)%4:blob.append(0)
   o=len(blob);blob.extend(a.tobytes());return o
 def mesh(name,f):
-  z=np.load(f);p0=z['p'].astype(float);_,i=t0.query(p0,workers=-1);p,n=duz(p0,z['n'].astype(float));w,gl=agirlik(p,samp(im,U[i]),samp(om,U[i]));p=(p+[0,GR,0])*S;n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9
-  top=np.argsort(-w,axis=1)[:,:4];tw=np.take_along_axis(w,top,1);tw/=tw.sum(1,keepdims=True);q=np.round(tw*255).astype(int);q[:,0]+=255-q.sum(1);e=float(abs(p).max());uv=z['uv'];mn=uv.min(0);rg=uv.max(0)-mn;F=z['F'];c=np.zeros((len(p),4));c[:,:3]=1;c[:,3]=gl
+  z=np.load(f);p0=z['p'].astype(float);_,i=t0.query(p0,workers=-1);p,n=duz(p0,z['n'].astype(float));w,gl,ym,ku=agirlik(p,samp(im,U[i]),samp(om,U[i]));ym,ku=yumusat(p,z['F'],ym),yumusat(p,z['F'],ku);p=(p+[0,GR,0])*S;n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9
+  top=np.argsort(-w,axis=1)[:,:4];tw=np.take_along_axis(w,top,1);tw/=tw.sum(1,keepdims=True);q=np.round(tw*255).astype(int);q[:,0]+=255-q.sum(1);e=float(abs(p).max());uv=z['uv'];mn=uv.min(0);rg=uv.max(0)-mn;F=z['F'];c=np.zeros((len(p),4));c[:,0]=ym;c[:,1]=ku;c[:,3]=gl
   print(name,len(p),len(F),p.min(0).round(2),p.max(0).round(2))
   return dict(name=name,n=len(p),i=len(F)*3,e=round(e,5),p=yaz(np.round(p/e*32767).astype('<i2')),q=yaz(np.hstack([np.round(n*127),np.zeros((len(n),1))]).astype('i1')),uv=[float(mn[0]),float(mn[1]),float(rg[0]),float(rg[1])],u=yaz(np.round((uv-mn)/rg*65535).astype('<u2')),c=yaz(np.round(c*255).astype('u1')),j=yaz(top.astype('u1')),w=yaz(q.astype('u1')),x=yaz(F.astype('<u2')))
 meta=[mesh('at',D+'/pc.npz'),mesh('at-k',D+'/tel.npz')]

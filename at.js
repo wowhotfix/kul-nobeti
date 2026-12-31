@@ -2,7 +2,7 @@
 // Model ve hareketler: Quaternius (CC0); renk, eyer, zırh ve kor yele at/paketle.py ile eklendi. at.bin 40. seviyeden önce indirilmez.
 // Savaş atı (at2.bin, at2-*.webp): TİCARİ KULLANIMA UYGUN DEĞİL, SATIŞTAN ÖNCE DEĞİŞTİR (Tripo AI ücretsiz çıktısı; at/giydir.py). HORSE.war=false yapınca eski CC0 at gelir.
 const HORSE={war:true,lv:40,size:.62,seat:[0,3.17,-.24],bit:[.2,-.52,.62],sit:.86, // seat: eyerin oturulan yeri (atın kendi ölçüsü), sit: oturunca kalçanın bodyden yüksekliği (iskelet ölçüsü)
-pace:2.1,over:1.35, // hız çarpanı: yayan hız 1 iken dörtnal; yayanken alınan hızdan en az bu kadar üstün
+pace:2.1,over:1.25, // hız çarpanı: yayan hız 1 iken dörtnal; yayanken alınan hızdan en az bu kadar üstün
 calm:3,clear:9,walk:.35,far:18, // binmek için: son dövüşten geçen süre, düşmansız çevre (m), yürüme süresi; AFK'da hedef bu kadar uzaksa
 stride:[1.9,4.2,5.2]} // bir turda alınan yol (m): yürüyüş, dörtnal, en hızlı dörtnal
 const horse={on:false,k:0,v:0,go:0,ph:0,yaw:0,turn:0,bank:0,ramp:0,moved:0,fought:-9,seen:0,box:null,asked:false,hide:false,hoof:[0,0,0,0],last:new V}
@@ -17,11 +17,21 @@ s.vertexShader='varying vec3 vO;\n'+s.vertexShader.replace('#include <color_vert
 s.fragmentShader='varying vec3 vO;uniform float fire,gone;'+NOISE+'\n'+s.fragmentShader.replace('#include <map_fragment>','float cut=ns(vO.zy*5.+vO.x*3.)*.75+ns(vO.zy*13.)*.25;if(cut<gone)discard;')
 .replace('#include <emissivemap_fragment>','float lick=ns(vec2(vO.z*7.,vO.y*7.-fire*5.))*.6+ns(vec2(vO.z*17.+fire*3.,vO.y*15.-fire*9.))*.4;totalEmissiveRadiance+=mix(vec3(.9,.09,.01),vec3(2.2,.75,.14),lick*vColor.a)*vColor.a*(.45+.9*lick)+vec3(2.6,.7,.12)*smoothstep(.14,.0,cut-gone)*step(.001,gone);')};return m}
 // savaş atının derisi: boya, pürüz-metal ve kabartma dokuları; yele ve kuyruk uçları köz gibi yanar
-function warSkin(){let k=LITE?'-k':'',data=f=>{let x=skinTex(f);x.colorSpace=T.NoColorSpace;return x},orm=data('at2-orm'+k),m=new T.MeshStandardMaterial({map:skinTex('at2'+k),normalMap:data('at2-norm'+k),roughnessMap:orm,metalnessMap:orm,metalness:.6,roughness:1,vertexColors:true})
+const hair={value:new T.Vector4},hairAt={value:new T.Vector2}
+function warSkin(){let k=LITE?'-k':'',data=f=>{let x=skinTex(f);x.colorSpace=T.NoColorSpace;return x},orm=data('at2-orm'+k),m=new T.MeshStandardMaterial({map:skinTex('at2'+k),normalMap:data('at2-norm'+k),roughnessMap:orm,metalnessMap:orm,metalness:.6,roughness:1,vertexColors:true,side:T.DoubleSide,shadowSide:T.FrontSide})
 m.onBeforeCompile=s=>{Object.assign(s.uniforms,{fire,gone,tN:{value:noiseTex}})
-s.vertexShader='varying vec3 vO;\n'+s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\nvO=position;')
+s.uniforms.hair=hair;s.uniforms.hairAt=hairAt
+// yele ve kuyruk köşe hesabında dalgalanır, ek çizim ya da kemik yok. color.r: yelede, color.g: kuyrukta dipten uca serbestlik. hair: rüzgârın yeri, koşu gücü, adımın yeri, dönüş
+s.vertexShader='varying vec3 vO;uniform vec4 hair;uniform vec2 hairAt;\n'+s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\nvO=position;vColor.rgb=vec3(1.);')
+.replace('#include <begin_vertex>',`#include <begin_vertex>
+{float m=color.r,k=color.g,run=hair.y,yan=clamp(position.x*5.,-1.,1.);if(m+k>.004){
+float tel=position.z*3.1+position.y*1.7,a=sin(hair.x-m*4.6+tel),b=sin(hair.x*1.63-m*7.+tel*2.7+position.x*4.),kalk=run*(.5+.5*sin(hair.z-m*2.2)),g=m*sqrt(m);
+transformed+=g*vec3(yan*(.07+.11*a+run*(.16+.17*a)+.20*kalk)+hairAt.x,.10*run+.30*kalk+b*(.05+.10*run),-.30*run-.18*kalk+b*(.09+.12*run)+a*(.07+.08*run));
+float c=sin(hair.x*1.1-k*5.2+tel*.25),e=sin(hair.x*1.9-k*8.+position.x*7.);
+transformed+=k*vec3(c*(.10+.20*run)+e*.05+hairAt.y,0.,e*(.05+.06*run)+run*.22*sin(hair.z-k*3.4));}}`)
 s.fragmentShader='varying vec3 vO;uniform float fire,gone;'+NOISE+'\n'+s.fragmentShader.replace('#include <map_fragment>','float cut=ns(vO.zy*5.+vO.x*3.)*.75+ns(vO.zy*13.)*.25;if(cut<gone)discard;\n#include <map_fragment>')
 .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nroughnessFactor=mix(max(roughnessFactor,.66),roughnessFactor,smoothstep(.1,.4,metalnessFactor));diffuseColor.rgb*=mix(.45,.85,smoothstep(.02,.13,max(diffuseColor.r,metalnessFactor)));')
+.replace('#include <opaque_fragment>','if(!gl_FrontFacing)outgoingLight=vec3(.022,.004,.005);\n#include <opaque_fragment>') // kalkan yelenin altı boş değil, gölgede görünür
 .replace('(.35+diffuseColor.rgb)','(.07+diffuseColor.rgb*.8)')
 .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularF90=mix(.25,1.,smoothstep(.1,.4,metalnessFactor));') // tüy ışıkta ağarmaz, kara ve kızıl kalır
 .replace('#include <emissivemap_fragment>','float lick=ns(vec2(vO.z*7.,vO.y*7.-fire*5.))*.6+ns(vec2(vO.z*17.+fire*3.,vO.y*15.-fire*9.))*.4;totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.9,1.3,.8)*vColor.a*(.3+1.1*lick)+vec3(2.6,.7,.12)*smoothstep(.14,.0,cut-gone)*step(.001,gone);')};return m}
@@ -52,6 +62,7 @@ playClip(r,c.idle,t);if(trot>.01)playClip(r,c.walk,h.ph*c.walk.dur,trot);if(run>
 // boyun dönüşe önce girer
 let look=Math.max(-.5,Math.min(.5,want*.45+h.turn*.05));for(let n of ['Neck1','Neck2','Neck3','Head'])b[n].quaternion.premultiply(qR.setFromAxisAngle(vR.set(0,1,0),look*.3))
 let sway=-h.turn*.07;for(let n of ['Tail2','Tail4','Tail6'])b[n].quaternion.premultiply(qR.setFromAxisAngle(vR.set(0,1,0),sway+sin(t*2.3+n.charCodeAt(4))*.05*(1-run)))
+hair.value.set((hair.value.x+d*(1.7+7.5*soft(.3,7,v)))%(200*pi),hair.value.y+(soft(1,7,v)-hair.value.y)*(1-Math.exp(-d*4)),h.ph*2*pi,0);let side=-h.turn*.09;hairAt.value.x+=(side-hairAt.value.x)*(1-Math.exp(-d*5));hairAt.value.y+=(side*1.8-hairAt.value.y)*(1-Math.exp(-d*3.5))
 h.bank=-h.turn*.055*run;h.box.position.set(0,0,0);h.box.rotation.set(0,near(h.yaw-hero.rotation.y),h.bank)
 let wideK=h.on?h.k:0;for(let o of discs)o.scale.y=(o.base0??=o.scale.y)*(1+.75*wideK) // yerdeki halka ve gölge atın boyuna uzar
 gone.value=h.k>=1?-.01:1-h.k*1.02;fire.value=t%600;h.box.visible=h.k>0

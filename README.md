@@ -9,7 +9,7 @@ Binek at (yedek model ve bütün at hareketleri): [Quaternius](https://quaterniu
 
 Hareketler, doğa parçaları ve kamp eşyaları: [Quaternius](https://quaternius.com), CC0 1.0 (Universal Animation Library, Stylized Nature MegaKit, Fantasy Props MegaKit). Ejder, yarasa ve balçık: Quaternius Monster Pack.
 
-Büyük haritanın yapraklı zemini, otları, eğreltisi, çam dalları ve kütüğü: [Poly Haven](https://polyhaven.com), CC0 (forest_leaves_02, grass_medium_01, fern_02, pine_sapling_small, dead_tree_trunk); `dunya/foto.py` ile küçültüldü.
+Büyük haritanın yapraklı zemini, otları, eğreltisi, çam dalları ve kütüğü: [Poly Haven](https://polyhaven.com), CC0 (forest_leaves_02, grass_medium_01, fern_02, pine_sapling_small, dead_tree_trunk, tree_small_02); `dunya/foto.py` ile küçültüldü.
 
 N haritasının resmi (`dunya/harita.webp`): Emre'nin ChatGPT ile çizdirdiği harita, `dunya/harita-ciz.py` ile hazırlandı.
 

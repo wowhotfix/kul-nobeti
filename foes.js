@@ -1,6 +1,6 @@
 // Düşman ve boss modelleri: iskeletler KayKit, ejder, yarasa ve balçık Quaternius. Can, hasar ve hız game.js'te kalır, burası yalnız görünüş.
 let foeKit=null
-const campName=i=>dg&&foeKit&&['Hortlak',,'Yarasa'][i]||campNames[i%4] // zindanda kurt yerine bunlar çıkar
+const campName=i=>dg&&foeKit&&['Hortlak',,'Yarasa'][i]||campNames[(inWorld()?i+campShift:i)%4] // zindanda kurt yerine bunlar çıkar
 async function loadFoes(){let p=await loadPack('foes.bin'),kit={},all=p.info.rigs
 for(let k in all){let r=all[k],own=all[r.share]||r;kit[k]={...r,geo:p.geo(r.mesh),clips:p.clips(own.clips,own.bones)}}
 skinTex('skeleton');await texReady();return kit}

@@ -18,8 +18,9 @@ const feels=k=>isOn(k)
 function switches(SHOWS){return Object.keys(SHOWS).map(k=>{let on=isOn(k)
 return '<div class="row"><div>'+SHOWS[k][0]+'<small>'+SHOWS[k][1]+'</small></div><button class="switch'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" aria-label="'+SHOWS[k][0]+'" onclick="setShow(\''+k+'\')"><i></i>'+(on?'Açık':'Kapalı')+'</button></div>'}).join('')}
 const DAYNIGHT=['Gece ve gündüz','İlk haritada güneş, gölge, karanlık ve sokak lambaları; kapalıyken hep aynı ışık kalır']
-const VIEWS={hq:['Yüksek grafik (deneme)','İlk haritada taş yol, ıslak zemin ve yansıma; oyun yavaşlarsa kapat'],dn:DAYNIGHT}
-const PHONEVIEWS={sharp:['Keskin görüntü','Telefonda daha net çizim; telefon ısınırsa ya da pil hızlı biterse kapat'],dn:DAYNIGHT}
+const WORLDSHOW=['Yeni büyük harita','1-40 seviye arası tek büyük harita; oyun yavaşlarsa kapat, eski kısa yollara dönersin']
+const VIEWS={world:WORLDSHOW,hq:['Yüksek grafik (deneme)','İlk haritada taş yol, ıslak zemin ve yansıma; oyun yavaşlarsa kapat'],dn:DAYNIGHT}
+const PHONEVIEWS={world:WORLDSHOW,sharp:['Keskin görüntü','Telefonda daha net çizim; telefon ısınırsa ya da pil hızlı biterse kapat'],dn:DAYNIGHT}
 function setPage(){return (globalThis.fullRow?.()||'')+'<h2>Görüntü</h2>'+switches(LITE?PHONEVIEWS:VIEWS)+'<h2>Vuruş hissi</h2>'+switches(FEELS)+'<h2>Ekrandaki yazılar</h2>'+switches(SHOWS)
 +btn('Hepsini aç','setAll(true)')+' '+btn('Hepsini kapat','setAll(false)')+'<h2>Seviye hızın</h2><p>'+paceText()+'</p>'}
 $('setBtn').onclick=()=>menu(10)

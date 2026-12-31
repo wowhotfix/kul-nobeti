@@ -31,8 +31,36 @@ for i,im in enumerate((cam[2],cam[1].transpose(0),cam[0])):
 D=D.resize((512,512),Image.LANCZOS);q=np.asarray(D).astype(float);l=q[...,:3]@[.3,.59,.11];m=q[...,3]>90;l=l/np.percentile(l[m],95);l=(.5+(l-np.median(l[m]))*1.5).clip(.1,1)*245;q=np.dstack([l,l*.985,l*.94,(q[...,3]*1.25).clip(0,255)]);bleed(Image.fromarray(q.astype('uint8'))).save('tex/dal-cam.webp',quality=86,method=6)
 # --- kütük dokusu
 t=np.asarray(op('dead_tree_trunk','diff_4k.jpg').convert('RGB').resize((768,768),Image.LANCZOS)).astype(float)/255;Image.fromarray(((t**.72)*255).astype('uint8')).save('tex/p-kutuk.webp',quality=82,method=6)
+# --- yapraklı ağacın dalı, gövdesi ve kabuğu
+D=Image.new('RGBA',(768,768),(0,0,0,0))
+for f in('ts_k1','ts_k2'):
+    im=Image.open(f'{cams}/{f}.png').convert('RGBA');im=im.crop(im.getbbox()).resize((760,760),Image.LANCZOS)
+    if f=='ts_k2':im=im.transpose(0)
+    q=np.asarray(im).astype(float);q[...,:3]*={'ts_k1':.62,'ts_k0':.82,'ts_k2':1.}[f];D.alpha_composite(Image.fromarray(q.astype('uint8')),(4,4))
+D=D.resize((512,512),Image.LANCZOS);q=np.asarray(D).astype(float);l=q[...,:3]@[.3,.59,.11];m=q[...,3]>120;l=l/np.percentile(l[m],96);l=(.62+(l-np.median(l[m]))*.85).clip(.2,1)*245;q=np.dstack([l,l,l*.95,(q[...,3]*1.2).clip(0,255)]);bleed(Image.fromarray(q.astype('uint8'))).save('tex/dal-mese.webp',quality=84,method=6)
+op('tree_small_02','diff_4k.jpg').convert('RGB').resize((768,768),Image.LANCZOS).save('tex/p-govde.webp',quality=80,method=6)
+op('tree_small_02','branch_diff_4k.png').convert('RGB').resize((512,512),Image.LANCZOS).save('tex/p-kabuk.webp',quality=80,method=6)
 # --- modeller
 P=json.load(open(parts))
+from scipy.cluster.vq import kmeans2
+from scipy.spatial import cKDTree
+L=np.load(f'{cams}/yaprak.npy');L=np.stack([L[:,0],L[:,2],-L[:,1]],1);gov=json.load(open(f'{cams}/govde.json'))
+def tree(seed,n,sx,sy):
+    R=np.random.default_rng(seed);c,lab=kmeans2(L,n,seed=seed,minit='++');m=dict(p=[],n=[],u=[],x=[])
+    for i in range(n):
+        q=L[lab==i]
+        if len(q)<20:continue
+        r=max(.26,np.sqrt(((q-c[i])**2).sum(1).mean())*1.55);a=R.random()*3.14
+        for j in(0,1):
+            t=a+j*1.57;h=np.array([math.cos(t),0,math.sin(t)]);v=np.array([R.uniform(-.35,.35),1,R.uniform(-.35,.35)]);v/=np.linalg.norm(v);b=len(m['p'])//3
+            for su,sv in((-1,-1),(1,-1),(1,1),(-1,1)):
+                w=(c[i]+h*su*r+v*sv*r)*[sx,sy,1];m['p']+=w.tolist();m['n']+=[0,1,0];m['u']+=[(su+1)/2,(sv+1)/2]
+            m['x']+=[b,b+1,b+2,b,b+2,b+3]
+    g={k:list(v) for k,v in gov.items()}
+    for i in range(0,len(g['p']),3):g['p'][i]*=sx;g['p'][i+1]*=sy
+    if sx<0:x=g['x'];g['x']=[x[i+k] for i in range(0,len(x),3) for k in(0,2,1)]
+    return [('Govde',g),('Leaves_Mese',m)]
+MORE={'Agac_1':tree(1,175,1,1),'Agac_2':tree(5,160,-1.12,1.12)}
 for k,m in P.items():
     if k[0]=='E':m['u']=[(v*.5+.5 if i%2==0 else v*.5) for i,v in enumerate(m['u'])] # tablo sağ alt çeyrek
 def cards(rect,w,h,k,lean):
@@ -47,7 +75,7 @@ info={'models':{}};B=bytearray()
 def put(a):
     while len(B)%4:B.append(0)
     at=len(B);B.extend(a.tobytes());return at
-for k,m in P.items():
+for k,name,m in[(k,'Kutuk' if k[0]=='K' else 'Bitki',m) for k,m in P.items()]+[(k,a,m) for k,l in MORE.items() for a,m in l]:
     p,nn,u,x=(np.array(m[q],float) for q in'pnux');p=p.reshape(-1,3);nn=nn.reshape(-1,3);u=u.reshape(-1,2);u[:,1]=1-u[:,1];e=float(abs(p).max());lo=u.min(0);dd=np.maximum(u.max(0)-lo,1e-6);n4=np.zeros((len(p),4),'i1');n4[:,:3]=np.round(nn*127)
-    info['models'][k]=[dict(name='Kutuk' if k[0]=='K' else 'Bitki',n=len(p),i=len(x),e=round(e,5),p=put(np.round(p/e*32767).astype('<i2')),q=put(n4),u=put(np.round((u-lo)/dd*65535).astype('<u2')),uv=[*map(float,lo),*map(float,dd)],x=put(x.astype('<u2')))];print(k,len(x)//3,p.min(0).round(2),p.max(0).round(2))
+    info['models'].setdefault(k,[]).append(dict(name=name,n=len(p),i=len(x),e=round(e,5),p=put(np.round(p/e*32767).astype('<i2')),q=put(n4),u=put(np.round((u-lo)/dd*65535).astype('<u2')),uv=[*map(float,lo),*map(float,dd)],x=put(x.astype('<u2'))));print(k,len(x)//3,p.min(0).round(2),p.max(0).round(2))
 h=json.dumps(info,separators=(',',':')).encode();h+=b' '*(-len(h)%4);open('dunya/foto.bin','wb').write(struct.pack('<I',len(h))+h+bytes(B))

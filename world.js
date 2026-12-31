@@ -16,7 +16,7 @@ const LAND=[
 {tree:['CommonTree_5','TwistedTree_5','CommonTree_3'],low:['Plant_1_Big','Fern_1','Bush_Common','Flower_3_Group'],leaf:0x35b8a4,bush:0xe8705c,grass:0x3fa895,stone:0x86b0b0,bark:0xb9d6d2}]
 const TALL={Pine_5:5.2,Pine_4:6.2,CommonTree_5:4.8,CommonTree_3:5.6,DeadTree_1:4.6,DeadTree_3:5.6,TwistedTree_5:5.6},STONES=['Rock_Medium_1','Rock_Medium_2','Rock_Medium_3']
 // zindan odaları (6 ve üstü) kendi rengine en yakın bölgenin bitkilerini alır
-const palette=()=>LAND[D.z<6?D.z:[5,0,2,3,4][(D.z-5)%5]]
+const palette=()=>LAND[lookZ()<6?lookZ():[5,0,2,3,4][(lookZ()-5)%5]]
 function tintLand(){let p=palette();for(let k of ['Leaves_NormalTree','Leaves_Pine'])worldMat(k).color.set(p.leaf).multiplyScalar(1.25);worldMat('Leaves_TwistedTree').color.set(p.tree.includes('TwistedTree_5')?p.leaf:p.bush).multiplyScalar(1.25);worldMat('Leaves').color.set(p.grass).multiplyScalar(1.3);worldMat('Grass').color.set(p.grass).multiplyScalar(1.7);worldMat('Rocks').color.set(p.stone)
 worldMat('Banner').color.set(0xc8452f);for(let k of ['Bark_NormalTree','Bark_DeadTree','Bark_TwistedTree'])worldMat(k).color.set(p.bark)}
 let blotTex=null
@@ -35,7 +35,7 @@ const pickOf=l=>l[Math.floor(rand()*l.length)]
 function thing(n,x,z,s){return{n,x,z,s,r:rand()*pi*2}}
 function treeAt(n,x,z,k=1){return thing(n,x,z,TALL[n]*k*(.8+rand()*.45)/modelHigh(n))}
 // telefonda ağaç ve ot sayısı azalır
-function lushWild(){if(wildKey==='yeni'+D.z)return;wildKey='yeni'+D.z;for(let o of wild?.list||[]){S.remove(o);o.dispose()}
+function lushWild(){if(wildKey==='yeni'+lookZ())return;wildKey='yeni'+lookZ();for(let o of wild?.list||[]){S.remove(o);o.dispose()}
 let p=palette(),end=trail.at(-1),small=Math.min(innerWidth,innerHeight)<600,list=[],tall=[],spot=roadside
 for(let i=0;i<4000&&tall.length<(small?165:270);i++){let {x,z}=spot(),r=project({x,z}).d;if(r<9.6||r>19||tall.some(a=>Math.hypot(a.x-x,a.z-z)<(r<12?2.5:3.2)))continue;tall.push(treeAt(p.tree[tall.length%p.tree.length],x,z,r>13?1.2:1))}
 for(let i=0,n=0;i<2400&&n<190;i++){let {x,z}=spot(),r=project({x,z}).d;if(r<3||r>14)continue;n++;let k=pickOf(p.low);list.push(thing(k,x,z,({Bush_Common:.62,Fern_1:.55,Flower_3_Group:.55,Mushroom_Common:1.5,Plant_1_Big:.42}[k])*(.7+rand()*.6)))}
@@ -45,7 +45,7 @@ for(let i=0,n=0;i<8000&&n<(small?370:980);i++){let {x,z}=spot(),r=project({x,z})
 for(let j=0;j<12;j++){let boss=j<7,a=boss?(j-3)*.52:pi+(j-9)*.6,x=(boss?end.x:0)+sin(a)*9.2,z=(boss?end.z:0)-cos(a)*9.2;list.push(j%2?{n:'Banner_1',x,z,s:1.15,r:-a}:{...thing(STONES[j%3],x,z,.95),h:1.5})}
 wild=scatter(tall.concat(list))}
 let hall=null,hallKey=''
-function lushArena(){let key=D.z+'|'+(dg?.kind||'');if(hallKey===key)return;hallKey=key;for(let o of hall?.list||[]){S.remove(o);o.dispose()}
+function lushArena(){let key=lookZ()+'|'+(dg?.kind||'');if(hallKey===key)return;hallKey=key;for(let o of hall?.list||[]){S.remove(o);o.dispose()}
 let p=palette(),list=[]
 for(let i=0;i<34;i++){let a=i*pi/17+rand()*.1,r=18.5+rand()*4.5;list.push(treeAt(p.tree[i%p.tree.length],sin(a)*r,cos(a)*r))}
 for(let j=0;j<12;j++){let a=j*pi/6,x=sin(a)*16,z=cos(a)*16;list.push({...thing(STONES[j%3],x,z,1.15),h:1.35});if(j%2)list.push({n:'Banner_1',x:x*1.03,z:z*1.03,s:1.2,r:a+pi})}
@@ -91,14 +91,14 @@ gems.push(...shard(-.08,1.78,.02,.15,.95,.1,0),...shard(.12,1.72,.1,.1,.66,-.42,
 else{for(let [x,y,q,r] of [[0,.12,0,.72],[.62,.06,.25,.44],[-.6,.05,.2,.46],[.1,.05,.6,.4],[-.2,.04,-.6,.42]])stone.push(chipped(new T.IcosahedronGeometry(r,1),r*.24).scale(1,.72,1).translate(x,y,q))
 gems.push(...shard(0,.25,0,.24,2.1,.08,0),...shard(.24,.2,.12,.18,1.45,-.4,.2),...shard(-.26,.2,.05,.19,1.6,.38,-.2),...shard(.05,.2,.32,.13,.95,.45,-1.6),...shard(-.1,.2,-.3,.14,1.05,.4,1.5),...shard(.6,.12,.3,.09,.6,-.5,-.4),...shard(-.6,.12,.3,.08,.52,.55,.4))}
 return[joined(stone),joined(gems,SHARDS[z])]})()}
-function ruinShards(){let z=SHARDS[D.z]?D.z:4,old=land.children.filter(o=>/^(221c34|322b34|c9e7ff)$/.test(o.children[0]?.material?.color?.getHexString()));if(!old.length||dg)return
+function ruinShards(){let z=SHARDS[lookZ()]?lookZ():4,old=land.children.filter(o=>/^(221c34|322b34|c9e7ff)$/.test(o.children[0]?.material?.color?.getHexString()));if(!old.length||dg)return
 crystalMat??=new T.MeshBasicMaterial({vertexColors:true});let set=shardRock(z).map((g,i)=>new T.InstancedMesh(g,i?crystalMat:worldMat('Rocks'),old.length)),m=new T.Matrix4,q=new T.Quaternion,up=new V(0,1,0)
 old.forEach((o,i)=>{let s=(z==4?1.05:.8)*(.85+.3*((i*7)%5)/4);m.compose(o.position,q.setFromAxisAngle(up,i*2.4),va.set(s,s*(i%3==1?.8:1),s));for(let a of set)a.setMatrixAt(i,m);remove(o)})
 for(let o of set){o.computeBoundingSphere();land.add(o)}}
 // yol kenarındaki eski mantar ve tabela şekilleri
-function lushDecor(){if(D.z>1)return ruinShards();land.children.slice().forEach((o,i)=>{let old=o.children[0]?.material?.color?.getHex();if(old!==0xe8d29d&&old!==0x512f24)return
+function lushDecor(){if(lookZ()>1)return ruinShards();land.children.slice().forEach((o,i)=>{let old=o.children[0]?.material?.color?.getHex();if(old!==0xe8d29d&&old!==0x512f24)return
 for(let c of o.children.slice())remove(c);o.scale.setScalar(1)
-if(D.z==0){prop('Mushroom_Common',o,0,0,0,2.1,i);prop('Mushroom_Common',o,.5,0,.3,1.4,i*2);prop('Fern_1',o,-.4,0,-.3,.5,i)}
+if(lookZ()==0){prop('Mushroom_Common',o,0,0,0,2.1,i);prop('Mushroom_Common',o,.5,0,.3,1.4,i*2);prop('Fern_1',o,-.4,0,-.3,.5,i)}
 else{prop(i%2?'Banner_1':'WeaponStand',o,0,0,0,1.15,i%2?0:.4);prop('Barrel',o,.95,0,.2,.75,i)}})}
 // sisin arkasında kalan dilimler çizilmez
 {let pose0=cameraPose;cameraPose=()=>{pose0();if(worldKit&&!dg)for(let o of wild?.list||[])if(o.boundingSphere)o.visible=o.boundingSphere.center.distanceTo(C.position)-o.boundingSphere.radius<S.fog.far

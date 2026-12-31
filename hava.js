@@ -21,8 +21,8 @@ const snowNear=()=>{let f=inWorld()&&globalThis.snowAt;return f?RINGS.reduce((n,
 function pour(o,k,much){let u=o.material.uniforms,few=LITE?.26*Math.max(0,1-Math.max(0,sharpAt-2)*.3):1;o.visible=much>0;o.geometry.instanceCount=Math.floor(k.n*few*much)
 u.time.value=t%2000;for(let q of ['fall','wind','sway'])u[q].value=k[q];u.alpha.value=k.a;u.streak.value=+(k.fall>5);u.size.value.set(k.w*(LITE?1.35:1),k.h);u.c.value.set(k.c);u.c2.value.set(k.c2)}
 const dry=()=>{if(sleet)sleet.visible=false;if(flakes)flakes.visible=false;rainy=0}
-function weather(d){let k=SKYFALL[D.z];if(dg||!k){dry();wet=0;wetZone=-1;return}
-if(wetZone!==D.z){wetZone=D.z;wet=0;wetGoal=rand()<.5?1:0;wetTill=t+(wetGoal?70:25)+rand()*50}
+function weather(d){let k=SKYFALL[lookZ()];if(dg||!k){dry();wet=0;wetZone=-1;return}
+if(wetZone!==lookZ()){wetZone=lookZ();wet=0;wetGoal=rand()<.5?1:0;wetTill=t+(wetGoal?70:25)+rand()*50}
 if(t>wetTill){wetGoal=1-wetGoal;wetTill=t+(wetGoal?70:80)+rand()*70}
 let goal=wetForce?+(wetForce>0):wetGoal;wet+=Math.max(-d/6,Math.min(d/6,goal-wet))
 let near=snowNear();snowy=wet>0?snowy+Math.max(-d/2,Math.min(d/2,near-snowy)):near
