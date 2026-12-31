@@ -2,7 +2,10 @@
 
 Karakter modeli ve kıyafetler: [Quaternius](https://quaternius.com), CC0 1.0 (Universal Base Characters, Modular Character Outfits - Fantasy).
 
-Binek at: [Quaternius](https://quaternius.com), CC0 1.0 (Ultimate Animated Animals); `at/paketle.py` ile renklendirildi ve donatıldı.
+Binek at (yedek model ve bütün at hareketleri): [Quaternius](https://quaternius.com), CC0 1.0 (Ultimate Animated Animals); `at/paketle.py` ile renklendirildi ve donatıldı.
+
+**TİCARİ KULLANIMA UYGUN DEĞİL, SATIŞTAN ÖNCE DEĞİŞTİR:** Savaş atı modeli (`at2.bin`, `tex/at2*.webp`) Tripo AI ücretsiz sürümüyle üretildi. `at.js` içinde `HORSE.war=false` yapınca CC0 olan eski at gelir.
+
 
 Hareketler, doğa parçaları ve kamp eşyaları: [Quaternius](https://quaternius.com), CC0 1.0 (Universal Animation Library, Stylized Nature MegaKit, Fantasy Props MegaKit). Ejder, yarasa ve balçık: Quaternius Monster Pack.
 

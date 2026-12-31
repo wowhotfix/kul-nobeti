@@ -1,6 +1,7 @@
 // Binek at: 40. seviyede açılır. Dövüş dışında yola çıkınca közden belirir, vuruşta, becerede ya da darbe yiyince iner. Zindan ve boss odalarında çıkmaz.
 // Model ve hareketler: Quaternius (CC0); renk, eyer, zırh ve kor yele at/paketle.py ile eklendi. at.bin 40. seviyeden önce indirilmez.
-const HORSE={lv:40,size:.62,seat:[0,3.17,-.24],sit:.86, // seat: eyerin oturulan yeri (atın kendi ölçüsü), sit: oturunca kalçanın bodyden yüksekliği (iskelet ölçüsü)
+// Savaş atı (at2.bin, at2-*.webp): TİCARİ KULLANIMA UYGUN DEĞİL, SATIŞTAN ÖNCE DEĞİŞTİR (Tripo AI ücretsiz çıktısı; at/giydir.py). HORSE.war=false yapınca eski CC0 at gelir.
+const HORSE={war:true,lv:40,size:.62,seat:[0,3.17,-.24],bit:[.2,-.52,.62],sit:.86, // seat: eyerin oturulan yeri (atın kendi ölçüsü), sit: oturunca kalçanın bodyden yüksekliği (iskelet ölçüsü)
 pace:2.1,over:1.35, // hız çarpanı: yayan hız 1 iken dörtnal; yayanken alınan hızdan en az bu kadar üstün
 calm:3,clear:9,walk:.35,far:18, // binmek için: son dövüşten geçen süre, düşmansız çevre (m), yürüme süresi; AFK'da hedef bu kadar uzaksa
 stride:[1.9,4.2,5.2]} // bir turda alınan yol (m): yürüyüş, dörtnal, en hızlı dörtnal
@@ -15,8 +16,17 @@ function skinOf(metal){let m=new T.MeshStandardMaterial({vertexColors:true,rough
 s.vertexShader='varying vec3 vO;\n'+s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\nvColor*=vColor;vO=position;')
 s.fragmentShader='varying vec3 vO;uniform float fire,gone;'+NOISE+'\n'+s.fragmentShader.replace('#include <map_fragment>','float cut=ns(vO.zy*5.+vO.x*3.)*.75+ns(vO.zy*13.)*.25;if(cut<gone)discard;')
 .replace('#include <emissivemap_fragment>','float lick=ns(vec2(vO.z*7.,vO.y*7.-fire*5.))*.6+ns(vec2(vO.z*17.+fire*3.,vO.y*15.-fire*9.))*.4;totalEmissiveRadiance+=mix(vec3(.9,.09,.01),vec3(2.2,.75,.14),lick*vColor.a)*vColor.a*(.45+.9*lick)+vec3(2.6,.7,.12)*smoothstep(.14,.0,cut-gone)*step(.001,gone);')};return m}
-async function loadHorse(){horse.asked=true;let p=await loadPack('at.bin'),r=makeRig(p.info.bones),m=p.info.meta,n=LITE?2:0;horse.clips=p.clips(p.info.clips,p.info.bones)
-for(let i of [0,1]){let o=r.skin(p.geo(m[n+i]),skinOf(i));o.castShadow=o.receiveShadow=true}
+// savaş atının derisi: boya, pürüz-metal ve kabartma dokuları; yele ve kuyruk uçları köz gibi yanar
+function warSkin(){let k=LITE?'-k':'',data=f=>{let x=skinTex(f);x.colorSpace=T.NoColorSpace;return x},orm=data('at2-orm'+k),m=new T.MeshStandardMaterial({map:skinTex('at2'+k),normalMap:data('at2-norm'+k),roughnessMap:orm,metalnessMap:orm,metalness:.6,roughness:1,vertexColors:true})
+m.onBeforeCompile=s=>{Object.assign(s.uniforms,{fire,gone,tN:{value:noiseTex}})
+s.vertexShader='varying vec3 vO;\n'+s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\nvO=position;')
+s.fragmentShader='varying vec3 vO;uniform float fire,gone;'+NOISE+'\n'+s.fragmentShader.replace('#include <map_fragment>','float cut=ns(vO.zy*5.+vO.x*3.)*.75+ns(vO.zy*13.)*.25;if(cut<gone)discard;\n#include <map_fragment>')
+.replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nroughnessFactor=mix(max(roughnessFactor,.66),roughnessFactor,smoothstep(.1,.4,metalnessFactor));diffuseColor.rgb*=mix(.45,.85,smoothstep(.02,.13,max(diffuseColor.r,metalnessFactor)));')
+.replace('(.35+diffuseColor.rgb)','(.07+diffuseColor.rgb*.8)')
+.replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularF90=mix(.25,1.,smoothstep(.1,.4,metalnessFactor));') // tüy ışıkta ağarmaz, kara ve kızıl kalır
+.replace('#include <emissivemap_fragment>','float lick=ns(vec2(vO.z*7.,vO.y*7.-fire*5.))*.6+ns(vec2(vO.z*17.+fire*3.,vO.y*15.-fire*9.))*.4;totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.9,1.3,.8)*vColor.a*(.3+1.1*lick)+vec3(2.6,.7,.12)*smoothstep(.14,.0,cut-gone)*step(.001,gone);')};return m}
+async function loadHorse(){horse.asked=true;let war=HORSE.war,p=await loadPack(war?'at2.bin':'at.bin'),r=makeRig(p.info.bones),m=p.info.meta,n=LITE?2:0;horse.clips=p.clips(p.info.clips,p.info.bones);horse.back=p.info.bones.find(b=>b[0]=='Torso')[2]
+for(let i of war?[0]:[0,1]){let o=r.skin(p.geo(m[war?+LITE:n+i]),war?warSkin():skinOf(i));o.castShadow=o.receiveShadow=true}if(war)await texReady()
 let box=group(hero);box.visible=false;r.root.scale.setScalar(HORSE.size);box.add(r.root)
 let strap=new T.CylinderGeometry(.013,.013,1,5),mat=new T.MeshStandardMaterial({color:0x2a1710,roughness:.7});horse.reins=[-1,1].map(s=>{let o=new T.Mesh(strap,mat);o.castShadow=!LITE;box.add(o);return o})
 horse.rig=r;horse.box=box;mark_()}
@@ -69,10 +79,10 @@ let spine=pel.clone();for(let n of ['spine_01','spine_02','spine_03'])spine.mult
 // sol el dizginde, sağ el silahı uyluğun yanında dik taşır
 let ul=towards('upperarm_l',spine,[.32,-.93,.12+.12*bob],w),ll=towards('lowerarm_l',ul,[-.5,-.12,.86],w);b.hand_l.quaternion.slerp(id,w)
 let ur=towards('upperarm_r',spine,[-.34,-.93,.02-.06*bob],w);towards('lowerarm_r',ur,[-.1,-.42-.05*bob,.9],w);b.hand_r.quaternion.slerp(qR.setFromEuler(E.set(-.25,0,0)),w)}
-function seat(w){let h=horse,o=h.rig.b.Torso,s=HORSE.seat;h.box.updateMatrixWorld(true);vS.set(s[0],s[1]-2.85,s[2]+.72);o.localToWorld(vS);hero.worldToLocal(vS);let k=rig.root.scale.y*body.scale.y,ry=h.box.rotation.y
+function seat(w){let h=horse,o=h.rig.b.Torso,s=HORSE.seat,k0=h.back;h.box.updateMatrixWorld(true);vS.set(s[0],s[1]-k0[1],s[2]-k0[2]);o.localToWorld(vS);hero.worldToLocal(vS);let k=rig.root.scale.y*body.scale.y,ry=h.box.rotation.y
 body.rotation.set(0,ry*w,h.bank*w);body.position.set(vS.x*w,(vS.y-HORSE.sit*k)*w+body.position.y*(1-w),vS.z*w)}
 function reins(){let h=horse,b=h.rig.b;hero.updateMatrixWorld(true);rig.b.hand_l.localToWorld(vR.set(0,-.09,.02));h.box.worldToLocal(vR)
-h.reins.forEach((o,i)=>{b.Head.localToWorld(vS.set((i?1:-1)*.2,-.52,.62));h.box.worldToLocal(vS);o.position.copy(vR).add(vS).multiplyScalar(.5);let d=vS.sub(vR).length();o.scale.set(1,d,1);o.quaternion.setFromUnitVectors(down,vS.normalize());o.visible=h.on&&h.k>.9})}
+h.reins.forEach((o,i)=>{b.Head.localToWorld(vS.set((i?1:-1)*HORSE.bit[0],HORSE.bit[1],HORSE.bit[2]));h.box.worldToLocal(vS);o.position.copy(vR).add(vS).multiplyScalar(.5);let d=vS.sub(vR).length();o.scale.set(1,d,1);o.quaternion.setFromUnitVectors(down,vS.normalize());o.visible=h.on&&h.k>.9})}
 let up=0,poseSeen=0
 {let pose0=poseHero;poseHero=m=>{if(!rig||D.role||horse.hide||!horse.rig){pose0(m);return}
 let d=Math.min(.1,Math.max(0,t-poseSeen));poseSeen=t;if(!horse.k&&!horse.on){if(up){up=0;for(let o of discs)o.scale.y=o.base0;body.position.x=body.position.z=0;body.rotation.z=0}pose0(m);return}
