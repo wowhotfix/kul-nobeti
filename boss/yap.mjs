@@ -1,4 +1,4 @@
-// Tripo insan bosslarını oyuna hazırlar: node boss/yap.mjs <model.glb> <AnimationLibrary_Godot_Standard.gltf> <boss1|boss3> <hazırlık klasörü>  (npm: three meshoptimizer)
+// Tripo insan bosslarını oyuna hazırlar: node boss/yap.mjs <model.glb> <AnimationLibrary_Godot_Standard.gltf> <boss1|boss2|boss3> <hazırlık klasörü>  (npm: three meshoptimizer)
 // Modeli küçültür, iskelet ve ağırlık takar, Quaternius hareketlerini (CC0) yeni ölçüye uyarlar. Çıktı: <ad>.bin, renk.img, orm.img, norm.img
 import fs from 'fs';import path from 'path';import * as T from 'three';import {yukle,yumusat,zemin,paketle} from './ortak.mjs'
 const [,,GLB,ANIM,NAME,OUT]=process.argv,V=T.Vector3,Q=T.Quaternion
@@ -7,6 +7,8 @@ let J,weigh
 // her bossun eklem yerleri ve ağırlık kuralı kendi resminden ölçüldü
 function iskelet(){if(NAME=='boss1'){J=[['pelvis',-1,[0,.535,0]],['spine_01','pelvis',[0,.585,0]],['spine_02','spine_01',[0,.64,0]],['spine_03','spine_02',[0,.705,0]],['neck_01','spine_03',[0,.835,-.01]],['Head','neck_01',[0,.865,0]]]
 for(let [s,x] of [['l',1],['r',-1]])J.push(['clavicle_'+s,'spine_03',[x*.03,.8,-.01]],['upperarm_'+s,'clavicle_'+s,[x*.135,.785,-.02]],['lowerarm_'+s,'upperarm_'+s,[x*.207,.665,-.01]],['hand_'+s,'lowerarm_'+s,[x*.263,.538,.015]],['fingers_'+s,'hand_'+s,[x*.277,.488,.022]],['thigh_'+s,'pelvis',[x*.068,.52,.003]],['calf_'+s,'thigh_'+s,[x*.107,.34,.018]],['foot_'+s,'calf_'+s,[x*.145,.078,-.015]],['ball_'+s,'foot_'+s,[x*.152,.022,.06]])
+}else if(NAME=='boss2'){J=[['pelvis',-1,[0,.55,0]],['spine_01','pelvis',[0,.63,0]],['spine_02','spine_01',[0,.67,0]],['spine_03','spine_02',[0,.71,-.005]],['neck_01','spine_03',[0,.855,-.01]],['Head','neck_01',[0,.88,-.005]]]
+for(let [s,x] of [['l',1],['r',-1]])J.push(['clavicle_'+s,'spine_03',[x*.03,.79,-.02]],['upperarm_'+s,'clavicle_'+s,[x*.125,.775,-.025]],['lowerarm_'+s,'upperarm_'+s,[x*.177,.65,-.02]],['hand_'+s,'lowerarm_'+s,[x*.226,.53,.025]],['fingers_'+s,'hand_'+s,[x*.24,.485,.035]],['thigh_'+s,'pelvis',[x*.058,.525,0]],['calf_'+s,'thigh_'+s,[x*.092,.292,-.005]],['foot_'+s,'calf_'+s,[x*.112,.085,-.028]],['ball_'+s,'foot_'+s,[x*.118,.022,.04]])
 }else{J=[['pelvis',-1,[0,.53,0]],['spine_01','pelvis',[0,.59,0]],['spine_02','spine_01',[0,.64,0]],['spine_03','spine_02',[0,.7,-.005]],['neck_01','spine_03',[0,.835,-.02]],['Head','neck_01',[0,.865,-.01]]]
 for(let [s,x] of [['l',1],['r',-1]])J.push(['clavicle_'+s,'spine_03',[x*.03,.79,-.02]],['upperarm_'+s,'clavicle_'+s,[x*.125,.775,-.025]],['lowerarm_'+s,'upperarm_'+s,[x*.198,.65,-.01]],['hand_'+s,'lowerarm_'+s,[x*.262,.53,.045]],['fingers_'+s,'hand_'+s,[x*.28,.478,.055]],['thigh_'+s,'pelvis',[x*.062,.52,0]],['calf_'+s,'thigh_'+s,[x*.075,.3,.005]],['foot_'+s,'calf_'+s,[x*.1,.075,-.035]],['ball_'+s,'foot_'+s,[x*.108,.022,.04]])
 }}
@@ -27,6 +29,20 @@ let hd=h>.905?1:x<.06&&d>-.075?sm(.842,.862,h):0;if(x<.06&&h<.905)mix(o,'neck_01
 if(h<.56){let ax=lin([[.078,.145],[.34,.107],[.52,.068]],h),az=lin([[.078,-.015],[.34,.018],[.52,.003]],h),r=Math.hypot(x-ax,d-az),flap=x<.042&&h>.38&&Math.abs(d)>.05
 let plate=h>.36?sm(.05,.066,r):0,w=sm(.55,.45,h)*(1-plate*.42);if(flap){let k=sm(.55,.4,h)*.34;mix(o,'thigh_l',k/2);mix(o,'thigh_r',k/(2-k))}else mix(o,'thigh_'+s,w)
 if(!(plate>.5&&h>.36)){mix(o,'calf_'+s,sm(.36,.315,h));mix(o,'foot_'+s,sm(.105,.072,h));mix(o,'ball_'+s,sm(.045,.075,d)*sm(.09,.06,h))}}
+return o}
+}else if(NAME=='boss2'){const edge=[[.4,.14],[.52,.155],[.55,.145],[.58,.132],[.61,.112],[.64,.1],[.67,.1],[.7,.096],[1,.096]]
+weigh=(x0,h,d)=>{let s=x0>=0?'l':'r',x=Math.abs(x0),o={}
+if(x>lin(edge,h)&&h>.4&&h<.86){
+let e=pos[ix['lowerarm_l']],w=pos[ix['hand_l']],f=pos[ix['fingers_l']],p=new V(x,h,d),along=(u,v)=>{let k=v.clone().sub(u);return p.clone().sub(u).dot(k)/k.length()}
+o['upperarm_'+s]=1;mix(o,'lowerarm_'+s,sm(-.02,.012,along(e,w)));mix(o,'hand_'+s,sm(-.01,.012,along(w,f)));mix(o,'fingers_'+s,sm(-.006,.01,along(f,new V(.25,.435,.045))))
+let top=sm(.7,.8,h)*(1-sm(.13,.2,x)*.6);mix(o,'clavicle_'+s,top*.75);return o}
+o.pelvis=1
+if(h>.52){mix(o,'spine_01',sm(.6,.65,h));mix(o,'spine_02',sm(.655,.685,h));mix(o,'spine_03',sm(.68,.715,h))
+if(h>.72)mix(o,'clavicle_'+s,sm(.06,.11,x)*sm(.72,.78,h)*.6)
+let hd=x<.075?sm(.862,.878,h):0;if(x<.075)mix(o,'neck_01',sm(.85,.868,h)*(1-hd)*.6);mix(o,'Head',hd)}
+if(h<.56){let plate=h>.5&&h<.62?sm(.07,.095,x)*.45:0,w=sm(.555,.465,h)*(1-plate),near=h>.38?.5*(1-sm(0,.025,x)):0
+mix(o,'thigh_'+s,w);if(near){let k=o['thigh_'+s]*near;o['thigh_'+s]-=k;let t='thigh_'+(s=='l'?'r':'l');o[t]=(o[t]||0)+k}
+mix(o,'calf_'+s,sm(.315,.27,h));mix(o,'foot_'+s,sm(.1,.068,h));mix(o,'ball_'+s,sm(.02,.055,d)*sm(.08,.055,h))}
 return o}
 }else{const edge=[[.4,.17],[.5,.17],[.55,.16],[.6,.138],[.64,.115],[.67,.102],[.7,.1],[.75,.1],[1,.1]]
 weigh=(x0,h,d)=>{let s=x0>=0?'l':'r',x=Math.abs(x0),o={}

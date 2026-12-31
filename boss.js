@@ -2,6 +2,7 @@
 // Model, o bossun bölgesine girince iner; inmezse eski boss görünür. BOSSKIT.on=false hepsini eskiye çevirir.
 // yan: parlayan yer (0..1), GLSL. vO modelin kendi noktası, diffuseColor boya rengi
 const BOSSKIT={on:true,'Kızıl Alfa':{f:'boss1',high:2.6,glow:0xff7a1c,yan:'smoothstep(.0105,.004,length(vec3(abs(vO.x),vO.yz)-vec3(.0185,.905,.045)))'},
+'Sürgün Yüzbaşı':{f:'boss2',high:2.6,ink:[.72,.83,1.08],fill:.12,glow:0xffc861,yan:'1.6*smoothstep(.0072,.0035,length(vec3(abs(vO.x),vO.yz)-vec3(.0177,.9365,.047)))'},
 // isi: köz çatlakları ve gözler ayrı ışık resminden (<ad>-yan) parlar, ağır ağır nefes alır
 'Köz Devriyesi':{f:'boss3',high:2.6,glow:0xff5a10,isi:true,yan:'0.'},
 'Buzdiş':{f:'boss4',high:3.35,bar:3.1,glow:0x5fd8ff,ink:[.72,.76,.82],fill:.12,yan:'(abs(vO.x+.012)>.014?smoothstep(.0036,.0016,length(vO.yz-mix(vec2(.757,.236),vec2(.766,.212),clamp(dot(vO.yz-vec2(.757,.236),vec2(.009,-.024))/.000657,0.,1.)))):0.)'}}

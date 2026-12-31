@@ -17,4 +17,4 @@ Büyük haritanın ağaç ve çalı biçimleri: [ez-tree](https://github.com/dgr
 
 İskeletler: [KayKit](https://kaylousberg.itch.io/kaykit-skeletons) (Kay Lousberg), CC0 1.0.
 
-**SATIŞTAN ÖNCE KONTROL ET:** Kızıl Alfa ve baltası (`boss1.bin`, `tex/boss1*.webp`), Köz Devriyesi (`boss3.bin`, `tex/boss3*.webp`) ve Buzdiş (`boss4.bin`, `tex/boss4*.webp`) Tripo AI'nin 3 günlük ücretli plan denemesinde üretildi; ticari kullanım hakkı doğrulanmadı. `boss.js` içinde `BOSSKIT.on=false` yapınca CC0 olan eski bosslar gelir. Hareketler: Quaternius Universal Animation Library, CC0; Buzdiş'inkiler elle yazıldı (`boss/ejder.mjs`).
+**SATIŞTAN ÖNCE KONTROL ET:** Kızıl Alfa ve baltası (`boss1.bin`, `tex/boss1*.webp`), Sürgün Yüzbaşı ve kılıcı (`boss2.bin`, `tex/boss2*.webp`), Köz Devriyesi (`boss3.bin`, `tex/boss3*.webp`) ve Buzdiş (`boss4.bin`, `tex/boss4*.webp`) Tripo AI'nin 3 günlük ücretli plan denemesinde üretildi; ticari kullanım hakkı doğrulanmadı. `boss.js` içinde `BOSSKIT.on=false` yapınca CC0 olan eski bosslar gelir. Hareketler: Quaternius Universal Animation Library, CC0; Buzdiş'inkiler elle yazıldı (`boss/ejder.mjs`).
