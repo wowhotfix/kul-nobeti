@@ -4,10 +4,11 @@ import fs from 'fs';import path from 'path';import * as T from 'three';import {M
 const [,,GLB,BIN,OUT]=process.argv,{g,pr,acc,image}=glb(GLB),m0=g.materials[0]
 fs.writeFileSync(path.join(OUT,'s-renk.jpg'),image(m0.pbrMetallicRoughness.baseColorTexture.index));fs.writeFileSync(path.join(OUT,'s-orm.jpg'),image(m0.pbrMetallicRoughness.metallicRoughnessTexture.index));fs.writeFileSync(path.join(OUT,'s-norm.png'),image(m0.normalTexture.index))
 const P=acc(pr.attributes.POSITION),N=acc(pr.attributes.NORMAL),U=acc(pr.attributes.TEXCOORD_0),I=acc(pr.indices),n=P.length/3
-let lo=9,hi=-9;for(let i=0;i<n;i++)if(P[i*3+1]<-.05&&P[i*3+1]>-.35){lo=Math.min(lo,P[i*3+2]);hi=Math.max(hi,P[i*3+2])}const AX=(lo+hi)/2,NAME=path.basename(BIN,'.bin'),
-// thin: sapın inceltilmesi, yassi: tüm silahın kalınlığı, len: boy, grip: avucun saptaki yeri, el: avucun gövdedeki yeri
-{THIN,LEN,GRIP,EL,YASSI=1}={boss1:{THIN:.68,LEN:.56,GRIP:-.2,EL:[-.262,.482,.022]},boss2:{THIN:1,YASSI:.6,LEN:.62,GRIP:-.32,EL:[-.226,.482,.034]}}[NAME];console.log('sap ekseni',AX,'kalınlık',hi-lo)
-for(let i=0;i<n;i++){let y=P[i*3+1],u=Math.min(1,Math.max(0,(y-.13)/.08)),k=THIN+(1-THIN)*u*u*(3-2*u);P[i*3]*=k*YASSI;P[i*3+2]=(P[i*3+2]-AX)*k}
+const OLCU={boss1:{THIN:.68,LEN:.56,GRIP:-.2,EL:[-.262,.482,.022]},boss2:{THIN:1,YASSI:.6,LEN:.62,GRIP:-.32,EL:[-.226,.482,.034]},boss3:{THIN:.66,LEN:.6,GRIP:-.32,EL:[-.263,.476,.055],SAP:[-.4,-.22],GEC:-.23}},NAME=path.basename(BIN,'.bin')
+// thin: sapın inceltilmesi, yassi: tüm silahın kalınlığı, len: boy, grip: avucun saptaki yeri, el: avucun gövdedeki yeri, sap: sapın aralığı, gec: inceltmenin bittiği yer
+const {THIN,LEN,GRIP,EL,YASSI=1,SAP=[-.35,-.05],GEC=.13}=OLCU[NAME]
+let lo=9,hi=-9;for(let i=0;i<n;i++)if(P[i*3+1]<SAP[1]&&P[i*3+1]>SAP[0]){lo=Math.min(lo,P[i*3+2]);hi=Math.max(hi,P[i*3+2])}const AX=(lo+hi)/2;console.log('sap ekseni',AX,'kalınlık',hi-lo)
+for(let i=0;i<n;i++){let y=P[i*3+1],u=Math.min(1,Math.max(0,(y-GEC)/.08)),k=THIN+(1-THIN)*u*u*(3-2*u);P[i*3]*=k*YASSI;P[i*3+2]=(P[i*3+2]-AX)*k}
 const A=new Float32Array(n*5);for(let i=0;i<n;i++){A.set(N.subarray(i*3,i*3+3),i*5);A[i*5+3]=U[i*2];A[i*5+4]=U[i*2+1]}
 const buf=fs.readFileSync(BIN),hl=buf.readUInt32LE(0),J=JSON.parse(buf.subarray(4,4+hl)),r=Object.values(J.rigs)[0],hand=r.bones.find(b=>b[0]=='hand_r')[2]
 let blob=buf.subarray(4+hl);if(r.arm)blob=blob.subarray(0,r.arm.p) // önceki silah değişir

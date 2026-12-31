@@ -235,9 +235,9 @@ fillRoad=()=>{if(!inWorld())return fill0();if(D.won[D.z]>seenWon)return;let gone
 for(let q of slots0)if(q.dead){if(!D.count)q.dead=false;else gone++}
 for(let q of slots0)if(q.e&&!en.includes(q.e)){q.e=null;if(gone<D.count){q.dead=true;gone++}}
 for(let q of slots0){if(gone>=D.count)break;if(!q.dead&&!q.e){q.dead=true;gone++}}
-let put=q=>{slotNow=q;spawn(false,true);q.e=en.at(-1);q.e.s=q.s},far=q=>Math.hypot(q.at.x-P.x,q.at.z-P.z)
-for(let q of slots0){let d=far(q);if(q.dead)continue;if(!q.e){if(d<sight())return put(q)}else if(d>sight()+22&&en.length>1&&q.e!==target){remove(q.e.warn);remove(q.e);en.splice(en.indexOf(q.e),1);q.e=null}}
-if(!en.length){let s=project(P).s,l=slots0.filter(q=>!q.dead);let q=l.find(q=>q.s>s-10)||l[0];if(q)put(q)}}
+let put=q=>{slotNow=q;spawn(false,true);q.e=en.at(-1);q.e.s=q.s},far=q=>Math.hypot(q.at.x-P.x,q.at.z-P.z),foes=en.filter(e=>!e.b).length // yolun sonunda bekleyen boss sayılmaz
+for(let q of slots0){let d=far(q);if(q.dead)continue;if(!q.e){if(d<sight())return put(q)}else if(d>sight()+22&&foes>1&&q.e!==target){remove(q.e.warn);remove(q.e);en.splice(en.indexOf(q.e),1);q.e=null;foes--}}
+if(!foes){let s=project(P).s,l=slots0.filter(q=>!q.dead);let q=l.find(q=>q.s>s-10)||l[0];if(q)put(q)}}
 restSpot=()=>{if(!inWorld())return rest0();let s=(D.boss?ROAD:project(P).s)-16;for(let q of stops)if(q&&Math.abs(s-q)<6)s=q-7;return along(Math.max(0,s))}
 const face=()=>{if(inWorld())yaw=-heading(Math.min(ROAD,project(P).s+4))}
 roadStart=()=>{if(inWorld()&&legs.length){start0();setLeg(BANDS[D.z][0],0);P.copy(trail[0]);pets.forEach((o,i)=>o.position.set(P.x+i-1,0,P.z+1))}else start0();face()}
@@ -255,9 +255,10 @@ let list=[];for(let l of legs){let e=l.way.at(-1),h=e.h;for(let j=0;j<9;j++){let
 wild=worldKit?scatter(list):{list:[],masks:[]};if(worldKit)for(let n in TALL)herdOf(n,true);dressRich(wild.list);wild.masks=wild.masks.concat(masks)}
 // bu bölgeye ait olmayan kamplar: şimdilik yalnız ateş ve çadır
 layRibbon=tone=>{if(!inWorld()||!tour.length)return rib0(tone);let w=way;way=tour;try{rib0(tone)}finally{way=w}}
-pitchCamps=tone=>{camp0(tone);if(!inWorld())return;land.traverse(o=>o.isMesh&&dressRich([o]));for(let p of places)if(!p.mine){let o=group(land,p.x,0,p.z);for(let j=0;j<6;j++)part(o,0x5b6266,sin(j*1.047)*.55,.08,cos(j*1.047)*.55,.3,.24,.3,rock)
+pitchCamps=tone=>{camp0(tone);if(!inWorld())return;land.traverse(o=>o.isMesh&&dressRich([o]));for(let p of places)if(!p.mine){if(p.boss)continue; // orada boss durur (yerinde.js)
+let o=group(land,p.x,0,p.z);for(let j=0;j<6;j++)part(o,0x5b6266,sin(j*1.047)*.55,.08,cos(j*1.047)*.55,.3,.24,.3,rock)
 part(o,0x4a3020,0,.16,0,.9,.15,.17).rotation.y=.7;part(o,0x4a3020,0,.2,0,.9,.15,.17).rotation.y=-.7;glow(o,0xff8a2a,0,.5,0,.38,.75,.38,cone);glow(o,0xffd76a,0,.4,0,.2,.45,.2,cone)
-let e=group(land,p.x+2.4,0,p.z-1.8);part(e,0x7a6347,0,1,0,2.7,2,2.7,cone);part(e,0x4a3020,0,2.12,0,.05,.42,.05);if(worldKit){prop('Banner_1',group(land,p.x-3,0,p.z-1.5),0,0,0,p.boss?1.7:1.15,.4);prop('Crate_Wooden',group(land,p.x+1.8,0,p.z+1.9),0,0,0,.8,1)}}}
+let e=group(land,p.x+2.4,0,p.z-1.8);part(e,0x7a6347,0,1,0,2.7,2,2.7,cone);part(e,0x4a3020,0,2.12,0,.05,.42,.05);if(worldKit){prop('Banner_1',group(land,p.x-3,0,p.z-1.5),0,0,0,1.15,.4);prop('Crate_Wooden',group(land,p.x+1.8,0,p.z+1.9),0,0,0,.8,1)}}}
 // eski zemin resmi burada görünmez; her ayakta yeniden çizilip oyunu takmasın
 const ref0=refineGround,blank=document.createElement('canvas');blank.width=blank.height=4;refineGround=(...a)=>inWorld()?blank:ref0(...a)
 // suya denk gelen yol süsü kalkar
@@ -293,6 +294,7 @@ leaveWorld=()=>{stoneRoad(false);if(dg)dgLeave();openWorld=false;gateKey='';if(D
 globalThis.snowAt=(x,z)=>{let p=W?cellAt(x,z):-1;return p>=0&&land0[p]==KAR?1:0}
 globalThis.richWorld=on=>{rich=on;for(let k in herds){for(let h of herds[k]){field.remove(h.o);h.o.dispose()}delete herds[k]}masks.length=0;for(let o of tiles.values()){field.remove(o.mesh);o.mesh.geometry.dispose()}tiles.clear();last.x=1e9;wildKey='';if(D.z<WORLDZ)go(D.z)}
 globalThis.isRich=()=>rich
+globalThis.worldRoads={get legs(){return legs},get leg(){return leg},get done(){return D.won[D.z]>seenWon},zoneOf,setLeg} // yerinde.js
 globalThis.worldInfo=()=>({field,ox,oz,base,size:SIZE,trees:shown,tiles:tiles.size,edge,places,bosses:legs.map((l,i)=>({at:l.way.at(-1),z:zoneOf(i),on:i==leg})),slots:()=>slots0})
 })()
 // GM menüsünden açılan kare sayacı: çizilen gerçek kareyi sayar, eski yolla büyük haritayı karşılaştırmak için
