@@ -17,7 +17,10 @@ if(!dg){g.lineJoin=g.lineCap='round';for(let [w,ink] of [[big?11:Math.max(12,k*4
 else{g.beginPath();g.arc(500,500,14.6*k,0,7);g.fillStyle='#ffffff14';g.fill()}
 if(!big)for(let o of obstacles)dot(o,o.r*k,'#638785a0','#0000')
 gateDots((p,r,ink)=>dot(p,9,ink))
-for(let i=1;i<trail.length;i++){let boss=i==trail.length-1,done=i<=stage();dot(trail[i],boss?21:17,boss?'#d884e8':done?'#8b8f86':'#ffd27a');word(trail[i],boss?'B':done?'✓':i)}
+if(big&&inWorld()){let q=quest();for(let c of worldInfo().camps()){let on=c.g==q.g;dot(c,on?16:12,on?'#ffd27a':'#d8c7a4');word(c,c.g+1,on?20:16)}
+dot(trail.at(-1),21,'#d884e8',q.boss?'#ffd27a':'#000b');word(trail.at(-1),'B')
+g.font='800 21px system-ui';g.textAlign='center';g.lineWidth=6;g.lineJoin='round';let l=worldInfo().camps();for(let i=0;i<l.length;i+=2){let [x,y]=at({x:(l[i].x+l[i+1].x)/2,z:Math.max(l[i].z,l[i+1].z)}),s=TUR[D.z][l[i].g].n;g.strokeStyle='#000c';g.fillStyle=l[i].g==q.g?'#ffd27a':'#f3e6c8';g.strokeText(s,x,y+34);g.fillText(s,x,y+34)}}
+else for(let i=1;i<trail.length;i++){let boss=i==trail.length-1,done=i<=stage();dot(trail[i],boss?21:17,boss?'#d884e8':done?'#8b8f86':'#ffd27a');word(trail[i],boss?'B':done?'✓':i)}
 // her yolun bossunun altında bölgesinin seviyesi
 if(big){g.font='800 25px system-ui';g.textAlign='center';g.lineWidth=7;g.lineJoin='round';for(let b of worldInfo().bosses){let [x,y]=at(b.at),s='Sv. '+levels[b.z];g.strokeStyle='#000c';g.fillStyle=b.z>D.open?'#c9c3b8':zoneInk[b.z];g.strokeText(s,x,y+42);g.fillText(s,x,y+42)}}
 for(let e of en)if(!e.b)dot(e.position,big?6:9,'#fe8166')

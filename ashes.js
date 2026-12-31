@@ -103,7 +103,7 @@ if(n)celebrate(x.n,n+' parça takıldı');save();menu(6)}
 function burnAsk(){menu(6);document.querySelector('article').innerHTML='<div class="dgHead burn"><strong>🔥 Küllerinden doğ</strong><p>Savaşçın <b>üstündeki eşyalarla</b> yanar ve nöbetçin olur. Sen 1. seviyeden yeni bir savaşçıyla başlarsın.</p><p><b>Kalır:</b> altın, amblem, ruh özü, petler, çantandaki eşyalar, nöbetçiler<br><b>Sıfırlanır:</b> seviye, stat, beceri, seviyeden gelen yetenek puanları, haritalar ve bölge görevleri</p><p><b>Kazanırsın:</b> '+(D.births<5?'1 kalıcı yetenek puanı':D.births==5?'5 kalıcı yetenek puanı':'yeni bir nöbetçi (doğuş puanlarının hepsi alındı)')+'</p><small>Bu geri alınamaz. Doğduktan sonra tecrübe bonusun: <b>+%'+D.slots*100+'</b>, Kül bilgesi yeteneği bunu artırır. Açtığın her yuva +%100 ekler ve hiç sıfırlanmaz.</small><br>'+btn('Vazgeç','menu(6)')+' '+btn('Yan ve doğ','burn()')+'</div>'}
 function burn(){if(D.lv<60||dg)return
 D.births++;D.spirits.push({n:'Nöbetçi '+D.births,gear:D.gear});D.gear=freshGear()
-Object.assign(D,{lv:1,xp:0,tal:TAL0(),st:ST0(),sk:{...SK0},won:D.won.map(()=>0),qp:[0,0,0,0,0,0],tasks:{},open:0,incoming:{}});D.dg.run=null
+Object.assign(D,{lv:1,xp:0,tal:TAL0(),st:ST0(),sk:{...SK0},won:D.won.map(()=>0),qp:[0,0,0,0,0,0],tasks:{},av:{},open:0,incoming:{}});D.dg.run=null
 undoSale=null;syncPets();rally();syncGhosts();styleHero();go(0);D.h=max();save();hud()
 let el=$('lvup');el.className='';el.innerHTML='<small>KÜLLERİNDEN DOĞDUN</small><strong>🔥</strong><div>'+D.spirits.at(-1).n+' artık yanında savaşıyor</div>';void el.offsetWidth;el.className='big'
 for(let k=0;k<5;k++)burst(P,[0xff5a1a,0xffb03a,0xfff0b0,0xc7a8ff,0xff7a2a][k],1.4+k*1.1)}

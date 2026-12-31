@@ -26,7 +26,7 @@ trail=stops.map(along);obstacles=[];placeFoes()
 for(let i=0;i<=CAMPS;i++)for(let far of i%3==2?[1,0]:[0]){let p=beside(i,far?4.6:-4.6);obstacles.push({x:p.x,z:p.z,r:1.22+i%3*.25,id:(i+far*2)%5})}}
 // uzun yolda av seyrekleşir; tecrübe, altın ve eşya bu katsayıyla eski kazancı korur (AFK'da ölçüldü)
 // büyük haritada tur uzun olduğu için av da boss da seyrek gelir; fark burada ve bossWorth'te kapanır
-const roadPay=()=>dg?1:(1.29+D.lv/900)*toughPay()*(inWorld()?(1.18+.036*Math.min(14,D.lv-1-D.z*10))*(1-.04*D.z):1),bossWorth=()=>inWorld()?2.4:1,bossWins=()=>inWorld()?2:1 // ayak eski turun iki katı sürer, bossu iki zafer sayılır
+const roadPay=()=>dg?1:(1.29+D.lv/900)*toughPay()*(inWorld()?(1+.031*Math.min(14,D.lv-1-D.z*10))*(1-.04*D.z):1),bossWorth=()=>inWorld()?2.4:1,bossWins=()=>inWorld()?[2,3,4,4][D.z]:1 // ayak eski turun iki katı sürer, bossu iki zafer sayılır
 const heading=s=>(way.find(q=>q.s>=s)||way.at(-1)).h
 // i. ara yolun ortasından yana kaydır; artı taraf ilerisi (kapılar orada, yüzü oyuncuya dönük)
 function beside(i,off,at=.5){let s=stops[i]+(stops[i+1]-stops[i])*at,q=along(s),h=heading(s),k=sin(h)>.01?-1:1
@@ -41,7 +41,9 @@ function placeFoes(){slots0=[];LANDENDS=[];for(let i=0;i<=CAMPS;i++){let gap=sto
 for(let k=0;k<2;k++){let s=stops[i]+gap*(k?.7:.38),q=along(s),h=heading(s),off=((i+k)%2?1:-1)*1.3;slots0.push({s,camp:(i+k)%3==2?3:1,at:new V(q.x+cos(h)*off,0,q.z+sin(h)*off)})}
 if(i<CAMPS)for(let k=0;k<(i%2?2:3);k++)slots0.push({s:stops[i+1],camp:i%4,at:trail[i+1].clone().add(new V(sin(k*2.1)*1.1,0,cos(k*2.1)*1.1))})
 if(i<CAMPS-1)LANDENDS.push(slots0.length)}
-LANDENDS.push(slots0.length,slots0.length+1)}
+LANDENDS.push(slots0.length,slots0.length+1)
+// eski kısa yolda da bölgenin kendi yaratıkları çıkar
+if(TUR[D.z]){let c=0,seen=-1;for(let q of slots0){while(c<CAMPS&&q.s>stops[c+1]+.1)c++;q.tur=turOf(D.z,c);q.camp=q.tur.look?1:0;if(c>4&&c<CAMPS&&q.s==stops[c+1]&&seen!=c){seen=c;q.mini=true}}}}
 // yalnız sisin içinden görünecek kadar yakındaki düşmanlar doğar
 const sight=()=>(LITE?27:33)+(inWorld()?LITE?8:14:0)
 // büyük harita ilk WORLDZ bölgeyi içine alır (Sv. 1-40); her bölge haritanın kendi yollarıdır (dunya.js BANDS). lookZ: ışık, hava ve süs hangi bölgeninki

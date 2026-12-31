@@ -11,7 +11,8 @@ return p})()}
 const here=()=>inWorld()?Y.leg:'z'+D.z,busy=()=>inWorld()&&(Y.done||!Y.legs.length)
 const away=i=>Math.hypot(atEnd(i).x-P.x,atEnd(i).z-P.z),resting=i=>gone[i]>t
 const drop=i=>{let f=fig[i];if(!f)return;f.removeFromParent();f.rig.skel.dispose();delete fig[i]}
-function make(i){let e=bossFigure(bosses[Y.zoneOf(i)]);if(!e)return;e.position.copy(atEnd(i));S.add(e);e.was.copy(e.position);fig[i]=e}
+function make(i){let e=bossFigure(bosses[Y.zoneOf(i)]);if(!e)return;e.position.copy(atEnd(i));S.add(e);e.was.copy(e.position);e.sign=bosses[Y.zoneOf(i)];e.zone=Y.zoneOf(+i);fig[i]=e}
+globalThis.standing=()=>Object.values(fig)
 function stand(){for(let i in fig)if(!inWorld()||i==Y.leg||resting(i)||away(i)>sight()+STAND.far+15)drop(i)
 if(inWorld())for(let i=0;i<Y.legs.length;i++)if(i!=Y.leg&&!fig[i]&&!resting(i)&&away(i)<sight()+STAND.far)make(i)
 if(dg||D.boss||dummies||busy())return;let b=en.find(e=>e.b),k=here(),d=inWorld()?away(k):P.distanceTo(trail.at(-1))

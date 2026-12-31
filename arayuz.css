@@ -136,3 +136,14 @@ body:not(.menuOpen) #dock:not(#x){display:none}
 #bigRadar footer{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:6px 6px 6px 14px;font-size:12.5px}#bigRadar footer i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}#bigRadar footer button{margin-left:auto}
 #bigRadar button{min-width:44px;min-height:40px;padding:4px 12px}
 @media(min-width:701px) and (min-height:531px){#bigRadar>div{width:min(92vw,calc(100dvh - 250px),760px);margin-bottom:40px}}
+
+/* seçilen düşmanın adı ve sıralı görevler */
+#goal .foeName{font-weight:700;color:#fff}#goal .foeName.boss{color:#e9a2f5}#goal .foeName.mini{color:#ff8fdc}
+.chain{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:8px 0}
+.link{position:relative;padding:9px 10px 8px 38px;border:1px solid #6b4c2a;border-radius:6px;background:#1d140c;color:#e8d8b8;opacity:.72;min-width:0}
+.link>i{position:absolute;left:9px;top:10px;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font:700 11.5px system-ui;background:#4a3620;color:#f3e6c8}
+.link b{display:block;font:700 13.5px Georgia;color:#f3e6c8}.link.mini b{color:#ff9fe0}.link.boss b{color:#e9a2f5}.link small{display:block;font-size:11.5px;color:#cdbb97}.link .prize{color:#ffd27a}
+.link em{display:block;height:6px;margin:5px 0 2px;border-radius:3px;background:#0008;overflow:hidden}.link em i{display:block;height:100%;background:#ffb845}
+.link.now{opacity:1;border-color:#ffd27a;background:#33230f;box-shadow:0 0 0 1px #ffd27a55}.link.now>i{background:#ffd27a;color:#33190a}.link.ok>i{background:#4f8a4a;color:#fff}
+.link.boss{grid-column:1/-1}
+@media(max-width:700px){.chain{grid-template-columns:1fr 1fr}}

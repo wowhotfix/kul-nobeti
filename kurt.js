@@ -8,8 +8,11 @@ m.onBeforeCompile=s=>{s.uniforms.fur=fur;s.uniforms.dark=dark;s.uniforms.fill={v
 const WOLFSIZE=2.55,LEGS=['fl','fr','bl','br']
 // adım sırası (0-1, patinin yere değdiği an), yerde kalma payı ve patinin omuz-kalça hizasına göre yeri
 const TROT=[.5,1,0,.5],GALLOP=[.5,.62,0,.12],PAWDUTY=[.5,.23],PAWREACH=.34,PAWMID=[-.01,.03]
-async function loadWolf(){let p=await loadPack('kurt.bin'),g=p.geo(p.info.meta[LITE?1:0]),tex=skinTex('kurt'+(LITE?'-k':''));await texReady();packWolf={g,tex,bones:p.info.bones};pets.forEach(wearWolf);if(mood)shade()}
-function wearWolf(o,i){let r=makeRig(packWolf.bones),mat=coat(COATS[i])
+async function loadWolf(){let p=await loadPack('kurt.bin'),g=p.geo(p.info.meta[LITE?1:0]),tex=skinTex('kurt'+(LITE?'-k':''));await texReady();packWolf={g,tex,bones:p.info.bones};pets.forEach(wearWolf);if(foeKit)en.forEach(dressFoe);if(mood)shade()}
+// vahşi kurtlar: aynı model, çeşidin kendi rengi (yaratik.js). Boya çeşit başına bir kez yapılır
+const wildCoat={}
+globalThis.wearBeast=e=>{if(!packWolf)return false;let c=e.mini?e.tur.mcoat:e.tur.coat;wearWolf(e,0,wildCoat[foeName(e)]??=coat(c));return true}
+function wearWolf(o,i,mat=coat(COATS[i])){let r=makeRig(packWolf.bones)
 for(let n of o.children)if(n!==o.bar&&n.geometry?.type!='CircleGeometry'&&n.geometry?.type!='RingGeometry')n.visible=false;else if(n.geometry?.type=='RingGeometry')n.material.color.set(0xf4f8ff)
 if(o.bar)o.bar.position.y=1.78;r.skin(packWolf.g,mat);r.root.scale.setScalar(WOLFSIZE);o.add(r.root);o.wolf={r,step:rand(),face:o.rotation.y,run:0,pace:0,bite:9,cd:0,last:o.position.clone(),at:t,tilt:0}}
 // bacak: patinin yeri hesaplanır, omuz ve diz ona göre bükülür. u: adımın neresinde (0 = pati yere değer, duty = kalkar)
