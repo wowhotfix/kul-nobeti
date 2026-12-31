@@ -121,10 +121,16 @@ const swing=u=>lin([[0,0],[.35,.2],[.6,.27],[.8,.46],[1,.66]],u)
 const ek=(q,k,ax,a,f)=>q[ix[k]][f].premultiply(new Q().setFromAxisAngle(new V(...ax),a))
 let ed=()=>undefined,grip=1
 // Küllerin Beyi asasını yere dik tutar: sağ dirsek bükük durur, vururken açılır
-if(NAME=='boss5')ed=k=>(q,h,n)=>{for(let f=0;f<n;f++){let u=f/(n-1),b=k=='atk'?1-sm(0,.2,u)+sm(.85,1,u):k=='die'?1-sm(0,.5,u):1;ek(q,'upperarm_l',[0,0,1],.14,f);ek(q,'upperarm_r',[0,0,1],-.14-.1*b,f);ek(q,'lowerarm_r',[1,0,0],-1.05*b,f)}}
+if(NAME=='boss5')ed=k=>(q,h,n)=>{for(let f=0;f<n;f++){let u=f/(n-1),b=k=='atk'?1-sm(0,.2,u)+sm(.85,1,u):k=='die'?1-sm(0,.5,u):1;ek(q,'upperarm_l',[0,0,1],.14,f);ek(q,'upperarm_r',[0,0,1],-.14-.1*b,f);ek(q,'lowerarm_r',[1,0,0],-1.05*b,f)
+// cast: asa ve sol el kalkar, büyü birikir, .8'de asa yere vurulur. bolt: kristal öne uzanır, yarıda küre çıkar
+if(k=='cast'||k=='bolt'){let c=k=='cast',a=c?sm(0,.32,u)*(1-sm(.7,.81,u)):sm(.22,.48,u)*(1-sm(.62,1,u)),g=c?sm(.7,.81,u)*(1-sm(.9,1,u)):sm(0,.2,u)*(1-sm(.22,.45,u)),x=[1,0,0],tr=c?.03*Math.sin(u*70)*a:0
+ek(q,'upperarm_r',x,(c?-1.75:-.85)*a+(c?-.2:.35)*g+tr,f);ek(q,'lowerarm_r',x,(c?.7:.55)*a,f);ek(q,'hand_r',x,(c?1.05:.95)*a+(c?.1:-.25)*g,f)
+ek(q,'upperarm_l',x,(c?-1.5:.35)*a-.1*g,f);ek(q,'lowerarm_l',x,(c?-.55:-.3)*a,f);if(c)ek(q,'upperarm_l',[0,0,1],.75*a,f)
+ek(q,'spine_02',x,(c?-.14:.12)*a+(c?.3:-.1)*g,f);ek(q,'Head',x,(c?-.12:0)*a-.1*g,f)}}}
 // Gelgit Pençesi: kıskaçlar bacaklara değmesin diye kollar açık; iç parmak nefesle oynar, vuruşta kapanır
 if(NAME=='boss6'){grip=0;ed=k=>(q,h,n)=>{for(let f=0;f<n;f++){let u=f/(n-1),b=k=='atk'?.45:1,ac=k=='idle'?.12+.1*Math.sin(u*Math.PI*2):k=='walk'?.1:k=='atk'?.42*sm(0,.4,u)*(1-sm(.7,.8,u))-.12*sm(.72,.8,u)*(1-sm(.9,1,u)):.25
 ek(q,'upperarm_l',[0,0,1],.5,f);ek(q,'upperarm_r',[0,0,1],-.5*b,f);ek(q,'fingers_l',[0,0,1],-ac,f);ek(q,'fingers_r',[0,0,1],ac,f)}}}
 const C=(k,nm,o)=>clip(nm,{...o,grip,edit:ed(k)}),list={idle:C('idle','Idle_Loop',{fps:12}),walk:C('walk','Walk_Loop',{}),atk:C('atk','Sword_Attack',{fps:20,warp:swing}),hit:C('hit','Hit_Chest',{fps:20}),die:C('die','Death01',{fps:15})}
+if(NAME=='boss5')Object.assign(list,{cast:C('cast','Idle_Loop',{to:1.05,fps:24}),bolt:C('bolt','Idle_Loop',{to:.7,fps:24})})
 zemin(list,M,W,pos,par)
 paketle(path.join(OUT,NAME+'.bin'),NAME,J,par,M,W,list,{agirlik:[.25,.25,.25,4,4]})
