@@ -56,7 +56,7 @@ o.visible=R.isWebGLRenderer||!(d>.5&&d<radius&&Math.abs(v.x*cos(yaw)-v.z*sin(yaw
 }
 function resize(){C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()
 
-R.setPixelRatio(globalThis.phoneRatio?.()||Math.min(2.5,Math.max(1.25,devicePixelRatio),Math.sqrt(3550000/(innerWidth*innerHeight)))*(globalThis.hqScale||1));R.setSize(innerWidth,innerHeight)}
+R.setPixelRatio(globalThis.phoneRatio?.()||Math.min(2.5,Math.max(1.25,devicePixelRatio),Math.sqrt(3550000/(innerWidth*innerHeight))));R.setSize(innerWidth,innerHeight)}
 onresize=resize;resize()
 S.background=new T.Color(0x213945);S.fog=new T.Fog(0x213945,34,47)
 S.add(new T.HemisphereLight(0xd6edff,0x898078,1.6))
