@@ -26,7 +26,9 @@ trail=stops.map(along);obstacles=[];placeFoes()
 for(let i=0;i<=CAMPS;i++)for(let far of i%3==2?[1,0]:[0]){let p=beside(i,far?4.6:-4.6);obstacles.push({x:p.x,z:p.z,r:1.22+i%3*.25,id:(i+far*2)%5})}}
 // uzun yolda av seyrekleşir; tecrübe, altın ve eşya bu katsayıyla eski kazancı korur (AFK'da ölçüldü)
 // büyük haritada tur uzun olduğu için av da boss da seyrek gelir; fark burada ve bossWorth'te kapanır
-const roadPay=()=>dg?1:(1.29+D.lv/900)*toughPay()*(inWorld()?(1+.031*Math.min(14,D.lv-1-D.z*10))*(D.z<ASHZ?1-.04*D.z:.96+.03*(D.z-ASHZ)):1),bossWorth=()=>inWorld()?2.4:1,bossWins=()=>inWorld()?[2,3,4,4,4,4][D.z]:1 // ayak eski turun iki katı sürer, bossu iki zafer sayılır
+// beceriler hafifleyince yaratık geç ölür; seviye, altın ve eşya kazanma hızı aynı kalsın diye av başına kazanç harita harita arttı
+const KILLPAY=[1.25,1.2,1.22,1.32,1.25,1.35]
+const roadPay=()=>dg?1:(KILLPAY[D.z]??1)*(1.29+D.lv/900)*toughPay()*(inWorld()?(1+.031*Math.min(14,D.lv-1-D.z*10))*(D.z<ASHZ?1-.04*D.z:.96+.03*(D.z-ASHZ)):1),bossWorth=()=>inWorld()?2.4:1,bossWins=()=>inWorld()?[2,3,4,4,4,4][D.z]:1 // ayak eski turun iki katı sürer, bossu iki zafer sayılır
 const heading=s=>(way.find(q=>q.s>=s)||way.at(-1)).h
 // i. ara yolun ortasından yana kaydır; artı taraf ilerisi (kapılar orada, yüzü oyuncuya dönük)
 function beside(i,off,at=.5){let s=stops[i]+(stops[i+1]-stops[i])*at,q=along(s),h=heading(s),k=sin(h)>.01?-1:1

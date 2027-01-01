@@ -458,7 +458,7 @@ started=true;cd[7]=cdOf(7);storm=.55;shake=.14;combatTime=t
 let color=roleColor();burst(P,color,5)
 for(let e of enemies){
 if(D.role==2||D.role==1)fire(e,power()*4.2*lvMul(7),color,D.role==1?2:0)
-else{burst(e.position,color,1.6);skillHurt(e,power()*(D.lv>=50?8.8:4.4),7)}
+else{burst(e.position,color,1.6);skillHurt(e,power()*(D.lv>=50?SKX.x:SKX[7]),7)}
 }
 toast(acts[D.role][4]+' · +%30 altın ve XP')
 }
@@ -601,8 +601,8 @@ o.previous=petMax(i)
 }
 function changePet(j){let n=D.pack[j]?0:[0,260,720][j];pay(n,()=>{D.petType=j;D.pet=D.pack[j]||1;D.pack[j]=D.pet;rally()})}
 function train(i){if(D.pack[i])pay(petCost(D.pack[i]),()=>{D.pack[i]++;D.pet=D.pack[D.petType];rally()})}
-// petin senin yerine yediği pay. Kapılı bosslarda ve kulede yüksektir; zindanda ve Ruhlar Kıtası'nda en çok %30, yoksa 60'ta yaratıklar hiç can götüremiyordu
-const bleeds=()=>!!dg&&(!room()||!!room().soul) // iksir harcatan yerler: zindan ve Ruhlar Kıtası
+// petin senin yerine yediği pay. Haritalarda yüksektir; zindanda, kapılı bosslarda ve kulede en çok %30, yoksa 60'ta yaratıklar hiç can götüremiyordu
+const bleeds=()=>!!dg // iksir harcatan yerler: zindan, Ruhlar Kıtası, T0-T2 ve kule bossları
 const petShare=()=>bleeds()?D.ps[2]*.06:Math.min(.85,.25+D.ps[2]*.12)
 function protect(v){
 if(!D.ps[2])return v
@@ -786,7 +786,9 @@ const foeHard=()=>dg||D.z>=ZONES?1:lvGap()?5+lvGap()*.5:1+bandAt(),foeTough=()=>
 // Eşya ve puan bunun bir kısmını verir; kalanı haritanın yaratıklarına alışmaktan gelir: MASTER, haritanın son seviyesinde hasarın kaç katına çıktığı
 const MASTER=[2,2.4,2.6,2.4,2.9,3]
 const bandAt=(z=D.z)=>Math.max(0,Math.min(1,(D.lv-Math.max(1,z*10))/(z?9:8)))
-const foeEase=(z=D.z)=>z<ZONES?1+(MASTER[z]-1)*bandAt(z)**2.5:1
+// MASTER'ın ne kadarını alacağını üstündeki eşya belirler: seviyene yakın Common yarısını, Rare beşte dördünü, Epic tamamını verir; kademe setleri (T0-T2) daha çoğunu
+const EDGE=[.45,.8,1.1],EDGET=1.3,gearEdge=()=>D.gear.reduce((n,a)=>n+(a?.v?(a.set?EDGET:EDGE[Math.min(2,a.r||0)])*Math.min(1,ilv(a)/D.lv):0),0)/D.gear.length
+const foeEase=(z=D.z)=>z<ZONES?1+(MASTER[z]-1)*gearEdge()*bandAt(z)**2.5:1
 // haritanın başında yaratık geç ölür, o yüzden av başına tecrübe, altın ve eşya TOUGHPAY kadar daha çoktur; son seviyede fark kalmaz
 const TOUGHPAY=[.8,1,1,1,1,1],toughPay=(z=D.z)=>z<ZONES?1+TOUGHPAY[z]*beat()*(1-bandAt(z)):1
 // İksir: çantada az varken sık, çok varken seyrek düşer; harcayan bulur, harcamayanda birikmez
@@ -795,7 +797,7 @@ const POT={most:.2,least:0,few:10,many:40}
 const potStock=()=>amount('flask')+(D.pending.flask||0)
 const potChance=()=>Math.max(POT.least,POT.most-(POT.most-POT.least)*Math.max(0,potStock()-POT.few)/(POT.many-POT.few))
 const potDrop=e=>dg?e.b?2:rand()<.14?1:0:e.b?potStock()<POT.many/2?2:potStock()<POT.many?1:0:rand()<potChance()?1:0
-const REGEN=[.02,.045,.03] // saniyede yenilenen can: zindan ve Ruhlar Kıtası, kapılı bosslar ve kule, bölgeler
+const REGEN=[.02,.03] // saniyede yenilenen can: zindan, bosslar ve kule; bölgeler
 const FOEHIT=[32,95,245,500,870,1350],FOEBITE=[5.5,17,52,122,260,395] // kırmızı alan, düz vuruş
 let bossLost=0 // AFK'da bossa üst üste 2 kez yenilen baştan avlanıp güçlenir, bossun önünde takılıp kalmaz
 let retreat=false // seviyesi yetmeyen haritada ölen kendi haritasına döner
@@ -995,14 +997,14 @@ view.onlostpointercapture=view.onpointercancel=e=>contacts.delete(e.pointerId)
 
 $('packBtn').onclick=()=>{if(!panel.hidden)return;D.hunt=!D.hunt;started=true;combatGear();save();toast(D.hunt?'Petler ava çıktı':'Petler takipte · Saldırı kapalı')}
 $('classBtn').onclick=()=>menu(1)
-// Ruhlar Kıtası bossu alan saldırılarının arasında yakındakine düz vuruş da yapar (alan döngüsü başına yaklaşık iki); üst seviyelerde sertliği alan saldırısı taşır. AFK burada ve zindanda üç alandan birine yakalanır
-const SOULHIT=.15,CAUGHT=.35
-function jab(e,l,d){e.jab=(e.jab??1)-d;if(e.jab>0||l>2.2||e.cd<.35)return;e.jab=1.4;e.act=0;e.slow=false;if(e.foot)e.foot.lunge=.35;damage(dgHit(SOULHIT/room().hit))}
+// Kapılı bosslar (Ruhlar Kıtası, T0-T2, kule) alan saldırılarının arasında yakındakine düz vuruş da yapar (alan döngüsü başına yaklaşık iki); üst seviyelerde sertliği alan saldırısı taşır. AFK zindanda ve Ruhlar Kıtası'nda üç alandan birine, T0-T2 ve kulede çoğuna yakalanır: iksiri varken yaşar, bitince ölür
+const JAB=.15,caught=()=>room()&&!room().soul?.85:.35
+function jab(e,l,d){e.jab=(e.jab??1)-d;if(e.jab>0||l>2.2||e.cd<.35)return;e.jab=1.4;e.act=0;e.slow=false;if(e.foot)e.foot.lunge=.35;damage(dgHit(JAB/room().hit))}
 function mobs(d){
 
 for(let e of en.slice()){let l=dist(e);e.cd-=d;e.flash=(e.flash||0)-d;e.rotation.z=e.flash>.11?.19:0
 if(e.warn){e.warn.scale.setScalar(1+(.85-e.cd)*2.4);if(e.cd<=0){let pos=e.warn.position;e.buyu?hexFx(pos,e):slamFx(pos);if(P.distanceTo(pos)<3.25)damage(dg?dgHit(.27):FOEHIT[D.z]*foeHard());remove(e.warn);e.warn=null;e.cd=2.9}}
-else if(l<(e.buyu?HEXB.range:5.2)&&clearShot(P,e.position)&&P.distanceTo(e.home)<(e.buyu?7.5:6)){if(e.b&&room()?.soul)jab(e,l,d);if((e.b||e.mini)&&l<(e.buyu?HEXB.range:D.z>0?5:3.1)&&e.cd<=0){e.cd=.85;e.warn=ring(S,e.buyu?0xe2b4ff:0xff3d24,1);if(e.buyu)hexStart(e);e.stuck=afk&&bleeds()&&rand()<CAUGHT;e.warn.position.copy(D.z>0?P:e.position);e.warn.position.y=.09;let disk=glow(e.warn,e.buyu?0x7a1cff:0xff2100,0,0,0,1,1,1,warnShape);disk.material.transparent=true;disk.material.opacity=.28;disk.material.side=T.DoubleSide}
+else if(l<(e.buyu?HEXB.range:5.2)&&clearShot(P,e.position)&&P.distanceTo(e.home)<(e.buyu?7.5:6)){if(e.b&&room())jab(e,l,d);if((e.b||e.mini)&&l<(e.buyu?HEXB.range:D.z>0?5:3.1)&&e.cd<=0){e.cd=.85;e.warn=ring(S,e.buyu?0xe2b4ff:0xff3d24,1);if(e.buyu)hexStart(e);e.stuck=afk&&bleeds()&&rand()<caught();e.warn.position.copy(D.z>0?P:e.position);e.warn.position.y=.09;let disk=glow(e.warn,e.buyu?0x7a1cff:0xff2100,0,0,0,1,1,1,warnShape);disk.material.transparent=true;disk.material.opacity=.28;disk.material.side=T.DoubleSide}
 else if(l>(e.buyu?HEXB.stay:1.32))walk(e,P,d*(e.b?2.6:Math.min(4,1.6+D.z*.2)));else if(e.cd<=0&&!e.buyu){damage(dg?dgHit(.055):FOEBITE[D.z]*foeHard());e.cd=1.65}}
 else if(e.position.distanceTo(e.home)>.15)walk(e,e.home,d*2);bound(e.position);for(let b of en)if(b!=e&&b.position.distanceTo(e.position)<1)e.position.addScaledVector(e.position.clone().sub(b.position).normalize(),d*1.4)
 e.bar.rotation.y=yaw-e.rotation.y;e.bar.scale.x=e.hp/e.max;e.legs.forEach((o,i)=>o.rotation.x=started&&l<6&&l>1.25?sin(t*12+i*3)*.62:0)}
@@ -1013,8 +1015,8 @@ function update(d){waveTick(d);if(retreat)goHome();if(bossLost>1){bossLost=0;if(
 if(blow&&(blow.left-=d)<=d/2)hitNow()
 if(wish&&!blow&&spin<=0&&dash<=0){let i=wish;wish=0;attack(i)}
 let v=vector(),w=afk?nearest():target,q=w?w.position:dest,old=P.clone()
-if(dash>0){P.addScaledVector(dir,d*18);for(let e of en.slice())if(!e.cut&&dist(e)<1.8){e.cut=true;skillHurt(e,power()*1.5,1)}}
-else if(spin>0){if(spin<.21&&!skillHit){skillHit=true;shake=.19;quakeFx();for(let e of en.slice())if(dist(e)<3.8)skillHurt(e,power()*3,2)}}
+if(dash>0){P.addScaledVector(dir,d*18);for(let e of en.slice())if(!e.cut&&dist(e)<1.8){e.cut=true;skillHurt(e,power()*SKX[1],1)}}
+else if(spin>0){if(spin<.21&&!skillHit){skillHit=true;shake=.19;quakeFx();for(let e of en.slice())if(dist(e)<3.8)skillHurt(e,power()*SKX[2],2)}}
 else if(v.length())walk(hero,P.clone().add(v),d*5.6*stride()*haste())
 else if(q&&(P.distanceTo(q)>(w?isMage()?range()-.4:Math.min(4.6,range()-.5):.15)||!clearShot(P,q)))walk(hero,lead(P,q),d*5.3*stride()*haste())
 if(afk)newLap();followCam(d);if(!dg&&!D.boss)fillRoad()
@@ -1028,7 +1030,7 @@ let moving=old.distanceTo(P)>.01
 body.position.y=spin>.21?leapAt(.62-spin)*1.56:dash>0?sin(dash/.23*pi)*.6:Math.abs(sin(t*11))*(moving?.12:.018)
 body.rotation.y=spin>0?spin>.38?(1-((1-Math.min(1,(spin-.38)/.17))**1.4))*2*pi:0:hit>0&&(D.role==0||D.role==3)?(hit*8-1.1)*(streak==1?-1:1):0;body.rotation.x=dash>0?.64:0;sword.rotation.x=spin>.21?-.6:hit>0?1.73:.78;cape.rotation.x=moving?.94+sin(t*14)*.1:.32
 flutter(moving);boots.forEach((o,i)=>o.rotation.x=moving?sin(t*14+i*pi)*.57:0);cape.rotation.z=.06*sin(t*5);atelier.rotation.z=moving?.035*sin(t*14):0
-mobs(d);if(regen<=0)D.h=Math.min(max(),D.h+d*max()*REGEN[bleeds()?0:dg?1:2])
+mobs(d);if(regen<=0)D.h=Math.min(max(),D.h+d*max()*REGEN[bleeds()?0:1])
 for(let a of loot){a.age+=d;a.position.y=Math.max(0,sin(Math.min(1,a.age*2)*pi))*.77;a.rotation.y=t*4}
 companions(d);ghostUpdate(d);dgTick(d);gateTick(d);if(shopWalk&&P.distanceTo(npc.position)<2.2){shopWalk=false;dest=null;menu(7)}
 

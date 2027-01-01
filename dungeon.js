@@ -24,8 +24,10 @@ const dgAt=(list,L=dg.run.lvl)=>list[L/10-1]
 function dgMini(b,camp){return !!dg&&dg.kind=='lv'&&!b&&camp==3&&D.count==8&&!en.length}
 // 8. alanın bossu iri olduğu için daha çok vuruş yer, süre tutsun diye canı da o kadar fazla
 const bigHp=()=>D.z==8?1.25:1
-function dgHp(w){return Math.round(dgAt(DGP)*(room()?room().hp*bigHp():DGHP[w.b?2:w.mini?1:0]))}
-// İksir 3 saniyede bir içildiği için zindan ve Ruhlar Kıtası daha sert: düz vuruş, kırmızı alan
+// Beceriler hafifleyince zindan, boss ve kule süreleri uzamasın diye canlar aynı oranda indi (Sv. 10-60)
+const DGEASE=[.92,.86,.8,.75,.74,.72]
+function dgHp(w){return Math.round(dgAt(DGP)*dgAt(DGEASE)*(room()?room().hp*bigHp():DGHP[w.b?2:w.mini?1:0]))}
+// İksir 3 saniyede bir içildiği için zindan, bosslar ve kule daha sert: düz vuruş, kırmızı alan
 const BLEED=[1.15,1.25]
 function dgHit(k){return Math.round(dgAt(DGL)*k*(bleeds()?BLEED[k<.2?0:1]:1)*(room()?room().hit*(dg.rage?6:1):k<.1?DGHARD[dg.run.lvl/10-1]:1))}
 function dgXp(e){return room()?0:Math.round(dg.run.budget*xpMul()*(e.b?.2:e.mini?.1:.3/9))}
