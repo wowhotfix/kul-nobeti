@@ -2,8 +2,8 @@
 // Işığın siste dağılması, uzak lambaların aydınlatması ve ıslak zemindeki yansıma küçük çözünürlükte tek geçişte hesaplanır; light.js'teki son geçiş yalnız sonucu ekler.
 const DAYS={0:{sun:0xffd79a,power:8.6,sky:0x8fbdf0,earth:0x33401f,fill:.95,fog:[.105,.175,.225],glow:[1,.76,.42],back:0x4a7893}}
 const NIGHTS={0:{sun:0x8f9ee8,power:1,from:[-.62,.62,-.48],sky:0x5d62a8,earth:0x2a1f22,fill:.6,fog:[.0065,.006,.0165],glow:[.3,.34,.75],back:0x05060d,fire:0xff8a35}}
-// bir tur yaklaşık 7 dakika. Saat gerçek zamandan okunur, menüde de ilerler
-const DAY=210,TURN=25,NIGHT=150,CYCLE=DAY+TURN+NIGHT+TURN
+// bir tur 7 dakika; karanlık, akşam ve sabahın yarısıyla birlikte turun üçte biri. Saat gerçek zamandan okunur, menüde de ilerler
+const DAY=255,TURN=25,NIGHT=115,CYCLE=DAY+TURN+NIGHT+TURN
 // GM menüsünden 1 gece, -1 gündüz, 0 kendi halinde
 let nightForce=0
 const clockNow=()=>Date.now()/1000%CYCLE

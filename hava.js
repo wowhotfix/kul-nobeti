@@ -5,7 +5,14 @@ const RAIN={n:2300,w:.034,h:.95,fall:16,wind:2.2,sway:0,a:.62,c:0xcfe4f2,c2:0xcf
 const SKYFALL=[RAIN,{...RAIN,n:1700,wind:3.4},{...ASH,c2:0xff8a3a},SNOW,ASH,{...RAIN,wind:-2.6}]
 // kül diyarında ince kül ve köz zerresi yağar
 const ASHFALL={...ASH,c2:0xff5a1e}
-let sleet=null,wet=0,wetGoal=0,wetTill=0,wetZone=-1,wetForce=0
+// yağmur sürenin onda birinde yağar; kar ve kül kendi saatiyle, yaklaşık yarı yarıya. on: yağış süresi, off: ara (saniye, en az ve en çok)
+const spell=(on,off)=>({on,off,goal:0,till:null,now:0}),RAINTIME=spell([45,75],[360,720]),DUSTTIME=spell([70,140],[80,150])
+let sleet=null,wet=0,wetForce=0
+// saat bölge değişince ve zindanda da işler; till ilk çağrıda turun rastgele bir yerinden başlar
+function tickSpell(c,d){let len=()=>{let [a,b]=c.goal?c.on:c.off;return a+rand()*(b-a)}
+if(c.till===null){let on=c.on[0]+c.on[1],off=c.off[0]+c.off[1];c.goal=+(rand()<on/(on+off));c.till=t+len()*rand()}
+while(t>c.till){c.goal=1-c.goal;c.till+=len()}
+c.now+=Math.max(-d/6,Math.min(d/6,(wetForce?+(wetForce>0):c.goal)-c.now));return c.now}
 function makeSleet(){let g=new T.InstancedBufferGeometry,q=new T.PlaneGeometry(1,1),seed=new Float32Array(6900);for(let i=0;i<6900;i++)seed[i]=rand()
 g.index=q.index;g.setAttribute('position',q.attributes.position);g.setAttribute('uv',q.attributes.uv);g.setAttribute('seed',new T.InstancedBufferAttribute(seed,3))
 let U={};for(let k of ['time','fall','wind','sway','alpha','streak'])U[k]={value:0};U.mid={value:P};U.size={value:new T.Vector2};U.c={value:new T.Color};U.c2={value:new T.Color}
@@ -23,14 +30,13 @@ const snowNear=()=>{let f=inWorld()&&globalThis.snowAt;return f?RINGS.reduce((n,
 function pour(o,k,much){let u=o.material.uniforms,few=LITE?.26*Math.max(0,1-Math.max(0,sharpAt-2)*.3):1;o.visible=much>0;o.geometry.instanceCount=Math.floor(k.n*few*much)
 u.time.value=t%2000;for(let q of ['fall','wind','sway'])u[q].value=k[q];u.alpha.value=k.a;u.streak.value=+(k.fall>5);u.size.value.set(k.w*(LITE?1.35:1),k.h);u.c.value.set(k.c);u.c2.value.set(k.c2)}
 const dry=()=>{if(sleet)sleet.visible=false;if(flakes)flakes.visible=false;rainy=0}
-function weather(d){let k=inAsh()?ASHFALL:SKYFALL[lookZ()];if(dg||!k){dry();wet=0;wetZone=-1;return}
-if(wetZone!==lookZ()){wetZone=lookZ();wet=0;wetGoal=rand()<.5?1:0;wetTill=t+(wetGoal?70:25)+rand()*50}
-if(t>wetTill){wetGoal=1-wetGoal;wetTill=t+(wetGoal?70:80)+rand()*70}
-let goal=wetForce?+(wetForce>0):wetGoal;wet+=Math.max(-d/6,Math.min(d/6,goal-wet))
-let near=snowNear();snowy=wet>0?snowy+Math.max(-d/2,Math.min(d/2,near-snowy)):near
+function weather(d){let k=inAsh()?ASHFALL:SKYFALL[lookZ()];if(dg||!k){dry();wet=0;return}
+let rain=tickSpell(RAINTIME,d),dust=tickSpell(DUSTTIME,d),here=k.fall>5?rain:dust
+let near=snowNear();snowy=here+dust>0?snowy+Math.max(-d/2,Math.min(d/2,near-snowy)):near
+wet=here*(1-snowy)+dust*snowy
 if(mood)sun.intensity=mood.power*(1-(k.dim+(SNOW.dim-k.dim)*snowy)*wet)
 if(wet<=0)return dry()
-rainy=k.fall>5?wet*(1-snowy):0
-if(snowy<1)pour(sleet??=makeSleet(),k,wet*(1-snowy));else if(sleet)sleet.visible=false
-if(snowy>0)pour(flakes??=makeSleet(),SNOW,wet*snowy);else if(flakes)flakes.visible=false}
+rainy=k.fall>5?here*(1-snowy):0
+if(snowy<1)pour(sleet??=makeSleet(),k,here*(1-snowy));else if(sleet)sleet.visible=false
+if(snowy>0)pour(flakes??=makeSleet(),SNOW,dust*snowy);else if(flakes)flakes.visible=false}
 if(R.isWebGLRenderer){let pose0=cameraPose,seen=0;cameraPose=()=>{pose0();let d=Math.min(.2,Math.max(0,t-seen));seen=t;weather(d);globalThis.rainSound?.(rainy)}}
