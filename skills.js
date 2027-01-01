@@ -128,4 +128,4 @@ function feedLoot(a,kept){if(!panel.hidden)return
 if(a.i)feed(iconOf(a.i),(a.i.title||rarity[a.i.r]+' '+slots[a.i.s]),kept?'Sv. '+ilv(a.i)+' · '+statText(a.i):'Satıldı · +'+(a.i.set=='T2'?t2Back(a.i.s)+' '+EM[2]:price(a.i)+' ◆'),kept?inkOf(a.i):'#8b9aa2',kept&&a.i.r>0)
 if(a.extra==='fang'){let h=HUNT[D.z];feed('◢',h.item,Math.min(D.qp[D.z],h.need)+' / '+h.need+' · '+h.name,'#ffb45e')}
 else if(a.extra){let m=goods[a.extra];feed(m[1],m[0],'',m[2])}
-if(a.flask)feed('✚','İksir'+(a.flask>1?' ×'+a.flask:''),'',goods.flask[2])}
+if(a.flask)feed(goods.flask[1],'İksir'+(a.flask>1?' ×'+a.flask:''),'',goods.flask[2])}
