@@ -1,4 +1,4 @@
-// Tripo kalkanını oyun paketine çevirir: node karakter/kalkan.mjs <kalkan.glb> <hazırlık klasörü> <boy> <üçgen> <çıktı.bin> [<üçgen> <çıktı.bin>]. Ön yüz +Z, üst +Y, sıfır noktası iç yüzün ortası
+// Tripo kalkanını ya da (KILIC=1) kılıcını oyun paketine çevirir: node karakter/kalkan.mjs <kalkan.glb> <hazırlık klasörü> <boy> <üçgen> <çıktı.bin> [<üçgen> <çıktı.bin>]. Ön yüz +Z, üst +Y, sıfır noktası iç yüzün ortası
 import fs from 'fs';import path from 'path';import {MeshoptSimplifier as S} from 'meshoptimizer';import {glb} from '../boss/glb.mjs';await S.ready
 const [,,GLB,OUT,BOY,...R]=process.argv,{g,pr,acc,image}=glb(GLB),m=g.materials[0],p0=acc(pr.attributes.POSITION),n0=acc(pr.attributes.NORMAL),U=acc(pr.attributes.TEXCOORD_0),n=p0.length/3
 let tx={renk:m.pbrMetallicRoughness.baseColorTexture,orm:m.pbrMetallicRoughness.metallicRoughnessTexture,norm:m.normalTexture};for(let k in tx)fs.writeFileSync(path.join(OUT,k+'.img'),image(tx[k].index))
@@ -8,6 +8,13 @@ const P=new Float32Array(n*3),N=new Float32Array(n*3);let lo=[9,9,9],hi=[-9,-9,-
 for(let i=0;i<n;i++){P.set(don(p0,i*3),i*3);N.set(don(n0,i*3),i*3);for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],P[i*3+k]);hi[k]=Math.max(hi[k],P[i*3+k])}}
 let s=BOY/(hi[1]-lo[1]),mid=[0,1].map(k=>(lo[k]+hi[k])/2),back=9;for(let i=0;i<n;i++)if(Math.hypot(P[i*3]-mid[0],P[i*3+1]-mid[1])<.12)back=Math.min(back,P[i*3+2]);mid[2]=back
 for(let i=0;i<n;i++)for(let k=0;k<3;k++)P[i*3+k]=(P[i*3+k]-mid[k])*s
+// KILIC=1: kılıç. Tripo onu eğik ve kalas gibi kalın çıkarıyor: ekseni dikleşir, namlu incelip kenarlara doğru keskinleşir, sıfır noktası kabzanın ortasıdır
+if(process.env.KILIC){let orta=(a,b)=>{let l=9,h=-9;for(let i=0;i<n;i++){let y=P[i*3+1]/BOY+.5;if(y>a&&y<b){l=Math.min(l,P[i*3+2]);h=Math.max(h,P[i*3+2])}}return(l+h)/2}
+let z0=orta(.4,.42),z1=orta(.88,.9),a=Math.atan2(z1-z0,.48*BOY),c=Math.cos(a),d=Math.sin(a),yo=-.33*BOY;const kay=z0-Math.tan(a)*(.41-.17)*BOY
+for(let i=0;i<n;i++){let y=P[i*3+1]-yo,z=P[i*3+2]-kay,u=N[i*3+1],v=N[i*3+2];P[i*3+1]=y*c+z*d;P[i*3+2]=z*c-y*d;N[i*3+1]=u*c+v*d;N[i*3+2]=v*c-u*d}
+let L=.15*BOY,en=[...Array(60)].fill(.001);for(let i=0;i<n;i++){let y=P[i*3+1]/BOY;if(y>.17){let k=Math.min(59,Math.floor((y-.17)/.67*60));en[k]=Math.max(en[k],Math.abs(P[i*3]))}}
+let gen=y=>{let k=Math.min(58.99,Math.max(0,(y/BOY-.17)/.67*60-.5)),i=Math.floor(k);return en[i]+(en[i+1]-en[i])*(k-i)},ss=x=>(x=Math.min(1,Math.max(0,x)),x*x*(3-2*x)),f=(x,y,z)=>{let k=ss((y/BOY-.158)/.02),w=Math.min(1,Math.abs(x)/Math.max(gen(y),.002));let g=.8-.28*ss((-.075-y/BOY)/.02)-.18*ss((y/BOY-.075)/.02);return z*(g+(.42*(1-.85*w**2)-g)*k)} // topuz ve çapraz da yassılır, kabza yuvarlak kalır
+for(let i=0;i<n;i++){let [x,y,z]=P.subarray(i*3,i*3+3),h=.0008,X=(f(x+h,y,z)-f(x-h,y,z))/2/h,Y=(f(x,y+h,z)-f(x,y-h,z))/2/h,Z=Math.max(.05,(f(x,y,z+h)-f(x,y,z-h))/2/h),w=N[i*3+2]/Z,q=[N[i*3]-X*w,N[i*3+1]-Y*w,w],l=Math.hypot(...q)||1;P[i*3+2]=f(x,y,z);N.set(q.map(v=>v/l),i*3);P[i*3]*=1-.14*ss((y/BOY-.158)/.02)}console.log('eğim',a)}
 console.log('boy',hi.map((h,k)=>((h-lo[k])*s).toFixed(3)).join(' x '))
 let I=new Uint32Array(acc(pr.indices))
 if(I.length>400000)[I]=S.simplify(I,P,3,300000,1,[]);console.log('ön',I.length/3)
