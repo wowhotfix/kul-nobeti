@@ -317,7 +317,7 @@ layRibbon=tone=>{if(!inWorld()||!tour.length)return rib0(tone);let w=way;way=tou
 pitchCamps=tone=>{camp0(tone);if(!inWorld())return;land.traverse(o=>o.isMesh&&dressRich([o]));for(let p of places)if(!p.mine){if(p.boss)continue; // orada boss durur (yerinde.js)
 let o=group(land,p.x,0,p.z);for(let j=0;j<6;j++)part(o,0x5b6266,sin(j*1.047)*.55,.08,cos(j*1.047)*.55,.3,.24,.3,rock)
 part(o,0x4a3020,0,.16,0,.9,.15,.17).rotation.y=.7;part(o,0x4a3020,0,.2,0,.9,.15,.17).rotation.y=-.7;glow(o,0xff8a2a,0,.5,0,.38,.75,.38,cone);glow(o,0xffd76a,0,.4,0,.2,.45,.2,cone)
-let e=group(land,p.x+2.4,0,p.z-1.8);part(e,0x7a6347,0,1,0,2.7,2,2.7,cone);part(e,0x4a3020,0,2.12,0,.05,.42,.05);if(worldKit){prop('Banner_1',group(land,p.x-3,0,p.z-1.5),0,0,0,1.15,.4);prop('Crate_Wooden',group(land,p.x+1.8,0,p.z+1.9),0,0,0,.8,1)}}}
+if(globalThis.pitchTent)pitchTent(group(land,p.x+2.7,0,p.z-2.5),-2.7,2.5);else{let e=group(land,p.x+2.4,0,p.z-1.8);part(e,0x7a6347,0,1,0,2.7,2,2.7,cone);part(e,0x4a3020,0,2.12,0,.05,.42,.05)}if(worldKit){prop('Banner_1',group(land,p.x-3,0,p.z-1.5),0,0,0,1.15,.4);prop('Crate_Wooden',group(land,p.x+1.8,0,p.z+1.9),0,0,0,.8,1)}}}
 // eski zemin resmi burada görünmez; her ayakta yeniden çizilip oyunu takmasın
 const ref0=refineGround,blank=document.createElement('canvas');blank.width=blank.height=4;refineGround=(...a)=>inWorld()?blank:ref0(...a)
 // suya denk gelen yol süsü kalkar

@@ -37,7 +37,7 @@ if(afk&&k!='exit'){toast('Kapıya yürümek için AFK’yı kapat');return true}
 manual();gateLeft='';gateWant=k;dest=gateFront(k);return true}return false}
 let gateWant=''
 function gateTick(d){placeGates();for(let k in gates){let o=gates[k];if(!o.visible)continue
-let shut=gateShut(k);o.spin.rotation.z-=d*(shut?.15:1.5);o.spin.material.opacity=shut?.25:.95;o.back.material.opacity=shut?.14:.3+.08*sin(t*2.4)
+let shut=gateShut(k);if(!o.show){o.spin.rotation.z-=d*(shut?.15:1.5);o.spin.material.opacity=shut?.25:.95;o.back.material.opacity=shut?.14:.3+.08*sin(t*2.4)}
 if(Math.floor(t*2)!=o.tick){o.tick=Math.floor(t*2);o.sign.write(GATES[k].n(),GATES[k].s(),'#'+GATES[k].c.toString(16).padStart(6,'0'))}
 let near=P.distanceTo(gateFront(k))<1.15
 if(!near){if(gateLeft===k)gateLeft='';continue}

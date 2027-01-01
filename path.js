@@ -98,6 +98,7 @@ let g=ribbon.geometry;g.setAttribute('position',new T.Float32BufferAttribute(pos
 function pitchCamps(tone){for(let i=1;i<=CAMPS;i++){let o=campSpot(i,2.7,-1.2),k=o.side
 for(let j=0;j<6;j++)part(o,0x5b6266,sin(j*1.047)*.55,.08,cos(j*1.047)*.55,.3,.24,.3,rock)
 part(o,0x4a3020,0,.16,0,.9,.15,.17).rotation.y=.7;part(o,0x4a3020,0,.2,0,.9,.15,.17).rotation.y=-.7;glow(o,0xff8a2a,0,.5,0,.38,.75,.38,cone);glow(o,0xffd76a,0,.4,0,.2,.45,.2,cone)
+if(globalThis.pitchTent){pitchTent(campSpot(i,5.3,-3.6),-k*2.6,2.4);continue}
 let e=campSpot(i,4.7,-2.6);part(e,0x7a6347,0,1,0,2.7,2,2.7,cone);part(e,0x2a2119,-k*.55,.55,.75,.6,1.1,.5,cone);part(e,0x4a3020,0,2.12,0,.05,.42,.05)}}
 // zindana girince eski alan, bölgede yol görünür
 function dressLand(theme){let open=!dg;arena.list.forEach(o=>o.visible=!open);if(open){growWild();layRibbon(theme[2]);pitchCamps(theme[3])}else ribbon?.removeFromParent()
