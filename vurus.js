@@ -190,7 +190,7 @@ hiltA.copy(tipA).lerp(handA,holdsScythe()?trailWide*.72||.42:trailWide||.8) // d
 if(w>.3&&(sparkAt+=tipA.distanceTo(arcAt)*trailSpark*(LITE?.5:1))>.5){sparkAt=0;{let v=arcQ.multiplyScalar(Math.min(9,fast*.22)),k=trailMat.uniforms.core.value;dotFx(tipA,[v.x+rr(-1,1),v.y+rr(-.5,1.2),v.z+rr(-1,1)],trailWide?[1.9,rr(.5,1.1),.1]:[k.x*.8,k.y*.8,k.z*.8],{life:rr(.18,.4)*(trailWide?1.5:1),size:rr(.025,.045),g:7,drag:2.2})}}
 trailPut(hiltA,tipA,c.T-c.d*(1-q),w);arcAt.copy(tipA)}}
 function trailTick(d){let live=swingOn&&!resting&&swingKind!=3&&rig&&!D.role&&D.gear[0].v,u=live?slash/SWING_T:9
-if(whoosh&&(!live||u>.22)){let v=VOICE[swingKind]||VOICE[0],q=Math.min(1.3,haste()**.4)*(holdsScythe()?.88:1)*v[0];play(whoosh,.05,v[1],q);if(v[2]&&!afk)play('dash',0,v[2],.55*q,{});whoosh=''} // savurma sesi kılıç hızlanınca çıkar
+if(whoosh&&(!live||u>.22)){let v=VOICE[swingKind]||VOICE[0],q=Math.min(1.3,haste()**.4)*(beatNow().slow>1?.88:1)*v[0];play(whoosh,.05,v[1],q);if(v[2]&&!afk)play('dash',0,v[2],.55*q,{});whoosh=''} // savurma sesi kılıç hızlanınca çıkar
 if(live&&trailShow&&u<.9){hero.updateMatrixWorld(true);bladeEnds();let k=rig.root.getWorldScale(tmpV).y,fresh=trailNo!=seenStroke||trailU>u;rig.b.hand_r.getWorldPosition(xb);hiltL=hiltW.distanceTo(xb)/k;tipL=tipW.distanceTo(xb)/k
 let T=u0.now.value;if(fresh){if(trailN){hiltA.fromArray(tPos,(trailN-1)*6);tipA.fromArray(tPos,(trailN-1)*6+3);trailPut(hiltA,tipA,T,0)}trailPut(tipW,tipW,T,0);trailS=0;trailNo=seenStroke;trailU=u;seen.length=0}
 if(!seen.length||u>trailU){seen.push({tip:tipW.clone(),hand:xb.clone(),u,T,d});if(seen.length>2)seen.shift();trailU=u
@@ -274,7 +274,7 @@ let was=e.hp,dir=dirTo(e),falls=fallen.length,noisy=e.position.distanceTo(P)<14,
 let dead=e.hp<=0,kind=lastKind=='pet'?petHit?'pet':'me':[ 'crit','skill'].includes(lastKind)?lastKind:'me'
 if(lastKind==''||lastKind=='xp'||lastKind=='info')kind=petHit?'pet':hitKind=='skill'?'skill':'me'
 if(petHit){let p=midOf(e,dir);spray(p,3,inkHit[petHit]||[1.3,.7,.2],{fast:5,up:2.6,life:.24,size:.04});if(!e.kick)kick(e,dir,.14);play('pet',.12)}
-else{heavyHit=heavy;impact(e,dir,kind);heavyHit=false;let end=heavy,cut=!end&&!waveHit&&kind!='skill'&&weaponOf().dual?HIT.cross.hit[hitting]:null,hold=cut?cut.stop+(kind=='crit'?.01:0):dead?HIT.kill.stop:end?HIT.heavy.stop:kind=='skill'?.09:kind=='crit'?.058:.038;kick(e,dir,kind=='crit'?end?1.1:.85:kind=='skill'?.95:end?.95:.6,holdFor(hold),end?2:hitting);if(cut&&e.kick){e.kick.deg*=cut.sway;if(cut.cam)quakeCam(cut.cam,blowWay(dir,hitting),cut.camLife)}if((hitting>=0||end)&&!waveHit)stop(hold);bleed(e,blowWay(dir,hitting),kind)
+else{heavyHit=heavy;impact(e,dir,kind);heavyHit=false;let end=heavy,cut=!end&&!waveHit&&kind!='skill'&&weaponOf().dual?HIT.cross.hit[hitting]:null,hold=cut?cut.stop+(kind=='crit'?.01:0):dead?HIT.kill.stop:end?HIT.heavy.stop:kind=='skill'?.09:Math.max(beatNow().stop?.[hitting]||0,kind=='crit'?.058:.038);kick(e,dir,kind=='crit'?end?1.1:.85:kind=='skill'?.95:end?.95:.6,holdFor(hold),end?2:hitting);if(cut&&e.kick){e.kick.deg*=cut.sway;if(cut.cam)quakeCam(cut.cam,blowWay(dir,hitting),cut.camLife)}if((hitting>=0||end)&&!waveHit)stop(hold);bleed(e,blowWay(dir,hitting),kind)
 if(end)redden(dead&&e.rig&&fallen.length>falls?fallen.at(-1).box:e)
 thud(e,kind=='crit'&&!end,!end,levelIn(HIT.blood.cut,kind));if(kind=='crit'&&!end){if(!cut)quakeCam(.13,blowWay(dir,hitting));buzz(18)}}
 if(!dead)return

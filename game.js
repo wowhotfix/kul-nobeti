@@ -904,7 +904,7 @@ if(a.extra==='fang')D.qp[D.z]++;else if(a.extra)deposit(a.extra)
 return a.i?takeLoot(a.i):false}
 function pickup(a,o=pet){let kept=storeLoot(a);float(o.position,'+'+a.money+' ◆','#ffd15f');feedLoot(a,kept);if(kept)lootCard(a.i);remove(a)}
 const skillWait=()=>{if(!D.role)cd[0]=Math.max(0,cd[0])+beatNow().skill/haste()}
-const beatNow=()=>HIT.beat[holdsScythe()?'scythe':'sword']
+const beatNow=()=>HIT.beat[holdsScythe()?'scythe':swordSet()=='T1'?'long':'sword']
 function hurt(e,n,petHit=false){if(!en.includes(e)||!clearShot(P,e.position))return;lastHit=t;if(!petHit)combatTime=t;let big=rand()<crit();n=petHit=='e'?Math.round(n):Math.round(n*(petHit?1:HEROK*setHero())*(big?1.8:1)*foeMul(e,!petHit)*(!petHit&&rage>0?rageMul():1)/(petHit=='e'?1:foeTough()));if(!petHit)for(let o of ghosts)o.echo+=n;float(e.position,n,petHit==='g'||petHit==='e'?'#c9b0ff':petHit?'#6ff0d2':big?'#ffd23f':hitKind=='skill'?'#ff9f45':'#ffffff',petHit?'pet':big?'crit':hitKind);e.hp-=n;e.flash=.24
 if(e.hp>0)return
 let a=group();a.position.copy(e.position);let prize=e.b&&(dg?(D.won[D.z]+1)%PRIZE===0:D.won[D.z]%PRIZE+bossWins()>=PRIZE)

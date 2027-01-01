@@ -5,7 +5,9 @@ const HIT={
 // flat: hazırlığı ara duruşlardan geçen vuruş, saati eşit akar. pow: vuruş başına güç; eski 1,70 sn'lik döngüye göre yavaşlama kadar artar, saniyedeki hasar ve Fırtına'nın dolması aynı kalır. skill: beceriden sonra düz vuruşun fazladan beklediği süre (beceriler uzun aralara bedava sığmasın diye, ölçülerek). Tırpan kılıçtan 1,4 kat yavaştır
 gap:[.7,.7,1.1,1.2],
 beat:{sword:{slow:1,lead:[.24,.36,.36,.56],after:{0:.75,1:.75,5:.46,2:.64},pow:3.7/1.7,skill:.5},
-scythe:{slow:1.4,gap:[.98,.74,1.66,1.8],flat:5,lead:[.3,.52,.58,.86],after:{0:.55,1:1,5:.22,2:.38},pow:1.4*3.7/1.7,skill:.65}},
+scythe:{slow:1.4,gap:[.98,.74,1.66,1.8],flat:5,lead:[.3,.52,.58,.86],after:{0:.55,1:1,5:.22,2:.38},pow:1.4*3.7/1.7,skill:.65},
+// T1 uzun kılıcı T2'nin ağır ritmiyle vurur: aynı aralar, aynı gerilme, değdikten sonra aynı ağırlık. stop: 2. ve 3. vuruşta donma (sn)
+long:{slow:1.4,gap:[.98,.74,1.66,1.8],lead:[.3,.52,.58,.86],after:{0:.55,1:.8,5:.3,2:.38},stop:{1:.045,5:.06},pow:1.4*3.7/1.7,skill:.65}},
 // değmeden önceki bu süre (sn) boyunca silahın hızı lead uzasa da değişmez; fazlası gerilmeye gider. [hafif, ağır]
 quick:[.075,.25],pace:[.176,.36],
 // döngü 1,76 sn'den 1,70 sn'ye indi: vuruş başına hasar da kısılır (sondaki çarpan ölçülerek bulundu), saniyedeki hasar değişmez

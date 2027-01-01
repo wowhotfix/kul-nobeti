@@ -154,3 +154,5 @@ body:not(.menuOpen) #dock:not(#x){display:none}
 
 /* işarete götüren pusula, mini haritanın altında */
 #compass #mark{display:grid;justify-items:center;gap:1px;padding:4px 2px;color:#a9f3ff;font:700 13px/15px system-ui}#mark svg{width:38px;height:38px}#mark circle{fill:#06202bd9;stroke:#4fd8ee;stroke-width:2}#mark path{fill:#5fe9ff;transform-origin:20px 20px}
+
+#newVersion{position:fixed;z-index:60;left:50%;top:calc(env(safe-area-inset-top) + 158px);transform:translateX(-50%);padding:11px 18px;border-radius:10px;border:1px solid #d9b25f;background:#141a22f2;color:#f3e2b4;font:600 14px/1.2 inherit;font-family:inherit;white-space:nowrap}

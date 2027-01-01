@@ -22,5 +22,5 @@ const WORLDSHOW=['Yeni büyük harita','1-40 seviye arası tek büyük harita; o
 const VIEWS={world:WORLDSHOW,hq:['Yüksek grafik (deneme)','İlk haritada taş yol, ıslak zemin ve yansıma; oyun yavaşlarsa kapat'],dn:DAYNIGHT}
 const PHONEVIEWS={world:WORLDSHOW,sharp:['Keskin görüntü','Telefonda daha net çizim; telefon ısınırsa ya da pil hızlı biterse kapat'],dn:DAYNIGHT}
 function setPage(){return (globalThis.fullRow?.()||'')+'<h2>Görüntü</h2>'+switches(LITE?PHONEVIEWS:VIEWS)+'<h2>Vuruş hissi</h2>'+switches(FEELS)+'<h2>Ekrandaki yazılar</h2>'+switches(SHOWS)
-+btn('Hepsini aç','setAll(true)')+' '+btn('Hepsini kapat','setAll(false)')+'<h2>Seviye hızın</h2><p>'+paceText()+'</p>'}
++btn('Hepsini aç','setAll(true)')+' '+btn('Hepsini kapat','setAll(false)')+'<h2>Seviye hızın</h2><p>'+paceText()+'</p><p><small>Sürüm '+VERSION+'</small></p>'}
 $('setBtn').onclick=()=>menu(10)
