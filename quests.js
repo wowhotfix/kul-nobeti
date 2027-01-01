@@ -15,7 +15,9 @@ let h=HUNT[D.z];if(D.qp[D.z]<h.need)return
 let xp=questXP(),g=questGold();D.qp[D.z]-=h.need;D.hunts=(D.hunts||0)+1;D.g+=g;exp(xp);celebrate(h.name+' tamamlandı','+'+xp.toLocaleString('tr')+' XP · +'+g+' ◆');save()}
 function giveTask(key,a,title){D.tasks[key]=true;takeLoot(a);celebrate(title,(a.title||rarity[a.r]+' '+slots[a.s])+' kazandın');lootCard(a);taskAt=t+2.6;save()}
 function checkTasks(){if(!started||dg||t<taskAt||D.stash.length>=32)return
-for(let z=0;z<ZONES;z++){let top=(z+1)*10
+// Epic sandıklar 1-40 haritasında açılmaz, 40-60 haritasına geçince sırayla açılır
+if(D.chests?.length&&highMap()){let lv=D.chests.shift(),a=mkItem(2,weakSlot(),lv,1);takeLoot(a);celebrate('Epic sandık açıldı',rarity[2]+' '+slots[a.s]+' kazandın');lootCard(a);taskAt=t+2.6;return save()}
+for(let z=0;z<ZONES;z++){let top=(z+1)*10;if(z>=ASHZ&&!highMap())continue
 if(D.won[z]>=CHIEF&&!D.tasks['a'+z])return giveTask('a'+z,mkItem(1,weakSlot(),Math.min(D.lv,top),1.06),area[z]+' · Lider avı')
 if(D.won[z]>=FINISH&&D.lv>=top&&!D.tasks['b'+z]){let [title,s]=RELIC[z],a=mkItem(epicHere(z)?2:1,s,top,1.12);a.title=title;return giveTask('b'+z,a,area[z]+' tamamlandı')}}}
 function taskCard(color,name,now,need,text,prize,done){return '<div class="task'+(done?' ok':'')+'" style="--t:'+color+'"><b>'+(done?'✓ ':'')+name+'</b>'+(done?'':'<em><i style="width:'+Math.min(100,now/need*100)+'%"></i></em>')+'<small>'+(done?'Tamamlandı':Math.min(now,need)+' / '+need+' · '+text)+'</small><small class="prize">Ödül: '+prize+'</small></div>'}

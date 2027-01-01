@@ -4,11 +4,11 @@ const MILES=[
 {lv:4,n:'Kılıç Dalgası',i:'❱❱',d:'Yeni beceri'},{lv:5,n:'Rare sandık',i:'🎁',gift:1},{lv:10,n:'Zindan ve yüzükler',i:'🚪',d:'Kül Mahzeni’nin kapısı haritada açıldı · Artık yüzük düşebilir · Madencilik ve bitkicilik başladı'},
 {lv:12,n:'Savaş Narası',i:'📯',d:'Yeni beceri'},{lv:15,n:'Rare sandık',i:'🎁',gift:1},
 {lv:22,n:'Kan Darbesi',i:'🩸',d:'Yeni beceri'},{lv:25,n:'Rare sandık',i:'🎁',gift:1},{lv:30,n:'Fırtına ve yetenek ağacı',i:'🌪',d:'Yeni skill · X · Her seviyede 1 yetenek puanı'},
-{lv:35,n:'Rare sandık',i:'🎁',gift:1},{lv:40,n:'Binek at ve epic sandık',i:'🐴',gift:2,d:'Dövüş dışında yola çıkınca atın gelir'},
-{lv:45,n:'Epic sandık',i:'🎁',gift:2},{lv:50,n:'Ulti: Fırtına II',i:'⚡',d:'Fırtına 2 kat vurur'},
-{lv:55,n:'Epic sandık',i:'🎁',gift:2},{lv:60,n:'Küllerinden doğuş ve Tier 0',i:'🔥',d:'Nöbetçiler ve Kül Tahtı açıldı'}]
+{lv:35,n:'Rare sandık',i:'🎁',gift:1},{lv:40,n:'Binek at ve epic sandık',i:'🐴',gift:2,d:'Dövüş dışında yola çıkınca atın gelir · Sandık 40-60 haritasında açılır'},
+{lv:45,n:'Epic sandık',i:'🎁',gift:2,d:'40-60 haritasında açılır'},{lv:50,n:'Ulti: Fırtına II',i:'⚡',d:'Fırtına 2 kat vurur'},
+{lv:55,n:'Epic sandık',i:'🎁',gift:2,d:'40-60 haritasında açılır'},{lv:60,n:'Küllerinden doğuş ve Tier 0',i:'🔥',d:'Nöbetçiler ve Kül Tahtı açıldı'}]
 let gifts=[],dropTimer
-function reward(lv){let m=MILES.find(m=>m.lv==lv);if(m?.gift){let a=mkItem(m.gift,weakSlot(),lv,1);takeLoot(a);gifts.push(a)}}
+function reward(lv){let m=MILES.find(m=>m.lv==lv);if(m?.gift>1&&(dg||!highMap()))(D.chests??=[]).push(lv);else if(m?.gift){let a=mkItem(m.gift,weakSlot(),lv,1);takeLoot(a);gifts.push(a)}}
 const ptText=from=>D.lv-from+' stat ve beceri'+(D.lv>TALLV?', '+(D.lv-Math.max(from,TALLV))+' yetenek':'')+' puanı'
 function levelUp(from){
 let miles=MILES.filter(m=>m.lv>from&&m.lv<=D.lv&&!m.soon),got=gifts;gifts=[]

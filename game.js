@@ -821,10 +821,10 @@ for(let a of [...D.gear,...D.stash,...Object.values(D.incoming),...D.spirits.fla
 function openSlots(){return D.lv>=10?GEARS:[0,1,2,3,5,6,7,8]} // takı 10. seviyeden sonra
 const slotRate=()=>openSlots().length/(D.lv>=10?8:7) // yuva arttıkça eşya da artar; yuva başına düşme hızı aynı kalır
 function weakSlot(){return openSlots().map(i=>[i,D.gear[i].v/WT[typeOf(i)]]).sort((a,b)=>a[1]-b[1]).map(x=>typeOf(x[0]))[0]}
-// Epic yalnız 40-60 haritasında düşer; öncesinde yerini Rare alır
-const epicHere=(z=D.z)=>dg?dg.run.lvl>=40:z>=ASHZ
+// 1-40 haritası Common ve Rare, 40-60 haritası Rare ve Epic verir. Zindanda kapısından girilen harita sayılır
+const highMap=(z=D.z)=>(dg?dg.back.z:z)>=ASHZ,epicHere=(z=D.z)=>highMap(z)&&!(dg&&dg.run.lvl<40)
 function item(b,prize=false){
-let x=rand(),top=epicHere()?2:1,r=prize?top:b?(x<.01?top:x<.2?1:0):x<.002?top:x<.05?1:0,open=openSlots()
+let x=rand(),top=epicHere()?2:1,r=prize?top:b?(x<.01?top:x<.2?1:0):x<.002?top:x<.05?1:0,open=openSlots();if(!r&&highMap())r=1
 return mkItem(r,prize?weakSlot():typeOf(open[Math.floor(rand()*open.length)]))}
 
 function kennel(){return '<h2>Aktif petler　'+team.length+'/'+(1+D.ps[0])+'</h2><div class="supplies"><span>⚔ '+petDamage()+' hasar</span><span>◆ +%'+Math.round((petBonus()-1)*100)+'</span></div>'+petNames.map((name,i)=>{
