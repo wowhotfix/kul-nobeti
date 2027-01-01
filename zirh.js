@@ -24,13 +24,13 @@ m.customProgramCacheKey=()=>'kor'+ink+core+way+solo
 return m}
 // T1: altın kenarlarda yukarıdan aşağı gezen ince ışıltı (3,6 sn'de bir) ve pati armasında yavaş nabız. Altın, dokunun renginden bulunur; ek resim gerekmez
 // from, to: ışıltının modeldeki yolu, mark: armanın yeri (x, y, yarıçap), skin: kaskın içindeki yüz (y alt, y üst) ışıldamaz
-function gildMat(m,{from,to,wide,mark,skin=[9,9],nabiz=1}){let f=x=>x.toFixed(3)
+function gildMat(m,{from,to,wide,mark,skin=[9,9],nabiz=1,kor=0,guc=1}){let f=x=>x.toFixed(3)
 m.onBeforeCompile=s=>{s.uniforms.emberTime=emberTime;s.vertexShader='varying vec3 vRest;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRest=position;')
 s.fragmentShader='uniform float emberTime;varying vec3 vRest;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`vec3 ton=sqrt(diffuseColor.rgb);float altin=smoothstep(.2,.36,(ton.r-ton.b)/max(ton.r,.05))*smoothstep(.3,.5,ton.r);
 if(abs(vRest.x)<.05&&vRest.y>${f(skin[0])}&&vRest.y<${f(skin[1])})altin=0.;
 float yol=mix(${f(from)},${f(to)},fract(emberTime/3.6)/.4),uzak=(vRest.y+vRest.x*.3-yol)/${f(wide)},isilti=exp(-uzak*uzak),arma=smoothstep(${f(mark[2])},${f(mark[2]*.85)},distance(vRest.xy,vec2(${f(mark[0])},${f(mark[1])})))*step(0.,vRest.z);
-totalEmissiveRadiance+=vec3(1.9,1.3,.5)*isilti*(altin+.05)+vec3(1.25,.72,.16)*${f(nabiz)}*altin*arma*pow(.5+.5*sin(emberTime*1.75),1.5);`)}
-m.customProgramCacheKey=()=>'altin'+[from,to,wide,...mark,...skin,nabiz];return m}
+totalEmissiveRadiance+=vec3(1.9,1.3,.5)*${f(guc)}*isilti*(altin+.05)+vec3(1.25,.6,.05)*${f(kor)}*altin*smoothstep(.55,.72,ton.g/max(ton.r,.05))*(.8+.2*sin(emberTime*1.75))+vec3(1.25,.72,.16)*${f(nabiz)}*altin*arma*pow(.5+.5*sin(emberTime*1.75),1.5);`)}
+m.customProgramCacheKey=()=>'altin'+[from,to,wide,...mark,...skin,nabiz,kor,guc];return m}
 const PLATES={T0:{file:LITE?'zirh1b-k.bin':'zirh1b.bin',mat:k=>{let m=gildMat(steelMat('zirh1b-renk'+k,'zirh1b-metal','zirh1b-normal',1),{from:2,to:-.2,wide:.075,mark:[0,1.4,.05],nabiz:.5});m.color.setRGB(.95,.97,1.05);return m}},
 T1:{file:LITE?'zirh1c-k.bin':'zirh1c.bin',mat:k=>{let m=gildMat(steelMat('zirh1c-renk'+k,'zirh1c-metal','zirh1c-normal',.7),{from:2,to:-.2,wide:.075,mark:[0,1.43,.1],nabiz:.2});m.color.setRGB(.52,.56,.66);return m}},
 T2:{file:LITE?'zirh2-k.bin':'zirh2.bin',mat:k=>{let m=emberMat('zirh2-renk'+k,'zirh2-kor','zirh2-normal',1,{solo:true});m.envMapIntensity=.85;m.color.setScalar(.6);return m},

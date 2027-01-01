@@ -1,7 +1,7 @@
 // T2 dev kılıcı (iki elli), T0 ve T1'in sade kılıçları. Silah takılınca iner, gelene kadar eski kılıç elde kalır.
 // haresiz kılıçlar: size genişlik, boy, kalınlık
 const BLADES={T0:{file:'kilic1b',size:[1.12,1.1,1.12],mat:()=>gildMat(steelMat('kilic1b-renk','kilic1b-metal','kilic1b-normal',1.1),{from:1,to:-.3,wide:.04,mark:[0,.17,.03],nabiz:.5})},
-T1:{file:'kilic1d',size:[1.3,1.16,1.2],mat:()=>gildMat(steelMat('kilic1c-renk','kilic1c-metal','kilic1c-normal',1.1),{from:1,to:-.3,wide:.04,mark:[0,.145,.03],nabiz:.4})}}
+T1:{file:'kilic1e',long:1.62,size:[1.3,1.16,1.2],mat:()=>gildMat(steelMat('kilic1c-renk','kilic1c-metal','kilic1c-normal',1.1),{from:1.6,to:-.35,wide:.09,mark:[0,.145,.07],nabiz:.5,kor:.55,guc:1.5})}}
 // --- T2 dev kılıcı: boy 1 birim, kabza ekseni x=0, geniş yüzü ±Z, kesen kenarı +X yönünde; y=0 sağ elin balçağın altında tuttuğu yer. Isı keskin kenarlarda ince bir hat olarak gezer
 // (eski silah tırpandı; scythe adı kodda "iki elli T2 silahı" anlamında kaldı)
 const SCYTHE={len:2.2,rest:0,strike:0,file:'devkilic',tip:.738} // boy (iskelet ölçüsü); sapta tutulan yer; elden uca uzaklık (boya oran)
@@ -26,8 +26,12 @@ function aimBone(b,axis,dir,w){b.getWorldQuaternion(qb);vc.copy(axis).applyQuate
 let gripNo=0,gripFrom=0,gripBusy=0 // art arda vuruşta el sapta geri kaymaz
 let gripRest=1,scytheRest=1 // 1: taşıma tutuşu, 0: vuruş tutuşu
 // kılıç en çok ne kadar aşağı bakabilir: uç yere değer, toprağa girmez (Fırtına'da into kadar saplanır). high: elin yerden yüksekliği
-const dipOf=(high,into=0,k=1)=>-Math.max(.05,Math.min(.97,(high/k+into-.05)/(SCYTHE.tip*SCYTHE.len)))
+const dipOf=(high,into=0,k=1,long=SCYTHE.tip*SCYTHE.len)=>-Math.max(.05,Math.min(.97,(high/k+into-.05)/long))
 function lowDir(v,y){if(v.y>=y)return;let l=Math.hypot(v.x,v.z)||1e-4,k=Math.sqrt(1-y*y)/l;v.set(v.x*k,y,v.z*k)}
+// T1'in tek elle tutulan uzun kılıcı (long: elden uca uzaklık): vuruşta uç toprağa girecekse bilek o kadar kalkar
+function liftTip(long){let hand=rig.b.hand_r;hero.updateMatrixWorld(true);vb.set(0,1,0).applyQuaternion(rig.hand.getWorldQuaternion(qb));vu.copy(vb)
+lowDir(vu,dipOf(hand.getWorldPosition(vd).y-hero.getWorldPosition(vc).y,swingKind==7?.3:0,rig.root.getWorldScale(vc).y,long));if(vu.y==vb.y)return
+hand.getWorldQuaternion(qh).premultiply(qc.setFromUnitVectors(vb,vu));hand.parent.getWorldQuaternion(qd);hand.quaternion.copy(qd.invert()).multiply(qh)}
 function holdScythe(){let cut=swingKind==3?slash<.52?Math.min(1,slash/.05,(.52-slash)/.2)*.6:0:Math.max(swingW,0),whirl=spin>.05&&!swingOn,k=whirl?'spin':'rest',rk=whirl?0:RUN.on?runK:gait>.4?1:0,two=dualW
 if(!swingOn&&swingKind!=3||swingKind==3&&slash>=.52)cut=Math.max(cut,stanceW);let w=whirl?1:1-Math.max(0,cut),b=rig.b,hand=b.hand_r
 hero.updateMatrixWorld(true);rig.root.getWorldQuaternion(qa)
@@ -57,7 +61,7 @@ let on=holdsScythe(),any=on||!!mine?.o;if(rig.blade)rig.blade.visible=!any
 if(any)rig.core.visible=false
 if(scythe)scythe.visible=on
 let h=rig.hand.scale;for(let b of Object.values(BLADES))if(b.o){b.o.visible=b==mine;b.o.scale.set(b.size[0]/h.x,b.size[1]/h.y,b.size[2]/h.z);b.o.position.set(0,-.02/h.y,0)}}
-poseHero=m=>{pose0(m);if(holdsScythe())holdScythe()}
+poseHero=m=>{pose0(m);if(holdsScythe())holdScythe();else{let b=BLADES[swordSet()];if(b?.long&&b.o?.visible)liftTip(b.long)}}
 burnBlade=still=>{let low=BLADES[swordSet()],mine=swordSet()=='T2';if(!low&&!mine||!rig.root.visible){bladeLight.color.set(0xff5a24);return burn0(still)}
 bladeFire.visible=bladeSparks.visible=bladeGlow.visible=false;bladeLight.intensity=0;if(low||!scythe)return
 let u=burnMat.uniforms;u.time.value=t;u.tall.value=LITE?1.2:1
