@@ -216,15 +216,16 @@ const STUFF={warrior:'metal',minion:'bone',rogue:'bone',mage:'bone',slime:'flesh
 function thud(e,crit,soft,lv=-1){if(thudT!=t){thudT=t;thuds=0}if(thuds++>1)return;let n=STUFF[e.kind]||'hit',k=(thuds>1?.55:1)*(soft?HIT.light.loud:1);let p=(hitting==2||hitting==4?.88:hitting==1?1.07:1)*(e.scale.x>1.2?.86:1); // ağır vuruş ve iri gövde daha pes
 let wet=HIT.blood.loud[lv];if(crit)play('crit',.05,k*(lv>0?.8:1),p);play(n,.05,(crit?k*.55:k)*(HIT.blood.under[lv]??1),p);if(wet)play('et'+(lv+1),.05,wet*(thuds>1?.55:1),e.scale.x>1.2?.92:1)}
 const edgeHex=c=>new T.Color(...c.map(x=>Math.min(1,x)))
-// --- kan (kan.js çizer): her düşmandan ve bosstan; iskelet ve zırhlıda koyu ve daha az, balçıkta kendi renginde. Kılıçta kısa süre iz kalır
+// --- kan (kan.js çizer): yalnız 2. ve 3. vuruşta, her düşmandan ve bosstan; iskelet ve zırhlıda koyu ve daha az, balçıkta kendi renginde. Kılıçta kısa süre iz kalır
 const stain={value:0};let stainAt=-99
-// düz vuruşun kan seviyesi; beceride ve pet vuruşunda düz vuruş seviyesi yoktur (-1)
-const cutLevel=kind=>hitting<0||waveHit||kind=='skill'?-1:HIT.blood.of[hitting]??-1
-const inkOf=e=>e.b?HIT.blood.ink:e.kind=='slime'?rgb(lookOf(e)?.[1]??0x7fd04f,.5):STUFF[e.kind]=='bone'||STUFF[e.kind]=='metal'?HIT.blood.dry:HIT.blood.ink
-function bleed(e,way,strong,kind){if(!feels('blood'))return
-let lv=cutLevel(kind),dry=!e.b&&/bone|metal/.test(STUFF[e.kind]);if(e.kind!='slime'||e.b)stainAt=t
-let p=contactOf(e,dirTo(e)),big=Math.max(1,e.scale.y*.85);p.y+=((e.b?1.5:.95)*big-p.y)*.65 // alçak kesişte de kan göğüs hizasından çıksın, kahramanın arkasında kaybolmasın
-fxKit.blood?.(p,way,lv>=0&&rig&&!D.role&&D.gear[0].v?slant():rr(-.6,.6),lv<0?strong?1:0:lv,inkOf(e),big,dry?HIT.blood.dryness:1)}
+// düz vuruşun kan ya da ses seviyesi; listede olmayan vuruşta ve beceride yoktur (-1)
+const levelIn=(list,kind)=>hitting<0||waveHit||kind=='skill'?-1:list[hitting]??-1
+const inkOf=e=>e.b?HIT.blood.ink:e.kind=='slime'?rgb(lookOf(e)?.[1]??0x7fd04f,.28):STUFF[e.kind]=='bone'||STUFF[e.kind]=='metal'?HIT.blood.dry:HIT.blood.ink
+function bleed(e,way,kind){let lv=levelIn(HIT.blood.of,kind);if(lv<0||!feels('blood'))return
+let dry=!e.b&&/bone|metal/.test(STUFF[e.kind]);if(e.kind!='slime'||e.b)stainAt=t
+let to=dirTo(e),p=contactOf(e,to),big=Math.max(1,e.scale.y*.85);if(e.b)p.addScaledVector(to,-.5*big); // iri gövdenin içinde kaybolmasın
+p.y+=((e.b?1.5:.95)*big-p.y)*.65 // alçak kesişte de kan göğüs hizasından çıksın, kahramanın arkasında kaybolmasın
+fxKit.blood?.(p,way,rig&&!D.role&&D.gear[0].v?slant():rr(-.6,.6),lv,inkOf(e),big,dry?HIT.blood.dryness:1)}
 function stainTick(){let k=1-(t-stainAt)/HIT.blood.stain;stain.value=feels('blood')&&k>0?Math.min(1,k*2):0
 for(let o of [scythe,...Object.values(BLADES).map(b=>b.o)])if(o&&!o.userData.stained){o.userData.stained=true;o.traverse(m=>{let a=m.material;if(!m.isMesh||!a.isMeshStandardMaterial||!a.map||a.userData.stained)return;a.userData.stained=true;let make=a.onBeforeCompile,key=a.customProgramCacheKey();a.onBeforeCompile=(s,r)=>{make.call(a,s,r);s.uniforms.stain=stain;s.fragmentShader='uniform float stain;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{vec2 q=vMapUv*31.;float n=sin(q.x+sin(q.y*.7)*2.)*sin(q.y*1.3+sin(q.x*.6)*2.2);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.24,.006,.01),stain*smoothstep(.25,.5,n)*.9);}')};a.customProgramCacheKey=()=>key+'kan';a.needsUpdate=true})}}
 // --- ağır vuruş (kombonun 4.sü, Deprem, Kan Darbesi): değerler vurusayar.js'te
@@ -273,9 +274,9 @@ let was=e.hp,dir=dirTo(e),falls=fallen.length,noisy=e.position.distanceTo(P)<14,
 let dead=e.hp<=0,kind=lastKind=='pet'?petHit?'pet':'me':[ 'crit','skill'].includes(lastKind)?lastKind:'me'
 if(lastKind==''||lastKind=='xp'||lastKind=='info')kind=petHit?'pet':hitKind=='skill'?'skill':'me'
 if(petHit){let p=midOf(e,dir);spray(p,3,inkHit[petHit]||[1.3,.7,.2],{fast:5,up:2.6,life:.24,size:.04});if(!e.kick)kick(e,dir,.14);play('pet',.12)}
-else{heavyHit=heavy;impact(e,dir,kind);heavyHit=false;let end=heavy,cut=!end&&!waveHit&&kind!='skill'&&weaponOf().dual?HIT.cross.hit[hitting]:null,hold=cut?cut.stop+(kind=='crit'?.01:0):dead?HIT.kill.stop:end?HIT.heavy.stop:kind=='skill'?.09:kind=='crit'?.058:.038;kick(e,dir,kind=='crit'?end?1.1:.85:kind=='skill'?.95:end?.95:.6,holdFor(hold),end?2:hitting);if(cut&&e.kick){e.kick.deg*=cut.sway;if(cut.cam)quakeCam(cut.cam,blowWay(dir,hitting),cut.camLife)}if((hitting>=0||end)&&!waveHit)stop(hold);bleed(e,blowWay(dir,hitting),end,kind)
+else{heavyHit=heavy;impact(e,dir,kind);heavyHit=false;let end=heavy,cut=!end&&!waveHit&&kind!='skill'&&weaponOf().dual?HIT.cross.hit[hitting]:null,hold=cut?cut.stop+(kind=='crit'?.01:0):dead?HIT.kill.stop:end?HIT.heavy.stop:kind=='skill'?.09:kind=='crit'?.058:.038;kick(e,dir,kind=='crit'?end?1.1:.85:kind=='skill'?.95:end?.95:.6,holdFor(hold),end?2:hitting);if(cut&&e.kick){e.kick.deg*=cut.sway;if(cut.cam)quakeCam(cut.cam,blowWay(dir,hitting),cut.camLife)}if((hitting>=0||end)&&!waveHit)stop(hold);bleed(e,blowWay(dir,hitting),kind)
 if(end)redden(dead&&e.rig&&fallen.length>falls?fallen.at(-1).box:e)
-thud(e,kind=='crit'&&!end,!end,cutLevel(kind));if(kind=='crit'&&!end){if(!cut)quakeCam(.13,blowWay(dir,hitting));buzz(18)}}
+thud(e,kind=='crit'&&!end,!end,levelIn(HIT.blood.cut,kind));if(kind=='crit'&&!end){if(!cut)quakeCam(.13,blowWay(dir,hitting));buzz(18)}}
 if(!dead)return
 deathFx(e,dir);if(e.b)slowFlow=.45;play('kill',.07)
 let f=fallen.length>falls?fallen.at(-1):null,push=e.b?1.2:petHit?2.5:HIT.kill.push
