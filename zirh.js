@@ -24,15 +24,15 @@ m.customProgramCacheKey=()=>'kor'+ink+core+way+solo
 return m}
 // T1: altın kenarlarda yukarıdan aşağı gezen ince ışıltı (3,6 sn'de bir) ve pati armasında yavaş nabız. Altın, dokunun renginden bulunur; ek resim gerekmez
 // from, to: ışıltının modeldeki yolu, mark: armanın yeri (x, y, yarıçap), skin: kaskın içindeki yüz (y alt, y üst) ışıldamaz
-function gildMat(m,{from,to,wide,mark,skin=[9,9]}){let f=x=>x.toFixed(3)
+function gildMat(m,{from,to,wide,mark,skin=[9,9],nabiz=1}){let f=x=>x.toFixed(3)
 m.onBeforeCompile=s=>{s.uniforms.emberTime=emberTime;s.vertexShader='varying vec3 vRest;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRest=position;')
 s.fragmentShader='uniform float emberTime;varying vec3 vRest;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`vec3 ton=sqrt(diffuseColor.rgb);float altin=smoothstep(.2,.36,(ton.r-ton.b)/max(ton.r,.05))*smoothstep(.3,.5,ton.r);
 if(abs(vRest.x)<.05&&vRest.y>${f(skin[0])}&&vRest.y<${f(skin[1])})altin=0.;
 float yol=mix(${f(from)},${f(to)},fract(emberTime/3.6)/.4),uzak=(vRest.y+vRest.x*.3-yol)/${f(wide)},isilti=exp(-uzak*uzak),arma=smoothstep(${f(mark[2])},${f(mark[2]*.85)},distance(vRest.xy,vec2(${f(mark[0])},${f(mark[1])})))*step(0.,vRest.z);
-totalEmissiveRadiance+=vec3(1.9,1.3,.5)*isilti*(altin+.05)+vec3(1.25,.72,.16)*altin*arma*pow(.5+.5*sin(emberTime*1.75),1.5);`)}
-m.customProgramCacheKey=()=>'altin'+[from,to,wide,...mark,...skin];return m}
+totalEmissiveRadiance+=vec3(1.9,1.3,.5)*isilti*(altin+.05)+vec3(1.25,.72,.16)*${f(nabiz)}*altin*arma*pow(.5+.5*sin(emberTime*1.75),1.5);`)}
+m.customProgramCacheKey=()=>'altin'+[from,to,wide,...mark,...skin,nabiz];return m}
 const PLATES={T0:{file:'zirh0.bin',mat:k=>steelMat('zirh0-renk'+k,'zirh0-metal','zirh0-normal',1.1)},
-T1:{file:'zirh1.bin',mat:k=>gildMat(steelMat('zirh1-renk'+k,'zirh1-metal'+k,'zirh1-normal',.8),{from:2,to:-.2,wide:.075,mark:[0,1.385,.045],skin:[1.53,1.66]})},
+T1:{file:LITE?'zirh1b-k.bin':'zirh1b.bin',mat:k=>{let m=gildMat(steelMat('zirh1b-renk'+k,'zirh1b-metal','zirh1b-normal',1),{from:2,to:-.2,wide:.075,mark:[0,1.4,.05],nabiz:.5});m.color.setRGB(.95,.97,1.05);return m}},
 T2:{file:LITE?'zirh2-k.bin':'zirh2.bin',mat:k=>{let m=emberMat('zirh2-renk'+k,'zirh2-kor','zirh2-normal',1,{solo:true});m.envMapIntensity=.85;m.color.setScalar(.6);return m}}}
 // T2 kıvılcımları: zırhtan kopup yükselen birkaç keskin kor. Yerleri ekran kartında hesaplanır, tek çizimdir. Her takılı T2 zırh parçası sayıyı artırır
 const cinder=(()=>{let n=LITE?20:40,g=new T.BufferGeometry,p=new Float32Array(n*3),a=new Float32Array(n*4);for(let i=0;i<n;i++){let y=rand()*6.283,r=.2+rand()*.22;p.set([Math.cos(y)*r,.25+rand()*1.35,Math.sin(y)*r],i*3);a.set([rand(),.35+rand()*.45,rand()*6.283,.5+rand()],i*4)}

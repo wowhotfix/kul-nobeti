@@ -2,7 +2,7 @@
 // kalanı sarkar, koşunca arkaya açılır, dönünce geride kalır. Sırtın ve bacakların önüne geçemez.
 // Noktalar karakterin kendi uzayındadır (boy ~1,86), o yüzden ışınlanınca ya da harita değişince savrulmaz.
 const CU=7,CV=12,CR=19 // benzetim sütunu ve satırı, çizilen sütun
-const CAPES={T1:{wide:.2,y:1.49,lift:.05,z:-.125,side:.085,back:.168,drop:1.12},T2:{wide:.225,y:1.505,lift:.09,z:-.17,side:.1,back:.235,drop:1.16}}
+const CAPES={T1:{wide:.2,y:1.49,lift:.05,z:-.175,side:.085,back:.215,drop:1.12},T2:{wide:.225,y:1.505,lift:.09,z:-.195,side:.1,back:.275,drop:1.16}}
 let mantle=null,mantleStill=false
 // dokular çizilir, indirilmez: T1 altın şeritli lacivert, T2 alt ucu yırtık ve kor kenarlı siyah
 function clothTex(set){let c=document.createElement('canvas'),w=c.width=256,h=c.height=512,g=c.getContext('2d'),s=7,rnd=()=>(s=s*16807%2147483647)/2147483647
