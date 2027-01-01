@@ -138,7 +138,7 @@ fillGear(D.gear);D.role=0
 D.quest??={ore:0,wolves:0,chief:0,dust:0,done:[]}
 let Q=D.quest,chosenSlot=-1
 const contracts=[['ore',8,'8 demir cevheri topla','Ocağın Kalbi',1],['wolves',6,'6 Bozkurt kes · 1. kamp','Kurt Dişi',0],['dust',5,'5 yıldız tozu çıkar','Ay Mührü',4],['chief',2,'2 bölüm lideri yen','Sancaktar',2]]
-const iconOf=a=>a.set=='T2'&&!a.s?'<x-i class="eq scythe"></x-i>':symbols[a.s] // T2 silahı iki elli dev kılıçtır
+const iconOf=a=>a.set?'<x-i class="eq '+a.set+'" style="--n:'+a.s+'"></x-i>':symbols[a.s] // her takımın kendi logoları var (tex/ekipman-t0, t1, t2)
 const symbols=[
 '<path d="M20.500 2L21.800 3.500L11 16L8 13Z"/><path d="M5.500 12.500L11.500 18.500L10 20L4 14ZM6 16.500L7.700 18.200L4 22L2 20Z" opacity=".7"/>',
 '<path d="M7 3L10 5Q12 6.500 14 5L17 3L22 6L20 11L18 10.500V16L12 21.500L6 16V10.500L4 11L2 6Z"/><path d="M12 8V19M8 12H16" stroke="#0009" stroke-width="1.300"/>',

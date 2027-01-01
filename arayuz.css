@@ -89,7 +89,7 @@ header{border:0;border-image:var(--frame);border-radius:8px;background:var(--iro
 #dock #skillBtn[data-n]:not([data-n=""]),#dock #bag[data-full=yes]{border-image:url(tex/dugme-parlak.webp) 18/9px!important}
 .toolrow button:last-child:not(:disabled){background:linear-gradient(#7a3413,#3a170b);color:#ffe9bd}
 @media(max-width:380px){#info .money{gap:4px}#info{font-size:10.5px}}
-.eq.scythe{background:url(tex/devkilic-simge.webp) center/contain no-repeat}
+.eq.T0{background-image:url(tex/ekipman-t0.webp)}.eq.T1{background-image:url(tex/ekipman-t1.webp)}.eq.T2{background-image:url(tex/ekipman-t2.webp)}
 /* satış işareti, sürükleme ve onay penceresi (satis.js) */
 .bagSide{display:inline-flex;align-items:center;gap:10px}#sellMark{min-height:32px;padding:3px 12px;font-size:12px;display:inline-flex;gap:5px;align-items:center}
 #sellZone{display:none;position:fixed;z-index:8;height:74px;align-items:center;justify-content:center;gap:9px;border:2px dashed #ffd76a;border-radius:9px;background:#241a08f2;color:#ffe2a6;font-size:14px;pointer-events:none}#sellZone .logo{width:28px;height:28px}
