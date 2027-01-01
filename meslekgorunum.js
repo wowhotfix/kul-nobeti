@@ -51,7 +51,7 @@ let sparks=null,sparkWas=''
 const sparkMat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:{now:sway,H:{value:700},least:{value:9},see:{value:SEE},hi:{value:CRAFT.spark.high},big:{value:CRAFT.spark.size},glow:{value:CRAFT.spark.glow}},
 vertexShader:`uniform float now,H,least,see,hi,big,glow;attribute vec4 s;attribute vec3 ink;varying vec3 c;varying float a,tw,soft;
 void main(){c=ink;float px=H*projectionMatrix[1][1]*.5,far_=1.-smoothstep(see*.9,see*1.1,distance(position.xz,cameraPosition.xz));vec3 p=position;
-if(s.z<=0.){soft=1.;tw=.5+.5*sin(now*2.2+s.w*40.);a=far_*(.5+.3*tw);p.y+=.7;}
+if(s.z<=0.){soft=1.;tw=.5+.5*sin(now*2.2+s.w*40.);a=far_*(.5+.3*tw)*smoothstep(7.,16.,distance(position,cameraPosition));p.y+=.7;}
 else{soft=0.;float u=fract(s.w+now*s.z),an=s.x+now*.35+u*1.6;p+=vec3(sin(an)*s.y,.2+u*hi,cos(an)*s.y);tw=pow(.5+.5*sin(now*(3.+s.z*9.)+s.w*40.),1.5);a=smoothstep(0.,.1,u)*(1.-smoothstep(.65,1.,u))*(.35+.65*tw)*far_;}
 vec4 q=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*q;if(soft>.5){vec4 d=projectionMatrix*vec4(q.xy,min(-.3,q.z+1.7),1.);gl_Position.z=d.z/d.w*gl_Position.w;}float k=px/max(.1,-q.z);gl_PointSize=soft>.5?clamp(glow*k,least*1.6,H*.4):clamp(big*(.6+fract(s.w*7.)*.8)*(.6+.55*tw)*k,least*(.55+.6*tw),H*.1);}`,
 fragmentShader:`varying vec3 c;varying float a,tw,soft;void main(){vec2 p=abs(gl_PointCoord*2.-1.);float r=length(p),in_=max(0.,1.-r);
@@ -140,14 +140,20 @@ function makeTool(){tool=new T.Group;let wood=0x6e4526,iron=0x8b939c;let s=part(
 // iki yana kıvrılan kazma başı; y ekseni vuruş yönü
 let head=new T.Shape;head.moveTo(0,.035);head.quadraticCurveTo(.17,.03,.31,-.09);head.quadraticCurveTo(.16,-.035,0,-.035);head.quadraticCurveTo(-.16,-.035,-.31,-.09);head.quadraticCurveTo(-.17,.03,0,.035)
 let g=new T.ExtrudeGeometry(head,{depth:.045,bevelEnabled:false}).translate(0,0,-.0225).rotateY(pi/2).rotateX(pi/2);let m=new T.Mesh(g,new T.MeshStandardMaterial({color:iron,roughness:.4,metalness:.55}));m.position.z=.45;m.castShadow=true;tool.add(m);rig.b.hand_r.add(tool);tool.position.set(.034,-.095,.02)
-sickle=new T.Group;part(sickle,wood,0,0,0,.03,.03,.15,soft);let c=new T.Mesh(new T.TorusGeometry(.105,.011,5,14,3.7),m.material);c.scale.z=.5;c.rotation.y=pi/2;c.position.set(0,.04,.17);sickle.add(c);rig.b.hand_r.add(sickle);sickle.position.set(.034,-.095,.02)}
+// makas: çapraz iki kanat, her kesişte açılıp kapanır
+sickle=new T.Group;sickle.half=[1,-1].map(d=>{let h=new T.Group;h.position.z=.1;let sh=new T.Shape;sh.moveTo(-.016*d,-.02);sh.lineTo(.02*d,-.01);sh.quadraticCurveTo(.03*d,.12,.002*d,.24);sh.lineTo(-.008*d,.1);let b=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.009,bevelEnabled:false}).rotateX(pi/2).translate(0,d*.005+.004,0),new T.MeshStandardMaterial({color:iron,roughness:.35,metalness:.55,side:T.DoubleSide}));
+let arm_=part(h,wood,-.022*d,d*.005,-.06,.02,.02,.1,soft);arm_.rotation.y=.35*d;let ring=new T.Mesh(new T.TorusGeometry(.034,.009,6,14),arm_.material);ring.rotation.x=pi/2;ring.scale.y=1.3;ring.position.set(-.045*d,d*.005,-.135);b.castShadow=true;h.add(b,ring);h.blade=b.material;sickle.add(h);return h});part(sickle,0xd8b25a,0,.006,.1,.022,.03,.022,rock);sickle.iron=sickle.half.map(h=>h.blade);tool.iron=[m.material];
+rig.b.hand_r.add(sickle);sickle.position.set(.034,-.095,.02);sickle.rotation.z=.95;sickle.scale.setScalar(1.55)}
 const smooth=k=>{k=Math.min(1,Math.max(0,k));return k*k*(3-2*k)}
 {let p0=poseHero;poseHero=m=>{p0(m);if(!rig||D.role||!worldKit)return;let j=craft.working(),dt=Math.min(.1,Math.max(0,t-wasT));wasT=t;if(j)kind=j.n.job;w+=((j?1:0)-w)*(1-Math.exp(-dt*(j?11:18)));if(w<.02){if(hid.length){for(let [o,v] of hid)o.visible=v;hid=[];tool.visible=sickle.visible=false;wearHero()}w=j?w:0;if(!j)return}
 if(!tool)makeTool()
 // eldeki silah ve kalkan toplarken görünmez
 for(let o of [...rig.b.hand_r.children,...(rig.arm.parent==rig.b.lowerarm_l?[rig.arm]:[])])if(!o.isBone&&o!=tool&&o!=sickle&&o.visible){if(!hid.some(h=>h[0]==o))hid.push([o,true]);o.visible=false}
 let seen_=w>.35;tool.visible=seen_&&kind=='m';sickle.visible=seen_&&kind=='h'
+if(seen_){let T_=kind=='m'?tool:sickle,l=craft.toolLv(kind);if(T_.step!==l){T_.step=l;let c=TOOLINK[Math.ceil((l+1)/2)-1]??TOOLINK.at(-1);for(let m of T_.iron){m.color.set(c);m.emissive?.set(c);m.emissiveIntensity=l>7?.45:l>1?.12:0}}}
 let u=j?craft.beat():0
+// makas ağzı: uzanırken açık, keserken üç kez kırpar
+if(kind=='h'){let a=u>.3&&u<.6?.1+.3*Math.abs(Math.cos((u-.3)*31.4)):.3;sickle.half[0].rotation.y=-a;sickle.half[1].rotation.y=a}
 if(kind=='m'){if(u<.42)mix(M0,M1,smooth(u/.42));else if(u<.58)mix(M1,M2,((u-.42)/.16)**2.2);else if(u<.68)mix(M2,M2,0);else mix(M2,M0,smooth((u-.68)/.32))
 torsoOf(now);va2.copy(pH).addScaledVector(now.dir,now.off).sub(pC).applyQuaternion(qi.copy(qCh).invert());now.n[9]=va2.x;now.n[10]=va2.y;now.n[11]=va2.z}
 else{if(u<.3)mix(H0,H1,smooth(u/.3));else if(u<.58){mix(H1,H1,0);let q=sin((u-.3)*48);now.hand.x+=q*.035;now.hand.z+=q*.02}else if(u<.76)mix(H1,H2,smooth((u-.58)/.18));else mix(H2,H0,smooth((u-.76)/.24))}

@@ -14,6 +14,8 @@ bite:[2,2.8,2.1,1.7,1.5,1.35], // 10. seviyeden sonra bölge bölge yaratıklar�
 spark:{many:13,size:.42,high:2.1,min:17,glow:2.3}, // maden ve bitkilerin parıltısı: yer başına ışıltı sayısı, boyu (m), yükseldiği yer (m), uzakta en az kaç piksel kalır, dipteki halenin boyu (m)
 cell:54,             // haritadaki seyreklik (m): küçültünce yerler sıklaşır
 oreShare:.5,         // yerlerin ne kadarı maden, kalanı bitki
+tool:{cost:[1e5,2e5,5e5,1e6,2e6,3e6,4e6,5e6,6e6,7e6], // kazma ve makasın kademe bedelleri (altın); kademe sayısı bu listenin boyudur
+speed:.05,twin:.1},    // her kademe toplama hızını ve bir parçanın iki gelme şansını bu kadar artırır
 bank:45,bankBy:'job', // banka hangi seviyede açılır; 'job' mesleğin kendi seviyesi, 'char' karakter seviyesi
 learnOre:10,learnHerb:12, // öğretici görevde toplanacak miktar
 gift:3}              // mesleklerden önce 10. seviyeyi geçmiş kayıtlara verilen kit
@@ -39,9 +41,11 @@ guc:{k:'elx_guc',lv:40,use:{guzelavrat:CRAFT.elixCost},n:'Güç iksiri',ink:'#a0
 zirh:{k:'elx_zirh',lv:50,use:{atkuyrugu:CRAFT.elixCost},n:'Zırh iksiri',ink:'#7fe08a',buff:1,t:'20 dakika aldığın hasar %10 azalır'},
 direnc:{k:'elx_direnc',lv:60,use:{guzelavrat:CRAFT.elixCost/2,atkuyrugu:CRAFT.elixCost/2},n:'Direnç iksiri',ink:'#6fd6ff',buff:1,t:'20 dakika kırmızı ve mor alanlardan gelen hasar %25 azalır'}}
 // Meslekler ekranı buradan kurulur. Yeni meslek için buraya bir satır, RAW'a toplayacağı şeyler (job: aynı harf) eklenir; ekran kartını, yolunu ve açılanlarını kendi çizer.
-// done: öğretici görevin kaçıncı adımında AFK toplama açılır. path: meslek seviyesiyle açılanlar; parça sayısı yieldAt'ten kendiliğinden gelir, başka kilit eklemek için {lv,n,d}
+// tool: geliştirilen aletin adı. done: öğretici görevin kaçıncı adımında AFK toplama açılır. path: meslek seviyesiyle açılanlar; parça sayısı yieldAt'ten kendiliğinden gelir, başka kilit eklemek için {lv,n,d}
 const JOBS={
-m:{n:'Madencilik',icon:'⛏',ink:'#ffb35c',done:5,spot:'damar',from:'damardan',afk:'AFK maden topla',path:[],
+m:{n:'Madencilik',icon:'⛏',ink:'#ffb35c',done:5,spot:'damar',from:'damardan',afk:'AFK maden topla',tool:'Kazma',path:[],
 about:'Haritadaki damarlardan cevher çıkarırsın. Tamirci cevherden tamir kiti yapar, kit de dövüşte yıpranan ekipmanını onarır.'},
-h:{n:'Bitkicilik',icon:'🌿',ink:'#8fe88a',done:9,spot:'öbek',from:'öbekten',afk:'AFK bitki topla',path:[],
+h:{n:'Bitkicilik',icon:'🌿',ink:'#8fe88a',done:9,spot:'öbek',from:'öbekten',afk:'AFK bitki topla',tool:'Makas',path:[],
 about:'Yabani bitkileri toplar, iksire çevirirsin. Can iksirleri dövüşte canını yeniler, diğer iksirler bir süre seni güçlendirir.'}}
+// aletin demirinin rengi, kademe ilerledikçe (0-1 demir, 2-3 bakır, 4-5 gümüş, 6-7 altın, 8-9 mor, 10 kor)
+const TOOLINK=[0x8b939c,0xd98a55,0xe4edf5,0xffcb45,0xb65cff,0xff6a2a]
