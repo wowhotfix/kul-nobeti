@@ -7,7 +7,7 @@ broken:.5,           // kırık ekipman gücünün ne kadarını verir
 potCost:2,bigCost:2,elixCost:6, // bir can iksiri, büyük can iksiri ve güç/zırh/direnç iksiri kaç bitki ister
 elix:1200,           // iksirin süresi (sn, yalnız oyun oynanırken akar)
 power:.1,armor:.1,resist:.25, // saldırı artışı, her hasardan ve alan/büyü hasarından düşen pay
-strike:1.35,         // bir vuruşun süresi (sn); her vuruş 1 parça
+strike:2,            // toplama barı bir parça için kaç saniyede dolar
 yieldAt:[1,15,30,45],// bir damar ya da öbek bu meslek seviyelerinde 2, 3, 4, 5 parça verir
 back:[120,190],      // toplanan yer kaç saniyede yeniden dolar
 bite:[2,2.8,2.1,1.7,1.5,1.35], // 10. seviyeden sonra bölge bölge yaratıkların vuruş çarpanı: AFK avda iksir bununla gerekir olur (ölçülüp ayarlandı; haritanın başında üçte biri işler)

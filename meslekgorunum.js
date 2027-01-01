@@ -131,7 +131,7 @@ if(!tool)makeTool()
 // eldeki silah ve kalkan toplarken görünmez
 for(let o of [...rig.b.hand_r.children,...(rig.arm.parent==rig.b.lowerarm_l?[rig.arm]:[])])if(!o.isBone&&o!=tool&&o!=sickle&&o.visible){if(!hid.some(h=>h[0]==o))hid.push([o,true]);o.visible=false}
 let seen_=w>.35;tool.visible=seen_&&kind=='m';sickle.visible=seen_&&kind=='h'
-let u=j?j.at/CRAFT.strike:0
+let u=j?craft.beat():0
 if(kind=='m'){if(u<.42)mix(M0,M1,smooth(u/.42));else if(u<.58)mix(M1,M2,((u-.42)/.16)**2.2);else if(u<.68)mix(M2,M2,0);else mix(M2,M0,smooth((u-.68)/.32))
 torsoOf(now);va2.copy(pH).addScaledVector(now.dir,now.off).sub(pC).applyQuaternion(qi.copy(qCh).invert());now.n[9]=va2.x;now.n[10]=va2.y;now.n[11]=va2.z}
 else{if(u<.3)mix(H0,H1,smooth(u/.3));else if(u<.58){mix(H1,H1,0);let q=sin((u-.3)*48);now.hand.x+=q*.035;now.hand.z+=q*.02}else if(u<.76)mix(H1,H2,smooth((u-.58)/.18));else mix(H2,H0,smooth((u-.76)/.24))}

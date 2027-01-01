@@ -90,22 +90,34 @@ if(!job)return;let n=job.n
 if(!live(n)||dg||!nodes().includes(n))return dropJob()
 if(!afk&&(vector().length()||target||dash>0))return dropJob()
 if(gatherOn()&&foeClose()){job.work=false;return}
-if(!job.work){let l=far(n);if(l<REACH[n.job]+.35||P.distanceTo(gatherWalk)<.25){job.work=true;job.at=0;dest=null;globalThis.dismount?.();if(!n.left)n.left=yieldOf(n.job)}
+if(!job.work){let l=far(n);if(l<REACH[n.job]+.35||P.distanceTo(gatherWalk)<.25){job.work=true;job.at=0;job.first=true;dest=null;globalThis.dismount?.();if(!n.left)n.left=yieldOf(n.job)}
 else{if(dest!==gatherWalk){if(!afk)return dropJob();dest=gatherWalk}
 // ilerleyemiyorsa bu yer bir süre atlanır
 if(l<job.best-.4){job.best=l;job.wait=0}else if((job.wait+=d)>6){n.skip=t+150;dropJob()}}}}
+// hareketin evresi: kazma (.58) hep barın dolduğu ana denk gelir
+const beat=()=>{let u=Math.min(1,job.at/CRAFT.strike),m=job.n.job=='m';return job.first?u*(m?1.58:.58):.58+u*(m?2:1)}
+// toplama barı
+const castBar=document.createElement('div');castBar.id='castBar';castBar.hidden=true;castBar.innerHTML='<i></i><b></b><small></small>';document.body.append(castBar)
+let castN=null,castCut=0,castU=0
+function castTick(){let on=!!job?.work&&!(gatherOn()&&foeClose())
+if(on){let R=RAW[job.n.k];castU=Math.min(1,job.at/CRAFT.strike);if(castN!==job.n){castN=job.n;castBar.style.setProperty('--t',R.ink);castBar.children[1].textContent=R.n}castCut=0;castBar.classList.remove('cut');castBar.children[2].textContent=(CRAFT.strike-job.at).toFixed(1)+' sn'}
+else if(castN){let cut=castU>.02&&castU<.97&&craftLive(castN);castN=null;castCut=t+(cut?.5:.15);if(cut){castBar.classList.add('cut');castBar.children[1].textContent='Yarıda kesildi';castBar.children[2].textContent=''}else castU=1}
+castBar.hidden=!on&&!(castCut>t&&castCut-t<1);castBar.children[0].style.transform='scaleX('+castU.toFixed(3)+')'}
+const craftLive=n=>n.back<=t
 function gatherPost(d){if(!job?.work)return;let n=job.n;if(gatherOn()&&foeClose())return
-walk(hero,new V(n.x,0,n.z),0);let hitAt=CRAFT.strike*.58,was=job.at;job.at+=d
-if(was<hitAt&&job.at>=hitAt){if(room_()<1){toast('Çanta dolu, yer aç');return gatherOn()?stopGather(true):dropJob()}
+walk(hero,new V(n.x,0,n.z),0);let was=beat();job.at+=d
+// bar dolarken aradaki kazma vuruşu yalnız ses ve kıvılcım çıkarır, parça bar dolunca gelir
+if(job.at<CRAFT.strike){if(n.job=='m'&&Math.floor(beat()+.42)>Math.floor(was+.42)){n.hit=t;strikeFx(n);play('metal',.03,.9,1.2)}}
+else{if(room_()<1){toast('Çanta dolu, yer aç');return gatherOn()?stopGather(true):dropJob()}
 let R=RAW[n.k],before=lvOf(n.job).l;D.stash.push({kind:n.k,qty:1});PR()[n.job]+=Math.min(2,R.tier);n.left--;n.hit=t;strikeFx(n);play(n.job=='m'?'metal':'pet',.05,n.job=='m'?.8:.5,n.job=='m'?1.15:1.5)
 float(new V(n.x,.6,n.z),'+1 '+R.n,R.ink,'xp');let now=lvOf(n.job).l;if(now>before)celebrate((n.job=='m'?'Madencilik':'Bitkicilik')+' · Seviye '+now,yieldOf(n.job)+' parça / '+(n.job=='m'?'damar':'öbek'));tutor();if(panel.hidden===false&&tab==0)menu(0)}
-if(job.at>=CRAFT.strike){job.at=0;if(n.left<1){n.back=t+CRAFT.back[0]+rand()*(CRAFT.back[1]-CRAFT.back[0]);n.left=0;dropJob();save()}}}
+if(job&&job.at>=CRAFT.strike){job.at=0;job.first=false;if(n.left<1){n.back=t+CRAFT.back[0]+rand()*(CRAFT.back[1]-CRAFT.back[0]);n.left=0;dropJob();save()}}}
 {let u0=update,n0=nearest,l0=lead,lap0=newLap,path=[],seen=-9,pathFor=null
 nearest=()=>gatherOn()?en.filter(e=>!e.b&&dist(e)<4).sort((a,b)=>dist(a)-dist(b))[0]:n0()
 newLap=()=>{if(!gatherOn())lap0()}
 // toplama yerine ve satıcıya dağın, suyun çevresinden dolaşan kısa yol
 lead=(p,q)=>{if(p!==P||q!==gatherWalk||!inWorld())return l0(p,q);if(pathFor!==q||t-seen>.5||t<seen||!path.length||Math.hypot(path[0].x-P.x,path[0].z-P.z)<1.2){path=worldPath(q)||[q];seen=t;pathFor=q}return path[0]}
-update=d=>{gatherPre(d);u0(d);gatherPost(d);wearTick(d);vendorTick();if(D.lv>=CRAFT.open&&!PR().q)begin10();for(let k in D.elx)if(D.elx[k]>0&&(D.elx[k]-=d)<=0){delete D.elx[k];toast(BREW[k].n+' bitti')}}}
+update=d=>{gatherPre(d);u0(d);gatherPost(d);castTick();wearTick(d);vendorTick();if(D.lv>=CRAFT.open&&!PR().q)begin10();for(let k in D.elx)if(D.elx[k]>0&&(D.elx[k]-=d)<=0){delete D.elx[k];toast(BREW[k].n+' bitti')}}}
 // --- satıcılar
 const SELLER={smith:{n:'Tamirci',page:11,c:'#ffb35c'},herb:{n:'Bitkici',page:12,c:'#8fe88a'}}
 globalThis.SELLER=SELLER
@@ -183,7 +195,7 @@ return '<div class="jobCard" style="--t:'+(j=='m'?'#ffb35c':'#8fe88a')+'"><b>'+(
 function jobsPage(){let p=PR(),back=p.from&&p.from.map==keyNow(),B=[homeMap()?'buyuk':'can',...Object.keys(BREW)].filter((k,i,l)=>l.indexOf(k)==i)
 return '<div class="jobs">'+jobCard('m')+jobCard('h')+'</div><small>Her parça çantada bir yer kaplar (şu an '+D.stash.length+'/32). Çanta dolunca AFK toplama durur.</small><div class="packActions">'+btn('Köye dön','craft.town()',!dg)+(back?btn('Geldiğin yere git','craft.back()',!dg):'')+'</div>'+(duraBar()?'<h2>Ekipman</h2>'+duraBar()+'<small>'+[0,1].map(g=>KITS[g].n+' '+amount(KITS[g].k)+'/'+CRAFT.kitMax).join(' · ')+' · Kiti köydeki Tamirci yapar</small>':'')+'<h2>İksir yap</h2>'+B.map(id=>brewRow(id)).join('')}
 globalThis.craftPage=i=>i==11?smithPage():i==12?herbPage():jobsPage()
-globalThis.craft={repair,kit:makeKit,brew,learn,drink,start:startGather,stop:()=>{stopGather();menu(13)},sell:sellRaw,town:toTown,back:goBack,raw:rawOf,lv:lvOf,nodes,far,live,key:keyNow,working:()=>job?.work&&!(gatherOn()&&foeClose())?job:null,nudge,learned,broken:isBroken}
+globalThis.craft={beat:()=>beat()%1,repair,kit:makeKit,brew,learn,drink,start:startGather,stop:()=>{stopGather();menu(13)},sell:sellRaw,town:toTown,back:goBack,raw:rawOf,lv:lvOf,nodes,far,live,key:keyNow,working:()=>job?.work&&!(gatherOn()&&foeClose())?job:null,nudge,learned,broken:isBroken}
 openMine=()=>{};$('mineBtn').onclick=()=>menu(13)
 // açık Meslekler sayfası AFK toplarken yenilenir
 {let l0=liveMenu,n=0,was='';liveMenu=()=>{l0();if(panel.hidden||tab!=13||!afk||pressing||++n%6)return;let s=D.stash.length+'|'+PR().m+'|'+PR().h;if(s!=was){was=s;menu(13)}}}
