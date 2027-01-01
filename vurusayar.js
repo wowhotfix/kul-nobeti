@@ -30,7 +30,14 @@ storm:{lead:.36,pose:.3},
 // Kılıç Dalgası: basıştan yere değmeye, bitiş pozu, enerji cephesinin hızı (m/sn), kamera itmesi, zemindeki izin soğuma süresi
 wave:{lead:.4,pose:.32,stop:.09,speed:23,cam:.3,cool:.87},
 fade:.6, // Fırtına ve Kan Darbesi halkalarının opaklığı
-blood:{light:2,heavy:6,ink:[.34,.012,.016],stain:3}, // damla sayısı, renk, silahta kalma süresi
+// kan: of düz vuruşun türüne göre seviye (0: 1. vuruş, 1: 2. vuruş, 5: 3. vuruş, 2: bitirici). dry: iskelet ve zırhlının koyu, az kanı. stain: silahta, stay: yerde kalma süresi (sn)
+// level: damla sayısı, hızı, boyu, yukarı hızı, yayılması; sheet: kan perdesinin yarı boyu (m); mist: sis; splat: yerdeki lekenin yarıçapı, reach: düştüğü uzaklık
+blood:{of:{0:0,1:1,5:2,2:2},ink:[.2,.003,.005],dry:[.12,.004,.005],dryness:.75,stain:3,stay:5,level:[
+{drops:10,fast:4.6,size:.05,up:3.6,wide:.6,sheet:.62,sheets:1,sheetLife:.22,mist:1,mistSize:.36,splats:1,splat:.26,reach:1},
+{drops:34,fast:6.8,size:.07,up:5.2,wide:.75,sheet:1.15,sheets:1,sheetLife:.3,mist:2,mistSize:.6,splats:3,splat:.5,reach:1.9},
+{drops:54,fast:8.2,size:.08,up:6.4,wide:.95,sheet:1.6,sheets:2,sheetLife:.38,mist:4,mistSize:.8,splats:4,splat:.72,reach:2.5}],
+// et sesi: seviyeye göre yükseklik; under: altındaki zırh, kemik ve deri sesinin payı
+loud:[.6,.95,1.15],under:[.85,.6,.5]},
 // alan efektleri: aynı anda keep taneden fazlası varsa eskiler fade sn içinde low opaklığa iner. crack: zemin çatlağının toplam süresi (sn)
 area:{keep:2,low:.35,fade:.2},crack:1.2,
 // tırpanın X'i. hit: iki kesişin darbesi (stop: vuran ve vurulan bu kadar donar, sway: gövde tepkisinin katı, cam: kamera). span: izin başladığı ve bittiği vuruş anı, wide: yarı genişlik (m)

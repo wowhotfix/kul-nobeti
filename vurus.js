@@ -213,13 +213,18 @@ p.x+=e.position.x+(e.foot?.x||0);p.z+=e.position.z+(e.foot?.z||0);return p}
 const clamp01=x=>Math.max(0,Math.min(1,x))
 // Darbe sesi hedefin malzemesine göre: zırh, kemik, yaratık; kurtlarda deri
 const STUFF={warrior:'metal',minion:'bone',rogue:'bone',mage:'bone',slime:'flesh',dragon:'flesh',bat:'flesh'};let thudT=-1,thuds=0
-function thud(e,crit,soft){if(thudT!=t){thudT=t;thuds=0}if(thuds++>1)return;let n=STUFF[e.kind]||'hit',k=(thuds>1?.55:1)*(soft?HIT.light.loud:1);let p=(hitting==2||hitting==4?.88:hitting==1?1.07:1)*(e.scale.x>1.2?.86:1); // ağır vuruş ve iri gövde daha pes
-if(crit)play('crit',.05,k,p);play(n,.05,crit?k*.55:k,p)}
+function thud(e,crit,soft,lv=-1){if(thudT!=t){thudT=t;thuds=0}if(thuds++>1)return;let n=STUFF[e.kind]||'hit',k=(thuds>1?.55:1)*(soft?HIT.light.loud:1);let p=(hitting==2||hitting==4?.88:hitting==1?1.07:1)*(e.scale.x>1.2?.86:1); // ağır vuruş ve iri gövde daha pes
+let wet=HIT.blood.loud[lv];if(crit)play('crit',.05,k*(lv>0?.8:1),p);play(n,.05,(crit?k*.55:k)*(HIT.blood.under[lv]??1),p);if(wet)play('et'+(lv+1),.05,wet*(thuds>1?.55:1),e.scale.x>1.2?.92:1)}
 const edgeHex=c=>new T.Color(...c.map(x=>Math.min(1,x)))
-// --- kan: canlı düşmandan birkaç koyu damla; kılıçta kısa süre iz. İskelet, zırh ve balçıkta çıkmaz
+// --- kan (kan.js çizer): her düşmandan ve bosstan; iskelet ve zırhlıda koyu ve daha az, balçıkta kendi renginde. Kılıçta kısa süre iz kalır
 const stain={value:0};let stainAt=-99
-function bleed(e,way,strong){if(!feels('blood')||e.rig&&e.kind!='dragon'&&e.kind!='bat')return
-let p=contactOf(e,dirTo(e)),n=strong?HIT.blood.heavy:HIT.blood.light;stainAt=t;for(let i=0;i<n;i++)dotFx(p,[way.x*rr(1.5,4.5)+rr(-1,1),rr(1,3.6),way.z*rr(1.5,4.5)+rr(-1,1)],HIT.blood.ink,{kind:3,life:rr(.45,.75),size:rr(.025,strong?.06:.045),g:14,drag:.8})}
+// düz vuruşun kan seviyesi; beceride ve pet vuruşunda düz vuruş seviyesi yoktur (-1)
+const cutLevel=kind=>hitting<0||waveHit||kind=='skill'?-1:HIT.blood.of[hitting]??-1
+const inkOf=e=>e.b?HIT.blood.ink:e.kind=='slime'?rgb(lookOf(e)?.[1]??0x7fd04f,.5):STUFF[e.kind]=='bone'||STUFF[e.kind]=='metal'?HIT.blood.dry:HIT.blood.ink
+function bleed(e,way,strong,kind){if(!feels('blood'))return
+let lv=cutLevel(kind),dry=!e.b&&/bone|metal/.test(STUFF[e.kind]);if(e.kind!='slime'||e.b)stainAt=t
+let p=contactOf(e,dirTo(e)),big=Math.max(1,e.scale.y*.85);p.y+=((e.b?1.5:.95)*big-p.y)*.65 // alçak kesişte de kan göğüs hizasından çıksın, kahramanın arkasında kaybolmasın
+fxKit.blood?.(p,way,lv>=0&&rig&&!D.role&&D.gear[0].v?slant():rr(-.6,.6),lv<0?strong?1:0:lv,inkOf(e),big,dry?HIT.blood.dryness:1)}
 function stainTick(){let k=1-(t-stainAt)/HIT.blood.stain;stain.value=feels('blood')&&k>0?Math.min(1,k*2):0
 for(let o of [scythe,...Object.values(BLADES).map(b=>b.o)])if(o&&!o.userData.stained){o.userData.stained=true;o.traverse(m=>{let a=m.material;if(!m.isMesh||!a.isMeshStandardMaterial||!a.map||a.userData.stained)return;a.userData.stained=true;let make=a.onBeforeCompile,key=a.customProgramCacheKey();a.onBeforeCompile=(s,r)=>{make.call(a,s,r);s.uniforms.stain=stain;s.fragmentShader='uniform float stain;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{vec2 q=vMapUv*31.;float n=sin(q.x+sin(q.y*.7)*2.)*sin(q.y*1.3+sin(q.x*.6)*2.2);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.24,.006,.01),stain*smoothstep(.25,.5,n)*.9);}')};a.customProgramCacheKey=()=>key+'kan';a.needsUpdate=true})}}
 // --- ağır vuruş (kombonun 4.sü, Deprem, Kan Darbesi): değerler vurusayar.js'te
@@ -268,9 +273,9 @@ let was=e.hp,dir=dirTo(e),falls=fallen.length,noisy=e.position.distanceTo(P)<14,
 let dead=e.hp<=0,kind=lastKind=='pet'?petHit?'pet':'me':[ 'crit','skill'].includes(lastKind)?lastKind:'me'
 if(lastKind==''||lastKind=='xp'||lastKind=='info')kind=petHit?'pet':hitKind=='skill'?'skill':'me'
 if(petHit){let p=midOf(e,dir);spray(p,3,inkHit[petHit]||[1.3,.7,.2],{fast:5,up:2.6,life:.24,size:.04});if(!e.kick)kick(e,dir,.14);play('pet',.12)}
-else{heavyHit=heavy;impact(e,dir,kind);heavyHit=false;let end=heavy,cut=!end&&!waveHit&&kind!='skill'&&weaponOf().dual?HIT.cross.hit[hitting]:null,hold=cut?cut.stop+(kind=='crit'?.01:0):dead?HIT.kill.stop:end?HIT.heavy.stop:kind=='skill'?.09:kind=='crit'?.058:.038;kick(e,dir,kind=='crit'?end?1.1:.85:kind=='skill'?.95:end?.95:.6,holdFor(hold),end?2:hitting);if(cut&&e.kick){e.kick.deg*=cut.sway;if(cut.cam)quakeCam(cut.cam,blowWay(dir,hitting),cut.camLife)}if((hitting>=0||end)&&!waveHit)stop(hold);bleed(e,blowWay(dir,hitting),end)
+else{heavyHit=heavy;impact(e,dir,kind);heavyHit=false;let end=heavy,cut=!end&&!waveHit&&kind!='skill'&&weaponOf().dual?HIT.cross.hit[hitting]:null,hold=cut?cut.stop+(kind=='crit'?.01:0):dead?HIT.kill.stop:end?HIT.heavy.stop:kind=='skill'?.09:kind=='crit'?.058:.038;kick(e,dir,kind=='crit'?end?1.1:.85:kind=='skill'?.95:end?.95:.6,holdFor(hold),end?2:hitting);if(cut&&e.kick){e.kick.deg*=cut.sway;if(cut.cam)quakeCam(cut.cam,blowWay(dir,hitting),cut.camLife)}if((hitting>=0||end)&&!waveHit)stop(hold);bleed(e,blowWay(dir,hitting),end,kind)
 if(end)redden(dead&&e.rig&&fallen.length>falls?fallen.at(-1).box:e)
-thud(e,kind=='crit'&&!end,!end);if(kind=='crit'&&!end){if(!cut)quakeCam(.13,blowWay(dir,hitting));buzz(18)}}
+thud(e,kind=='crit'&&!end,!end,cutLevel(kind));if(kind=='crit'&&!end){if(!cut)quakeCam(.13,blowWay(dir,hitting));buzz(18)}}
 if(!dead)return
 deathFx(e,dir);if(e.b)slowFlow=.45;play('kill',.07)
 let f=fallen.length>falls?fallen.at(-1):null,push=e.b?1.2:petHit?2.5:HIT.kill.push
@@ -345,7 +350,7 @@ if(rage>0&&t>auraAt){auraAt=t+(LITE?.12:.06);let a=rand()*pi*2;dotFx(new V(P.x+s
 unRed();areaTick(d);
 for(let f of fallen)if(f.push&&!(f.wait>0)){if(f.fly<HIT.kill.air){f.fly+=d;f.box.position.y=Math.max(0,sin(f.fly/HIT.kill.air*pi))*HIT.kill.lift}if(f.turn){let r=f.turn*Math.min(1,d*14);f.box.rotation.y+=r;f.turn-=r}let k=Math.exp(-d*6);f.box.position.x+=f.push[0]*d;f.box.position.z+=f.push[1]*d;f.push[0]*=k;f.push[1]*=k}
 for(let f of corpses.slice()){if(f.wait>0){f.wait-=d;continue}f.age+=d;let k=Math.exp(-d*6),o=f.o;o.position.x+=f.push[0]*d;o.position.z+=f.push[1]*d;f.push[0]*=k;f.push[1]*=k;o.rotation.z=f.side*1.5*Math.min(1,f.age/.28)**2;o.position.y=f.age<.28?sin(f.age/.28*pi)*.35+.2:f.age>1?.2-(f.age-1)*1.6:.2;if(f.age>1.6){o.removeFromParent();o.wolf?.r.skel.dispose();corpses.splice(corpses.indexOf(f),1)}}}
-fxKit={kick,holdFor,stagOf,bossDeath,slow:s=>slowFlow=s,waveDim:()=>u0.area.value[waveGroup],areaId:()=>areaNow?.s||0,areaDim:s=>u0.area.value[s],u0,glsl,few,rr,dotFx,flat,spray,onGround,crackFx,ringFx,glowFx,lightUp,quakeCam,stop,heavyBeat,buzz,calm,trailOn,dots,flats,blast,foot,wide:HEAVY,tip:()=>{bladeEnds();return tipW},RINGW,CRACK,STAR,GLOW,STREAK,RAYS,FLAME,nowAt:()=>t-epoch,quakeNow:()=>quakeT=t}
+fxKit={pool,kick,holdFor,stagOf,bossDeath,slow:s=>slowFlow=s,waveDim:()=>u0.area.value[waveGroup],areaId:()=>areaNow?.s||0,areaDim:s=>u0.area.value[s],u0,glsl,few,rr,dotFx,flat,spray,onGround,crackFx,ringFx,glowFx,lightUp,quakeCam,stop,heavyBeat,buzz,calm,trailOn,dots,flats,blast,foot,wide:HEAVY,tip:()=>{bladeEnds();return tipW},RINGW,CRACK,STAR,GLOW,STREAK,RAYS,FLAME,nowAt:()=>t-epoch,quakeNow:()=>quakeT=t}
 {let render0=R.render.bind(R),pic0=gearPicture,still=false,go0=go
 gearPicture=()=>{still=true;let l=[dots.o,flats.o,trailOn,...fxMesh,...corpses.map(f=>f.o)].filter(Boolean),v=l.map(o=>o.visible);l.forEach(o=>o.visible=false);try{pic0()}finally{still=false;l.forEach((o,i)=>o.visible=v[i])}}
 go=(...a)=>{unRed(true);for(let f of corpses){f.o.removeFromParent();f.o.wolf?.r.skel.dispose()}corpses=[];slowFlow=debt=0;trailN=0;seen.length=0;return go0(...a)}

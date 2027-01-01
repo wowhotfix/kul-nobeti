@@ -13,7 +13,7 @@ let span=Math.min(300,t-xpFrom);if(!xpLog.length||span<60)return 'Bir dakika avl
 let per=xpLog.filter(x=>x[0]>=t-300).reduce((a,x)=>a+x[1],0)/span*60;if(per<1)return 'Son 5 dakikada XP kazanmadın.'
 return 'Dakikada '+Math.round(per).toLocaleString('tr')+' XP · bir seviye yaklaşık '+pctOf(need()/per)+' dakika'}
 // vuruş hissi: ses, sarsıntı ve titreşim (vurus.js okur)
-const FEELS={snd:['Vuruş sesleri','Kılıç, isabet ve beceri patlaması; AFK sırasında kısık çalar'],shk:['Ekran sarsıntısı','Kritik, beceri ve ölümcül vuruşta kamera sarsılır'],calm:['Sarsıntı ve parlamayı azalt','Kamera daha az oynar, parlamalar ve düz kırmızı vuruş söner'],blood:['Kan','Canlı düşmandan birkaç damla sıçrar, kılıçta 3 saniye iz kalır'],...(navigator.vibrate&&navigator.maxTouchPoints?{vib:['Titreşim','Kritikte ve becerilerde telefon titrer, AFK sırasında titremez']}:{})}
+const FEELS={snd:['Vuruş sesleri','Kılıç, isabet ve beceri patlaması; AFK sırasında kısık çalar'],shk:['Ekran sarsıntısı','Kritik, beceri ve ölümcül vuruşta kamera sarsılır'],calm:['Sarsıntı ve parlamayı azalt','Kamera daha az oynar, parlamalar ve düz kırmızı vuruş söner'],blood:['Kan','Vuruşta düşmandan kan sıçrar, yere ve kılıca kısa süre iz kalır; 2. ve 3. vuruşta daha çok'],...(navigator.vibrate&&navigator.maxTouchPoints?{vib:['Titreşim','Kritikte ve becerilerde telefon titrer, AFK sırasında titremez']}:{})}
 const feels=k=>isOn(k)
 function switches(SHOWS){return Object.keys(SHOWS).map(k=>{let on=isOn(k)
 return '<div class="row"><div>'+SHOWS[k][0]+'<small>'+SHOWS[k][1]+'</small></div><button class="switch'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" aria-label="'+SHOWS[k][0]+'" onclick="setShow(\''+k+'\')"><i></i>'+(on?'Açık':'Kapalı')+'</button></div>'}).join('')}
