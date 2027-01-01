@@ -115,7 +115,7 @@ for(let k in tint){let m=rig.parts[k];m.material=on?tint[k]:m.userData.own}
 if(!on)return
 for(let k in PLATES)if(PLATES[k].o)PLATES[k].o.visible=false;for(let b of Object.values(BLADES))if(b.o)b.o.visible=false;if(scythe)scythe.visible=false;if(mantle)mantle.o.visible=false
 rig.hand.visible=rig.arm.visible=false
-for(let k in rig.parts)rig.parts[k].visible=k in DYE||/^(skin_head|skin_hand|eyes|hair_brow|hair_beard)$/.test(k)
+for(let k in rig.parts)rig.parts[k].visible=k in DYE||/^(skin_head|skin_neck|skin_hand|eyes|hair_brow|hair_beard)$/.test(k)
 for(let k in DYE)if(!tint[k]){let m=rig.parts[k];m.userData.own=m.material;let c=dyeable(new T.MeshStandardMaterial({map:m.material.map,roughness:.85}));tint[k]=c;m.material=c}
 for(let k in tint){let c=tint[k];c.userData.dye.value.set(DYE[k]).multiplyScalar(1.7);c.userData.mix.value=.94;c.metalness=0;c.roughness=.85;c.emissive.set(0)}}}
 // --- her karede duruş

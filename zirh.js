@@ -33,7 +33,7 @@ totalEmissiveRadiance+=vec3(1.9,1.3,.5)*isilti*(altin+.05)+vec3(1.25,.72,.16)*al
 m.customProgramCacheKey=()=>'altin'+[from,to,wide,...mark,...skin];return m}
 const PLATES={T0:{file:'zirh0.bin',mat:k=>steelMat('zirh0-renk'+k,'zirh0-metal','zirh0-normal',1.1)},
 T1:{file:'zirh1.bin',mat:k=>gildMat(steelMat('zirh1-renk'+k,'zirh1-metal'+k,'zirh1-normal',.8),{from:2,to:-.2,wide:.075,mark:[0,1.385,.045],skin:[1.53,1.66]})},
-T2:{file:'zirh.bin',mat:()=>{let m=emberMat('zirh-renk','zirh-kor','zirh-normal',1,{solo:true});m.envMapIntensity=1.15;return m}}}
+T2:{file:LITE?'zirh2-k.bin':'zirh2.bin',mat:k=>{let m=emberMat('zirh2-renk'+k,'zirh2-kor','zirh2-normal',1,{solo:true});m.envMapIntensity=.85;m.color.setScalar(.6);return m}}}
 // T2 kıvılcımları: zırhtan kopup yükselen birkaç keskin kor. Yerleri ekran kartında hesaplanır, tek çizimdir. Her takılı T2 zırh parçası sayıyı artırır
 const cinder=(()=>{let n=LITE?20:40,g=new T.BufferGeometry,p=new Float32Array(n*3),a=new Float32Array(n*4);for(let i=0;i<n;i++){let y=rand()*6.283,r=.2+rand()*.22;p.set([Math.cos(y)*r,.25+rand()*1.35,Math.sin(y)*r],i*3);a.set([rand(),.35+rand()*.45,rand()*6.283,.5+rand()],i*4)}
 g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('seed',new T.BufferAttribute(a,4))
