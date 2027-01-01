@@ -75,8 +75,8 @@ function rune(g,n,s){g.beginPath();for(let l of GLYPHS[n%GLYPHS.length])for(let 
 const paint=(w,h,draw)=>{let c=document.createElement('canvas');c.width=w;c.height=h;let g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,w,h);g.lineCap=g.lineJoin='round';draw(g);let x=new T.CanvasTexture(c);x.anisotropy=8;return x}
 // önce yumuşak ışıma, sonra keskin çizgi
 const twice=(g,wide,f)=>{for(let [b,ink,k] of [[wide*3,'#777',1.6],[0,'#fff',1]]){g.shadowBlur=b;g.shadowColor=ink;g.strokeStyle=ink;f(k)}}
-// silahın rün rengi: T0 soluk altın, T1 buz mavisi, T2 kor kızılı. light: gerçek ışığın gücü
-const RUNES={T0:{ink:[.32,1.05,2.3],hex:0x5ab4ff,light:3,glow:.75},T1:{ink:[2.3,1.02,.1],hex:0xffa63a,light:4.6,glow:.95},T2:{ink:[2.1,.2,.07],hex:0xff3a1c,light:4,glow:1}},PLAIN={ink:[.95,.72,.42],hex:0xffd0a0,light:0,glow:0}
+// blade: namludaki yazı ayrı renkse (T0'ın kılıcı yanar). silahın rün rengi: T0 soluk altın, T1 buz mavisi, T2 kor kızılı. light: gerçek ışığın gücü
+const RUNES={T0:{ink:[.32,1.05,2.3],blade:[1.5,.8,.16],hex:0xff7a26,light:3,glow:.6},T1:{ink:[2.3,1.02,.1],hex:0xffa63a,light:4.6,glow:.95},T2:{ink:[2.1,.2,.07],hex:0xff3a1c,light:4,glow:1}},PLAIN={ink:[.95,.72,.42],hex:0xffd0a0,light:0,glow:0}
 const wield=()=>!D.role&&D.gear[0]?.v&&RUNES[D.gear[0].set]||PLAIN
 const bladeRunes=()=>bladeRunes.map??=paint(64,512,g=>twice(g,4,k=>{g.lineWidth=5*k;for(let i=0;i<9;i++){g.save();g.translate(32,30+i*56.5);rune(g,i*5+2,5.2);g.restore()}}))
 function engrave(set){let b=BLADES[set]?.o;if(!b||b.userData.runes)return b?.userData.runes;let p=b.geometry.attributes.position,top=0;for(let i=0;i<p.count;i++)top=Math.max(top,p.getY(i));let a=top*.23,z=top*.84,thick=0,wide=9;for(let y=a;y<z;y+=.05){let w=0;for(let i=0;i<p.count;i++)if(Math.abs(p.getY(i)-y)<.03){thick=Math.max(thick,Math.abs(p.getZ(i)));w=Math.max(w,Math.abs(p.getX(i)))}wide=Math.min(wide,w)}
@@ -86,11 +86,11 @@ let flare=0
 {let burn0=burnBlade;burnBlade=still=>{burn0(still);let set=swordSet(),r=RUNES[set],low=BLADES[set],on=!!r&&here()&&rig?.root.visible;for(let k in BLADES){let o=BLADES[k].o?.userData.runes;if(o&&(k!=set||!on))o.visible=false}
 bladeLight.decay=on?1:1.7;if(!on)return
 let night=shots3?.mix.uniforms.night?.value??0,beat=.88+.12*sin(t*2.3),hot=Math.max(bladeHot,flare),dim=calm1()
-if(low){let o=engrave(set);if(o){o.visible=true;o.ink.setRGB(...r.ink).multiplyScalar(r.glow*beat*(1+1.3*hot)*(LITE?.8:1))}
+if(low){let o=engrave(set);if(o){o.visible=true;o.ink.setRGB(...r.blade||r.ink).multiplyScalar(r.glow*beat*(1+1.3*hot)*(LITE?.8:1))}
 if(!low.o)return;low.o.localToWorld(va.set(0,.5,0))}else{if(!scythe)return;let [x,y]=scythe.userData.mid;scythe.localToWorld(va.set(x,y,0))}
 bladeLight.color.set(r.hex);bladeLight.position.copy(va);va.sub(P).setY(0);{let l=va.length()||1;bladeLight.position.addScaledVector(va,.45/l);bladeLight.position.y=Math.max(.45,bladeLight.position.y-.35)} // ışık gövdeyi değil yeri boyasın
 bladeLight.intensity=r.light*beat*(.45+.75*night)*(1+dim*(1.4*bladeHot+4*flare))
-if(LITE&&set!='T0'){bladeGlow.visible=true;bladeGlow.material.color.set(r.hex);bladeGlow.position.set(bladeLight.position.x,.05,bladeLight.position.z);bladeGlow.scale.setScalar(3+flare*3);bladeGlow.material.opacity=.26*beat*(1+hot*.8)}}}
+if(LITE){bladeGlow.visible=true;bladeGlow.material.color.set(r.hex);bladeGlow.position.set(bladeLight.position.x,.05,bladeLight.position.z);bladeGlow.scale.setScalar(3+flare*3);bladeGlow.material.opacity=.26*beat*(1+hot*.8)}}}
 const calm1=()=>feels('calm')?HIT.calm.light:1
 // --- Deprem'in rün çemberi: tek düzlem, yeniden vurulunca baştan başlar, üst üste binmez; 1,2 sn'de söner
 const RINGLIFE=1.15,RINGR=4.1,ringU={tN:{value:noiseTex},tR:{value:null},k:{value:1},a:{value:0},ink:{value:new V},dim:{value:1},hero_:{value:P}}

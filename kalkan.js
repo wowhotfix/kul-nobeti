@@ -1,8 +1,8 @@
 // T2 (kurt başlı), T1 (kor taşlı pençe) ve T0 (pati armalı) kalkanlar. Kalkan takılınca iner; gelene kadar eski kalkan kolda kalır.
 // size boy çarpanı, wide ek genişlik, out ve up koldan dışa ve yukarı kayma
-const WARDS={T0:{file:LITE?'kalkan1b-k.bin':'kalkan1b.bin',size:.8,out:.05,up:.03,mat:k=>gildMat(steelMat('kalkan1b-renk'+k,'kalkan1b-metal','kalkan1b-normal',1),{from:.65,to:-.65,wide:.05,mark:[0,.06,.24],nabiz:.15})},
-T1:{file:LITE?'kalkan1c-k.bin':'kalkan1c.bin',size:1.04,wide:1.1,out:.06,up:.02,mat:k=>{let m=gildMat(steelMat('kalkan1c-renk'+k,'kalkan1c-metal','kalkan1c-normal',.7),{from:.65,to:-.65,wide:.08,mark:[0,.2,.16],nabiz:.35,kor:.5,guc:1.6});m.color.setRGB(.58,.63,.74);return m}},
-T2:{file:'kalkan2.bin',size:.86,out:.05,up:.05,mat:k=>{let m=emberMat('kalkan2-renk'+k,'kalkan2-kor','kalkan2-normal',1,{way:7,solo:true});m.envMapIntensity=.85;m.color.setScalar(.75);return m}}}
+const WARDS={T0:{file:LITE?'kalkan1b-k.bin':'kalkan1b.bin',size:.92,out:.06,up:-.08,mat:k=>gildMat(steelMat('kalkan1b-renk'+k,'kalkan1b-metal','kalkan1b-normal',1),{from:.65,to:-.65,wide:.05,mark:[0,.06,.24],nabiz:.15})},
+T1:{file:LITE?'kalkan1c-k.bin':'kalkan1c.bin',size:1.14,wide:1.16,out:.07,up:-.06,mat:k=>{let m=gildMat(steelMat('kalkan1c-renk'+k,'kalkan1c-metal','kalkan1c-normal',.7),{from:.65,to:-.65,wide:.08,mark:[0,.2,.16],nabiz:.35,kor:.5,guc:1.6});m.color.setRGB(.58,.63,.74);return m}},
+T2:{file:'kalkan2.bin',size:1.2,out:.08,up:-.07,mat:k=>{let m=emberMat('kalkan2-renk'+k,'kalkan2-kor','kalkan2-normal',1,{way:7,solo:true});m.envMapIntensity=.85;m.color.setScalar(.75);return m}}}
 async function loadWard(w){w.asked=true;let p=await loadPack(w.file),mat=w.mat(LITE?'-k':'');await texReady()
 w.o=new T.Mesh(p.geo(p.info.meta[0]),mat);w.o.visible=false;rig.arm.add(w.o);gearIn()}
 {let wear0=wearHero;wearHero=()=>{wear0();if(!rig||D.role)return
@@ -12,7 +12,7 @@ let k=rig.arm.scale.x;for(let w of Object.values(WARDS))if(w.o){w.o.visible=w==m
 
 // --- Sırttaki kalkan: tırpan kuşanılıyken dövüş başlayınca kalkan sol böğrün yanından sırta geçer, ortalık sakinleşince kola döner.
 // Yalnız görüntüdür; blok ve can kalkan nerede olursa olsun aynıdır. via: geçişte böğrün yanından geçtiği yer, free: kalkanı bırakan elin göğse göre yeri, y yükseklik, z sırttan uzaklık (iskelet ölçüsü), tilt yana yatış
-const SLING={time:.6,via:[.37,1.17,-.1],free:[.26,-.3,.24],calm:5,near:8,x:.11,y:1.2,z:-.305,tilt:-.2,lean:.06}
+const SLING={time:.6,via:[.37,1.17,-.1],free:[.26,-.3,.24],calm:5,near:8,x:.11,y:1.15,z:-.305,tilt:-.2,lean:.06}
 const slingE=new T.Euler(SLING.lean,pi,SLING.tilt,'YXZ');let sling=0,slingAt=0,slingSeen=-99,slingStill=false
 const slingPos=new V,slingQuat=new T.Quaternion,armPos=new V(.09,-.17,.02),armQuat=new T.Quaternion().setFromAxisAngle(new V(0,1,0),pi/2),slingMat=new T.Matrix4,slingQ=new T.Quaternion,slingV=new V
 // sırttaki yer, üst omurga kemiğinin kendi uzayında
