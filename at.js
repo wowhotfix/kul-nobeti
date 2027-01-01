@@ -2,14 +2,14 @@
 // Model ve hareketler: Quaternius (CC0); renk, eyer, zırh ve kor yele at/paketle.py ile eklendi. at.bin 40. seviyeden önce indirilmez.
 // Savaş atı (at2.bin, at2-*.webp): TİCARİ KULLANIMA UYGUN DEĞİL, SATIŞTAN ÖNCE DEĞİŞTİR (Tripo AI ücretsiz çıktısı; at/giydir.py). HORSE.war=false yapınca eski CC0 at gelir.
 const HORSE={war:true,lv:40,size:.62,seat:[0,3.17,-.24],bit:[.2,-.52,.62],sit:.86, // seat: eyerin oturulan yeri (atın kendi ölçüsü), sit: oturunca kalçanın bodyden yüksekliği (iskelet ölçüsü)
-pace:2.1,over:1.25, // hız çarpanı: yayan hız 1 iken dörtnal; yayanken alınan hızdan en az bu kadar üstün
+over:2, // dörtnal, yayan hızın bu kadar katı (+%100)
 calm:3,clear:9,walk:.35,far:18, // binmek için: son dövüşten geçen süre, düşmansız çevre (m), yürüme süresi; AFK'da hedef bu kadar uzaksa
-stride:[1.9,4.2,5.2]} // bir turda alınan yol (m): yürüyüş, dörtnal, en hızlı dörtnal
+stride:[1.9,4.2,8]} // bir turda alınan yol (m): yürüyüş, dörtnal, en hızlı dörtnal
 const horse={on:false,k:0,v:0,go:0,ph:0,yaw:0,turn:0,bank:0,ramp:0,moved:0,fought:-9,seen:0,box:null,asked:false,hide:false,hoof:[0,0,0,0],last:new V}
 const horseOpen=()=>D.lv>=HORSE.lv,horseWant=()=>horseOpen()&&D.at!==false&&!D.role
 // yolun hızı: at kalkışta hızlanır, 1 saniyede dörtnala varır. path.js'teki stride çağırır. AFK'da kazanç değişmesin diye yayan hızda kalır
-globalThis.horseStride=s=>horse.on&&!afk?s+(Math.max(HORSE.pace,s*HORSE.over)-s)*horse.ramp:s
-globalThis.riding=()=>horse.on
+globalThis.horseStride=s=>horse.on&&!afk?s*(1+(HORSE.over-1)*horse.ramp):s
+globalThis.riding=()=>horse.on;globalThis.mounted=()=>horse.k
 {const down=new V(0,-1,0),qR=new T.Quaternion,qS=new T.Quaternion,vR=new V,vS=new V,E=new T.Euler,fire={value:0},gone={value:1},soft=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)}
 // kor: vColor.a yelenin, kuyruğun ve gözün parlayan payı. gone: közden belirip köze dağılma
 function skinOf(metal){let m=new T.MeshStandardMaterial({vertexColors:true,roughness:metal?.46:.6,metalness:metal?.38:0});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{fire,gone,tN:{value:noiseTex}})
@@ -57,7 +57,7 @@ let v=d>0?l/d:0;horse.v+=(v-horse.v)*(1-Math.exp(-d*9));horse.ramp=moving&&horse
 const discs=hero.children.filter(o=>/Ring|Circle/.test(o.geometry?.type)),near=x=>Math.atan2(sin(x),cos(x))
 function poseHorse(d){let h=horse,r=h.rig,c=h.clips,b=r.b,v=h.v,trot=soft(.3,1.6,v),run=soft(2.6,5.2,v)
 let want=near(hero.rotation.y-h.yaw),was=h.yaw;h.yaw+=want*(1-Math.exp(-d*8));let spun=d>0?near(h.yaw-was)/d:0;h.turn+=(Math.max(-4,Math.min(4,spun))-h.turn)*(1-Math.exp(-d*7))
-let len=v<2.6?HORSE.stride[0]:HORSE.stride[0]+(HORSE.stride[1]-HORSE.stride[0])*run+(HORSE.stride[2]-HORSE.stride[1])*soft(7,12,v);h.ph=(h.ph+d*Math.min(2.5,v/len))%1
+let len=v<2.6?HORSE.stride[0]:HORSE.stride[0]+(HORSE.stride[1]-HORSE.stride[0])*run+(HORSE.stride[2]-HORSE.stride[1])*soft(7,20,v);h.ph=(h.ph+d*Math.min(2.8,v/len))%1
 playClip(r,c.idle,t);if(trot>.01)playClip(r,c.walk,h.ph*c.walk.dur,trot);if(run>.01)playClip(r,c.gallop,h.ph*c.gallop.dur,run)
 // boyun dönüşe önce girer
 let look=Math.max(-.5,Math.min(.5,want*.45+h.turn*.05));for(let n of ['Neck1','Neck2','Neck3','Head'])b[n].quaternion.premultiply(qR.setFromAxisAngle(vR.set(0,1,0),look*.3))

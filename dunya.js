@@ -131,7 +131,17 @@ for(let i=0;i<(rich?LITE?130:320:LITE?80:210);i++){let x=x0+r()*CH,z=z0+r()*CH,b
 if(rich&&worldKit.Kutuk_1)for(let i=0;i<5;i++){let x=x0+r()*CH,z=z0+r()*CH,s=r(),t=r(),k=kindAt(x,z);if((k==ORMAN||k==SONBAHAR||k==KUL||k==MOR)&&clear(x,z,2)&&far(x,z)>5&&open(x,z,2))low.push({n:'Kutuk_1',x,z,s:1.2+s*.7,r:t*7,ink:0x5f9440})}
 // zemine gömülü gerçek küçük taşlar, öbek öbek
 if(rich)for(let i=0;i<(LITE?7:16);i++){let x1=x0+r()*CH,z1=z0+r()*CH,m=1+Math.floor(r()*4);for(let j=0;j<m;j++){let x=x1+(r()-.5)*1.6,z=z1+(r()-.5)*1.6,b=r(),s=r(),t=r(),k=kindAt(x,z);if(k==SU||k==DAG||k==LAV||k==KAR||far(x,z)<3.2)continue;low.push({n:STONES[Math.floor(b*3)],x,z,s:.07+s*s*.2,r:t*7,ink:W.camps?0x6a5862:0xb3aa98})}}
-return{trees,low}}
+return{trees,low,hard:low.map(hardOf).filter(Boolean)}}
+// --- geçilmeyen taşlar: yarıçapı HARD metreden büyük her taş engeldir, çakıllar değildir. Dağdaki taşların yalnız eteğe taşanları sayılır
+const HARD=.5,foot={},BIN=8
+function hardOf(a){if(a.n[0]!='R')return null;let f=foot[a.n]??=(()=>{let b=new T.Box3;for(let m of worldKit[a.n]){m.geo.computeBoundingBox();b.union(m.geo.boundingBox)}return{x:(b.min.x+b.max.x)/2,z:(b.min.z+b.max.z)/2,r:(b.max.x-b.min.x+b.max.z-b.min.z)/4*.92}})()
+let r=f.r*a.s;if(r<HARD)return null;let c=cos(a.r)*a.s,s=sin(a.r)*a.s,x=a.x+f.x*c+f.z*s,z=a.z-f.x*s+f.z*c
+if(kindAt(a.x,a.z)==DAG){if(height(a.x,a.z)>2)return null;r*=.85;let out=false;for(let i=0;i<8;i++)out||=edge(x+sin(i*pi/4)*r,z+cos(i*pi/4)*r)<.5;if(!out)return null}
+return{x,z,r}}
+// taşlar 8 metrelik gözlere dağıtılır, her göz çevresindeki 7 metreyi de bilir
+let bins=null,ring=[]
+globalThis.rocksAt=(x,z)=>{if(!W||!field.visible)return[];if(!bins){bins=new Map;for(let l of [ring,...[...tiles.values()].map(o=>o.hard)])for(let o of l){let m=o.r+7;for(let i=Math.floor((o.x-m)/BIN);i<=Math.floor((o.x+m)/BIN);i++)for(let j=Math.floor((o.z-m)/BIN);j<=Math.floor((o.z+m)/BIN);j++){let k=i+','+j,b=bins.get(k);b?b.push(o):bins.set(k,[o])}}}
+return bins.get(Math.floor(x/BIN)+','+Math.floor(z/BIN))||[]}
 // aynı modelin bütün kopyaları tek çizim. Malzeme oyunun kendisininkiyle ortaktır; bölge rengi, palete oranla kopyaya yazılır
 const tc=new T.Color,pc=new T.Color,toneOf={Leaves_NormalTree:['leaf',1.25],Leaves_Pine:['leaf',1.25],Leaves_Cam:['leaf',1.25],Leaves_Mese:['leaf',1.25],Leaves_TwistedTree:['bush',1.25],Leaves:['grass',1.3],Grass:['grass',1.7],Rocks:['stone',1],Bitki:['leaf',1]}
 // --- dolgun ağaçlar: yaprak kartlarının ışığı tek tek kart yüzüne değil, tacın yuvarlağına göre düşer; tacın içi karanlık, ucu aydınlıktır
@@ -172,9 +182,9 @@ function herdOf(n,near){let k=n+(near?'+':'');return herds[k]??=(()=>{let tall=T
 let last={x:1e9,z:0,a:0},shown=0
 const mx=new T.Matrix4,q0=new T.Quaternion,UP=new V(0,1,0),v0=new V,v1=new V
 function stream(){let jump=Math.hypot(P.x-last.x,P.z-last.z),cx=Math.floor((P.x+ox)/CH),cz=Math.floor((P.z+oz)/CH),r=Math.ceil(VIEW/CH)
-for(let [k,o] of tiles)if(Math.hypot((o.cx+.5)*CH-ox-P.x,(o.cz+.5)*CH-oz-P.z)>VIEW+CH*1.6){field.remove(o.mesh);o.mesh.geometry.dispose();tiles.delete(k)}
+for(let [k,o] of tiles)if(Math.hypot((o.cx+.5)*CH-ox-P.x,(o.cz+.5)*CH-oz-P.z)>VIEW+CH*1.6){field.remove(o.mesh);o.mesh.geometry.dispose();tiles.delete(k);bins=null}
 let want=[];for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){let d=Math.hypot(i,j);if(d<=r+.3&&!tiles.has((cx+i)+','+(cz+j)))want.push([d,cx+i,cz+j])}
-if(want.length){want.sort((a,b)=>a[0]-b[0]);for(let [,x,z] of want.slice(0,jump>20?1e9:2)){let mesh=new T.Mesh(tileGeo(x,z),ink);mesh.userData.noCast=mesh.receiveShadow=true;field.add(mesh);tiles.set(x+','+z,{cx:x,cz:z,mesh,...grow(x,z)})}jump=9}
+if(want.length){want.sort((a,b)=>a[0]-b[0]);for(let [,x,z] of want.slice(0,jump>20?1e9:2)){let mesh=new T.Mesh(tileGeo(x,z),ink);mesh.userData.noCast=mesh.receiveShadow=true;field.add(mesh);tiles.set(x+','+z,{cx:x,cz:z,mesh,...grow(x,z)})}bins=null;jump=9}
 if(jump<2.5&&Math.abs(sin((last.a-yaw)/2))<.06)return;last={x:P.x,z:P.z,a:yaw};shown=0
 let away2=radius*cos(pitch),sx=sin(yaw),sz=cos(yaw),wide=Math.tan(C.fov*pi/360)*C.aspect*1.25,seen=(x,z,m)=>{let a=x-P.x-sx*away2,b=z-P.z-sz*away2,f=-a*sx-b*sz;return f>-m&&Math.abs(a*sz-b*sx)<Math.max(0,f)*wide+m}
 for(let b of masks)b.list.length=0
@@ -257,7 +267,11 @@ for(let n=0;n<6;n++){let f=edge(p.x,p.z);if(f<=.5)return;let e=.5,gx=(edge(p.x+e
 if(edge(p.x,p.z)<=.55)return;let best=1e9,b=null,c=cellAt(p.x,p.z);if(c>=0)for(let r=1;r<40&&!b;r++)for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){let i=c%N+x,j=(c/N|0)+y;if(i<0||j<0||i>=N||j>=N||wall[j*N+i]>.4)continue;let d=x*x+y*y;if(d<best){best=d;b=j*N+i}}
 if(b){p.x=midX(b);p.z=midZ(b)}else{let q=project(p);p.x=q.x;p.z=q.z}}
 // yoldan uzaktaysa ve hedef doğrudan görünmüyorsa önce yola dönülür
-const follow=(to,p)=>{let c=cellAt(p.x,p.z);if(c<0)return null
+// oyuncu seçilen ara noktaya varmadan yenisi aranmaz: kıyı köşelerinde iki kare arasında gidip gelmesin
+let held={to:null,at:new V,n:0}
+const follow=(to,p)=>{if(p!==P)return step(to,p);let l=Math.hypot(held.at.x-P.x,held.at.z-P.z);if(held.to===to&&l>.9&&l<12&&held.n++<30)return held.at
+let q=step(to,p);held.to=q?to:null;if(q)held.at.copy(q);held.n=0;return q}
+const step=(to,p)=>{let c=cellAt(p.x,p.z);if(c<0)return null
 // yürünmez karenin kenarına basılıyorsa en yakın açık kare
 if(to[c]<0){let b=1e9,n=-1;for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++){let e=c+y*N+x;if(!(to[e]>=0))continue;let d=Math.hypot(midX(e)-p.x,midZ(e)-p.z);if(d<b){b=d;n=e}}if(n<0)return null;return byRoad.set(midX(n),0,midZ(n))}
 c=to[c];byRoad.set(midX(c),0,midZ(c));for(let i=0;i<4&&to[c]>=0;i++){c=to[c];ahead.set(midX(c),0,midZ(c));if(!lineFree(p,ahead))break;byRoad.copy(ahead)}return byRoad}
@@ -296,7 +310,7 @@ gateSpot=k=>{if(!inWorld())return spot0(k);if(k=='next'&&worldNo()){let q=legs[0
 if(k=='lv'){let q=legs[BANDS[D.z][0]].way.find(q=>q.s>12),c=cos(q.h)*5.6,s=sin(q.h)*5.6;return kindAt(q.x+c,q.z+s)==SU?new V(q.x-c,0,q.z-s):new V(q.x+c,0,q.z+s)}let e=k=='next'?tour.at(-1):legs[BANDS[D.z].at(-1)].way.at(-1),h=e.h,f=k=='next'?6.3:-1.6,r=k=='next'?0:5.6;return new V(e.x+sin(h)*f+cos(h)*r,0,e.z-cos(h)*f+sin(h)*r)}
 growWild=()=>{if(!inWorld())return wild0();if(wildKey==='dunya'+wno)return;wildKey='dunya'+wno;for(let o of wild?.list||[]){S.remove(o);o.dispose()}
 // boss alanını sancaklar çevreler
-let list=[];for(let l of legs){let e=l.way.at(-1),h=e.h;for(let j=0;j<9;j++){let a=h+(j-4)*.5,x=e.x+sin(a)*9.6,z=e.z-cos(a)*9.6;list.push(j%2?{n:'Banner_1',x,z,s:1.15,r:-a}:{...thing(STONES[j%3],x,z,.95),h:1.5})}}
+let list=[];for(let l of legs){let e=l.way.at(-1),h=e.h;for(let j=0;j<9;j++){let a=h+(j-4)*.5,x=e.x+sin(a)*9.6,z=e.z-cos(a)*9.6;list.push(j%2?{n:'Banner_1',x,z,s:1.15,r:-a}:{...thing(STONES[j%3],x,z,.95),h:1.5})}}ring=list.map(hardOf).filter(Boolean);bins=null
 wild=worldKit?scatter(list):{list:[],masks:[]};if(worldKit)for(let n in TALL)herdOf(n,true);dressRich(wild.list);wild.masks=wild.masks.concat(masks)}
 // bu bölgeye ait olmayan kamplar: şimdilik yalnız ateş ve çadır
 layRibbon=tone=>{if(!inWorld()||!tour.length)return rib0(tone);let w=way;way=tour;try{rib0(tone)}finally{way=w}}

@@ -293,17 +293,24 @@ chart()
 function bound(p){
 if(!dg)keepNear(p)
 else if(p.length()>14.6)p.setLength(14.6)
-for(let o of obstacles){let x=p.x-o.x,z=p.z-o.z,d=Math.hypot(x,z);if(d<o.r){p.x=o.x+o.r*(d?x/d:1);p.z=o.z+o.r*(d?z/d:0)}}return p}
+let m=girth(p);for(let o of solids(p))shove(p,o,o.r+m);return p}
+// engeller: yolun kendi kayaları ve büyük haritaya serpilen büyük taşlar (dunya.js rocksAt). girth: gövdenin taşa bıraktığı pay, atta daha geniş
+const solids=p=>{let l=dg||!inWorld()?null:globalThis.rocksAt?.(p.x,p.z);return l?.length?obstacles.concat(l):obstacles}
+const girth=p=>.3+(p===P?.6*(globalThis.mounted?.()||0):0)
+function shove(p,o,r){let x=p.x-o.x,z=p.z-o.z,d=Math.hypot(x,z);if(d<r){p.x=o.x+r*(d?x/d:1);p.z=o.z+r*(d?z/d:0)}}
+// yolu kesen en yakın taşın kısa yanından dolaşılır; bitişik taş ya da su varsa öbür yan seçilir
 function bend(p,q){
-let x=q.x-p.x,z=q.z-p.z,d=Math.hypot(x,z)
+let list=solids(p),m=girth(p),to=q
+for(let o of list)if(Math.hypot(q.x-o.x,q.z-o.z)<o.r+m){if(to===q)to=q.clone();shove(to,o,o.r+m+.02)}
+q=to;let x=q.x-p.x,z=q.z-p.z,d=Math.hypot(x,z)
 if(d<.35)return q
-x/=d;z/=d
-for(let o of obstacles){
-let a=o.x-p.x,b=o.z-p.z,u=x*a+z*b,v=x*b-z*a
-if(u<=0||u>=d||Math.abs(v)>=o.r*.99)continue
-let side=v>0?-1:1
-return new V(o.x-z*side*(o.r+.56),0,o.z+x*side*(o.r+.56))
-}return q}
+x/=d;z/=d;let hit=null,near=d
+for(let o of list){let a=o.x-p.x,b=o.z-p.z,u=x*a+z*b;if(u>0&&u<near&&Math.abs(x*b-z*a)<(o.r+m)*.99){hit=o;near=u}}
+if(!hit)return q
+let best=1e9,way2=q,edge=!dg&&inWorld()&&globalThis.worldInfo?.().edge
+for(let side of [-1,1]){let c=new V,off=hit.r+m+.3,n=0;do{c.set(hit.x-z*side*off,0,hit.z+x*side*off);off+=.5}while(++n<14&&list.some(o=>Math.hypot(c.x-o.x,c.z-o.z)<o.r+m+.1))
+let cost=Math.hypot(c.x-p.x,c.z-p.z)+Math.hypot(c.x-q.x,c.z-q.z)+(n>13||edge&&edge(c.x,c.z)>.45?60:0);if(cost<best){best=cost;way2=c}}
+return way2}
 function clearShot(p,q){
 let x=q.x-p.x,z=q.z-p.z,d=x*x+z*z
 if(d<3)return true
