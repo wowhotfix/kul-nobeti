@@ -319,6 +319,19 @@ leaveWorld=()=>{stoneRoad(false);if(dg)dgLeave();openWorld=false;gateKey='';if(D
 globalThis.snowAt=(x,z)=>{let p=W?cellAt(x,z):-1;return p>=0&&land0[p]==KAR?1:0}
 globalThis.richWorld=on=>{rich=on;for(let k in herds){for(let h of herds[k]){field.remove(h.o);h.o.dispose()}delete herds[k]}masks.length=0;for(let o of tiles.values()){field.remove(o.mesh);o.mesh.geometry.dispose()}tiles.clear();last.x=1e9;wildKey='';if(D.z<WORLDZ)go(D.z)}
 globalThis.isRich=()=>rich
+// isaret.js: dokunulan yerin en yakın yürünür, oyuncudan ulaşılabilir karesi (en çok 30 m ötesi)
+globalThis.worldSpot=q=>{let reach=spread([P],true).far,i0=Math.floor((q.x+ox)/CELL+N/2),j0=Math.floor((q.z+oz)/CELL+N/2),best=1e9,hit=-1
+for(let y=-15;y<=15;y++)for(let x=-15;x<=15;x++){let i=i0+x,j=j0+y,d=x*x+y*y;if(i<1||j<1||i>=N-1||j>=N-1||d>=best||d>225)continue;let p=j*N+i;if(free(p)&&wall[p]<.3&&reach[p]<65535){best=d;hit=p}}
+return hit<0?null:best?new V(midX(hit),0,midZ(hit)):q.clone()}
+// oyuncudan q'ya yürünür yol, köşeleri düzleştirilmiş
+let pathTo=null,pathAt=-1
+globalThis.worldPath=q=>{let c=cellAt(q.x,q.z);if(c<0)return null;if(c!=pathAt){pathAt=c;pathTo=spread([q],true).to}
+let from=P,out=[];for(let n=0;n<400;n++){if(lineFree(from,q)){out.push(q);return out}
+let p=cellAt(from.x,from.z),good=null
+// duvara değen karede en yakın açık kareden başlanır
+if(p<0)return null;if(pathTo[p]<0){let b=1e9,near=-1;for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++){let e=p+y*N+x;if(!(pathTo[e]>=0))continue;let d=x*x+y*y;if(d<b){b=d;near=e}}if(near<0)return null;p=near;good=new V(midX(p),0,midZ(p))}
+for(let i=1;pathTo[p]>=0;i++){p=pathTo[p];if(i>1&&i%3)continue;let m=new V(midX(p),0,midZ(p));if(i>1&&!lineFree(from,m))break;good=m}
+if(!good)return null;out.push(good);from=good}return out}
 globalThis.worldRoads={get legs(){return legs},get leg(){return leg},get done(){return D.won[D.z]>seenWon},zoneOf,setLeg} // yerinde.js
 globalThis.worldInfo=()=>({field,ox,oz,base,size:SIZE,trees:shown,tiles:tiles.size,edge,places,bosses:legs.map((l,i)=>({at:l.way.at(-1),z:zoneOf(i),on:i==leg})),slots:()=>slots0,camps:()=>legs[leg]?.camps||[]})
 })()

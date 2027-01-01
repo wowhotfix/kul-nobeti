@@ -137,6 +137,8 @@ body:not(.menuOpen) #dock:not(#x){display:none}
 #bigRadar header{all:unset;display:flex;align-items:center;justify-content:space-between;padding:4px 4px 4px 14px;font-size:16px}#bigRadar canvas{position:static;display:block;width:100%!important;height:auto!important;aspect-ratio:1;background:radial-gradient(#2b3a34,#0d1114 78%)}
 #bigRadar footer{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:6px 6px 6px 14px;font-size:12.5px}#bigRadar footer i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}#bigRadar footer button{margin-left:auto}
 #bigRadar button{min-width:44px;min-height:40px;padding:4px 12px}
+#bigRadar .view{position:relative}#bigRadar canvas.near{cursor:grab}#bigRadar canvas.near:active{cursor:grabbing}
+#bigRadar .zoom{position:absolute;right:8px;bottom:8px;display:grid;gap:6px}#bigRadar .zoom button{width:44px;height:44px;padding:0;font-size:24px;line-height:1}#bigRadar .zoom button:disabled{opacity:.4}
 @media(min-width:701px) and (min-height:531px){#bigRadar>div{width:min(92vw,calc(100dvh - 250px),760px);margin-bottom:40px}}
 
 /* seçilen düşmanın adı ve sıralı görevler */
@@ -149,3 +151,6 @@ body:not(.menuOpen) #dock:not(#x){display:none}
 .link.now{opacity:1;border-color:#ffd27a;background:#33230f;box-shadow:0 0 0 1px #ffd27a55}.link.now>i{background:#ffd27a;color:#33190a}.link.ok>i{background:#4f8a4a;color:#fff}
 .link.boss{grid-column:1/-1}
 @media(max-width:700px){.chain{grid-template-columns:1fr 1fr}}
+
+/* işarete götüren pusula, mini haritanın altında */
+#compass #mark{display:grid;justify-items:center;gap:1px;padding:4px 2px;color:#a9f3ff;font:700 13px/15px system-ui}#mark svg{width:38px;height:38px}#mark circle{fill:#06202bd9;stroke:#4fd8ee;stroke-width:2}#mark path{fill:#5fe9ff;transform-origin:20px 20px}
