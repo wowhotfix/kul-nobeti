@@ -3,9 +3,9 @@ const SPIRITINFO='<b>Ruh (nöbetçi) nedir?</b> 60. seviyede küllerinden doğun
 const noPet=(i,n)=>!D.pack[i]?'Bu petin henüz yok, önce Pet sayfasından al.':!roster().includes(i)?n+' şu an aktif değil. Pet sayfasında öne al, yoksa etkisi olmaz.':''
 // ne: ne yapar, neden: kime yarar, uyar: şu an işe yaramıyorsa nedeni
 const TALINFO=[
-{ne:'Altın petin (Kehribar tilki) yanındayken canavarlardan ve görevlerden daha çok altın kazanırsın.',neden:'Petlerini daha hızlı eğitmek istiyorsan. Eğitim altınla yapılır.',uyar:()=>noPet(0,'Altın petin')},
-{ne:'Saldırı petin (Bozkurt) daha sert ısırır.',neden:'Pet hasarına oynuyorsan. Senin kendi vuruşunu artırmaz.',uyar:()=>noPet(1,'Saldırı petin')},
-{ne:'Şifa petin (Ay kurdu) her vuruşunda sana daha çok can verir.',neden:'Bosslarda ölüyorsan ya da AFK’da daha uzun dayanmak istiyorsan.',uyar:()=>noPet(2,'Şifa petin')},
+{ne:'Altın petin (Kehribar Tazı) yanındayken canavarlardan ve görevlerden daha çok altın kazanırsın.',neden:'Petlerini daha hızlı eğitmek istiyorsan. Eğitim altınla yapılır.',uyar:()=>noPet(0,'Altın petin')},
+{ne:'Saldırı petin (Kor Mastı) daha sert ısırır.',neden:'Pet hasarına oynuyorsan. Senin kendi vuruşunu artırmaz.',uyar:()=>noPet(1,'Saldırı petin')},
+{ne:'Şifa petin (Ay Muhafızı) her vuruşunda sana daha çok can verir.',neden:'Bosslarda ölüyorsan ya da AFK’da daha uzun dayanmak istiyorsan.',uyar:()=>noPet(2,'Şifa petin')},
 {ne:'Kendi vuruşların ve becerilerin normal canavarlara daha çok vurur. Ruhların vuruşunu tekrarladığı için onlar da güçlenir.',neden:'Seviye ve altın kasarken kampları daha hızlı temizlersin. Bosslara etkisi yok.'},
 {ne:'Bosslara ve minibosslara verdiğin bütün hasar artar, pet ve ruh hasarı da buna dahil.',neden:'Tier bossları, ruh bossları ve Kül Kulesi için. 60’tan sonra en çok işine yarayan yeteneklerden biri.'},
 {ne:'Ruh yuvalarından gelen kalıcı tecrübe bonusunu büyütür. Örneğin bonusun +%100 ise 1 puanla +%120, 6 puanla +%220 olur.',neden:'Küllerinden doğduktan sonra 60’a çok daha çabuk dönersin. Ne kadar çok yuvan varsa o kadar kazandırır. 60. seviyedeyken tecrübe işe yaramaz, puanını geri alıp başka yere verebilirsin.',uyar:()=>D.slots<2&&!D.births?'Henüz ruh bonusun yok. İlk doğuşundan ya da 2. yuvadan sonra çalışmaya başlar.':'',ruh:1},
