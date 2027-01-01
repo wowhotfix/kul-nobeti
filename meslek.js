@@ -5,8 +5,15 @@ const gatherOn=globalThis.gatherOn=()=>afk&&!!gatherKind
 const nodesAll={},nodeBins={};let nodeView=()=>{},strikeFx=()=>{},townSpots=()=>null,curOutline=null
 ;(()=>{
 // --- kayıt
-const rawOf=k=>D.stash.reduce((n,a)=>n+(a.kind===k),0),room_=()=>32-D.stash.length
-function takeRaw(k,n){let sel=D.stash[selected];for(let i=D.stash.length-1;i>=0&&n;i--)if(D.stash[i].kind===k){D.stash.splice(i,1);n--}selected=D.stash.indexOf(sel)}
+// --- banka: mesleği CRAFT.bank seviyesine gelince toplananlar D.depo'da sınırsız birikir; kit ve iksir önce çantadakini, sonra bankadakini kullanır
+const bagOf=k=>D.stash.reduce((n,a)=>n+(a.kind===k),0),bankOf=k=>D.depo?.[k]||0,rawOf=k=>bagOf(k)+bankOf(k),room_=()=>32-D.stash.length
+const bankOn=j=>(CRAFT.bankBy=='char'?D.lv:lvOf(j).l)>=CRAFT.bank,full=j=>!bankOn(j)&&room_()<1
+function putBank(k,n=1){(D.depo??={})[k]=bankOf(k)+n}
+// çantadaki cevher ya da bitkileri bankaya taşır
+function bankAll(j){for(let k in RAW)if(RAW[k].job==j){let n=bagOf(k);if(n){takeRaw(k,n);putBank(k,n)}}refill();save();menu(13)}
+function takeBank(k,n){n=Math.min(n,bankOf(k));D.depo[k]-=n;return n}
+function bankSell(k,n){n=takeBank(k,n);if(!n)return;D.g+=n*RAW[k].price;toast(n.toLocaleString('tr')+' '+RAW[k].n+' satıldı · +'+(n*RAW[k].price).toLocaleString('tr')+' ◆');save();menu(13)}
+function takeRaw(k,n){let sel=D.stash[selected];for(let i=D.stash.length-1;i>=0&&n;i--)if(D.stash[i].kind===k){D.stash.splice(i,1);n--}selected=D.stash.indexOf(sel);if(n>0&&bankOf(k))takeBank(k,n)}
 const svg=(ink,d)=>'<svg class="mi" viewBox="0 0 24 24" style="color:'+ink+'">'+d+'</svg>'
 const ORE='<path d="M3 17L6 9L12 5L18 8L21 16L16 20L7 20Z" fill="#5b5f66"/><path d="M6 9L12 5L18 8L12 11Z" fill="#7d838c"/><path d="M7 14L10 11L12 14L9 17ZM13 12L17 11L18 15L14 16Z" fill="currentColor"/><path d="M10 11L12 14L9 14Z" fill="#fff8"/>'
 const HERB='<path d="M12 22Q11 15 12 9M12 18Q7 18 5 13Q10 13 12 17M12 16Q17 15 19 10Q14 11 12 15" fill="#4f9a4a" stroke="#3f8a44" stroke-width="1.5"/><circle cx="12" cy="5" r="2.200" fill="currentColor"/><circle cx="8.500" cy="7.500" r="2" fill="currentColor"/><circle cx="15.500" cy="7.500" r="2" fill="currentColor"/>'
@@ -39,11 +46,13 @@ else{p.dur[g]=0;D.h=Math.min(D.h,max());celebrate('Ekipmanın kırıldı',K.who+
 function repair(g){let p=PR(),K=KITS[g];if(!take(K.k))return;p.dur[g]=CRAFT.wear;play('metal')
 if(p.q==4){p.q=5;p.must=false;celebrate('Madencilik öğrenildi','AFK maden toplama açıldı · Sırada bitkicilik var')}
 else bagNotice='Ekipman onarıldı';save();menu(tab)}
-function makeKit(g,all){let K=KITS[g],n=0;while(rawOf(K.ore)>=CRAFT.kitCost&&amount(K.k)<CRAFT.kitMax){takeRaw(K.ore,CRAFT.kitCost);deposit(K.k);n++;if(!all)break}
+// bankadan yapılanın çantada yeri olmalı; çantadan harcanan malzeme zaten yer açar
+const noRoom=(k,use)=>!stack(k)&&room_()<1&&!use.some(bagOf)&&(toast('Çanta dolu, yer aç'),true)
+function makeKit(g,all){let K=KITS[g],n=0;if(noRoom(K.k,[K.ore]))return;while(rawOf(K.ore)>=CRAFT.kitCost&&amount(K.k)<CRAFT.kitMax){takeRaw(K.ore,CRAFT.kitCost);deposit(K.k);n++;if(!all)break}
 if(!n)return;refill();let p=PR();if(p.q==2||p.q==3)p.q=4;if(isBroken(g)&&p.q>4){take(K.k);p.dur[g]=CRAFT.wear}save();menu(tab)}
 // --- iksirler
 const canBrew=id=>Object.entries(BREW[id].use).every(([k,n])=>rawOf(k)>=n),maxBrew=id=>Math.min(...Object.entries(BREW[id].use).map(([k,n])=>Math.floor(rawOf(k)/n)))
-function brew(id,all){let b=BREW[id],n=all?maxBrew(id):1;if(!PR().know[id]||n<1||!canBrew(id))return
+function brew(id,all){let b=BREW[id],n=all?maxBrew(id):1;if(!PR().know[id]||n<1||!canBrew(id)||noRoom(b.k,Object.keys(b.use)))return
 for(let k in b.use)takeRaw(k,b.use[k]*n);deposit(b.k,n);refill();let p=PR();if(p.q==8){p.q=9;celebrate('Bitkicilik öğrenildi','AFK bitki toplama açıldı · Meslekler sayfasından başlat')}save();menu(tab)}
 function learn(id){let p=PR();if(p.know[id]||D.lv<BREW[id].lv)return;p.know[id]=1;if(p.q==7||p.q==6)p.q=8;save();menu(tab)}
 function drink(id){let b=BREW[id];if(!take(b.k))return;D.elx[id]=(D.elx[id]||0)+CRAFT.elix;D.elx[id]=Math.min(D.elx[id],CRAFT.elix*3);refill();burst(P,parseInt(b.ink.slice(1),16),1.6);save();if(!panel.hidden)menu(tab)}
@@ -79,7 +88,7 @@ function dropJob(){if(dest&&dest===gatherWalk)dest=null;job=gatherWalk=null}
 function startJob(n){job={n,at:0,wait:0,best:1e9,work:false};gatherWalk=dest=approach(n);target=null}
 function stopGather(full){let k=gatherKind;gatherKind='';dropJob();if(afk){afk=false;auto.classList.remove('on')}dest=target=null
 if(full)celebrate('Çantan doldu','AFK '+(k=='m'?'maden':'bitki')+' toplama durdu · '+(k=='m'?'Tamirciye götür':'İksir yap'));save();hud()}
-function startGather(j){if(!learned(j)||dg)return;if(room_()<1){bagNotice='Çanta dolu, önce yer aç';return openBag()}if(!nodes().length)return toast('Burada toplanacak bir şey yok')
+function startGather(j){if(!learned(j)||dg)return;if(full(j)){bagNotice='Çanta dolu, önce yer aç';return openBag()}if(!nodes().length)return toast('Burada toplanacak bir şey yok')
 closeMenu();started=true;dropJob();shopWalk=false;vendorWant='';target=dest=null;gatherKind=j;afk=true;auto.classList.add('on');toast(j=='m'?'AFK maden toplama başladı':'AFK bitki toplama başladı')}
 {let m0=manual,a0=auto.onclick;manual=()=>{gatherKind='';dropJob();vendorWant='';m0()}
 auto.onclick=()=>{if(!afk&&mustFix())return toast('Önce ekipmanını tamir et'),nudge();gatherKind='';dropJob();vendorWant='';a0()}}
@@ -87,7 +96,7 @@ const pickNode=()=>{let best=null,m=1e9;for(let n of nodes())if(n.job==gatherKin
 const foeClose=()=>en.some(e=>!e.b&&dist(e)<4)
 function gatherPre(d){if(afk&&mustFix()){afk=false;auto.classList.remove('on');gatherKind=''}
 if(gatherKind&&!afk)gatherKind='',dropJob()
-if(gatherOn()){if(dg)return stopGather();if(room_()<1)return stopGather(true);if(!job){let n=pickNode();if(n)startJob(n)}}
+if(gatherOn()){if(dg)return stopGather();if(full(gatherKind))return stopGather(true);if(!job){let n=pickNode();if(n)startJob(n)}}
 if(!job)return;let n=job.n
 if(!live(n)||dg||!nodes().includes(n))return dropJob()
 if(!afk&&(vector().length()||target||dash>0))return dropJob()
@@ -110,9 +119,9 @@ function gatherPost(d){if(!job?.work)return;let n=job.n;if(gatherOn()&&foeClose(
 walk(hero,new V(n.x,0,n.z),0);let was=beat();job.at+=d
 // bar dolarken aradaki kazma vuruşu yalnız ses ve kıvılcım çıkarır, parça bar dolunca gelir
 if(job.at<CRAFT.strike){if(n.job=='m'&&Math.floor(beat()+.42)>Math.floor(was+.42)){n.hit=t;strikeFx(n);play('metal',.03,.9,1.2)}}
-else{if(room_()<1){toast('Çanta dolu, yer aç');return gatherOn()?stopGather(true):dropJob()}
-let R=RAW[n.k],before=lvOf(n.job).l;D.stash.push({kind:n.k,qty:1});PR()[n.job]=(PR()[n.job]||0)+Math.min(2,R.tier);n.left--;n.hit=t;strikeFx(n);play(n.job=='m'?'metal':'pet',.05,n.job=='m'?.8:.5,n.job=='m'?1.15:1.5)
-float(new V(n.x,.6,n.z),'+1 '+R.n,R.ink,'xp');let now=lvOf(n.job).l;if(now>before)celebrate((n.job=='m'?'Madencilik':'Bitkicilik')+' · Seviye '+now,yieldOf(n.job)+' parça / '+(n.job=='m'?'damar':'öbek'));tutor();if(panel.hidden===false&&tab==0)menu(0)}
+else{if(full(n.job)){toast('Çanta dolu, yer aç');return gatherOn()?stopGather(true):dropJob()}
+let R=RAW[n.k],before=lvOf(n.job).l;let wasBank=bankOn(n.job);if(wasBank)putBank(n.k);else D.stash.push({kind:n.k,qty:1});PR()[n.job]=(PR()[n.job]||0)+Math.min(2,R.tier);n.left--;n.hit=t;strikeFx(n);play(n.job=='m'?'metal':'pet',.05,n.job=='m'?.8:.5,n.job=='m'?1.15:1.5)
+float(new V(n.x,.6,n.z),'+1 '+R.n,R.ink,'xp');let now=lvOf(n.job).l;if(now>before)celebrate((n.job=='m'?'Madencilik':'Bitkicilik')+' · Seviye '+now,!wasBank&&bankOn(n.job)?'Banka açıldı · AFK toplama artık durmaz':yieldOf(n.job)+' parça / '+(n.job=='m'?'damar':'öbek'));tutor();if(panel.hidden===false&&tab==0)menu(0)}
 if(job&&job.at>=CRAFT.strike){job.at=0;job.first=false;if(n.left<1){n.back=t+CRAFT.back[0]+rand()*(CRAFT.back[1]-CRAFT.back[0]);n.left=0;dropJob();save()}}}
 {let u0=update,n0=nearest,l0=lead,lap0=newLap,path=[],seen=-9,pathFor=null
 nearest=()=>gatherOn()?en.filter(e=>!e.b&&dist(e)<4).sort((a,b)=>dist(a)-dist(b))[0]:n0()
@@ -146,11 +155,11 @@ const nearOf=k=>{let b=null,m=1e9;for(let n of nodes())if((n.k==k||n.job==k)&&ra
 globalThis.craftAim=()=>{let p=PR();if(dg||!p.q||p.q>8)return null;if(p.q==1)return{node:nearOf('bakir')};if(p.q==5)return{node:nearOf(herbHere())};return{seller:p.q<5?'smith':'herb'}}
 const NEW=()=>Object.keys(BREW).filter(id=>D.lv>=BREW[id].lv&&!PR().know[id]&&(id!='can'||PR().q>8))
 function tipNow(){let p=PR(),n=gatherOn();if(D.lv<CRAFT.open||dg||!p.q)return null
-if(n)return['gather',gatherKind=='m'?'⛏ Maden':'🌿 Bitki','Çanta '+D.stash.length+'/32']
-if(p.q==1)return room_()<1&&rawOf('bakir')<CRAFT.learnOre?['bag','Çanta dolu','Yer aç']:['node','⛏ Bakır '+Math.min(CRAFT.learnOre,rawOf('bakir'))+'/'+CRAFT.learnOre,'Madene git']
+if(n)return['gather',gatherKind=='m'?'⛏ Maden':'🌿 Bitki',bankOn(gatherKind)?'Banka '+bankSum(gatherKind).toLocaleString('tr'):'Çanta '+D.stash.length+'/32']
+if(p.q==1)return full('m')&&rawOf('bakir')<CRAFT.learnOre?['bag','Çanta dolu','Yer aç']:['node','⛏ Bakır '+Math.min(CRAFT.learnOre,rawOf('bakir'))+'/'+CRAFT.learnOre,'Madene git']
 if(p.q<5)return['smith','🔨 Tamirci',p.q==2?'Bakırı götür':'Kiti al, tamir et']
 for(let g=0;g<2;g++)if(isBroken(g)&&has(g))return amount(KITS[g].k)?['smith','🔨 Kırık','Tamir et']:['page','🔨 Kırık',RAW[KITS[g].ore].n.split(' ')[0]+' gerek']
-if(p.q==5)return room_()<1&&herbCount()<CRAFT.learnHerb?['bag','Çanta dolu','Yer aç']:['node','🌿 Bitki '+Math.min(CRAFT.learnHerb,herbCount())+'/'+CRAFT.learnHerb,'Bitkiye git']
+if(p.q==5)return full('h')&&herbCount()<CRAFT.learnHerb?['bag','Çanta dolu','Yer aç']:['node','🌿 Bitki '+Math.min(CRAFT.learnHerb,herbCount())+'/'+CRAFT.learnHerb,'Bitkiye git']
 if(p.q<9)return['herb','🌿 Bitkici',p.q==6?'Bitkileri götür':'İksiri öğren']
 if(NEW().length)return['herb','🌿 Yeni tarif','Bitkiciye uğra']
 if(brews()&&!potAll())return['page','✚ İksir bitti','Bitki topla'];return null}
@@ -168,23 +177,23 @@ if(c0(ray))return true;if(dg||foeUnder(ray))return false
 let best=null,m=.95;for(let n of nodes())if(live(n)&&far(n)<45){let l=ray.ray.distanceToPoint(new V(n.x,n.job=='m'?.5:.55,n.z));if(l<m){m=l;best=n}}
 if(!best)return false;if(D.lv<CRAFT.open){toast('Meslekler '+CRAFT.open+'. seviyede açılır');return true}
 if(!rawOpen(best.k)){toast(RAW[best.k].n+' · '+rawLock(best.k));return true}
-if(room_()<1){toast('Çanta dolu, yer aç');return true}
+if(full(best.job)){toast('Çanta dolu, yer aç');return true}
 shopWalk=false;manual();startJob(best);aimRing.visible=false;return true}}
 // --- harita noktaları
 {let g0=gateDots;gateDots=dot=>{g0(dot);let q=townSpots(keyNow());if(q)for(let k in SELLER)dot(q[k].at,1.35,SELLER[k].c);if(D.lv>=CRAFT.open)for(let n of nodes())if(rawOpen(n.k)&&live(n)&&far(n)<(gatherKind?90:55))dot(n,.8,RAW[n.k].ink)}}
 // --- çanta
 globalThis.goodsNote=a=>{let k=a.kind,m=goods[k],acts='';if(k=='flask2')acts=btn(cd[3]>0?'Bekle':'İç',"consume('flask2')",D.h<max()&&cd[3]<=0)
-else if(RAW[k]){let n=rawOf(k);return row(m[0]+' · çantada '+n,m[3],'')+'<div class="packActions">'+btn('Birini sat · '+RAW[k].price+' ◆',"craft.sell('"+k+"',1)")+btn('Hepsini sat · '+RAW[k].price*n+' ◆',"craft.sell('"+k+"',99)")+'</div>'}
+else if(RAW[k]){let n=bagOf(k);return row(m[0]+' · çantada '+n,m[3],'')+'<div class="packActions">'+btn('Birini sat · '+RAW[k].price+' ◆',"craft.sell('"+k+"',1)")+btn('Hepsini sat · '+RAW[k].price*n+' ◆',"craft.sell('"+k+"',99)")+'</div>'}
 else{let g=KITS.findIndex(x=>x.k==k),id=Object.keys(BREW).find(x=>BREW[x].k==k&&BREW[x].buff);if(g<0&&!id)return'';acts=g>=0?btn('Tamir et','craft.repair('+g+')',has(g)&&wears(g)&&PR().dur[g]<CRAFT.wear*.95):btn('İç',"craft.drink('"+id+"')")}
 return row(m[0]+' ×'+a.qty,m[3],acts)+(KINDPRICE[k]?'<div class="packActions">'+btn('Sat · tanesi '+KINDPRICE[k]+' ◆','askSale(D.stash['+D.stash.indexOf(a)+'])')+'</div>':'')}
-function sellRaw(k,n){n=Math.min(n,rawOf(k));takeRaw(k,n);D.g+=n*RAW[k].price;undoSale=null;selected=-1;refill();bagNotice=n+' '+RAW[k].n+' satıldı · +'+n*RAW[k].price+' ◆';save();menu(0)}
+function sellRaw(k,n){n=Math.min(n,bagOf(k));takeRaw(k,n);D.g+=n*RAW[k].price;undoSale=null;selected=-1;refill();bagNotice=n+' '+RAW[k].n+' satıldı · +'+n*RAW[k].price+' ◆';save();menu(0)}
 const pct=g=>Math.max(0,Math.round(PR().dur[g]/CRAFT.wear*100))
 function duraRow(g){let K=KITS[g],n=D.gear.filter(a=>a.v&&groupOf(a)==g).length,x=pct(g),bad=isBroken(g);return '<div class="dura'+(bad?' bad':'')+'" style="--t:'+K.ink+'"><span>'+K.who+' · '+n+' parça<b>'+(bad?'Kırık · yarı güç':'%'+x)+'</b></span><em><i style="width:'+x+'%"></i></em></div>'}
 const duraBar=()=>D.lv<CRAFT.open||!PR().q?'':[0,1].filter(g=>has(g)&&wears(g)).map(duraRow).join('')
 {let w0=wearBar;wearBar=()=>duraBar()+w0()}
 // --- sayfalar
 const hot=(x,s)=>s?x.replace('<button ','<button class="hot" '):x
-const cost=(k,n)=>'<span style="color:'+RAW[k].ink+'">'+goods[k][1]+' '+RAW[k].n+' '+Math.min(rawOf(k),999)+'/'+n+'</span>'
+const cost=(k,n)=>'<span style="color:'+RAW[k].ink+'">'+goods[k][1]+' '+RAW[k].n+' '+(rawOf(k)>9999?'9999+':rawOf(k))+'/'+n+'</span>'
 function smithPage(){let p=PR(),out='<p class="say">'+(p.q==1?'“Önce bana '+CRAFT.learnOre+' bakır getir, sonra bu hâline bakarız.”':p.q<4?'“Bakırı getirdin demek. Kitini hazırlayayım.”':p.q==4?'“Kit sende. Şimdi ekipmanını onar.”':'“Kiti yanında taşı. Ekipmanın kırılırsa kendiliğinden kullanılır.”')+'</p>'+(duraBar()||'<small>Ekipmanın '+CRAFT.open+'. seviyeden sonra yıpranır.</small>')
 for(let g=0;g<2;g++){let K=KITS[g],n=amount(K.k),ok=rawOf(K.ore)>=CRAFT.kitCost&&n<CRAFT.kitMax&&p.q>1
 out+='<div class="craft" style="--t:'+K.ink+'"><i>'+goods[K.k][1]+'</i><div><b>'+K.n+' <u>'+n+'/'+CRAFT.kitMax+'</u></b><small>'+K.who+' ekipmanı onarır<br>'+cost(K.ore,CRAFT.kitCost)+(g?' · 40-60 haritasında çıkar':'')+'</small></div><div class="do">'+hot(btn('Kit al','craft.kit('+g+')',ok),!g&&(p.q==2||p.q==3)&&ok)+(rawOf(K.ore)>=CRAFT.kitCost*2&&p.q>4?btn('Hepsi','craft.kit('+g+',1)',ok):'')+hot(btn('Tamir et','craft.repair('+g+')',n>0&&has(g)&&wears(g)&&p.dur[g]<CRAFT.wear*.95||p.q==4&&!g&&n>0),p.q==4&&!g)+'</div></div>'}
@@ -198,9 +207,13 @@ function jobCard(j){let J=JOBS[j],L=lvOf(j),cur=gatherOn()&&gatherKind==j,top=L.
 return '<div class="jobCard'+(jobView==j?' on':'')+'" style="--t:'+J.ink+'"><div class="jobTop" role="button" tabindex="0" onclick="craft.view(\''+j+'\')"><span class="jobLv" style="--p:'+(top?100:L.x/L.need*100).toFixed(1)+'%"><b>'+L.l+'</b></span><span><b><s>'+J.icon+' </s>'+J.n+'</b><small>'+(top?'En yüksek seviye':L.x+' / '+L.need+' tecrübe')+'</small></span></div>'
 +(cur?btn('Durdur','craft.stop()'):btn(J.afk,"craft.start('"+j+"')",learned(j)&&!dg))+(learned(j)?'':whyLocked(j))+'</div>'}
 // meslek yolu: meslek seviyesiyle açılanlar
-const jobPath=j=>[...CRAFT.yieldAt.map((lv,i)=>({lv,n:i+2+' parça',d:'bir '+JOBS[j].from})),...JOBS[j].path].sort((a,b)=>a.lv-b.lv)
+const jobPath=j=>[...CRAFT.yieldAt.map((lv,i)=>({lv,n:i+2+' parça',d:'bir '+JOBS[j].from})),...(CRAFT.bankBy=='char'?[]:[{lv:CRAFT.bank,n:'Banka',d:'AFK durmaz'}]),...JOBS[j].path].sort((a,b)=>a.lv-b.lv)
 function pathRow(j){let L=lvOf(j),P_=jobPath(j),nx=P_.find(x=>x.lv>L.l),left=-L.x;if(nx)for(let l=L.l;l<nx.lv;l++)left+=craftNeed(l)
-return '<h2>Meslek yolu</h2><div class="jobPath">'+P_.map((x,i)=>{let b=P_[i+1],go=L.l>=x.lv,f=!go?0:!b?0:Math.min(1,(L.l-x.lv+L.x/L.need)/(b.lv-x.lv));return '<div class="'+(go?'got':x==nx?'next':'')+'"><i>'+(go?'✓':x.lv)+'</i>'+(b?'<em><u style="width:'+f*100+'%"></u></em>':'')+'<b>'+x.n+'</b><small>'+x.d+'<br>Sv. '+x.lv+'</small></div>'}).join('')+'</div><small>'+(nx?'Sıradaki açılış Sv. '+nx.lv+', '+left.toLocaleString('tr')+' tecrübe kaldı. ':'Bütün açılışlar tamam. ')+'1-40 haritasının parçaları 1, 40-60 haritasının parçaları 2 tecrübe verir.</small>'}
+return '<h2>Meslek yolu</h2><div class="jobPath">'+P_.map((x,i)=>{let b=P_[i+1],go=L.l>=x.lv,f=!go||!b?0:b.lv==x.lv?1:Math.min(1,(L.l-x.lv+L.x/L.need)/(b.lv-x.lv));return '<div class="'+(go?'got':x==nx?'next':'')+'"><i>'+(go?'✓':x.lv)+'</i>'+(b?'<em><u style="width:'+f*100+'%"></u></em>':'')+'<b>'+x.n+'</b><small>'+x.d+'<br>Sv. '+x.lv+'</small></div>'}).join('')+'</div><small>'+(nx?'Sıradaki açılış Sv. '+nx.lv+', '+left.toLocaleString('tr')+' tecrübe kaldı. ':'Bütün açılışlar tamam. ')+'1-40 haritasının parçaları 1, 40-60 haritasının parçaları 2 tecrübe verir.</small>'}
+const bankSum=j=>Object.keys(RAW).reduce((n,k)=>n+(RAW[k].job==j?bankOf(k):0),0)
+function bankBox(j){let open=bankOn(j),all=Object.keys(RAW).filter(k=>RAW[k].job==j&&bankOf(k)),bag=Object.keys(RAW).reduce((n,k)=>n+(RAW[k].job==j?bagOf(k):0),0)
+if(!open&&!all.length)return '<h2>Banka</h2><div class="jobWhy"><b>🔒 '+(CRAFT.bankBy=='char'?'':JOBS[j].n+' ')+CRAFT.bank+'. seviyede açılır</b>Topladıkların çantaya değil bankaya gider ve sınırsız birikir. Çanta dolmadığı için AFK toplama hiç durmaz.</div>'
+return '<h2>Banka</h2><small>Topladıkların buraya gelir, sınırı yok. Kit ve iksir yaparken buradan da harcanır.</small>'+all.map(k=>'<div class="unlock got"><i>'+goods[k][1]+'</i><div><b style="color:'+goods[k][2]+'">'+RAW[k].n+'</b><small>Tanesi '+RAW[k].price+' ◆</small></div><strong>'+bankOf(k).toLocaleString('tr')+'</strong>'+btn('100 sat',"craft.bankSell('"+k+"',100)",bankOf(k)>=100)+'</div>').join('')+(all.length?'':'<div class="jobWhy">Banka şimdilik boş.</div>')+(open&&bag?btn('Çantadaki '+bag+' parçayı bankaya koy',"craft.bankAll('"+j+"')"):'')}
 // bu meslekle toplananlar ve yapılanlar: RAW, KITS ve BREW'dan kendiliğinden gelir
 const unlockRow=(k,n,d,ok,state)=>'<div class="unlock'+(ok?' got':'')+'"><i>'+goods[k][1]+'</i><div><b style="color:'+goods[k][2]+'">'+n+'</b><small>'+d+'</small></div><span>'+state+'</span></div>'
 function unlocks(j){let raws=Object.keys(RAW).filter(k=>RAW[k].job==j&&RAW[k].share.some(x=>x)),out='<h2>Toplayabildiklerin</h2>'
@@ -219,17 +232,18 @@ return box('Görevi bitince açılır, bir kez yapılır',S.map(([n,l],i)=>q>l?'
 let jobView=''
 function jobsPage(){let p=PR(),back=p.from&&p.from.map==keyNow(),B=[homeMap()?'buyuk':'can',...Object.keys(BREW)].filter((k,i,l)=>l.indexOf(k)==i),ids=Object.keys(JOBS)
 jobView||=ids.find(j=>!learned(j))||ids[0];let J=JOBS[jobView]
-return '<div class="jobs">'+ids.map(jobCard).join('')+'</div><small>Her parça çantada bir yer kaplar (şu an '+D.stash.length+'/32). Çanta dolunca AFK toplama durur.</small><div class="packActions">'+btn('Köye dön','craft.town()',!dg)+(back?btn('Geldiğin yere git','craft.back()',!dg):'')+'</div>'
-+'<div class="jobBody" style="--t:'+J.ink+'"><h2 class="jobName">'+J.icon+' '+J.n+' · Sv. '+lvOf(jobView).l+'</h2><p>'+J.about+'</p>'+pathRow(jobView)
+return '<div class="jobs">'+ids.map(jobCard).join('')+'</div><small>'+(ids.every(bankOn)?'Topladıkların bankaya gider, AFK toplama durmaz.':'Her parça çantada bir yer kaplar (şu an '+D.stash.length+'/32). Çanta dolunca AFK toplama durur'+(ids.some(bankOn)?', bankası açık meslekte durmaz.':'.'))+'</small><div class="packActions">'+btn('Köye dön','craft.town()',!dg)+(back?btn('Geldiğin yere git','craft.back()',!dg):'')+'</div>'
++'<div class="jobBody" style="--t:'+J.ink+'"><h2 class="jobName">'+J.icon+' '+J.n+' · Sv. '+lvOf(jobView).l+'</h2><p>'+J.about+'</p>'+pathRow(jobView)+bankBox(jobView)
 +(jobView=='m'&&duraBar()?'<h2>Ekipman</h2>'+duraBar()+'<small>'+[0,1].map(g=>KITS[g].n+' '+amount(KITS[g].k)+'/'+CRAFT.kitMax).join(' · ')+' · Kiti köydeki Tamirci yapar</small>':'')
 +(jobView=='h'&&Object.keys(p.know).length?'<h2>İksir yap</h2>'+B.filter(id=>p.know[id]).map(id=>brewRow(id)).join(''):'')+unlocks(jobView)+'</div>'}
 globalThis.craftPage=i=>i==11?smithPage():i==12?herbPage():jobsPage()
-globalThis.craft={rawOpen,rawLock,beat:()=>beat()%1,repair,kit:makeKit,brew,learn,drink,start:startGather,stop:()=>{stopGather();menu(13)},sell:sellRaw,town:toTown,back:goBack,raw:rawOf,lv:lvOf,nodes,far,live,key:keyNow,working:()=>job?.work&&!(gatherOn()&&foeClose())?job:null,nudge,quest:()=>{closeMenu();nudge()},view:j=>{jobView=j;menu(13)},learned,broken:isBroken}
+globalThis.craft={bankAll,bankSell,rawOpen,rawLock,beat:()=>beat()%1,repair,kit:makeKit,brew,learn,drink,start:startGather,stop:()=>{stopGather();menu(13)},sell:sellRaw,town:toTown,back:goBack,raw:rawOf,lv:lvOf,nodes,far,live,key:keyNow,working:()=>job?.work&&!(gatherOn()&&foeClose())?job:null,nudge,quest:()=>{closeMenu();nudge()},view:j=>{jobView=j;menu(13)},learned,broken:isBroken}
 openMine=()=>{};$('mineBtn').onclick=$('jobBtn').onclick=()=>{PR().seen=1;menu(13)}
 // açık Meslekler sayfası AFK toplarken yenilenir
 {let l0=liveMenu,n=0,was='';liveMenu=()=>{l0();if(panel.hidden||tab!=13||!afk||pressing||++n%6)return;let s=D.stash.length+'|'+PR().m+'|'+PR().h;if(s!=was){was=s;menu(13)}}}
 globalThis.gmCraft=i=>{if(i==0){D.lv=10;D.prof=null;D.elx={};closeMenu();return}
 if(i==1)D.prof={...fresh(),q:9,m:1200,h:1200,know:Object.fromEntries(Object.keys(BREW).map(k=>[k,1]))}
 if(i==2){PR();for(let k of ['bakir','gumus',herbHere()])for(let n=0;n<8&&room_()>1;n++)D.stash.push({kind:k,qty:1});for(let g of [0,1])if(amount(KITS[g].k)<5)deposit(KITS[g].k,5)}
+if(i==5){let x=0;for(let l=1;l<CRAFT.bank;l++)x+=craftNeed(l);D.prof={...fresh(),...PR(),q:9,must:false,m:x,h:x}}
 if(i==3)PR().dur=[0,0];if(i==4)return toTown();gmDone()}
 })()

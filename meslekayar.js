@@ -14,6 +14,7 @@ bite:[2,2.8,2.1,1.7,1.5,1.35], // 10. seviyeden sonra bölge bölge yaratıklar�
 spark:{many:13,size:.42,high:2.1,min:17,glow:2.3}, // maden ve bitkilerin parıltısı: yer başına ışıltı sayısı, boyu (m), yükseldiği yer (m), uzakta en az kaç piksel kalır, dipteki halenin boyu (m)
 cell:54,             // haritadaki seyreklik (m): küçültünce yerler sıklaşır
 oreShare:.5,         // yerlerin ne kadarı maden, kalanı bitki
+bank:45,bankBy:'job', // banka hangi seviyede açılır; 'job' mesleğin kendi seviyesi, 'char' karakter seviyesi
 learnOre:10,learnHerb:12, // öğretici görevde toplanacak miktar
 gift:3}              // mesleklerden önce 10. seviyeyi geçmiş kayıtlara verilen kit
 const CRAFTMAX=60,craftNeed=l=>10+4*l // l. seviyeden sonrakine geçmek için gereken tecrübe (1. kademe parça 1, 2. kademe 2 verir)
