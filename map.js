@@ -35,7 +35,7 @@ mapArea=k;menu(8);document.querySelector('article').scrollTop=0}
 function mapPick(k){let a=document.querySelector('article'),y=a.scrollTop;if(mapArea=='yol')mapZone=k;else mapSel=k;menu(8);a.scrollTop=y}
 const spot=(cls,x,y,ink,label,name,pick,face)=>'<button class="node '+cls+'" style="left:'+x/10+'%;top:'+y/15+'%;--t:'+ink+'" aria-label="'+label+'" onclick="'+pick+'">'+face+(name?'<span>'+name+'</span>':'')+'</button>'
 function mapNode(k){let R=ROOM[k],lock=roomLock(k),won=D[k]>0
-return spot((R.soul?'':'big ')+(lock?'shut ':won?'won ':'new ')+(mapSel==k?'sel':''),R.x,R.y,R.ink,R.boss,R.soul?'':R.name,"mapPick('"+k+"')",R.soul||{t0:'T0',t1:'T1',t2:symbols[1],t2j:symbols[4],t2w:iconOf({set:'T2',s:0})}[k])}
+return spot((R.soul?'':'big ')+(lock?'shut ':won?'won ':'new ')+(mapSel==k?'sel':''),R.x,R.y,R.ink,R.boss,R.soul?'':R.name,"mapPick('"+k+"')",R.soul||{t0:'T0',t1:'T1',t2:iconOf({set:'T2',s:1}),t2j:iconOf({set:'T2',s:4}),t2w:iconOf({set:'T2',s:0})}[k])}
 const zoneNode=j=>spot('big '+(j>D.open?'shut ':j==D.z?'won ':'new ')+(mapZone==j?'sel':''),...ROADSPOT[j],zoneInk[j],area[j],area[j],'mapPick('+j+')',j>D.open?'🔒':j+1)
 // çizimler: tex/harita-*.webp, dik 2:3
 const mapArt=()=>'<img src="tex/harita-'+(mapArea||'dunya')+'.webp" alt="">'
