@@ -153,7 +153,7 @@ const symbols=[
 '<path d="M12 8V5A2.500 2.500 0 1 0 9.500 5" fill="none" stroke="currentColor" stroke-width="1.700"/><path d="M12 8L17 15Q17 22 12 22Q7 22 7 15Z"/>'
 ].map(p=>'<svg class="gi" viewBox="0 0 24 24">'+p+'</svg>'),gems=['','ruby','sapphire','emerald','diamond']
 const goods={
-flask:['İksir','✚','#ff787c','Canın %45’ini yeniler. Savaş çubuğundan da kullanabilirsin.'],
+flask:['İksir','✚','#ff787c','Canın %30’unu yeniler. Savaş çubuğundan da kullanabilirsin.'],
 food:['Et','🍖','#ffd894','Canın %25’ini yeniler.'],
 fang:['Kırık tılsım','◢','#ffd17b','Görev eşyası · Toplama görevi dolunca XP kazandırır.'],
 ruby:['Yakut','♦','#ff5f76','+5 hasar'],sapphire:['Safir','♦','#56beff','+18 can'],emerald:['Zümrüt','♦','#68efb6','+%3 büyü gücü'],diamond:['Elmas','♦','#d6faff','+2 blok']}
@@ -237,8 +237,8 @@ D[undoSale.cur||'g']-=undoSale.gain;D.stash.push(...undoSale.items);undoSale=nul
 function lockItem(j){let a=D.stash[j];if(!a||a.kind)return;undoSale=null;a.lock=!a.lock;save();menu(0)}
 function consume(k){
 if(D.h>=max()||!['food','flask'].includes(k)||k=='flask'&&cd[3]>0||!take(k))return
-if(k=='flask')cd[3]=16
-let old=D.h;D.h=Math.min(max(),D.h+Math.ceil(max()*(k=='food'?.25:.45)));bagNotice='+'+Math.ceil(D.h-old)+' can';undoSale=null;refill();selected=-1;save();menu(0)}
+if(k=='flask')cd[3]=POTCD
+let old=D.h;D.h=Math.min(max(),D.h+Math.ceil(max()*(k=='food'?.25:POTHEAL)));bagNotice='+'+Math.ceil(D.h-old)+' can';undoSale=null;refill();selected=-1;save();menu(0)}
 // page 1: üstteki yuva seçildi, page 0: çanta kutusu seçildi
 function bagView(page,j=-1){bagNotice='';selected=page?-1:j;if(page)chosenSlot=chosenSlot===j?-1:j;menu(0)}
 function openBag(){chosenSlot=-1;bagView(0)}
@@ -790,6 +790,7 @@ const foeEase=(z=D.z)=>z<ZONES?1+(MASTER[z]-1)*bandAt(z)**2.5:1
 // haritanın başında yaratık geç ölür, o yüzden av başına tecrübe, altın ve eşya TOUGHPAY kadar daha çoktur; son seviyede fark kalmaz
 const TOUGHPAY=[.8,1,1,1,1,1],toughPay=(z=D.z)=>z<ZONES?1+TOUGHPAY[z]*beat()*(1-bandAt(z)):1
 // İksir: çantada az varken sık, çok varken seyrek düşer; harcayan bulur, harcamayanda birikmez
+const POTCD=3,POTHEAL=.3 // kaç saniyede bir içilir, canın ne kadarını yeniler
 const POT={most:.2,least:0,few:10,many:40}
 const potStock=()=>amount('flask')+(D.pending.flask||0)
 const potChance=()=>Math.max(POT.least,POT.most-(POT.most-POT.least)*Math.max(0,potStock()-POT.few)/(POT.many-POT.few))
@@ -937,7 +938,7 @@ function swingOut(kind,run,pace){hitNow();let k=Math.max(1,haste());stroke=kind;
 function hitNow(){let b=blow;if(!b)return;blow=null;struck(b.kind);b.run()}
 function attack(i){if(!afk&&!D.role&&(i==2||i>3)&&cd[i]<=0&&panel.hidden&&(spin>0||dash>0)){wish=i;return} // sıçrarken basılan beceri kaybolmaz
 if(cd[i]>0||!panel.hidden&&!afk||spin>0||dash>0)return
-if(i==3){if(!amount('flask')){if(!afk)toast("İksir kalmadı");return}if(D.h<max()){take('flask');refill();D.h=Math.min(max(),D.h+max()*.45);cd[3]=16;save();burst(P,0x64ffab,1.2);float(P,'+ Can','#66ff98','heal')}return}
+if(i==3){if(!amount('flask')){if(!afk)toast("İksir kalmadı");return}if(D.h<max()){take('flask');refill();D.h=Math.min(max(),D.h+max()*POTHEAL);cd[3]=POTCD;save();burst(P,0x64ffab,1.2);float(P,'+ Can','#66ff98','heal')}return}
 if(i&&!open_(i)){if(!afk)toast(SK[i].n+' '+SK[i].lv+'. seviyede açılır');return}
 if(blow&&!D.role&&i!=1){holdOff(i);return}
 if(i>3){let was=cd[i];castSkill(i,target||nearest());let w=owed(i);if(cd[i]>was)cd[i]-=w;return}

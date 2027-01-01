@@ -48,7 +48,7 @@ b.onlostpointercapture=()=>{if(!k)hold=false}}
 function barHud(){barBtns.forEach((b,k)=>{let [ico,s,u]=[b.children[0],b.children[1],b.children[3]],id=k==0?0:k<6?D.bar[k-1]:3,left=0,total=1,lock=0,name
 if(k==7){lock=D.lv<30?30:0;name='Fırtına';left=cd[7];total=cdOf(7);s.textContent=left>0?Math.ceil(left):''}
 else{if(k==0)name='Vur';else if(k==6)name='İksir';else{name=SK[id].n;if(!open_(id))lock=SK[id].lv}
-left=k?cd[id]:0;total=k==6?16:k?cdOf(id):1;s.textContent=left>0?left<1?left.toFixed(1):Math.ceil(left):''}
+left=k?cd[id]:0;total=k==6?POTCD:k?cdOf(id):1;s.textContent=left>0?left<1?left.toFixed(1):Math.ceil(left):''}
 let art=artAt(k==7?7:id);if(b.art!=art){b.art=art;b.was=0;ico.style.backgroundPositionX=art}
 // bekleme bitince altın parıltı; Vur çok sık olduğu için hariç
 if(k&&b.was>0&&left<=0&&!lock)b.classList.add('flash');b.was=lock?0:left

@@ -19,13 +19,15 @@ const dgTier=(lv=D.lv)=>Math.min(60,Math.max(10,Math.floor(lv/10)*10))
 // o seviyeye yeni gelmiş oyuncuya göre ölçülmüş zorluk (pet ve yetenekler dahil) (10,20..60)
 const DGP=[48,150,260,520,760,1200],DGL=[330,760,1450,2700,4300,6200],DGHP=[22,95,200]
 // Kül Mahzeni'nde düz vuruşun çarpanı (Sv. 10-60; kaçılabilen kırmızı alan 1): o seviyenin Rare takımıyla her vuruş canın yaklaşık %3-4'ünü götürür, 60'ta 200-300
-const DGHARD=[.85,1,1.2,1.25,1.3,1.5]
+const DGHARD=[.65,.85,1.2,1.25,1.3,1.5]
 const dgAt=(list,L=dg.run.lvl)=>list[L/10-1]
 function dgMini(b,camp){return !!dg&&dg.kind=='lv'&&!b&&camp==3&&D.count==8&&!en.length}
 // 8. alanın bossu iri olduğu için daha çok vuruş yer, süre tutsun diye canı da o kadar fazla
 const bigHp=()=>D.z==8?1.25:1
 function dgHp(w){return Math.round(dgAt(DGP)*(room()?room().hp*bigHp():DGHP[w.b?2:w.mini?1:0]))}
-function dgHit(k){return Math.round(dgAt(DGL)*k*(room()?room().hit*(dg.rage?6:1):k<.1?DGHARD[dg.run.lvl/10-1]:1))}
+// İksir 3 saniyede bir içildiği için zindan ve Ruhlar Kıtası daha sert: düz vuruş, kırmızı alan
+const BLEED=[1.15,1.25]
+function dgHit(k){return Math.round(dgAt(DGL)*k*(bleeds()?BLEED[k<.2?0:1]:1)*(room()?room().hit*(dg.rage?6:1):k<.1?DGHARD[dg.run.lvl/10-1]:1))}
 function dgXp(e){return room()?0:Math.round(dg.run.budget*xpMul()*(e.b?.2:e.mini?.1:.3/9))}
 function dgLoot(e){if(room()){let R=room(),l=R.loot||SETLOOT;if(!e.b)return null;if(R.set=='T2'){if(rand()>=R.drop||dg.auto&&!t2Left())return null;if(dg.auto)D.t2D.n++;return setItem('T2',l[Math.floor(rand()*l.length)])}return rand()<R.drop?setItem(R.set,l[Math.floor(rand()*l.length)]):rand()<(R.jewel||0)?setItem(R.set,JEWELBOX[Math.floor(rand()*JEWELBOX.length)]):null}
 return e.b?mkItem(rand()<.25?2:1,weakSlot()):e.mini?mkItem(rand()<.4?1:0,weakSlot()):null}
