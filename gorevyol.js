@@ -1,7 +1,7 @@
 // Sıradaki görev yolu gösterir: AFK yalnız o görevin kamplarında avlanır, grup yeniden doğarken yanında bekler; sırası gelince bossa gider.
 // Yön oku ve "Hedefe git" de aynı yeri gösterir. Büyük haritanın dışında eski düzen sürer.
 {let near0=nearest,update0=update,follow0=followTrail
-const on=()=>inWorld()&&!!quest(),byDist=l=>l.sort((a,b)=>dist(a)-dist(b))[0]
+const on=()=>inWorld()&&!!quest()&&!(afk&&globalThis.gatherOn?.()),byDist=l=>l.sort((a,b)=>dist(a)-dist(b))[0]
 const wanted=(q,e)=>q.boss?e.b:!e.b&&e.tur==TUR[D.z][q.g]&&(!q.mini||e.camp0?.k==1)
 const questFoe=()=>{let q=quest();return byDist(en.filter(e=>wanted(q,e)))}
 // görevin yeri: dolu kampların en yakını, ikisi de boşsa önce dolacak olanın yola bakan kenarı; boss sırasında yolun sonu

@@ -121,12 +121,12 @@ async function plantTrees(){if(!worldKit||worldKit.Mese_1)return;let p=await loa
 const PHOTO={Grass_Common_Short:['Grass_P1','Grass_P3'],Grass_Wispy_Short:['Grass_P2'],Fern_1:['Egrelti_1','Egrelti_2']},SIZES={G:[.75,.7],E:[1.5,1.1],F:[.8,.9],K:[.8,.6]}
 const LOWS=['Grass_Common_Short','Grass_Wispy_Short','Grass_Common_Short','Fern_1','Bush_Common','Flower_3_Group']
 // kampların, boss alanının ve kapıların çevresi açık kalır
-const open=(x,z,r)=>Math.hypot(x,z)>10+r&&places.every(q=>Math.hypot(q.x-x,q.z-z)>(q.boss?10:8)+r)
+const open=(x,z,r)=>!globalThis.nodeNear?.(x,z,r)&&Math.hypot(x,z)>10+r&&places.every(q=>Math.hypot(q.x-x,q.z-z)>(q.boss?10:8)+r)
 function grow(cx,cz){let seed=(cx*73856093^cz*19349663)>>>0,r=()=>((seed=Math.imul(seed^seed>>>15,1|seed)+0x6D2B79F5>>>0)/4294967296),trees=[],low=[],x0=cx*CH-ox,z0=cz*CH-oz
 let clear=(x,z,d)=>[[d,0],[-d,0],[0,d],[0,-d]].every(([a,b])=>{let k=kindAt(x+a,z+b);return k!=YOL&&k!=SU&&k!=LAV}),far=(x,z)=>(gap[cellAt(x,z)]??9)*CELL
 for(let g=5,j=0;j<CH/g;j++)for(let i=0;i<CH/g;i++){let x=x0+(i+.1+r()*.8)*g,z=z0+(j+.1+r()*.8)*g,a=r(),b=r(),s=r(),t=r(),k=kindAt(x,z),f=flora(k);if(k==DAG){if(a<.12)low.push({n:STONES[Math.floor(b*3)],x,z,s:1+s*2,r:t*7,ink:W.camps?0x7d6a78:0xb8bcb8});continue}
 if(!f||a>(g/f.gap)**2*(rich&&k!=CAYIR?.52:1)*(wave2(x/30,z/30)*1.2+.3)||!clear(x,z,3)||far(x,z)<7||!open(x,z,2))continue;let kinds=rich&&worldKit.Mese_1&&!W.camps?GROVE[k]:f.tree,n=kinds[Math.floor(b*kinds.length)],size=TALL[n]*(1+s*.6);trees.push({n,x,z,s:size/modelHigh(n),r:t*7,ink:f.ink,veil:0,position:{x,y:size*.5,z},scale:{y:size},wide:modelWide(n)*size/modelHigh(n)*(NEWTREE[n]?.95:.8)+.3})}
-for(let i=0;i<(rich?LITE?130:320:LITE?80:210);i++){let x=x0+r()*CH,z=z0+r()*CH,b=r(),s=r(),t=r(),k=kindAt(x,z);let f=flora(k);if(!f||!clear(x,z,.8)||far(x,z)<3||f.low<t)continue;if(k==KAR&&b>.2)continue;let n=b>.985?STONES[0]:rich&&b>.968&&worldKit.Cali_1&&far(x,z)>5?'Cali_1':LOWS[Math.floor(b*14)]||LOWS[i%2];if(rich&&n=='Bush_Common'&&worldKit.Cali_1)n='Cali_1';let c=n[0];if(rich&&worldKit.Grass_P1){let q=k!=CAYIR&&!W.camps&&i%(k==KAR?53:31)==7?['Fidan_1']:k!=KAR&&PHOTO[n];if(q){n=q[Math.floor(t*97)%q.length];let v=SIZES[n[0]];low.push({n,x,z,s:v[0]+s*v[1],r:t*7,ink:f.ink});continue}}low.push({n,x,z,s:n=='Cali_1'?(b<.9?.28+s*.4:.6+s*.6):c=='R'?.4+s:c=='B'?.5+s*.4:n=='Fern_1'?.4+s*.3:n[0]=='F'?.35+s*.3:.45+s*.5,r:t*7,ink:c=='R'?W.camps?0x7d6a78:0xa3aba2:f.ink})}
+for(let i=0;i<(rich?LITE?130:320:LITE?80:210);i++){let x=x0+r()*CH,z=z0+r()*CH,b=r(),s=r(),t=r(),k=kindAt(x,z);let f=flora(k);if(!f||!clear(x,z,.8)||far(x,z)<3||f.low<t||globalThis.nodeNear?.(x,z,-.2))continue;if(k==KAR&&b>.2)continue;let n=b>.985?STONES[0]:rich&&b>.968&&worldKit.Cali_1&&far(x,z)>5?'Cali_1':LOWS[Math.floor(b*14)]||LOWS[i%2];if(rich&&n=='Bush_Common'&&worldKit.Cali_1)n='Cali_1';let c=n[0];if(rich&&worldKit.Grass_P1){let q=k!=CAYIR&&!W.camps&&i%(k==KAR?53:31)==7?['Fidan_1']:k!=KAR&&PHOTO[n];if(q){n=q[Math.floor(t*97)%q.length];let v=SIZES[n[0]];low.push({n,x,z,s:v[0]+s*v[1],r:t*7,ink:f.ink});continue}}low.push({n,x,z,s:n=='Cali_1'?(b<.9?.28+s*.4:.6+s*.6):c=='R'?.4+s:c=='B'?.5+s*.4:n=='Fern_1'?.4+s*.3:n[0]=='F'?.35+s*.3:.45+s*.5,r:t*7,ink:c=='R'?W.camps?0x7d6a78:0xa3aba2:f.ink})}
 // devrilmiş kütükler
 if(rich&&worldKit.Kutuk_1)for(let i=0;i<5;i++){let x=x0+r()*CH,z=z0+r()*CH,s=r(),t=r(),k=kindAt(x,z);if((k==ORMAN||k==SONBAHAR||k==KUL||k==MOR)&&clear(x,z,2)&&far(x,z)>5&&open(x,z,2))low.push({n:'Kutuk_1',x,z,s:1.2+s*.7,r:t*7,ink:0x5f9440})}
 // zemine gömülü gerçek küçük taşlar, öbek öbek
@@ -249,7 +249,7 @@ const campNear=i=>W.camps?Math.min(...legs[i].camps.map(c=>Math.hypot(c.x-P.x,c.
 let look=0,waited=0,warned=-1,aimAt=-1,pathAt=-1
 function worldTick(d){if(!inWorld()||!W||!legs.length)return;(wasAt??=new V).copy(P)
 if(D.won[D.z]>seenWon){if(loot.length&&(waited+=d)<5)return;waited=0;D.count=0;return nextLeg()}
-if(afk&&!loot.length&&!en.some(e=>dist(e)<7)&&canMove()&&moveUp())return
+if(afk&&!globalThis.gatherOn?.()&&!loot.length&&!en.some(e=>dist(e)<7)&&canMove()&&moveUp())return
 if(afk||(look-=d)>0)return;look=.5;let here=Math.min(project(P).d,campNear(leg));if(here<45||en.some(e=>e.b&&dist(e)<20))return
 let best=30,to=-1;for(let i=0;i<legs.length;i++)if(i!=leg){let w=legs[i].way;for(let j=0;j<w.length;j+=3){let m=Math.hypot(w[j].x-P.x,w[j].z-P.z);if(m<best){best=m;to=i}}if(W.camps&&campNear(i)<best){best=campNear(i);to=i}}
 if(to<0)return;let z=zoneOf(to);if(z<=D.open&&!lvGap(z))setLeg(to);else if(warned!=to){warned=to;toast(area[z]+' · '+(z>D.open?'Önce '+bosses[z-1]+' yenilmeli':'Sv. '+z*10+' gerekli'))}}
@@ -367,7 +367,9 @@ if(p<0)return null;if(pathTo[p]<0){let b=1e9,near=-1;for(let y=-2;y<=2;y++)for(l
 for(let i=1;pathTo[p]>=0;i++){p=pathTo[p];if(i>1&&i%3)continue;let m=new V(midX(p),0,midZ(p));if(i>1&&!lineFree(from,m))break;good=m}
 if(!good)return null;out.push(good);from=good}return out}
 globalThis.worldRoads={get legs(){return legs},get leg(){return leg},get done(){return D.won[D.z]>seenWon},zoneOf,setLeg} // yerinde.js
-globalThis.worldInfo=()=>({field,ox,oz,base,size:SIZE,trees:shown,tiles:tiles.size,edge,places,bosses:legs.map((l,i)=>({at:l.way.at(-1),z:zoneOf(i),on:i==leg})),slots:()=>slots0,camps:()=>legs[leg]?.camps||[]})
+globalThis.worldInfo=()=>({field,ox,oz,base,size:SIZE,trees:shown,tiles:tiles.size,edge,places,bosses:legs.map((l,i)=>({at:l.way.at(-1),z:zoneOf(i),on:i==leg})),open,start:legs[0]?.way,wild:(x,z)=>{let c=cellAt(x,z);if(c<0||gap[c]>65000)return null;let k=kind[c];return{k,far:gap[c]*CELL}},
+// meslek.js: maden, bitki ve köyün yerinden ağaçlar çekilsin diye çevre yeniden dikilir
+replant(){for(let o of tiles.values()){field.remove(o.mesh);o.mesh.geometry.dispose()}tiles.clear();bins=null;last.x=1e9},rich:dressRich,slots:()=>slots0,camps:()=>legs[leg]?.camps||[]})
 })()
 // GM menüsünden açılan kare sayacı: çizilen gerçek kareyi sayar, eski yolla büyük haritayı karşılaştırmak için
 let fpsBox=null

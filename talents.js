@@ -18,7 +18,7 @@ if(lv>=30){let more=lv>=40?1:.6;o.atk+=Math.round(b*.12*more);if(s==0||s==3||s==
 o.hp=Math.round(o.hp*(1+lv/60));o.block=Math.round(o.block*(1+lv/60))
 if(lv>=60)o.pet+=2*k
 return o}
-function gearSum(key){return D.gear.reduce((n,a)=>n+itemStats(a)[key],0)}
+function gearSum(key){return D.gear.reduce((n,a)=>n+itemStats(a)[key]*(globalThis.wearK?.(a)??1),0)}
 function statText(a){let o=itemStats(a),n=x=>String(Math.round(x*100)/100).replace('.',',')
 return [o.atk&&'⚔ '+o.atk,o.hp&&'♥ '+o.hp,o.block&&'⬟ '+o.block+' blok',o.crit&&'✧ %'+n(o.crit)+' kritik',o.pet&&'🐾 %'+n(o.pet)+' pet hasarı'].filter(Boolean).join('　')||'—'}
 // eşyanın toplam güce katkısı: karşılaştırmalar bununla yapılır

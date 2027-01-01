@@ -3,7 +3,7 @@
 const TOWN=50,TOWRAGE=240,TOWDAILY=5 // kat sayısı, öfke süresi (sn), günlük ödüllü tekrar kesiş
 // kat, önerilen donanım, bossun canı (milyon), vuruş gücü, altın (bin). Aradaki katlar bu basamakların arasını doldurur
 const TOWSTEP=[
-{l:1,set:'Epic set ve takı',hp:7,hit:1,gold:50,ink:'#5fdc7a'},
+{l:1,set:'Epic set ve takı',hp:7,hit:1,gold:50,ink:'#b65cff'},
 {l:10,set:'T0 set ve silah, Epic takı',hp:11.9,hit:1.25,gold:1000,ink:'#ffd54a'},
 {l:20,set:'T0 tam takım',hp:13.4,hit:1.45,gold:5000,ink:'#ffbd45'},
 {l:30,set:'T1 set ve silah, T0 takı',hp:19.3,hit:1.7,gold:10000,ink:'#ff9a3c'},

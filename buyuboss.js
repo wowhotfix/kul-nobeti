@@ -27,5 +27,5 @@ let mobs0=mobs;mobs=d=>{mobs0(d);for(let e of en)if(e.buyu&&e.rig&&started)castT
 for(let b of orbs.slice()){let o=b.o;if(!en.includes(b.e)){lose(b);continue}
 if(b.to){if(b.e.warn!==b.warn){lose(b);continue}let u=clamp01(1-b.e.cd/.55);o.position.lerpVectors(b.from,b.to,u*u*.35+u*.65);o.position.y=b.from.y+(b.to.y-b.from.y)*u*u+sin(u*pi)*1.7;o.scale.setScalar(1+u*.8);trail_(o,d);continue}
 o.position.addScaledVector(b.v,HEXB.speed*d);trail_(o,d);b.left-=d;let hit=Math.hypot(o.position.x-P.x,o.position.z-P.z)<HEXB.hit
-if(hit||b.left<0||o.position.y<.1){if(hit)damage(FOEBITE[D.z]*foeHard()*HEXB.bite);if(F){F.spray(o.position,14,HEXB.ink,{fast:4,up:3,life:.35,size:.05});F.flat(F.RINGW,o.position,HEXB.ink,{face:1,from:.15,to:.8,life:.22,ax:[1,0,0],ay:[0,1,0]});F.lightUp(o.position,HEXB.hex,6,.2,null,1)}spellSay('hit',1.2,.4);lose(b)}}}
+if(hit||b.left<0||o.position.y<.1){if(hit)areaHit=true,damage(FOEBITE[D.z]*foeHard()*HEXB.bite),areaHit=false;if(F){F.spray(o.position,14,HEXB.ink,{fast:4,up:3,life:.35,size:.05});F.flat(F.RINGW,o.position,HEXB.ink,{face:1,from:.15,to:.8,life:.22,ax:[1,0,0],ay:[0,1,0]});F.lightUp(o.position,HEXB.hex,6,.2,null,1)}spellSay('hit',1.2,.4);lose(b)}}}
 let pick0=dressFoe;dressFoe=e=>{pick0(e);e.buyu=!!(e.b&&BOSSKIT.on&&e.kind&&BOSSKIT[bosses[D.z]]?.buyu&&e.kind==BOSSKIT[bosses[D.z]].f)}}

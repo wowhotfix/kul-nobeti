@@ -32,7 +32,7 @@ const BLEED=[1.15,1.25]
 function dgHit(k){return Math.round(dgAt(DGL)*k*(bleeds()?BLEED[k<.2?0:1]:1)*(room()?room().hit*(dg.rage?6:1):k<.1?DGHARD[dg.run.lvl/10-1]:1))}
 function dgXp(e){return room()?0:Math.round(dg.run.budget*xpMul()*(e.b?.2:e.mini?.1:.3/9))}
 function dgLoot(e){if(room()){let R=room(),l=R.loot||SETLOOT;if(!e.b)return null;if(R.set=='T2'){if(rand()>=R.drop||dg.auto&&!t2Left())return null;if(dg.auto)D.t2D.n++;return setItem('T2',l[Math.floor(rand()*l.length)])}return rand()<R.drop?setItem(R.set,l[Math.floor(rand()*l.length)]):rand()<(R.jewel||0)?setItem(R.set,JEWELBOX[Math.floor(rand()*JEWELBOX.length)]):null}
-return e.b?mkItem(rand()<.25?2:1,weakSlot()):e.mini?mkItem(rand()<.4?1:0,weakSlot()):null}
+return e.b?mkItem(epicHere()&&rand()<.25?2:1,weakSlot()):e.mini?mkItem(rand()<.4?1:0,weakSlot()):null}
 function dgGo(kind,run){started=true;D.found[kind]=true;
 for(let a of loot)pickup(a);loot=[]
 let R=ROOM[kind],z=R?R.z:9;dg={kind,run,time:0,back:{z:D.z,count:D.count,boss:D.boss},from:D.lv};area[z]=R?R.name:DG.name;bosses[z]=R?R.boss:DG.boss;levels[z]=R?'60':run.lvl;ratings[z]=1;zoneInk[z]=R?R.ink:'#ff7be9'
@@ -47,7 +47,7 @@ function dgOffer(){if(dg||!panel.hidden)return
 let run=D.dg.run?.lvl?D.dg.run:null,left=dgLeft(),budget=run?run.budget:dgBudget();atGate='';menu(5);panel.classList.add('offer')
 document.querySelector('article').innerHTML='<div class="dgHead"><strong>'+(run?'Yarım kalan zindanın var':'Bugün '+left+' zindan hakkın var')+'</strong><div class="keys">'+'🗝'.repeat(left)+'<span style="opacity:.25">'+'🗝'.repeat(DG.daily-left)+'</span></div>'
 +'<p>'+(run?'Kaldığın yerden sürdürebilirsin, yeni hak harcanmaz.':budget?'Haklarını kullan, daha çok XP kazan!':'Haklarını kullan, ruh özü ve amblem kazan!')+'</p>'
-+(run?'':'<h2 style="justify-content:center">'+(budget?'+'+Math.round(budget*xpMul()).toLocaleString('tr')+' XP':'1 ruh özü · 5 '+EM[0])+'</h2><small>'+(budget?'Bir girişin toplam ödülü, ayrıca Rare ya da Epic eşya':'Bir girişin ödülü')+' · 2-3 dakika sürer</small>')
++(run?'':'<h2 style="justify-content:center">'+(budget?'+'+Math.round(budget*xpMul()).toLocaleString('tr')+' XP':'1 ruh özü · 5 '+EM[0])+'</h2><small>'+(budget?'Bir girişin toplam ödülü, ayrıca Rare'+(dgTier()>=40?' ya da Epic':'')+' eşya':'Bir girişin ödülü')+' · 2-3 dakika sürer</small>')
 +enterBtn('lv',run?'Devam et':'Zindana gir','dgEnter()',true)+'<br>'+btn('Sonra','closeMenu()')+' '+btn('Bugün hatırlatma','D.dg.hush=today();closeMenu()')+'</div>'}
 function dgEnter(){if(dg||D.lv<DG.lv)return
 if(!D.dg.run?.lvl){if(dgLeft()<=0)return;D.dg.n++;D.dg.run={count:0,boss:false,lvl:dgTier(),budget:dgBudget()}}
@@ -72,7 +72,7 @@ setTimeout(()=>{if(dg!==mine)return;if(R?.floor||R?.soul){dg.won=won;if(D.after=
 +(R?btn('Tekrar savaş','closeMenu()')+' '+(R.em?btn('Satıcıya bak · '+D[R.em]+' '+logo(R.em),'menu(7)')+' ':'')+btn('Haritaya dön',"dgLeave();openMap('taht')"):'<small>Bugün kalan giriş: '+dgLeft()+'</small>')+(R?'':'<br>'+btn('Devam et','closeMenu()'))+'</div>'},R?2000:2800)}
 function dgPage(){let left=dgLeft(),run=D.dg.run?.lvl?D.dg.run:null,L=run?run.lvl:dgTier(),next=L<60?L+10:0
 if(dg)return '<div class="dgHead"><strong>'+area[D.z]+'</strong><p>Şu an içeridesin.'+(dg.kind=='lv'?' Çıkarsan bu giriş yanar.':'')+'</p>'+btn('Devam et','closeMenu()')+' '+btn('Çık','dgLeave()')+'</div>'+(room()?.floor||room()?.soul?afterRows():'')
-let steps=[['3 kamp','8 yaratık'],[DG.mini,'Miniboss ve bir muhafız'],[DG.boss,'Rare ya da Epic eşya kesin'],L==60?['Ödül','1 ruh özü ve 5 '+EM[0]]:['Zindan görevi','Boss ölünce tamamlanır, toplamda yaklaşık 2 seviye']]
+let steps=[['3 kamp','8 yaratık'],[DG.mini,'Miniboss ve bir muhafız'],[DG.boss,L>=40?'Rare ya da Epic eşya kesin':'Rare eşya kesin'],L==60?['Ödül','1 ruh özü ve 5 '+EM[0]]:['Zindan görevi','Boss ölünce tamamlanır, toplamda yaklaşık 2 seviye']]
 return '<div class="dgHead"><strong>'+DG.name+' · Sv. '+L+'</strong><div class="keys">'+'🗝'.repeat(left)+'<span style="opacity:.25">'+'🗝'.repeat(DG.daily-left)+'</span></div><small>Bugün kalan giriş: '+left+' / '+DG.daily+' · Gece yarısı yenilenir</small><br>'
 +(D.lv<DG.lv?btn(DG.lv+'. seviyede açılır','',false):run?'<p>Yarım kalan girişin var.</p>'+enterBtn('lv','Kaldığın yerden devam et','dgEnter()',true):enterBtn('lv',left?'Zindana gir':'Bugünlük bitti','dgEnter()',left>0))+'</div>'
 +'<p>2-3 dakika sürer, AFK ile de oynanır. Ölürsen başa dönersin ama öldürdüklerin geri gelmez, bossun canı da kaldığı yerde kalır.'+(next?' '+next+'. seviyede bir üst zindan açılır.':'')+'</p>'

@@ -130,8 +130,8 @@ const fillGear=l=>{for(let j of GEARS)l[j]??={s:typeOf(j),v:0,r:0,tier:1};return
 // eşyanın gideceği yuva: çift yuvalarda zayıf olan
 function slotFor(a,l=D.gear){return GEARS.filter(j=>typeOf(j)==a.s).sort((x,y)=>worth(l[x])-worth(l[y]))[0]}
 const worn=a=>D.gear[slotFor(a)]
-const $=id=>document.getElementById(id),P=hero.position,area=['Kurt Geçidi','Yitik Karakol','Köz Madeni','Ayaz Sırtı','Kül Kalesi'],bosses=['Kızıl Alfa','Sürgün Yüzbaşı','Köz Devriyesi','Buzdiş','Küllerin Beyi'],slots=['Kılıç','Göğüslük','Kask','Kalkan','Yüzük','Pantolon','Eldiven','Bot','Kemer','Kolye','Küpe'],stats=['Hasar','Can','Can','Blok','Hasar','Can','Can','Can','Can','Hasar','Pet'],rarity=['Common','Rare','Epic','Set'],colors=['#f2f2f2','#5aa8ff','#5fdc7a','#ffd54a'],costs=[90,300,900,2400,6000]
-let D={role:0,hunt:true,flasks:6,ps:[0,0,0,0],build:[0,0,0],petType:0,pack:[1,0,0],mode:0,plan:0,won:[0,0,0,0,0],kills:0,lv:1,k:0,g:0,h:100,up:0,xp:0,z:0,open:0,count:0,boss:false,skill:[0,0,0],pet:1,gear:[4,0,0,0,0,0,0,0].map((v,s)=>({s,v,r:0})),stash:[],workers:0,bank:0,job:0,until:0,rank:[0,0,0],ore:0,earned:0,stamp:Date.now(),record:0},storage=true
+const $=id=>document.getElementById(id),P=hero.position,area=['Kurt Geçidi','Yitik Karakol','Köz Madeni','Ayaz Sırtı','Kül Kalesi'],bosses=['Kızıl Alfa','Sürgün Yüzbaşı','Köz Devriyesi','Buzdiş','Küllerin Beyi'],slots=['Kılıç','Göğüslük','Kask','Kalkan','Yüzük','Pantolon','Eldiven','Bot','Kemer','Kolye','Küpe'],stats=['Hasar','Can','Can','Blok','Hasar','Can','Can','Can','Can','Hasar','Pet'],rarity=['Common','Rare','Epic','Set'],colors=['#f2f2f2','#5aa8ff','#b65cff','#ffd54a'],costs=[90,300,900,2400,6000]
+let D={role:0,hunt:true,flasks:10,ps:[0,0,0,0],build:[0,0,0],petType:0,pack:[1,0,0],mode:0,plan:0,won:[0,0,0,0,0],kills:0,lv:1,k:0,g:0,h:100,up:0,xp:0,z:0,open:0,count:0,boss:false,skill:[0,0,0],pet:1,gear:[4,0,0,0,0,0,0,0].map((v,s)=>({s,v,r:0})),stash:[],workers:0,bank:0,job:0,until:0,rank:[0,0,0],ore:0,earned:0,stamp:Date.now(),record:0},storage=true
 try{if(localStorage.kul2)Object.assign(D,JSON.parse(localStorage.kul2))
 else if(localStorage.kul1){let a=JSON.parse(localStorage.kul1);for(let k of ['lv','k','g','up'])D[k]=a[k];D.gear[0].v=a.atk;D.stash=a.items.map(v=>({s:0,v,r:v>10?2:1}));D.h=90+D.lv*10}}catch{storage=false}
 fillGear(D.gear);D.role=0
@@ -191,7 +191,7 @@ Q.done[i]=true;D.stash.push({s,v:Math.max(worn({s}).v+1,Math.ceil((D.lv+3)*WT[s]
 function protectedItem(a){return a.kind||a.title||a.gem||a.ench||a.lock}
 function bonus(type){return D.gear.reduce((sum,a)=>sum+(a.gem==type?1:0),0)}
 function bonusAtk(){return D.gear.reduce((sum,a)=>sum+(a.ench||0),0)*2+bonus(1)*5}
-function blockValue(){return gearSum('block')+2*bonus(4)}
+function blockValue(){return Math.round(gearSum('block'))+2*bonus(4)}
 function gearText(a){return (a.gem?' · '+goods[gems[a.gem]][0]+' '+goods[gems[a.gem]][3]:'')+(a.ench?' · Efsun +'+a.ench*2+' hasar':'')}
 function finishGear(prev){undoSale=null;refill();D.h=Math.min(D.h,max());gearReport(prev);styleHero();save();menu(0)}
 function unwear(j){let a=D.gear[j];if(!a.v||D.stash.length>=32)return
@@ -236,9 +236,9 @@ if(D.stash.length+undoSale.items.length>32){bagNotice='Geri almak için çantada
 D[undoSale.cur||'g']-=undoSale.gain;D.stash.push(...undoSale.items);undoSale=null;selected=-1;bagNotice='Satış geri alındı';save();menu(tab==7?7:0)}
 function lockItem(j){let a=D.stash[j];if(!a||a.kind)return;undoSale=null;a.lock=!a.lock;save();menu(0)}
 function consume(k){
-if(D.h>=max()||!['food','flask'].includes(k)||k=='flask'&&cd[3]>0||!take(k))return
-if(k=='flask')cd[3]=POTCD
-let old=D.h;D.h=Math.min(max(),D.h+Math.ceil(max()*(k=='food'?.25:POTHEAL)));bagNotice='+'+Math.ceil(D.h-old)+' can';undoSale=null;refill();selected=-1;save();menu(0)}
+if(D.h>=max()||!['food','flask','flask2'].includes(k)||k!='food'&&cd[3]>0||!take(k))return
+if(k!='food')cd[3]=POTCD
+let old=D.h;D.h=Math.min(max(),D.h+Math.ceil(max()*(k=='food'?.25:potHeal(k))));bagNotice='+'+Math.ceil(D.h-old)+' can';undoSale=null;refill();selected=-1;save();menu(0)}
 // page 1: üstteki yuva seçildi, page 0: çanta kutusu seçildi
 function bagView(page,j=-1){bagNotice='';selected=page?-1:j;if(page)chosenSlot=chosenSlot===j?-1:j;menu(0)}
 function openBag(){chosenSlot=-1;bagView(0)}
@@ -250,6 +250,7 @@ function details(j){
 let a=D.stash[j]
 if(!a)return chosenSlot>=0?slotDetails(chosenSlot):'<small>Bir yuva ya da eşya seç. Yeşil ok, üstündekinden güçlü demektir.<br>'+bagHint()+'</small>'
 if(a.kind){let k=a.kind,m=goods[k],gem=gems.includes(k)
+let own=globalThis.goodsNote?.(a);if(own)return own
 return row(m[0]+' ×'+a.qty,m[3]+(gem?' · 50. seviyeden sonra üstte bir kıyafet yuvası seçip takabilirsin.':''),gem?'':btn(k=='food'?'Ye':cd[3]>0?'Bekle':'İç',"consume('"+k+"')",D.h<max()&&(k=='food'||cd[3]<=0)))+(KINDPRICE[k]?'<div class="packActions">'+btn('Sat · tanesi '+KINDPRICE[k]+' ◆','askSale(D.stash['+j+'])')+'</div>':'')}
 return row(nameOf(a),statText(a)+'<br>'+diffText(a,D.gear[wearSlot(a)])+(a.set&&isArmor(a.s)?setBonusText(a.set):''),btn(canWear(a)?'Kuşan':'Sv. '+ilv(a),'wear('+j+')',canWear(a)))+
 (a.set=='T2'?'<div class="packActions">'+btn(a.lock?'Kilidi aç':'Kilitle','lockItem('+j+')')+btn('Sat · '+t2Back(a.s)+' '+logo('em2'),'sellT2('+j+')',!a.lock&&!a.gem)+'</div>':a.title||a.gem||a.ench?'<div class="packActions">'+btn(a.lock?'Kilidi aç':'Kilitle','lockItem('+j+')')+btn('Sat · '+price(a)+' ◆','askSale(D.stash['+j+'])',!a.lock)+'</div><small>Toplu satışta satılmaz.</small>':'<div class="packActions">'+btn(a.lock?'Kilidi aç':'Kilitle','lockItem('+j+')')+btn('Sat · '+price(a)+' ◆','sell('+j+')',!a.lock)+'</div>')}
@@ -271,7 +272,7 @@ let n=D.stash.length,weak=D.stash.filter(weaker).length
 let notice='<div class="packNote">'+bagNotice+'</div>' // boşken de yer tutar, çanta kaymaz
 let waiting=Object.keys(D.pending).map(k=>goods[k][0]+' ×'+D.pending[k]).concat(Object.values(D.incoming).map(a=>slots[a.s]+' +'+a.v)).join(', ')
 return charSheet()+wearBar()+notice+'<h2 class="split">Çanta <span class="bagSide"><b>'+n+'/32</b><button id="sellMark" onclick="sellMark()">'+logo('g')+' Sat</button></span></h2><div class="bagGrid">'+Array.from({length:32},(_,i)=>packTile(D.stash[i],i)).join('')+'</div><div class="inspect">'+details(selected)+'</div><div class="packActions">'+(undoSale?btn('Geri al','restoreSale()'):btn('Zayıfları sat · '+weak,'sellAll()',weak>0))+btn('Sırala','sortLoot()')+'</div>'+pickBar()+purse()+'<small>Çanta dolunca her tür için en güçlü yeni yükseltme bekler. Diğer yeni ekipmanlar satılır.'+(waiting?'<br>Bekleyen · '+waiting:'')+(D.autoSales?'<br>Otomatik satılan · '+D.autoSales:'')+'</small>'}
-function sortLoot(){D.stash.sort((a,b)=>(a.kind?-1:a.s)-(b.kind?-1:b.s)||(b.v||0)-(a.v||0));bagView(0);save()}
+function sortLoot(){D.stash.sort((a,b)=>(a.kind?-1:a.s)-(b.kind?-1:b.s)||(a.kind?a.kind.localeCompare(b.kind):(b.v||0)-(a.v||0)));bagView(0);save()}
 
 const campNames=['Bozkurt','Yol kesen','Buzkurdu','Kara muhafız']
 // her kampın sonundaki toplam av; sonuncusu boss. Zindanda 4, bölgelerde 8 kamp var (path.js), kamp türleri sırayla döner
@@ -781,7 +782,7 @@ function give(n){D.g+=n;runGold+=n;D.earned+=n}
 // Harita seviyesi: seviyesi yetmeden girene düşmanlar çok vurur ve zor ölür. 31–40 haritasına 30. seviyede girilir, 29'da kolayca ölünür
 const lvGap=(z=D.z)=>z<ZONES?Math.max(0,z*10-D.lv):0,homeZone=()=>Math.min(D.open,Math.floor(D.lv/10),ZONES-1)
 // haritanın sonuna doğru yaratıklar daha sert ısırır; canın da büyüdüğü için iksir harita boyunca gerekir
-const foeHard=()=>dg||D.z>=ZONES?1:lvGap()?5+lvGap()*.5:1+bandAt(),foeTough=()=>dg?1:lvGap()?2.2+lvGap()*.25:1/foeEase()
+const foeHard=()=>dg||D.z>=ZONES?1:lvGap()?5+lvGap()*.5:(1+bandAt())*(brews()?1+(CRAFT.bite[D.z]-1)*(.35+.65*bandAt()):1),foeTough=()=>dg?1:lvGap()?2.2+lvGap()*.25:1/foeEase()
 // Haritaya yeni gelen (Sv. 1, 10, 20...) normal yaratığı 5-6 vuruşta, ortasında 3-4, sonunda 1-2 vuruşta keser (oyunun kendi kodu oynatılıp ölçüldü).
 // Eşya ve puan bunun bir kısmını verir; kalanı haritanın yaratıklarına alışmaktan gelir: MASTER, haritanın son seviyesinde hasarın kaç katına çıktığı
 const MASTER=[2,2.4,2.6,2.4,2.9,3]
@@ -794,9 +795,13 @@ const TOUGHPAY=[.8,1,1,1,1,1],toughPay=(z=D.z)=>z<ZONES?1+TOUGHPAY[z]*beat()*(1-
 // İksir: çantada az varken sık, çok varken seyrek düşer; harcayan bulur, harcamayanda birikmez
 const POTCD=3,POTHEAL=.3 // kaç saniyede bir içilir, canın ne kadarını yeniler
 const POT={most:.2,least:0,few:10,many:40}
-const potStock=()=>amount('flask')+(D.pending.flask||0)
+// 10. seviyeden sonra iksiri oyuncu bitkiden yapar: yaratıktan yalnız çanta boşalınca, seyrek düşer
+const POTLATE={chance:.03,keep:3},brews=()=>D.lv>=10
+const potStock=()=>potAll()+(D.pending.flask||0)+(D.pending.flask2||0)
+// küçük ve büyük can iksiri: dövüş odalarında önce büyüğü, dışarıda önce küçüğü içilir
+const POTBIG=.45,potHeal=k=>k=='flask2'?POTBIG:POTHEAL,potAll=()=>amount('flask')+amount('flask2'),potKind=()=>(bleeds()?['flask2','flask']:['flask','flask2']).find(k=>amount(k))
 const potChance=()=>Math.max(POT.least,POT.most-(POT.most-POT.least)*Math.max(0,potStock()-POT.few)/(POT.many-POT.few))
-const potDrop=e=>dg?e.b?2:rand()<.14?1:0:e.b?potStock()<POT.many/2?2:potStock()<POT.many?1:0:rand()<potChance()?1:0
+const potDrop=e=>dg?e.b?2:rand()<.14?1:0:brews()?potStock()<POTLATE.keep&&(e.b||rand()<POTLATE.chance)?1:0:e.b?potStock()<POT.many/2?2:potStock()<POT.many?1:0:rand()<potChance()?1:0
 const REGEN=[.02,.03] // saniyede yenilenen can: zindan, bosslar ve kule; bölgeler
 const FOEHIT=[32,95,245,500,870,1350],FOEBITE=[5.5,17,52,122,260,395] // kırmızı alan, düz vuruş
 let bossLost=0 // AFK'da bossa üst üste 2 kez yenilen baştan avlanıp güçlenir, bossun önünde takılıp kalmaz
@@ -816,8 +821,10 @@ for(let a of [...D.gear,...D.stash,...Object.values(D.incoming),...D.spirits.fla
 function openSlots(){return D.lv>=10?GEARS:[0,1,2,3,5,6,7,8]} // takı 10. seviyeden sonra
 const slotRate=()=>openSlots().length/(D.lv>=10?8:7) // yuva arttıkça eşya da artar; yuva başına düşme hızı aynı kalır
 function weakSlot(){return openSlots().map(i=>[i,D.gear[i].v/WT[typeOf(i)]]).sort((a,b)=>a[1]-b[1]).map(x=>typeOf(x[0]))[0]}
+// Epic yalnız 40-60 haritasında düşer; öncesinde yerini Rare alır
+const epicHere=(z=D.z)=>dg?dg.run.lvl>=40:z>=ASHZ
 function item(b,prize=false){
-let x=rand(),r=prize?2:b?(x<.01?2:x<.2?1:0):x<.002?2:x<.05?1:0,open=openSlots()
+let x=rand(),top=epicHere()?2:1,r=prize?top:b?(x<.01?top:x<.2?1:0):x<.002?top:x<.05?1:0,open=openSlots()
 return mkItem(r,prize?weakSlot():typeOf(open[Math.floor(rand()*open.length)]))}
 
 function kennel(){return '<h2>Aktif petler　'+team.length+'/'+(1+D.ps[0])+'</h2><div class="supplies"><span>⚔ '+petDamage()+' hasar</span><span>◆ +%'+Math.round((petBonus()-1)*100)+'</span></div>'+petNames.map((name,i)=>{
@@ -825,7 +832,7 @@ let lv=D.pack[i],price=[0,260,720][i]
 return '<div class="petcard" style="--c:#'+petColors[i].toString(16)+'"><b>'+name+'</b>　'+(lv?'Sv. '+lv:'')+'<small>'+petRoles[i]+(lv?'　⚔ '+strike(i)+'　♥ '+Math.ceil(pets[i].hp)+'/'+petMax(i):'')+'</small><div class="toolrow">'+btn(team.includes(i)?'Aktif':lv?'Öne al':'Al · '+price+' ◆','changePet('+i+')',!team.includes(i)&&(lv||D.g>=price))+(lv?trainBtn(i,lv):'')+'</div></div>'}).join('')+'<small>Eğitim her 10 seviyede pahalılaşır; düğmeye basılı tutunca seri eğitir. Petlerin sınırı yok ama 60’tan sonrası çok pahalı.<br>Petler puan istemez, seninle gelişir: 2. pet yuvası 15, 3. yuva 35. seviyede açılır. Her 10 seviyede hasarları artar; 12. seviyeden sonra seni korurlar ve düşerlerse 10 sn sonra dönerler.</small>'}
 
 const modes=['Av'],income=[1],drop=[.1]
-function off(){undoSale=null;let sec=Math.min(28800,Math.floor((Date.now()-D.stamp)/1000));if(sec<60)return;asking=false;let n=Math.floor(sec/80*Math.min(2,(power()+(D.hunt?petDamage()*.65:0))/(18+18*D.z))),g=Math.floor(n*(6+5*D.z)*income[D.mode]*petBonus()),w=Math.floor(rate()*sec/60);let bottles=Math.min(Math.floor(n*.08),Math.max(0,POT.many-potStock()));deposit('flask',bottles);D.g+=g;D.bank+=w;exp(Math.round(n*xpHere()*.5));let drops=Math.min(14,Math.floor(n*drop[D.mode]*.38*slotRate()));for(let j=0;j<drops;j++)takeLoot(item(false));save();panel.hidden=false;document.querySelector('nav').innerHTML='';$('wealth').innerHTML=money();document.querySelector('article').innerHTML='<h2>Nöbet raporu</h2><p>Seçimin · '+modes[D.mode]+'<br>Sen yokken '+Math.floor(sec/60)+' dakika devriye gezdin. En fazla 8 saat hesaplanır.</p><h2>+'+g+' altın</h2>+'+Math.round(n*xpHere()*.5)+' deneyim · '+drops+' eşya · '+bottles+' iksir<p>'+(w?'İşçilerin kasaya '+w+' altın bıraktı.':'')+'</p><button onclick="closeMenu()">Geçide dön</button>'}
+function off(){undoSale=null;let sec=Math.min(28800,Math.floor((Date.now()-D.stamp)/1000));if(sec<60)return;asking=false;let n=Math.floor(sec/80*Math.min(2,(power()+(D.hunt?petDamage()*.65:0))/(18+18*D.z))),g=Math.floor(n*(6+5*D.z)*income[D.mode]*petBonus()),w=Math.floor(rate()*sec/60);let bottles=Math.min(Math.floor(n*.08),Math.max(0,(brews()?POTLATE.keep:POT.many)-potStock()));deposit('flask',bottles);D.g+=g;D.bank+=w;exp(Math.round(n*xpHere()*.5));let drops=Math.min(14,Math.floor(n*drop[D.mode]*.38*slotRate()));for(let j=0;j<drops;j++)takeLoot(item(false));save();panel.hidden=false;document.querySelector('nav').innerHTML='';$('wealth').innerHTML=money();document.querySelector('article').innerHTML='<h2>Nöbet raporu</h2><p>Seçimin · '+modes[D.mode]+'<br>Sen yokken '+Math.floor(sec/60)+' dakika devriye gezdin. En fazla 8 saat hesaplanır.</p><h2>+'+g+' altın</h2>+'+Math.round(n*xpHere()*.5)+' deneyim · '+drops+' eşya · '+bottles+' iksir<p>'+(w?'İşçilerin kasaya '+w+' altın bıraktı.':'')+'</p><button onclick="closeMenu()">Geçide dön</button>'}
 function row(name,desc,btn=''){return '<div class="row"><div>'+name+'<small>'+desc+'</small></div>'+btn+'</div>'}
 function btn(txt,code,ok=true){return '<button '+(ok?'':'disabled')+' onclick="'+code+'">'+txt+'</button>'}
 function nameOf(i){return '<span style="color:'+inkOf(i)+'">'+(i.title||rarity[i.r]+' '+slots[i.s])+gearText(i)+(i.tier&&!i.title?' · Sv. '+(i.lv||Math.min(D.lv,i.tier*10)):'')+'</span>'}
@@ -843,7 +850,7 @@ let src=R.domElement,l=Math.min(src.width,src.height*.95),ctx2=c.getContext('2d'
 hidden.forEach(o=>o.visible=true);pets.forEach((o,i)=>o.visible=team.includes(i)&&o.hp>0);[hero.rotation.y,body.rotation.x,body.rotation.y,sword.rotation.x,body.position.y]=prev
 cameraPose();R.render(S,C)}
 function menu(i){asking=false;panel.classList.remove('offer');if(tab!=i||panel.hidden)document.querySelector('article').scrollTop=0;tab=i;panel.hidden=false;hold=false;joy=[0,0];keys={};$('wealth').innerHTML=money()
-document.querySelector('nav').innerHTML='';document.querySelector('.title strong').textContent=['Karakter','Yetenek','Petler','Görevler','60 Yolu','Zindan','Nöbetçiler','Satıcı','Harita','Kül Kulesi','Ayarlar'][i];panel.classList.toggle('wide',i==8)
+document.querySelector('nav').innerHTML='';document.querySelector('.title strong').textContent=['Karakter','Yetenek','Petler','Görevler','60 Yolu','Zindan','Nöbetçiler','Satıcı','Harita','Kül Kulesi','Ayarlar','Tamirci','Bitkici','Meslekler'][i];panel.classList.toggle('wide',i==8)
 $('wealth').innerHTML=money()
 if(i!=0&&i!=7)undoSale=null
 let s=i==0?inventory():i==1?skills():i==2?kennel():i==3?journal():''
@@ -866,6 +873,7 @@ if(i==7)s=shopPage()
 if(i==8)s=mapPage()
 if(i==9)s=towerPage()
 if(i==10)s=setPage()
+if(i>10)s=craftPage(i)
 document.querySelector('article').innerHTML=s;if(i==0)gearPicture();if(i==4&&D.z>=3)document.querySelectorAll('.zone')[D.z]?.scrollIntoView({block:'start'})}
 function closeMenu(){atGate='';undoSale=null;document.querySelector('.title strong').textContent='KÜL NÖBETİ';asking=false;panel.hidden=true;panel.classList.remove('wide','offer');save();hud()}
 $('closeBtn').onclick=closeMenu;bag.onclick=()=>panel.hidden?openBag():closeMenu();$('skillBtn').onclick=()=>menu(1);$('petBtn').onclick=()=>menu(2)
@@ -940,7 +948,7 @@ function swingOut(kind,run,pace){hitNow();let k=Math.max(1,haste());stroke=kind;
 function hitNow(){let b=blow;if(!b)return;blow=null;struck(b.kind);b.run()}
 function attack(i){if(!afk&&!D.role&&(i==2||i>3)&&cd[i]<=0&&panel.hidden&&(spin>0||dash>0)){wish=i;return} // sıçrarken basılan beceri kaybolmaz
 if(cd[i]>0||!panel.hidden&&!afk||spin>0||dash>0)return
-if(i==3){if(!amount('flask')){if(!afk)toast("İksir kalmadı");return}if(D.h<max()){take('flask');refill();D.h=Math.min(max(),D.h+max()*POTHEAL);cd[3]=POTCD;save();burst(P,0x64ffab,1.2);float(P,'+ Can','#66ff98','heal')}return}
+if(i==3){let k=potKind();if(!k){if(!afk)toast("İksir kalmadı");return}if(D.h<max()){take(k);refill();D.h=Math.min(max(),D.h+max()*potHeal(k));cd[3]=POTCD;save();burst(P,0x64ffab,1.2);float(P,'+ Can','#66ff98','heal')}return}
 if(i&&!open_(i)){if(!afk)toast(SK[i].n+' '+SK[i].lv+'. seviyede açılır');return}
 if(blow&&!D.role&&i!=1){holdOff(i);return}
 if(i>3){let was=cd[i];castSkill(i,target||nearest());let w=owed(i);if(cd[i]>was)cd[i]-=w;return}
@@ -1000,10 +1008,11 @@ $('classBtn').onclick=()=>menu(1)
 // Kapılı bosslar (Ruhlar Kıtası, T0-T2, kule) alan saldırılarının arasında yakındakine düz vuruş da yapar (alan döngüsü başına yaklaşık iki); üst seviyelerde sertliği alan saldırısı taşır. AFK zindanda ve Ruhlar Kıtası'nda üç alandan birine, T0-T2 ve kulede çoğuna yakalanır: iksiri varken yaşar, bitince ölür
 const JAB=.15,caught=()=>room()&&!room().soul?.85:.35
 function jab(e,l,d){e.jab=(e.jab??1)-d;if(e.jab>0||l>2.2||e.cd<.35)return;e.jab=1.4;e.act=0;e.slow=false;if(e.foot)e.foot.lunge=.35;damage(dgHit(JAB/room().hit))}
+let areaHit=false // alan saldırısı ve büyü hasarı: direnç iksiri yalnız bunları azaltır
 function mobs(d){
 
 for(let e of en.slice()){let l=dist(e);e.cd-=d;e.flash=(e.flash||0)-d;e.rotation.z=e.flash>.11?.19:0
-if(e.warn){e.warn.scale.setScalar(1+(.85-e.cd)*2.4);if(e.cd<=0){let pos=e.warn.position;e.buyu?hexFx(pos,e):slamFx(pos);if(P.distanceTo(pos)<3.25)damage(dg?dgHit(.27):FOEHIT[D.z]*foeHard());remove(e.warn);e.warn=null;e.cd=2.9}}
+if(e.warn){e.warn.scale.setScalar(1+(.85-e.cd)*2.4);if(e.cd<=0){let pos=e.warn.position;e.buyu?hexFx(pos,e):slamFx(pos);if(P.distanceTo(pos)<3.25){areaHit=true;damage(dg?dgHit(.27):FOEHIT[D.z]*foeHard());areaHit=false}remove(e.warn);e.warn=null;e.cd=2.9}}
 else if(l<(e.buyu?HEXB.range:5.2)&&clearShot(P,e.position)&&P.distanceTo(e.home)<(e.buyu?7.5:6)){if(e.b&&room())jab(e,l,d);if((e.b||e.mini)&&l<(e.buyu?HEXB.range:D.z>0?5:3.1)&&e.cd<=0){e.cd=.85;e.warn=ring(S,e.buyu?0xe2b4ff:0xff3d24,1);if(e.buyu)hexStart(e);e.stuck=afk&&bleeds()&&rand()<caught();e.warn.position.copy(D.z>0?P:e.position);e.warn.position.y=.09;let disk=glow(e.warn,e.buyu?0x7a1cff:0xff2100,0,0,0,1,1,1,warnShape);disk.material.transparent=true;disk.material.opacity=.28;disk.material.side=T.DoubleSide}
 else if(l>(e.buyu?HEXB.stay:1.32))walk(e,P,d*(e.b?2.6:Math.min(4,1.6+D.z*.2)));else if(e.cd<=0&&!e.buyu){damage(dg?dgHit(.055):FOEBITE[D.z]*foeHard());e.cd=1.65}}
 else if(e.position.distanceTo(e.home)>.15)walk(e,e.home,d*2);bound(e.position);for(let b of en)if(b!=e&&b.position.distanceTo(e.position)<1)e.position.addScaledVector(e.position.clone().sub(b.position).normalize(),d*1.4)
