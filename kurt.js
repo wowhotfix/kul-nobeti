@@ -1,29 +1,38 @@
-// Yoldaş köpekler: tek model, üç renk. Hareket kodla yapılır; ayak hızı gerçekten gidilen yola göre ayarlanır.
+// Yoldaş köpekler: altın, saldırı ve şifa köpeği ayrı Tripo modelleridir (kopek/yap.mjs); biri inmezse eski tek model üç renkle onun yerini tutar. Hareket kodla yapılır; ayak hızı gerçekten gidilen yola göre ayarlanır.
 let packWolf=null
 // görevine göre kürk rengi: altın getiren sarı, saldıran kızıl, can veren beyaz. Siyah yele, patiler ve bej burun boyanmaz
 // her kürkün gölge ve ışık tonu; üçüncüsü mavi gök ışığının gölgede rengi bozmasını dengeler
 const COATS=[[0xb06a00,0xffd21c,[.2,.075,0]],[0x7a1206,0xff7a2e,[0,0,0]],[0x78848f,0xd3deee,[.18,.105,.04]]]
 function coat(c){let m=new T.MeshStandardMaterial({map:packWolf.tex,roughness:.85,metalness:0}),dark={value:new T.Color(c[0])},fur={value:new T.Color(c[1])}
 m.onBeforeCompile=s=>{s.uniforms.fur=fur;s.uniforms.dark=dark;s.uniforms.fill={value:new V(...c[2])};s.fragmentShader='uniform vec3 fur,dark,fill;float coatK;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{vec3 q=diffuseColor.rgb;float hi=max(q.r,max(q.g,q.b)),lo=min(q.r,min(q.g,q.b)),k=smoothstep(.74,.92,(hi-lo)/max(hi,.001));diffuseColor.rgb=mix(q*1.6,mix(dark,fur,smoothstep(.0,.11,q.g))*(.95+hi*2.1),k);coatK=k*(.5+hi*1.6);}').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=fill*coatK;')};return m}
+const DOGKIT={on:true,list:[{f:'kopek-altin'},{f:'kopek-saldiri',ink:1.75,metal:.45},{f:'kopek-sifa',ink:.86}]},dogs=[]
+async function loadDog(c,i){let p=await loadPack(c.f+'.bin'),data=x=>{x=skinTex(c.f+x);x.colorSpace=T.NoColorSpace;return x}
+let m=new T.MeshStandardMaterial({map:skinTex(c.f+(LITE?'-k':'')),roughness:.8,metalness:0,color:new T.Color(1,1,1).multiplyScalar(c.ink||1.35)})
+if(!LITE){m.normalMap=data('-norm');m.roughnessMap=m.metalnessMap=data('-orm');m.roughness=1;m.metalness=c.metal||.3}
+m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*.12;')};m.customProgramCacheKey=()=>'kopek'
+dogs[i]={g:p.geo(p.info.meta[LITE?1:0]),bones:p.info.bones,top:p.info.top,m}}
 const WOLFSIZE=2.55,LEGS=['fl','fr','bl','br']
 // adım sırası (0-1, patinin yere değdiği an), yerde kalma payı ve patinin omuz-kalça hizasına göre yeri
 const TROT=[.5,1,0,.5],GALLOP=[.5,.62,0,.12],PAWDUTY=[.5,.23],PAWREACH=.34,PAWMID=[-.01,.03]
-async function loadWolf(){let p=await loadPack('kurt.bin'),g=p.geo(p.info.meta[LITE?1:0]),tex=skinTex('kurt'+(LITE?'-k':''));await texReady();packWolf={g,tex,bones:p.info.bones};pets.forEach((o,i)=>wearWolf(o,i));if(foeKit)en.forEach(dressFoe);if(mood)shade()}
+async function loadWolf(){let p=await loadPack('kurt.bin'),g=p.geo(p.info.meta[LITE?1:0]),tex=skinTex('kurt'+(LITE?'-k':''));if(DOGKIT.on)await Promise.all(DOGKIT.list.map((c,i)=>loadDog(c,i).catch(e=>console.warn('Köpek modeli yüklenemedi',e))));await texReady();packWolf={g,tex,bones:p.info.bones};pets.forEach((o,i)=>wearWolf(o,i));if(foeKit)en.forEach(dressFoe);if(mood)shade()}
 // vahşi kurtlar: aynı model, çeşidin kendi rengi (yaratik.js). Boya çeşit başına bir kez yapılır
 const wildCoat={}
 globalThis.wearBeast=e=>{if(!packWolf)return false;let c=e.mini?e.tur.mcoat:e.tur.coat;wearWolf(e,0,wildCoat[foeName(e)]??=coat(c));return true}
-function wearWolf(o,i,mat=coat(COATS[i])){let r=makeRig(packWolf.bones)
+function wearWolf(o,i,mat){let k=mat?null:dogs[i],r=makeRig((k||packWolf).bones);mat??=k?k.m:coat(COATS[i])
 for(let n of o.children)if(n!==o.bar&&n.geometry?.type!='CircleGeometry'&&n.geometry?.type!='RingGeometry')n.visible=false;else if(n.geometry?.type=='RingGeometry')n.material.color.set(0xf4f8ff)
-if(o.bar)o.bar.position.y=1.78;r.skin(packWolf.g,mat);r.root.scale.setScalar(WOLFSIZE);o.add(r.root);o.wolf={r,step:rand(),face:o.rotation.y,run:0,pace:0,bite:9,cd:0,last:o.position.clone(),at:t,tilt:0}}
+o.barY=k?k.top*WOLFSIZE+.14:1.78;if(o.bar)o.bar.position.y=o.barY;let skin=r.skin(k?k.g:packWolf.g,mat);if(k)skin.castShadow=skin.receiveShadow=true;r.root.scale.setScalar(WOLFSIZE);o.add(r.root);o.wolf={r,step:rand(),face:o.rotation.y,run:0,pace:0,bite:9,cd:0,last:o.position.clone(),at:t,tilt:0}}
 // bacak: patinin yeri hesaplanır, omuz ve diz ona göre bükülür. u: adımın neresinde (0 = pati yere değer, duty = kalkar)
 function legStep(b,l,front,u,duty,long,run,go,leap,back){let A=b[l+'1'],B=b[l+'2'],E=b[l+'3'],up=b.hip.rotation.x,y=b.hip.position.y,z=b.hip.position.z,H=A.home
 if(front){let c=b.chest.home;y+=c.y*cos(up)-c.z*sin(up);z+=c.y*sin(up)+c.z*cos(up);up+=b.chest.rotation.x}
 y+=H.y*cos(up)-H.z*sin(up);z+=H.y*sin(up)+H.z*cos(up)
 let mid=b.hip.home.z+(front?b.chest.home.z:0)+H.z+PAWMID[front?0:1],s,h=0,fly=0
 if(u<duty)s=.5-u/duty;else{let x=(u-duty)/(1-duty),m=-.55*(1-duty)/duty;fly=sin(x*pi);h=fly*(.055+.05*run);s=-.5+x*x*(3-2*x)+m*(x*(1-x)*(1-x)-x*x*(1-x))}
-let ty=.05+h-y,tz=mid+s*long-z,a=B.home,c=E.home,la=Math.hypot(a.y,a.z),lc=Math.hypot(c.y,c.z),d=Math.min((la+lc)*.995,Math.max(.12,Math.hypot(ty,tz))),to=Math.atan2(tz,ty)
+let F=b[l+'4'],m=0,ty=.05+h-y,tz=mid+s*long-z
+// yeni köpeklerin arka bacağı gerçekteki gibi üç parça: diz öne, topuk arkaya kırılır. Önce topuğun yeri bulunur
+if(F){let f=F.home,w=Math.atan2(f.z,f.y),n=Math.hypot(f.y,f.z);m=fly*.55-s*(.35+.35*run);tz-=.05;ty-=.005+n*cos(w+m);tz-=n*sin(w+m)}
+let a=B.home,c=E.home,la=Math.hypot(a.y,a.z),lc=Math.hypot(c.y,c.z),d=Math.min((la+lc)*.995,Math.max(.12,Math.hypot(ty,tz))),to=Math.atan2(tz,ty)
 let p=to-Math.acos(Math.min(1,(la*la+d*d-lc*lc)/(2*la*d))),r=to+Math.acos(Math.min(1,(lc*lc+d*d-la*la)/(2*lc*d))),near=x=>Math.atan2(sin(x),cos(x)),r1=near(p-Math.atan2(a.z,a.y)),r2=near(r-Math.atan2(c.z,c.y))
-A.rotation.x=near(r1-up)*go*(1-leap*.6)-leap*(front?.85:-.6)+back*.25;B.rotation.x=near(r2-r1)*go+leap*(front?.35:.1);E.rotation.x=(-r2*.8+fly*.6)*go}
+A.rotation.x=near(r1-up)*go*(1-leap*.6)-leap*(front?.85:-.6)+back*.25;B.rotation.x=near(r2-r1)*go+leap*(front?.35:.1);E.rotation.x=(F?near(m-r2):-r2*.8+fly*.6)*go;if(F)F.rotation.x=(fly*.5-m*.8)*go}
 function poseWolf(o,i){let w=o.wolf,b=w.r.b,dt=Math.min(.1,t-w.at);if(dt<=0)return
 w.at=t;let k=o.scale.x*WOLFSIZE,v=Math.min(16,Math.hypot(o.position.x-w.last.x,o.position.z-w.last.z)/dt);w.last.copy(o.position)
 w.pace+=(v-w.pace)*(1-Math.exp(-dt*9));let go=st01(.25,1.6,w.pace),fast=st01(3.2,5.5,w.pace);w.run+=(fast-w.run)*(1-Math.exp(-dt*6))
@@ -50,5 +59,5 @@ let wag=sin(t*(go>.5?6:3.4)+i);b.tail1.rotation.set(.12*go+.16*w.run-bound*.1*w.
 const st01=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)}
 {let companions0=companions,rally0=rally
 companions=d=>{companions0(d);if(packWolf)pets.forEach((o,i)=>{if(!o.wolf)return;if(o.visible)poseWolf(o,i);o.rotation.x=0})}
-rally=()=>{rally0();if(packWolf)for(let o of pets)if(o.bar)o.bar.position.y=1.78}}
+rally=()=>{rally0();if(packWolf)for(let o of pets)if(o.bar)o.bar.position.y=o.barY||1.78}}
 if(R.isWebGLRenderer)loadWolf().catch(e=>console.warn('Kurt modeli yüklenemedi',e))

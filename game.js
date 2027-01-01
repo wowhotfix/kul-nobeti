@@ -627,7 +627,7 @@ packFace=packFace===null?hero.rotation.y:packFace+petTurn(packFace,hero.rotation
 function trot(o,aim,d,top,follow,look){if(d<=0)return
 let m=o.trot??={x:0,z:0,rest:false},l=Math.hypot(aim.x-o.position.x,aim.z-o.position.z),hv=follow?Math.hypot(packV.x,packV.z):0
 top*=1+Math.min(.35,Math.max(0,l-2.5)*.1) // geride kalan hızlanıp yetişir
-m.rest=follow&&hv<(look?.35:1.6)&&l<(look?m.rest?.5:.2:m.rest?1.8:1.3) // şövalye durunca olduğu yerde durur, bir adım için geri dönmez
+m.rest=follow&&(look||o.position.distanceTo(P)>.9)&&hv<(look?.35:1.6)&&l<(look?m.rest?.5:.2:m.rest?1.8:1.3) // şövalye durunca olduğu yerde durur, bir adım için geri dönmez
 let q=bend(o.position,lead(o.position,aim)),x=q.x-o.position.x,z=q.z-o.position.z,n=Math.hypot(x,z)||1,s=m.rest?0:Math.min(top,Math.max(follow?0:2,l*PACK.pull))
 x=x/n*s;z=z/n*s;if(follow&&!m.rest){x+=packV.x;z+=packV.z}
 let v=Math.hypot(x,z),most=Math.max(top,hv*1.1);if(v>most){x*=most/v;z*=most/v;v=most}
@@ -649,7 +649,7 @@ let a=i===carrier?loot[0]:null,rode=globalThis.riding?.(),ang=packFace+pi+(index
 let hunt=fight&&en.includes(enemy)
 let turn=petSide(o,index,face),beside=face+turn
 let aim=a?a.position: hunt?P.clone().add(new V(sin(beside)*PETGAP,0,cos(beside)*PETGAP)):P.clone().add(new V(sin(ang)*off,0,cos(ang)*off))
-if(!a&&o.position.distanceTo(P)>15){o.position.copy(P);o.trot=null}trot(o,aim,d,(7+D.pack[i]*.23)*stride(),!a,hunt?enemy.position:null);bound(o.position);let moving=o.trot?.go>.3
+if(!a&&o.position.distanceTo(P)>15){o.position.copy(aim);o.trot=null}trot(o,aim,d,(7+D.pack[i]*.23)*stride(),!a,hunt?enemy.position:null);bound(o.position);let moving=o.trot?.go>.3
 o.bar.scale.x=o.hp/petMax(i);o.bar.rotation.y=yaw-o.rotation.y
 o.legs.forEach((l,k)=>l.rotation.x=moving?sin(t*14+k*3)*.36:0)
 if(a&&a.age>.32&&a.position.distanceTo(o.position)<1){pickup(a,o);loot.shift();save()}
