@@ -7,7 +7,7 @@ box.innerHTML='<div role="dialog" aria-label="Mini harita"><header><b></b><butto
 document.body.append(box)
 let card=box.firstChild,c=box.querySelector('canvas'),g=c.getContext('2d'),name=box.querySelector('b'),go=box.querySelector('[data-go]')
 // büyük haritanın çizilmiş resmi (dunya/harita-ciz.py); inene kadar düz renkli hâli görünür
-let art=null,toMap=null
+let art=null,arts=[],toMap=null
 // Z: kaç kat yakın, vx ve vy: görünen parçanın sol üst köşesi (bütün harita 1000 x 1000)
 const ZMAX=5;let Z=1,vx=0,vy=0,me=[500,500],due=0
 function look(z,x,y){Z=Math.min(ZMAX,Math.max(1,z));let top=1000-1000/Z;vx=Math.min(top,Math.max(0,x));vy=Math.min(top,Math.max(0,y))
@@ -23,7 +23,7 @@ me=[(P.x-x0)*k,(P.z-z0)*k];toMap={x0,z0,k};x0+=vx/k;z0+=vy/k;k*=Z
 // işaretler haritadan daha yavaş büyür ki yakınlaşınca araları açılsın
 let u=Z**.35,at=p=>[(p.x-x0)*k,(p.z-z0)*k],dot=(p,r,ink,rim='#000b',s=u)=>{r*=s;let [x,y]=at(p);g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=ink;g.fill();g.lineWidth=3;g.strokeStyle=rim;g.stroke()},word=(p,s,size=22)=>{let [x,y]=at(p);g.font='700 '+size*u+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#20140a';g.fillText(s,x,y+1)}
 g.setTransform(1.4,0,0,1.4,0,0);g.clearRect(0,0,1000,1000)
-if(big){if(!art){art=new Image;art.onload=()=>{if(!box.hidden)paint()};art.src='dunya/harita.webp?v='+PV}g.drawImage(art.complete&&art.naturalWidth?art:worldInfo().base,-vx*Z,-vy*Z,1000*Z,1000*Z);for(let p of worldInfo().places)if(!p.mine)dot(p,p.boss?11:8,p.boss?'#9a6aa6':'#b9a789')}
+if(big){art=arts[worldNo()];if(!art){art=arts[worldNo()]=new Image;art.onload=()=>{if(!box.hidden)paint()};art.src='dunya/'+['harita','kul'][worldNo()]+'.webp?v='+PV}g.drawImage(art.complete&&art.naturalWidth?art:worldInfo().base,-vx*Z,-vy*Z,1000*Z,1000*Z);for(let p of worldInfo().places)if(!p.mine)dot(p,p.boss?11:8,p.boss?'#9a6aa6':'#b9a789')}
 if(!dg){g.lineJoin=g.lineCap='round';for(let [w,ink] of [[big?11*u:Math.max(12,k*4.2+6),'#0009'],[big?6*u:Math.max(7,k*4.2),big?'#fff3c4':'#ecd19a']]){g.lineWidth=w;g.strokeStyle=ink;g.beginPath();for(let q of way)g.lineTo(...at(q));g.stroke()}}
 else{g.beginPath();g.arc(...at({x:0,z:0}),14.6*k,0,7);g.fillStyle='#ffffff14';g.fill()}
 if(!big)for(let o of obstacles)dot(o,o.r*k,'#638785a0','#0000',1)

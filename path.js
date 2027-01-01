@@ -26,7 +26,7 @@ trail=stops.map(along);obstacles=[];placeFoes()
 for(let i=0;i<=CAMPS;i++)for(let far of i%3==2?[1,0]:[0]){let p=beside(i,far?4.6:-4.6);obstacles.push({x:p.x,z:p.z,r:1.22+i%3*.25,id:(i+far*2)%5})}}
 // uzun yolda av seyrekleşir; tecrübe, altın ve eşya bu katsayıyla eski kazancı korur (AFK'da ölçüldü)
 // büyük haritada tur uzun olduğu için av da boss da seyrek gelir; fark burada ve bossWorth'te kapanır
-const roadPay=()=>dg?1:(1.29+D.lv/900)*toughPay()*(inWorld()?(1+.031*Math.min(14,D.lv-1-D.z*10))*(1-.04*D.z):1),bossWorth=()=>inWorld()?2.4:1,bossWins=()=>inWorld()?[2,3,4,4][D.z]:1 // ayak eski turun iki katı sürer, bossu iki zafer sayılır
+const roadPay=()=>dg?1:(1.29+D.lv/900)*toughPay()*(inWorld()?(1+.031*Math.min(14,D.lv-1-D.z*10))*(D.z<ASHZ?1-.04*D.z:.96+.03*(D.z-ASHZ)):1),bossWorth=()=>inWorld()?2.4:1,bossWins=()=>inWorld()?[2,3,4,4,4,4][D.z]:1 // ayak eski turun iki katı sürer, bossu iki zafer sayılır
 const heading=s=>(way.find(q=>q.s>=s)||way.at(-1)).h
 // i. ara yolun ortasından yana kaydır; artı taraf ilerisi (kapılar orada, yüzü oyuncuya dönük)
 function beside(i,off,at=.5){let s=stops[i]+(stops[i+1]-stops[i])*at,q=along(s),h=heading(s),k=sin(h)>.01?-1:1
@@ -46,8 +46,9 @@ LANDENDS.push(slots0.length,slots0.length+1)
 if(TUR[D.z]){let c=0,seen=-1;for(let q of slots0){while(c<CAMPS&&q.s>stops[c+1]+.1)c++;q.tur=turOf(D.z,c);q.camp=q.tur.look?1:0;if(c>4&&c<CAMPS&&q.s==stops[c+1]&&seen!=c){seen=c;q.mini=true}}}}
 // yalnız sisin içinden görünecek kadar yakındaki düşmanlar doğar
 const sight=()=>(LITE?27:33)+(inWorld()?LITE?8:14:0)
-// büyük harita ilk WORLDZ bölgeyi içine alır (Sv. 1-40); her bölge haritanın kendi yollarıdır (dunya.js BANDS). lookZ: ışık, hava ve süs hangi bölgeninki
-const WORLDZ=4,inWorld=()=>openWorld&&!dg&&D.z<WORLDZ,lookZ=()=>inWorld()?0:D.z,nextZ=()=>inWorld()?WORLDZ:D.z+1
+// büyük harita ilk WORLDZ bölgeyi içine alır (Sv. 1-60); her bölge haritanın kendi yollarıdır (dunya.js BANDS). lookZ: ışık, hava ve süs hangi bölgeninki
+// iki büyük harita var: 0 (Sv. 1-40, dunya/kurt.json) ve 1 (Sv. 41-60 kül diyarı, dunya/kul.json). ASHZ: ikincinin ilk bölgesi. Aralarındaki geçit iki yöne de açılır
+const WORLDZ=6,ASHZ=4,worldNo=(z=D.z)=>+(z>=ASHZ),inWorld=()=>openWorld&&!dg&&D.z<WORLDZ,inAsh=()=>inWorld()&&!!worldNo(),lookZ=()=>inWorld()?worldNo()*ASHZ:D.z,nextZ=()=>inWorld()?worldNo()?ASHZ-1:ASHZ:D.z+1
 let slotNow=null
 function fillRoad(){let foes=en.filter(e=>!e.b).length;if(!foes)nextSlot=D.count
 let s=project(P).s;if(!D.count&&s>ROAD*.6)s=0

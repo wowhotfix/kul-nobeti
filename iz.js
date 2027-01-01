@@ -2,7 +2,7 @@
 // Yalnız IZZONES içindeki haritalarda çalışır; yeni harita eklemek için numarasını yazmak yeter. Hasar ve hız değişmez.
 // Yüksek grafikte izler oyuncuyu izleyen bir iz haritasına basılır, zemin ve son geçiş (parlak.js, light.js) onu okuyup çöküntüyü, suyu ve yansımayı çizer.
 // Telefonda ve yüksek grafik kapalıyken aynı izler yere serilen lekelerdir; güneşe bakan kenarı aydınlık, öbürü koyudur. Harita ve ek geçiş yoktur. İki durumda da bütün izler tek çizimdir.
-const IZZONES=[0]
+const IZZONES=[0,4]
 if(R.isWebGLRenderer){
 const here=()=>!dg&&IZZONES.includes(lookZ())&&!!mood,fine=()=>!LITE&&hqOn()&&!!globalThis.hqReady
 // --- iz havuzu. kind: 0 ayak, 1 pati, 2 su halkası (yalnız hafif hal). deep: toprakta 1, taş yolda sığ ve ıslak

@@ -379,8 +379,8 @@ function biome(){let m=Math.min(4,lookZ());groundMat.color.set([0x9cb2a9,0xc7a08
 const levels=['1–10','11–20','21–30','31–40','41–50','51–60'],ratings=[68,215,560,1000,1850,3000],ZONES=6,labels=['Çok kolay','Dengeli','Zor · Fazla iksir','Ölümcül'],tones=['#73ebb0','#ffdf68','#ff9e4d','#ff737e'],zoneInk=['#76d4ad','#f4c36f','#ff8052','#91e2ff','#c89dff']
 const classes=['Savaşçı','Mage','Okçu','Rogue'],weapons=['Kılıç','Asa','Yay','Hançer'],icons=['⚔','✧','➶','⚡'],accents=[0xffc366,0x82ddff,0x69f5b4,0xe1a4ff]
 const acts=[['Vur','Atıl','Deprem','İksir','Fırtına'],['Küre','Işınlan','Meteor','İksir','Nova'],['Ok','Kaçış','Salvo','İksir','Ok yağmuru'],['Kes','Gölge','Pusu','İksir','İnfaz']]
-const newNames=['Mercan Kıyısı','Zümrüt Harabeler','Kızıl Kanyon','Yıldırım Tapınağı','Tutulma Tahtı'],newBoss=['Gelgit Pençesi','Sarmaşık Muhafızı','Kum Celladı','Fırtına Yelesi','Son Hükümdar']
-const zones=[['#0f515f','#419992','#f1dbad','#6afcff'],['#14362d','#347655','#a4b585','#b0ff84'],['#5c2626','#b95836','#efb570','#ff9c51'],['#222e59','#516d9c','#a7b7dd','#89ccff'],['#20142f','#53315f','#b1769f','#ff7be9']]
+const newNames=['Lanetli Diyar','Zümrüt Harabeler','Kızıl Kanyon','Yıldırım Tapınağı','Tutulma Tahtı'],newBoss=['Lanet Pençesi','Sarmaşık Muhafızı','Kum Celladı','Fırtına Yelesi','Son Hükümdar']
+const zones=[['#241033','#5b2f7d','#a98fb8','#cf8bff'],['#14362d','#347655','#a4b585','#b0ff84'],['#5c2626','#b95836','#efb570','#ff9c51'],['#222e59','#516d9c','#a7b7dd','#89ccff'],['#20142f','#53315f','#b1769f','#ff7be9']]
 function expand(){
 while(area.length<ZONES){
 let j=area.length,m=(j-5)%5,k=Math.floor((j-5)/5),post=k?' · '+(k+1):''
@@ -905,7 +905,7 @@ a.i=dg?dgLoot(e):prize||rand()<(e.b?.95:drop[0]*roadPay()*(e.mini?MINI.item:1))*
 glow(a,a.i?inkOf(a.i):0xffc032,0,.3,0,.36,a.i?.8:.36,.36,rock);if(a.i){let beam=glow(a,inkOf(a.i),0,.95+a.i.r*.8,0,.08+a.i.r*.05,1.9+a.i.r*1.6,.08+a.i.r*.05);beam.material.transparent=true;beam.material.opacity=.5}loot.push(a)
 remove(e.warn);remove(e);en.splice(en.indexOf(e),1);if(target==e){target=dest=null}D.k++;countKill(e);{let n=dg?dgXp(e):Math.round(xpHere()*(e.b?4*bossWorth():e.mini?MINI.pay:1)*roadPay()*(t-combatTime<3?1.3:1));if(n&&D.lv<60)float(a.position,'+'+n.toLocaleString('tr')+' XP','#b9e4ff','xp');exp(n)}
 if(dg&&e.b)dgWin()
-else if(e.b){bossLost=0;let first=!D.won[D.z];D.won[D.z]+=bossWins();D.boss=false;D.count=0;D.open=Math.min(ZONES-1,Math.max(D.open,D.z+1));if(D.z>=ZONES-1)toast(bosses[D.z]+' yenildi');else{toast(area[D.z+1]+' kapısı açık');if(first){celebrate(area[D.z+1]+' açıldı',inWorld()&&D.z<WORLDZ-1?'Seviyen yetince yol buradan devam eder':inWorld()?'Buradaki geçitten geç':'Bossun arkasındaki kapıdan geç');burst(gates.next.position,GATES.next.c,2.6)}}}
+else if(e.b){bossLost=0;let first=!D.won[D.z];D.won[D.z]+=bossWins();D.boss=false;D.count=0;D.open=Math.min(ZONES-1,Math.max(D.open,D.z+1));if(D.z>=ZONES-1)toast(bosses[D.z]+' yenildi');else{toast(area[D.z+1]+' kapısı açık');if(first){celebrate(area[D.z+1]+' açıldı',inWorld()&&worldNo()==worldNo(D.z+1)?'Seviyen yetince yol buradan devam eder':inWorld()?'Buradaki geçitten geç':'Bossun arkasındaki kapıdan geç');burst(gates.next.position,GATES.next.c,2.6)}}}
 else if(!inWorld()&&!D.boss&&++D.count>=campEnds().at(-2)){D.boss=true;toast(dg?bosses[D.z]+' ortaya çıktı!':'Yol temizlendi · '+bosses[D.z]+' seni bekliyor')}
 if(dg&&!dg.done)Object.assign(dg.run,{count:D.count,boss:D.boss})
 if(!en.length||D.boss)wave();if(dg?!en.length&&!D.boss&&D.count:!inWorld()&&!e.b&&!D.boss&&LANDENDS.includes(D.count)){toast('Kamp temizlendi · '+campName(stage())+' kampına ilerle')}

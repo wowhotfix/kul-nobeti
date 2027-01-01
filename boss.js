@@ -8,7 +8,7 @@ const BOSSKIT={on:true,'Kızıl Alfa':{f:'boss1',high:2.6,glow:0xff7a1c,yan:'smo
 'Buzdiş':{f:'boss4',high:3.35,bar:3.1,glow:0x5fd8ff,ink:[.72,.76,.82],fill:.12,yan:'(abs(vO.x+.012)>.014?smoothstep(.0036,.0016,length(vO.yz-mix(vec2(.757,.236),vec2(.766,.212),clamp(dot(vO.yz-vec2(.757,.236),vec2(.009,-.024))/.000657,0.,1.)))):0.)'},
 // mor taşlar ayrı ışık resminden parlar; silahIsik: asadaki büyük kristal daha kısık, yüzü seçilsin
 'Küllerin Beyi':{f:'boss5',bin:'boss5b',buyu:true,high:2.75,glow:0x7a22ff,isi:true,silahIsik:.7,yan:'smoothstep(.0085,.003,length(vec3(abs(vO.x),vO.yz)-vec3(.0147,.887,.043)))'},
-'Gelgit Pençesi':{f:'boss6',high:2.5,ink:[1.2,1.65,1.6],fill:.16,glow:0x2ff0e0,yan:'smoothstep(.011,.006,length(vec3(abs(vO.x-.029),vO.yz)-vec3(.041,.914,.056)))'}}
+'Lanet Pençesi':{f:'boss6',high:2.5,ink:[1.75,1.05,1.9],fill:.16,glow:0xb23cff,yan:'smoothstep(.011,.006,length(vec3(abs(vO.x-.029),vO.yz)-vec3(.041,.914,.056)))'}}
 {const saat={value:0},kit={},busy={},low=LITE?'-k':'',mine=e=>BOSSKIT.on&&e?.b&&BOSSKIT[bosses[D.z]]
 function skin(c){let m=new T.MeshStandardMaterial({map:skinTex(c.f+low),roughness:.6,metalness:.06,color:new T.Color(...c.ink||[1.45,1.4,1.4]),side:T.DoubleSide,shadowSide:T.FrontSide})
 if(c.isi){let x=m.emissiveMap=skinTex(c.f+'-yan');x.colorSpace=T.NoColorSpace;m.emissive=new T.Color(c.glow);m.emissiveIntensity=3.2}

@@ -23,7 +23,7 @@ o.sign=sign();o.sign.position.y=3.65;o.add(o.sign);return o}
 // yol kenarındaki yerler; sonraki bölgenin kapısı bossun arkasında
 function gateSpot(k){return k=='next'?trail.at(-1).clone().add(new V(0,0,-6.3)):k=='back'?trail.at(-1).clone().add(new V(5.6,0,1.6)):beside(0,5.6)}
 function placeGates(){let key=D.z+'|'+(dg?dg.kind:'');if(key===gateKey)return;gateKey=key;gateLeft=''
-for(let k in GATES){let o=gates[k]??=buildGate(k);o.visible=dg?k=='exit':k=='lv'||k=='back'||k=='next'&&D.z<ZONES-1;if(!o.visible)continue
+for(let k in GATES){let o=gates[k]??=buildGate(k);o.visible=dg?k=='exit':k=='lv'||k=='back'||k=='next'&&(D.z<ZONES-1||inAsh());if(!o.visible)continue
 let q=k=='exit'?new V(-2.7,0,2.6):gateSpot(k),face=k=='exit'||project(q);o.position.copy(q);o.rotation.y=k=='exit'?.75:Math.atan2(face.x-q.x,face.z-q.z)}}
 const gateFront=k=>gates[k].position.clone().add(new V(sin(gates[k].rotation.y),0,cos(gates[k].rotation.y)).multiplyScalar(1.35))
 const gateFound=k=>D.found[k]||D.dg.done>0

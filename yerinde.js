@@ -3,7 +3,7 @@
 // Büyük haritanın dışındaki kısa yollarda (Sv. 41+) yalnız o yolun bossu vardır.
 // Sıra beklemeden kesilen boss REST saniye sonra döner; yolu temizleyen oyuncuya hemen gelir (D.boss).
 const STAND={on:true,rest:120,far:12,side:3.4}
-if(globalThis.worldRoads){let Y=worldRoads,fig={},gone={},wait=0,endAt=[],endOf=null
+if(globalThis.worldRoads){let Y=worldRoads,fig={},gone={},wait=0,endAt=[],endOf=null,had=null
 const atEnd=i=>{if(endOf!==Y.legs){endOf=Y.legs;endAt=[]}return endAt[i]??=(()=>{let l=Y.legs[i],q=l.way.find(q=>q.s>=l.road)||l.way.at(-1),p=new V(q.x,0,q.z)
 // sıradaki yol burada başlıyorsa boss yolun kenarında durur, oyuncu içine doğmasın
 if(Y.legs.some((m,j)=>j!=i&&Math.hypot(m.way[0].x-p.x,m.way[0].z-p.z)<5))for(let k of [1,-1]){let x=p.x+cos(q.h)*STAND.side*k,z=p.z+sin(q.h)*STAND.side*k;if(worldInfo().edge(x,z)<.3){p.set(x,0,z);break}}
@@ -13,7 +13,8 @@ const away=i=>Math.hypot(atEnd(i).x-P.x,atEnd(i).z-P.z),resting=i=>gone[i]>t
 const drop=i=>{let f=fig[i];if(!f)return;f.removeFromParent();f.rig.skel.dispose();delete fig[i]}
 function make(i){let e=bossFigure(bosses[Y.zoneOf(i)]);if(!e)return;e.position.copy(atEnd(i));S.add(e);e.was.copy(e.position);e.sign=bosses[Y.zoneOf(i)];e.zone=Y.zoneOf(+i);fig[i]=e}
 globalThis.standing=()=>Object.values(fig)
-function stand(){for(let i in fig)if(!inWorld()||i==Y.leg||resting(i)||away(i)>sight()+STAND.far+15)drop(i)
+function stand(){if(had!==Y.legs){for(let i in fig)drop(i);gone={};had=Y.legs} // öbür büyük haritaya geçildi
+for(let i in fig)if(!inWorld()||i==Y.leg||resting(i)||away(i)>sight()+STAND.far+15)drop(i)
 if(inWorld())for(let i=0;i<Y.legs.length;i++)if(i!=Y.leg&&!fig[i]&&!resting(i)&&away(i)<sight()+STAND.far)make(i)
 if(dg||D.boss||dummies||busy())return;let b=en.find(e=>e.b),k=here(),d=inWorld()?away(k):P.distanceTo(trail.at(-1))
 if(!b){if(d<sight()+STAND.far&&!resting(k))spawn(true,true)}

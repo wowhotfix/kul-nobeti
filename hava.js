@@ -3,6 +3,8 @@
 // w/h tane boyu, fall düşme hızı, wind yana kayma, sway salınım, dim güneşi ne kadar kısar, n bilgisayardaki tane sayısı
 const RAIN={n:2300,w:.034,h:.95,fall:16,wind:2.2,sway:0,a:.62,c:0xcfe4f2,c2:0xcfe4f2,dim:.28},SNOW={n:2300,w:.13,h:.13,fall:1.7,wind:.7,sway:.35,a:.95,c:0xffffff,c2:0xe6f4ff,dim:.12},ASH={n:1500,w:.12,h:.12,fall:.95,wind:.5,sway:.5,a:.8,c:0xc9bfd2,c2:0x8d8398,dim:.15}
 const SKYFALL=[RAIN,{...RAIN,n:1700,wind:3.4},{...ASH,c2:0xff8a3a},SNOW,ASH,{...RAIN,wind:-2.6}]
+// kül diyarında ince kül ve köz zerresi yağar
+const ASHFALL={...ASH,c2:0xff5a1e}
 let sleet=null,wet=0,wetGoal=0,wetTill=0,wetZone=-1,wetForce=0
 function makeSleet(){let g=new T.InstancedBufferGeometry,q=new T.PlaneGeometry(1,1),seed=new Float32Array(6900);for(let i=0;i<6900;i++)seed[i]=rand()
 g.index=q.index;g.setAttribute('position',q.attributes.position);g.setAttribute('uv',q.attributes.uv);g.setAttribute('seed',new T.InstancedBufferAttribute(seed,3))
@@ -21,7 +23,7 @@ const snowNear=()=>{let f=inWorld()&&globalThis.snowAt;return f?RINGS.reduce((n,
 function pour(o,k,much){let u=o.material.uniforms,few=LITE?.26*Math.max(0,1-Math.max(0,sharpAt-2)*.3):1;o.visible=much>0;o.geometry.instanceCount=Math.floor(k.n*few*much)
 u.time.value=t%2000;for(let q of ['fall','wind','sway'])u[q].value=k[q];u.alpha.value=k.a;u.streak.value=+(k.fall>5);u.size.value.set(k.w*(LITE?1.35:1),k.h);u.c.value.set(k.c);u.c2.value.set(k.c2)}
 const dry=()=>{if(sleet)sleet.visible=false;if(flakes)flakes.visible=false;rainy=0}
-function weather(d){let k=SKYFALL[lookZ()];if(dg||!k){dry();wet=0;wetZone=-1;return}
+function weather(d){let k=inAsh()?ASHFALL:SKYFALL[lookZ()];if(dg||!k){dry();wet=0;wetZone=-1;return}
 if(wetZone!==lookZ()){wetZone=lookZ();wet=0;wetGoal=rand()<.5?1:0;wetTill=t+(wetGoal?70:25)+rand()*50}
 if(t>wetTill){wetGoal=1-wetGoal;wetTill=t+(wetGoal?70:80)+rand()*70}
 let goal=wetForce?+(wetForce>0):wetGoal;wet+=Math.max(-d/6,Math.min(d/6,goal-wet))

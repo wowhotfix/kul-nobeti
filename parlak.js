@@ -1,6 +1,6 @@
 // Yüksek grafik denemesi: yalnız bilgisayarda ve HQZONES içindeki haritalarda. Taş yol, kabartmalı zemin, yağmur birikintisi, yansıma, köşe gölgesi, geniş parlama ve karakter ışığı.
 // Ayarlar'dan kapanır; bilgisayar zorlanırsa kendiliğinden kapanır. Yeni harita eklemek için numarasını HQZONES'a yazmak yeter.
-const HQZONES=[0]
+const HQZONES=[0,4]
 let hqTired=false,soak=0
 const hqOn=()=>!LITE&&R.isWebGLRenderer&&!hqTired&&!dg&&HQZONES.includes(lookZ())&&feels('hq')
 if(!LITE&&R.isWebGLRenderer){

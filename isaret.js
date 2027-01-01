@@ -1,10 +1,11 @@
 // İşaret: N haritasında dokunulan yere nokta konur; yerdeki ok ve mini haritanın altındaki pusula oraya götüren yolu gösterir.
 // Yol suyun ve dağın çevresinden dolaşır. Karakter kendiliğinden yürümez; pusulaya ya da haritadaki "Noktaya git"e basılınca yürür. Varınca işaret kalkar.
 let marker={on:()=>false}
-{const NEAR=2.5 // bu kadar yaklaşınca varılmış sayılır (m)
+// kendi kapsamında durur: buradaki go, set ve clear oyunun aynı adlı işlevlerini (bölge geçişi go) ezmesin
+;(()=>{const NEAR=2.5 // bu kadar yaklaşınca varılmış sayılır (m)
 let at=null,where='',pts=[],old=0,walk=null
-// işaret konduğu haritada geçerlidir: büyük haritanın dört bölgesi tek yer, zindan ve kısa yollar ayrı
-const here=()=>dg?'zindan'+D.z:inWorld()?'dunya':'yol'+D.z,on=()=>!!at&&where==here()
+// işaret konduğu haritada geçerlidir: her büyük haritanın bölgeleri tek yer, zindan ve kısa yollar ayrı
+const here=()=>dg?'zindan'+D.z:inWorld()?'dunya'+worldNo():'yol'+D.z,on=()=>!!at&&where==here()
 function route(){if(inWorld())return worldPath(at)||[at]
 if(dg)return [at]
 let a=project(P).s,b=project(at).s,l=[],k=Math.sign(b-a);for(let s=a+k*4;(b-s)*k>4;s+=k*4)l.push(along(s));l.push(at);return l}
@@ -40,4 +41,4 @@ needle.style.transform='rotate('+(a+yaw)+'rad)';let m=Math.round(n)+' m';if(far.
 if(P.distanceTo(at)<NEAR){clear();return toast('İşaretlediğin yere vardın')}tick()}}
 // mini haritada nokta; uzaktaysa kenarda durur
 {let hud0=routeHUD;routeHUD=()=>{hud0();if(!on())return;let g=$('radar').getContext('2d'),k=5.95/(inWorld()?2.6:1),x=(at.x-(dg?0:P.x))*k,y=(at.z-(dg?0:P.z))*k,c=Math.cos(yaw),n=Math.sin(yaw),l=Math.min(1,84/Math.hypot(x,y))
-g.setTransform(1,0,0,1,104,104);g.beginPath();g.arc((x*c-y*n)*l,(x*n+y*c)*l,10,0,7);g.fillStyle='#22d8ff';g.fill();g.lineWidth=4;g.strokeStyle='#fff';g.stroke()}}}
+g.setTransform(1,0,0,1,104,104);g.beginPath();g.arc((x*c-y*n)*l,(x*n+y*c)*l,10,0,7);g.fillStyle='#22d8ff';g.fill();g.lineWidth=4;g.strokeStyle='#fff';g.stroke()}}})()

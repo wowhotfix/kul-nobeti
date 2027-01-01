@@ -3,10 +3,10 @@
 const HUNT=[
 {name:'Tılsım avı',item:'Kırık tılsım',need:20,xp:30},{name:'Nişan avı',item:'Paslı nişan',need:30,xp:45},
 {name:'Köz avı',item:'Köz parçası',need:50,xp:75},{name:'Kristal avı',item:'Buz kristali',need:70,xp:105},
-{name:'Kül mühürleri',item:'Kül mührü',need:20,xp:45},{name:'Mercan avı',item:'Mercan pulu',need:20,xp:45}]
+{name:'Kül mühürleri',item:'Kül mührü',need:80,xp:120},{name:'Lanet avı',item:'Lanetli kristal',need:90,xp:135}]
 // 2-3) Bölge görevleri: lider avı (Rare) ve bölge bitirme (Epic görev eşyası)
 const CHIEF=2,FINISH=14
-const RELIC=[['Alfa Dişi',0],['Karakol Siperi',3],['Köz Göğüslüğü',1],['Ayaz Tacı',2],['Kül Yürüyüşü',7],['Gelgit Pençeleri',6]]
+const RELIC=[['Alfa Dişi',0],['Karakol Siperi',3],['Köz Göğüslüğü',1],['Ayaz Tacı',2],['Kül Yürüyüşü',7],['Lanet Pençeleri',6]]
 let taskAt=0
 function questXP(){return Math.round(xpHere()*HUNT[D.z].xp*roadPay())}
 function questGold(){return Math.round((7+D.z*6)*HUNT[D.z].xp*.4*petBonus()*roadPay())}

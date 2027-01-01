@@ -7,7 +7,7 @@ skinTex('skeleton');await texReady();return kit}
 const foeMats={}
 function foeMat(kind,tint){return foeMats[kind+tint]??=new T.MeshStandardMaterial({color:tint,map:foeKit[kind].mesh.uv?skinTex('skeleton'):null,vertexColors:foeKit[kind].mesh.c!==undefined,roughness:.75,metalness:.05,emissive:tint,emissiveIntensity:.06})}
 const BONE=0xffffff,LOOKS=[[/Gölge|Avcı|Gece|Sis|Kefen|Hazine/,'rogue',0xb9a6e8],[/Cadı|Rahip|Kehanet|Lordu|Efendi|Bey|Kral|Fener|Ağıt|Fısıltı/,'mage',0xffb49a],[/Fırtına|Hükümdar|Buzdiş|Boynuz|Yutan|Yiyen|Tazı|Ejder/,'dragon',0xff7a4d],[/Pençe|Kanat|Yankı|Boşluk/,'bat',0xb58cff],[/Balçık|Gelgit|Sessizlik|Çamur/,'slime',0x5fd6c0]]
-const SPECIAL={'Kızıl Alfa':['warrior',0xff8a78],'Köz Devriyesi':['rogue',0xffa05c],'Buzdiş':['dragon',0x9adcff],'Gelgit Pençesi':['slime',0x4fd8d0],'Kor Hükümdarı':['dragon',0xff6a3a],'Alev Hükümdarı':['dragon',0xffa23a],'Alev Demircisi':['warrior',0xffa05c]}
+const SPECIAL={'Kızıl Alfa':['warrior',0xff8a78],'Köz Devriyesi':['rogue',0xffa05c],'Buzdiş':['dragon',0x9adcff],'Lanet Pençesi':['slime',0xa24fe0],'Kor Hükümdarı':['dragon',0xff6a3a],'Alev Hükümdarı':['dragon',0xffa23a],'Alev Demircisi':['warrior',0xffa05c]}
 function lookOf(e){
 if(e.look)return e.look
 if(e.b){let n=bosses[D.z]||'',hit=SPECIAL[n]||LOOKS.find(l=>l[0].test(n))?.slice(1);return hit||[['warrior','mage','rogue'][n.length%3],[0xffb08a,0xc9b0ff,0x9fe0ff][n.length%3]]}

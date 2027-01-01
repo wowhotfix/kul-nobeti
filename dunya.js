@@ -1,10 +1,10 @@
-// Büyük harita: Emre'nin çizdiği plandan (dunya/kurt.json) kurulan gezilebilir dünya. Kurt Geçidi'nin normal haritasıdır; Ayarlar'daki düğmeyle eski kısa yola dönülür.
+// Büyük haritalar: Emre'nin çizdiği planlardan (dunya/kurt.json Sv. 1-40, dunya/kul.json Sv. 41-60) kurulan gezilebilir dünyalar. Aynı anda biri kuruludur, bölge değişince useWorld ötekini kurar; Ayarlar'daki düğmeyle eski kısa yola dönülür.
 // Yürünen yer hep düz (y=0), dağ yükselir, su çöker; efektlerin hepsi düz zemine göre yazılmıştır. Kare 2 metre, dünya 1024x1024 metre. Yolun başı oyunun (0,0) noktasıdır.
-const ORMAN=0,CAYIR=1,SONBAHAR=2,YOL=3,SU=4,DAG=5,KAR=6,KUL=7
+const ORMAN=0,CAYIR=1,SONBAHAR=2,YOL=3,SU=4,DAG=5,KAR=6,KUL=7,LAV=8,KOZ=9,MOR=10
 let worldWait=false,worldRadar=()=>{},enterWorld=()=>{},leaveWorld=()=>{}
 if(R.isWebGLRenderer)(()=>{
-const CH=32,VIEW=LITE?44:64,CASTS=LITE?13:19,GRASS=LITE?16:27,INKS=[[.62,.9,.5],[1.05,1.5,.62],[1.75,1.05,.42],[1,1,.8],[.8,1,.9],[1,1,1],[1,1,1],[.95,.55,.85]]
-const RADAR=[[38,84,46],[104,146,66],[176,108,48],[206,186,138],[40,96,132],[118,118,122],[214,222,230],[88,62,98]]
+const CH=32,VIEW=LITE?44:64,CASTS=LITE?13:19,GRASS=LITE?16:27,INKS=[[.62,.9,.5],[1.05,1.5,.62],[1.75,1.05,.42],[1,1,.8],[.8,1,.9],[1,1,1],[1,1,1],[.95,.55,.85],[1,1,1],[1,1,1],[1,1,1]]
+const RADAR=[[38,84,46],[104,146,66],[176,108,48],[206,186,138],[40,96,132],[118,118,122],[214,222,230],[88,62,98],[255,96,20],[34,26,28],[104,48,150]]
 // kabartılı görünüm: GM menüsünden kapatılınca ilk düz hali gelir (karşılaştırma için)
 let rich=true
 let W=null,N=0,CELL=2,SIZE=0,ox=0,oz=0,kind,land0,high,wall,gap,base,places=[]
@@ -16,13 +16,13 @@ function wave2(x,y){let i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j;u=u*u*(3-2*u
 function away(test){let d=new Float32Array(N*N),b=1.414;for(let k=0;k<N*N;k++)d[k]=test(k)?0:1e4
 for(let j=0;j<N;j++)for(let i=0;i<N;i++){let k=j*N+i,m=d[k];if(i)m=Math.min(m,d[k-1]+1);if(j){m=Math.min(m,d[k-N]+1);if(i)m=Math.min(m,d[k-N-1]+b);if(i<N-1)m=Math.min(m,d[k-N+1]+b)}d[k]=m}
 for(let j=N-1;j>=0;j--)for(let i=N-1;i>=0;i--){let k=j*N+i,m=d[k];if(i<N-1)m=Math.min(m,d[k+1]+1);if(j<N-1){m=Math.min(m,d[k+N]+1);if(i<N-1)m=Math.min(m,d[k+N+1]+b);if(i)m=Math.min(m,d[k+N-1]+b)}d[k]=m}return d}
-const free=p=>kind[p]!=SU&&kind[p]!=DAG
+const free=p=>kind[p]!=SU&&kind[p]!=DAG&&kind[p]!=LAV
 // plandan arazi: yükseklik, yürünmez yerler, zemin boyası, yola dönüş okları
-function build(){N=W.n;CELL=W.cell;SIZE=N*CELL;[ox,oz]=W.legs[0].way[0];kind=new Uint8Array(N*N);let at=0;for(let [,k,n] of W.g.matchAll(/([A-H])([0-9a-z]+)/g)){n=parseInt(n,36);kind.fill(k.charCodeAt()-65,at,at+=n)}
+function build(){N=W.n;CELL=W.cell;SIZE=N*CELL;[ox,oz]=W.legs[0].way[0];kind=new Uint8Array(N*N);let at=0;for(let [,k,n] of W.g.matchAll(/([A-K])([0-9a-z]+)/g)){n=parseInt(n,36);kind.fill(k.charCodeAt()-65,at,at+=n)}
 for(let i=0;i<N;i++)kind[i]=kind[i*N]=kind[i*N+N-1]=kind[N*N-1-i]=SU
 layLegs();clearCamps()
 // yolun altındaki bölge: ağaç ve ot rengi için en yakın yol olmayan tür
-land0=kind.slice();for(let n=0;n<14;n++){let o=land0.slice();for(let p=N;p<N*N-N;p++)if(o[p]==YOL)for(let e of [p-1,p+1,p-N,p+N])if(o[e]!=YOL&&o[e]!=SU&&o[e]!=DAG){land0[p]=o[e];break}}
+land0=kind.slice();for(let n=0;n<14;n++){let o=land0.slice();for(let p=N;p<N*N-N;p++)if(o[p]==YOL)for(let e of [p-1,p+1,p-N,p+N])if(o[e]!=YOL&&o[e]!=SU&&o[e]!=DAG&&o[e]!=LAV){land0[p]=o[e];break}}
 let rock=away(p=>kind[p]!=DAG),deep=away(p=>kind[p]!=SU),shore=away(p=>kind[p]==SU),M=N+1;high=new Float32Array(M*M)
 for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){let p=Math.min(N-1,j)*N+Math.min(N-1,i),h=0;if(kind[p]==SU)h=-Math.min(2.6,.5+deep[p]*.35);else if(kind[p]==DAG)h=Math.min(34,rock[p]**1.12*1.5)*(.5+wave2(i/7,j/7)*.75);high[j*M+i]=h}
 for(let r=0;r<2;r++){let o=high.slice();for(let j=1;j<N;j++)for(let i=1;i<N;i++){let p=j*M+i;if(o[p])high[p]=(o[p]*2+o[p-1]+o[p+1]+o[p-M]+o[p+M])/6}}
@@ -43,12 +43,20 @@ const height=(x,z)=>bare(x,z)+dip(x,z)
 function bare(x,z){let u=Math.min(N-.001,Math.max(0,(x+ox)/CELL+N/2)),v=Math.min(N-.001,Math.max(0,(z+oz)/CELL+N/2)),i=u|0,j=v|0,M=N+1;u-=i;v-=j
 return (high[j*M+i]*(1-u)+high[j*M+i+1]*u)*(1-v)+(high[(j+1)*M+i]*(1-u)+high[(j+1)*M+i+1]*u)*v}
 // --- zemin: iki küçük doku (karışım ve renk) bütün dünyaya yeter; ayrıntı döşemelerden gelir
-const U={tMix:{value:null},tInk:{value:null},off:{value:new T.Vector2},span:{value:1}}
+const U={tMix:{value:null},tInk:{value:null},off:{value:new T.Vector2},span:{value:1},dark:{value:0}}
+// kül diyarının zemini: küle çalan renk, közlü çatlaklar, mor lanetli toprak ve akan lav. İşaretleri tMix ile tInk'in boş kanallarında durur
+const ASH={pick:`vec4 inkA=texture2D(tInk,lq);vec3 ink=inkA.rgb*2.,nw=vec3(0.),lglow=vec3(0.);if(dark>.5){nw=vec3(inkA.a,lk.b,inkA.b);lk.b=0.;ink=vec3(.9,.72,.84);}`,
+paint:`if(dark>.5){lc=mix(lc,vec3(dot(lc,vec3(.34))),.82)*mix(vec3(.62,.47,.57),vec3(.8,.68,.72),lk.a);nw=smoothstep(.3,.7,nw+(rag-.3)*.35*step(.02,nw)*step(nw,vec3(.98)));
+float vein=abs(sin(lw.x*.55+2.3*sin(lw.y*.37)+rag*2.)+sin(lw.y*.61+2.1*sin(lw.x*.31))),crack=smoothstep(.15,.015,vein)*(1.-lk.a),flow=.5+.5*sin(lw.x*.4+now*.35+2.*sin(lw.y*.3-now*.25)+rag*5.);
+lc=mix(lc,lc*vec3(.34,.26,.27),nw.g);lc=mix(lc,lc*vec3(1.05,.5,1.75),nw.b);lc=mix(lc,vec3(.02,.008,.006),nw.r);
+lglow=nw.r*mix(vec3(.55,.03,.005),vec3(1.9,.42,.04),flow*flow*(.5+rag))+(1.-nw.r)*crack*(nw.g*vec3(1.1,.1,.014)+nw.b*vec3(.3,.045,.62))*(.75+.25*sin(now*1.4+lw.x*.2));}`}
+const ashen=f=>f.replace('vec3 ink=texture2D(tInk,lq).rgb*2.;',ASH.pick).replace('diffuseColor.rgb=lc*',ASH.paint+'diffuseColor.rgb=lc*').replace('smoothstep(15.,20.,vW.y','(1.-dark)*smoothstep(15.,20.,vW.y').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=lglow;').replace('uniform float span;','uniform float span,dark,now;')
 function paint(shore){let a=new Uint8Array(N*N*4),b=new Uint8Array(N*N*4)
 for(let p=0;p<N*N;p++){let k=kind[p],l=land0[p],c=INKS[l],i=p*4,sand=k!=DAG&&shore[p]<4
 a[i]=sand?235:k==YOL?200:l==SONBAHAR?90:l==KUL?70:0;a[i+1]=k==DAG?255:l==KUL?120:0;a[i+2]=l==KAR&&k!=YOL?255:0;a[i+3]=k==YOL?255:0
-b[i]=c[0]*127;b[i+1]=c[1]*127;b[i+2]=c[2]*127;b[i+3]=255}
-let mk=d=>{let x=new T.DataTexture(d,N,N);x.magFilter=x.minFilter=T.LinearFilter;x.needsUpdate=true;return x};U.tMix.value=mk(a);U.tInk.value=mk(b);U.off.value.set(ox,oz);U.span.value=SIZE}
+b[i]=c[0]*127;b[i+1]=c[1]*127;b[i+2]=c[2]*127;b[i+3]=255
+if(W.camps){a[i]=sand&&k!=LAV?120:k==YOL?200:60;a[i+1]=k==DAG?255:40;a[i+2]=k==KOZ?255:0;b[i+2]=k==MOR?255:0;b[i+3]=k==LAV?255:0}}
+let mk=d=>{let x=new T.DataTexture(d,N,N);x.magFilter=x.minFilter=T.LinearFilter;x.needsUpdate=true;return x};U.tMix.value?.dispose();U.tInk.value?.dispose();U.dark.value=+!!W.camps;U.tMix.value=mk(a);U.tInk.value=mk(b);U.off.value.set(ox,oz);U.span.value=SIZE}
 const tile=f=>{let x=skinTex(f);x.wrapS=x.wrapT=T.MirroredRepeatWrapping;return x}
 // kabartılı zemin. Yükseklik resmin kendisinden çıkarılmıştır (dunya/doku.py): taş yüksek, toprak alçak. Bakışa göre kayma derinlik verir, ışık eğime göre düşer, güneşe karşı duran çıkıntı arkasını gölgeler
 const RELIEF=`vec4 relief(sampler2D k,sampler2D c,vec2 w,vec3 eye,float deep,float near,out vec3 col){vec2 q=w;
@@ -64,7 +72,7 @@ if(near>.03){float up=texture2D(k,(q+sunAt.xz/max(sunAt.y,.4)*.11)/TILE).b;sh=1.
 #endif
 return vec4((n.rg*2.-1.)*flip,n.b,sh);}
 `.replaceAll('TILE','7.')
-function richMat(m,key){let make=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{make.call(m,s,r);Object.assign(s.uniforms,U,{sunAt:shots3?.sunDir||{value:new V(.4,.8,.3)}});let wet=s.fragmentShader.includes('gH=mix(')
+function richMat(m,key){let make=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{make.call(m,s,r);Object.assign(s.uniforms,U,{now:windU,sunAt:shots3?.sunDir||{value:new V(.4,.8,.3)}});let wet=s.fragmentShader.includes('gH=mix(')
 s.vertexShader='varying vec3 vW,vLN;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;vLN=normal;')
 let f=s.fragmentShader.replace('gP=puddle(vG.xz,soak);','gP=puddle(vG.xz,soak)*step(abs(vG.y+.1),.16);').replace('gH=mix(texture2D(tH,vG.xz/2.3),texture2D(tH,vG.zx/5.7),.35);','gH=vec4(lN.x*.5+.5,.5-lN.y*.5,lH,1.);').replace('vec4(g.x,1.,g.y,0.)','vec4(normalize(vLN/max(vLN.y,.2)+vec3(g.x,0.,g.y)),0.)')
 .replace('#include <map_fragment>',`vec2 lq=(vW.xz+off)/span+.5,lw=vW.xz;vec3 eye=cameraPosition-vW;float dist=length(eye);eye/=dist;float near=smoothstep(34.,12.,dist);vec4 lk=texture2D(tMix,lq);vec3 ink=texture2D(tInk,lq).rgb*2.;
@@ -83,16 +91,16 @@ vec4 rG=mix(rA,rB,ab);vec3 lc=mix(lA,mix(lB,vec3(dot(lB,vec3(.34))),.28)*1.12,ab
 float snow=max(lk.b*(1.-slope*.9),smoothstep(15.,20.,vW.y+rag*6.)*(1.-slope*.8));snow=smoothstep(.25,.75,snow+(.45-rG.b)*.5*step(.02,snow));lc=mix(lc,vec3(.74,.83,.93)*(.86+rag*.3),snow);rG=mix(rG,vec4(rG.rg*.28,.62,mix(rG.a,1.,.7)),snow);
 vec2 lN=rG.rg*1.55*mix(.25,1.,near);float lH=rG.b;lc*=(.84+.7*big)*rG.a;lc*=mix(1.,.55+.75*lH,.75);diffuseColor.rgb=lc*WET;`.replace('WET',wet?'1.02':'1.12').replace('LEAF',LITE?'texture2D(kD,lw/4.8);rD.rg=(rD.rg*2.-1.)*(1.-2.*mod(floor(lw/4.8),2.));rD.a=1.;lD=texture2D(tD,lw/4.8).rgb':'relief(kD,tD,lw*1.45,eye,.4,near,lD)'))
 if(!wet)f=f.replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(normalize(vLN/max(vLN.y,.2)+vec3(lN.x,0.,lN.y)),0.)).xyz);')
-s.fragmentShader=(LITE?'':'#define SUNNY\n')+'varying vec3 vW,vLN;uniform sampler2D tMix,tInk,tA,tB,tC,kA,kB,tR,kR,tD,kD;uniform vec2 off;uniform float span;uniform vec3 sunAt;\n'+RELIEF+f}
+s.fragmentShader=ashen((LITE?'':'#define SUNNY\n')+'varying vec3 vW,vLN;uniform sampler2D tMix,tInk,tA,tB,tC,kA,kB,tR,kR,tD,kD;uniform vec2 off;uniform float span;uniform vec3 sunAt;\n'+RELIEF+f)}
 m.customProgramCacheKey=()=>'dunyakabarti'+key;return m}
 const plainTile=f=>{let x=tile(f);x.colorSpace=T.NoColorSpace;return x}
-function landMat(m,key){let make=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{make.call(m,s,r);Object.assign(s.uniforms,U)
+function landMat(m,key){let make=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{make.call(m,s,r);Object.assign(s.uniforms,U,{now:windU})
 s.vertexShader='varying vec3 vW;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;')
 s.fragmentShader='varying vec3 vW;uniform sampler2D tMix,tInk,tA,tB,tC;uniform vec2 off;uniform float span;\n'+s.fragmentShader.replace('gP=puddle(vG.xz,soak);','gP=puddle(vG.xz,soak)*step(abs(vG.y),.05);').replace('#include <map_fragment>',`vec2 lq=(vW.xz+off)/span+.5,lw=vW.xz;vec4 lk=texture2D(tMix,lq);vec3 ink=texture2D(tInk,lq).rgb*2.;
 float rag=texture2D(tC,lw/9.).g;lk=smoothstep(.3,.7,lk+(rag-.3)*.35*step(.02,lk)*step(lk,vec4(.98)));lk.r*=.92;
 vec3 lA=texture2D(tA,lw/7.).rgb*ink*1.35,lB=texture2D(tB,lw/7.).rgb*1.1,lK=texture2D(tC,lw/8.).rgb*1.7;vec3 ln=normalize(cross(dFdx(vW),dFdy(vW)));float slope=smoothstep(.86,.7,abs(ln.y));
 vec3 lc=mix(lA,lB,lk.r);lc=mix(lc,lK*vec3(1.05,1.,.95),max(lk.g,slope*.8));float snow=max(lk.b*(1.-slope),smoothstep(15.,20.,vW.y+rag*6.)*(1.-slope*.8));lc=mix(lc,vec3(.78,.86,.95)*(.75+rag*.5),snow*.93);
-lc*=.88+.48*texture2D(tC,lw/61.).g;diffuseColor.rgb=lc*TONE;`.replace('TONE',LITE?'.8':'.8'))}
+lc*=.88+.48*texture2D(tC,lw/61.).g;diffuseColor.rgb=lc*TONE;`.replace('TONE',LITE?'.8':'.8'));s.fragmentShader=ashen(s.fragmentShader)}
 m.customProgramCacheKey=()=>'dunya'+key;return m}
 const field=new T.Group;field.visible=false
 let ink=null,sea=null
@@ -104,6 +112,8 @@ g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('nor
 const FLORA={[ORMAN]:{gap:5.4,tree:['Pine_5','CommonTree_5','Pine_4','CommonTree_3'],ink:0x5f9440},[CAYIR]:{gap:15,tree:['CommonTree_5','CommonTree_3'],ink:0x7fae48},[SONBAHAR]:{gap:6.6,tree:['CommonTree_5','CommonTree_3','DeadTree_1'],ink:0xd9842a},[KAR]:{gap:9,tree:['Pine_5','Pine_4'],ink:0xc8dfe8},[KUL]:{gap:8,tree:['DeadTree_3','TwistedTree_5','DeadTree_1'],ink:0x8a4fd0}}
 // dolgun görünümün ağaçları: dunya/agac.bin (ez-tree ile üretildi, MIT; bkz. README)
 const NEWTREE={Mese_1:6.2,Mese_2:6.8,Mese_3:5,Hus_1:6.8,Cam_1:7,Cam_2:8.2,Agac_1:7.2,Agac_2:8},GROVE={[ORMAN]:['Agac_1','Cam_1','Mese_1','Agac_2','Cam_2','Mese_3'],[CAYIR]:['Agac_1','Agac_2','Mese_3'],[SONBAHAR]:['Agac_1','Mese_1','Agac_2','Hus_1','DeadTree_1'],[KAR]:['Cam_1','Cam_2'],[KUL]:['DeadTree_3','Mese_3','DeadTree_1']}
+// kül diyarının bitkileri: kuru ağaç, seyrek kızılımsı ot; mor toprakta eğri mor ağaçlar
+const DARK={[KUL]:{gap:8,tree:['DeadTree_3','DeadTree_1'],ink:0x54404e,low:.55},[KOZ]:{gap:11,tree:['DeadTree_1','DeadTree_3'],ink:0x5a1c12,low:.22},[MOR]:{gap:7.5,tree:['TwistedTree_5','DeadTree_3','TwistedTree_5'],ink:0x7a34c8,low:.7}},flora=k=>W.camps?DARK[k]:FLORA[k]
 // uzaktaki kopya: ince dallar çizilmez, yaprakların yarısı kalır ve büyür
 function farPart(m){let g=m.geo.clone(),x=m.geo.index.array;if(/^Bark|Kabuk|Govde/.test(m.key))g.setIndex(new T.BufferAttribute(x.slice(0,Math.floor(x.length*(m.key=='Govde'?.2:.16))*3),1));else{let p=g.attributes.position,out=[];for(let l=0;l*12<x.length;l+=2){let c=new V;for(let i=0;i<8;i++)c.add(v0.fromBufferAttribute(p,l*8+i));c.multiplyScalar(1/8);for(let i=0;i<8;i++){v0.fromBufferAttribute(p,l*8+i).sub(c).multiplyScalar(1.38).add(c);p.setXYZ(l*8+i,v0.x,v0.y,v0.z)}for(let i=0;i<12;i++)out.push(x[l*12+i])}g.setIndex(out)}return{key:m.key,geo:g}}
 async function plantTrees(){if(!worldKit||worldKit.Mese_1)return;let p=await loadPack('dunya/agac.bin');for(let k in p.info.models){let l=p.info.models[k].map(m=>({key:m.name,geo:p.geo(m)}));l.thin=l.map(farPart);worldKit[k]=l}p=await loadPack('dunya/foto.bin');for(let k in p.info.models){let l=worldKit[k]=p.info.models[k].map(m=>({key:m.name,geo:p.geo(m)}));if(NEWTREE[k])l.thin=l.map(farPart)}Object.assign(TALL,NEWTREE)}
@@ -113,14 +123,14 @@ const LOWS=['Grass_Common_Short','Grass_Wispy_Short','Grass_Common_Short','Fern_
 // kampların, boss alanının ve kapıların çevresi açık kalır
 const open=(x,z,r)=>Math.hypot(x,z)>10+r&&places.every(q=>Math.hypot(q.x-x,q.z-z)>(q.boss?10:8)+r)
 function grow(cx,cz){let seed=(cx*73856093^cz*19349663)>>>0,r=()=>((seed=Math.imul(seed^seed>>>15,1|seed)+0x6D2B79F5>>>0)/4294967296),trees=[],low=[],x0=cx*CH-ox,z0=cz*CH-oz
-let clear=(x,z,d)=>[[d,0],[-d,0],[0,d],[0,-d]].every(([a,b])=>{let k=kindAt(x+a,z+b);return k!=YOL&&k!=SU}),far=(x,z)=>(gap[cellAt(x,z)]??9)*CELL
-for(let g=5,j=0;j<CH/g;j++)for(let i=0;i<CH/g;i++){let x=x0+(i+.1+r()*.8)*g,z=z0+(j+.1+r()*.8)*g,a=r(),b=r(),s=r(),t=r(),k=kindAt(x,z),f=FLORA[k];if(k==DAG){if(a<.12)low.push({n:STONES[Math.floor(b*3)],x,z,s:1+s*2,r:t*7,ink:0xb8bcb8});continue}
-if(!f||a>(g/f.gap)**2*(rich&&k!=CAYIR?.52:1)*(wave2(x/30,z/30)*1.2+.3)||!clear(x,z,3)||far(x,z)<7||!open(x,z,2))continue;let kinds=rich&&worldKit.Mese_1?GROVE[k]:f.tree,n=kinds[Math.floor(b*kinds.length)],size=TALL[n]*(1+s*.6);trees.push({n,x,z,s:size/modelHigh(n),r:t*7,ink:f.ink,veil:0,position:{x,y:size*.5,z},scale:{y:size},wide:modelWide(n)*size/modelHigh(n)*(NEWTREE[n]?.95:.8)+.3})}
-for(let i=0;i<(rich?LITE?130:320:LITE?80:210);i++){let x=x0+r()*CH,z=z0+r()*CH,b=r(),s=r(),t=r(),k=kindAt(x,z);if(!FLORA[k]||!clear(x,z,.8)||far(x,z)<3)continue;if(k==KAR&&b>.2)continue;let n=b>.985?STONES[0]:rich&&b>.968&&worldKit.Cali_1&&far(x,z)>5?'Cali_1':LOWS[Math.floor(b*14)]||LOWS[i%2];if(rich&&n=='Bush_Common'&&worldKit.Cali_1)n='Cali_1';let c=n[0];if(rich&&worldKit.Grass_P1){let q=k!=CAYIR&&i%(k==KAR?53:31)==7?['Fidan_1']:k!=KAR&&PHOTO[n];if(q){n=q[Math.floor(t*97)%q.length];let v=SIZES[n[0]];low.push({n,x,z,s:v[0]+s*v[1],r:t*7,ink:FLORA[k].ink});continue}}low.push({n,x,z,s:n=='Cali_1'?(b<.9?.28+s*.4:.6+s*.6):c=='R'?.4+s:c=='B'?.5+s*.4:n=='Fern_1'?.4+s*.3:n[0]=='F'?.35+s*.3:.45+s*.5,r:t*7,ink:c=='R'?0xa3aba2:FLORA[k].ink})}
+let clear=(x,z,d)=>[[d,0],[-d,0],[0,d],[0,-d]].every(([a,b])=>{let k=kindAt(x+a,z+b);return k!=YOL&&k!=SU&&k!=LAV}),far=(x,z)=>(gap[cellAt(x,z)]??9)*CELL
+for(let g=5,j=0;j<CH/g;j++)for(let i=0;i<CH/g;i++){let x=x0+(i+.1+r()*.8)*g,z=z0+(j+.1+r()*.8)*g,a=r(),b=r(),s=r(),t=r(),k=kindAt(x,z),f=flora(k);if(k==DAG){if(a<.12)low.push({n:STONES[Math.floor(b*3)],x,z,s:1+s*2,r:t*7,ink:W.camps?0x7d6a78:0xb8bcb8});continue}
+if(!f||a>(g/f.gap)**2*(rich&&k!=CAYIR?.52:1)*(wave2(x/30,z/30)*1.2+.3)||!clear(x,z,3)||far(x,z)<7||!open(x,z,2))continue;let kinds=rich&&worldKit.Mese_1&&!W.camps?GROVE[k]:f.tree,n=kinds[Math.floor(b*kinds.length)],size=TALL[n]*(1+s*.6);trees.push({n,x,z,s:size/modelHigh(n),r:t*7,ink:f.ink,veil:0,position:{x,y:size*.5,z},scale:{y:size},wide:modelWide(n)*size/modelHigh(n)*(NEWTREE[n]?.95:.8)+.3})}
+for(let i=0;i<(rich?LITE?130:320:LITE?80:210);i++){let x=x0+r()*CH,z=z0+r()*CH,b=r(),s=r(),t=r(),k=kindAt(x,z);let f=flora(k);if(!f||!clear(x,z,.8)||far(x,z)<3||f.low<t)continue;if(k==KAR&&b>.2)continue;let n=b>.985?STONES[0]:rich&&b>.968&&worldKit.Cali_1&&far(x,z)>5?'Cali_1':LOWS[Math.floor(b*14)]||LOWS[i%2];if(rich&&n=='Bush_Common'&&worldKit.Cali_1)n='Cali_1';let c=n[0];if(rich&&worldKit.Grass_P1){let q=k!=CAYIR&&!W.camps&&i%(k==KAR?53:31)==7?['Fidan_1']:k!=KAR&&PHOTO[n];if(q){n=q[Math.floor(t*97)%q.length];let v=SIZES[n[0]];low.push({n,x,z,s:v[0]+s*v[1],r:t*7,ink:f.ink});continue}}low.push({n,x,z,s:n=='Cali_1'?(b<.9?.28+s*.4:.6+s*.6):c=='R'?.4+s:c=='B'?.5+s*.4:n=='Fern_1'?.4+s*.3:n[0]=='F'?.35+s*.3:.45+s*.5,r:t*7,ink:c=='R'?W.camps?0x7d6a78:0xa3aba2:f.ink})}
 // devrilmiş kütükler
-if(rich&&worldKit.Kutuk_1)for(let i=0;i<5;i++){let x=x0+r()*CH,z=z0+r()*CH,s=r(),t=r(),k=kindAt(x,z);if((k==ORMAN||k==SONBAHAR||k==KUL)&&clear(x,z,2)&&far(x,z)>5&&open(x,z,2))low.push({n:'Kutuk_1',x,z,s:1.2+s*.7,r:t*7,ink:0x5f9440})}
+if(rich&&worldKit.Kutuk_1)for(let i=0;i<5;i++){let x=x0+r()*CH,z=z0+r()*CH,s=r(),t=r(),k=kindAt(x,z);if((k==ORMAN||k==SONBAHAR||k==KUL||k==MOR)&&clear(x,z,2)&&far(x,z)>5&&open(x,z,2))low.push({n:'Kutuk_1',x,z,s:1.2+s*.7,r:t*7,ink:0x5f9440})}
 // zemine gömülü gerçek küçük taşlar, öbek öbek
-if(rich)for(let i=0;i<(LITE?7:16);i++){let x1=x0+r()*CH,z1=z0+r()*CH,m=1+Math.floor(r()*4);for(let j=0;j<m;j++){let x=x1+(r()-.5)*1.6,z=z1+(r()-.5)*1.6,b=r(),s=r(),t=r(),k=kindAt(x,z);if(k==SU||k==DAG||k==KAR||far(x,z)<3.2)continue;low.push({n:STONES[Math.floor(b*3)],x,z,s:.07+s*s*.2,r:t*7,ink:0xb3aa98})}}
+if(rich)for(let i=0;i<(LITE?7:16);i++){let x1=x0+r()*CH,z1=z0+r()*CH,m=1+Math.floor(r()*4);for(let j=0;j<m;j++){let x=x1+(r()-.5)*1.6,z=z1+(r()-.5)*1.6,b=r(),s=r(),t=r(),k=kindAt(x,z);if(k==SU||k==DAG||k==LAV||k==KAR||far(x,z)<3.2)continue;low.push({n:STONES[Math.floor(b*3)],x,z,s:.07+s*s*.2,r:t*7,ink:W.camps?0x6a5862:0xb3aa98})}}
 return{trees,low}}
 // aynı modelin bütün kopyaları tek çizim. Malzeme oyunun kendisininkiyle ortaktır; bölge rengi, palete oranla kopyaya yazılır
 const tc=new T.Color,pc=new T.Color,toneOf={Leaves_NormalTree:['leaf',1.25],Leaves_Pine:['leaf',1.25],Leaves_Cam:['leaf',1.25],Leaves_Mese:['leaf',1.25],Leaves_TwistedTree:['bush',1.25],Leaves:['grass',1.3],Grass:['grass',1.7],Rocks:['stone',1],Bitki:['leaf',1]}
@@ -143,11 +153,11 @@ s.fragmentShader='varying float vDeep;varying vec3 vCr;uniform vec3 sunAt;\n'+s.
 // ışık tacın arkasından geçerken yaprak ısınarak parlar
 .replace('#include <color_fragment>','#include <color_fragment>\nfloat lit=dot(normalize(vCr),sunAt);diffuseColor.rgb*=mix(.32,1.12,smoothstep(.25,.95,vDeep));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.3,1.16,.62),smoothstep(.1,.9,lit)*.55);')
 .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.indirectDiffuse+=diffuseColor.rgb*(.10+.16*clamp(-lit,0.,1.))*vDeep;')}}
-else if(k=='Rocks'){m=new T.MeshLambertMaterial({color:0xffffff});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tC:U.tR,kC:U.kR});let inst='#ifdef USE_INSTANCING\nmat4 rockM=modelMatrix*instanceMatrix;\n#else\nmat4 rockM=modelMatrix;\n#endif\n'
+else if(k=='Rocks'){m=new T.MeshLambertMaterial({color:0xffffff});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tC:U.tR,kC:U.kR,dark:U.dark});let inst='#ifdef USE_INSTANCING\nmat4 rockM=modelMatrix*instanceMatrix;\n#else\nmat4 rockM=modelMatrix;\n#endif\n'
 s.vertexShader='varying vec3 vRW,vRN;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+inst+'vRW=(rockM*vec4(position,1.)).xyz;vRN=normalize(mat3(rockM)*normal);')
 // taş: üç yönden sarılan gerçek taş dokusu, çatlakları eğimli; üstü yosunlu
-s.fragmentShader='varying vec3 vRW,vRN;uniform sampler2D tC,kC;vec4 rk;\n'+s.fragmentShader.replace('#include <map_fragment>',`vec3 rw=pow(abs(vRN),vec3(4.));rw/=rw.x+rw.y+rw.z;vec3 rq=vRW/2.6;vec4 kx=texture2D(kC,rq.zy),ky=texture2D(kC,rq.xz),kz=texture2D(kC,rq.xy);vec3 rc=texture2D(tC,rq.zy).rgb*rw.x+texture2D(tC,rq.xz).rgb*rw.y+texture2D(tC,rq.xy).rgb*rw.z;rk=kx*rw.x+ky*rw.y+kz*rw.z;
-rc=mix(rc,vec3(dot(rc,vec3(.34))),.75)*3.1*vec3(1.12,1.,.84)*(.45+.8*rk.b);float moss=smoothstep(.55,.9,vRN.y+(.5-rk.b)*.6);rc=mix(rc,vec3(.13,.19,.045)*(.6+rk.b),moss*.75);rc*=smoothstep(-.15,.4,vRW.y)*.3+.7;diffuseColor.rgb*=rc;`)
+s.fragmentShader='varying vec3 vRW,vRN;uniform sampler2D tC,kC;uniform float dark;vec4 rk;\n'+s.fragmentShader.replace('#include <map_fragment>',`vec3 rw=pow(abs(vRN),vec3(4.));rw/=rw.x+rw.y+rw.z;vec3 rq=vRW/2.6;vec4 kx=texture2D(kC,rq.zy),ky=texture2D(kC,rq.xz),kz=texture2D(kC,rq.xy);vec3 rc=texture2D(tC,rq.zy).rgb*rw.x+texture2D(tC,rq.xz).rgb*rw.y+texture2D(tC,rq.xy).rgb*rw.z;rk=kx*rw.x+ky*rw.y+kz*rw.z;
+rc=mix(rc,vec3(dot(rc,vec3(.34))),.75)*3.1*vec3(1.12,1.,.84)*(.45+.8*rk.b);float moss=smoothstep(.55,.9,vRN.y+(.5-rk.b)*.6);rc=mix(rc,mix(vec3(.13,.19,.045),vec3(.06,.045,.055),dark)*(.6+rk.b),moss*.75);rc*=smoothstep(-.15,.4,vRW.y)*.3+.7;diffuseColor.rgb*=rc;`)
 .replace('#include <normal_fragment_maps>','{vec3 rn=normalize(vRN);vec2 g=(rk.rg*2.-1.)*1.3;rn=normalize(rn+vec3(g.x*(1.-rw.x),g.y*(1.-rw.y),(rw.z>rw.x?-g.y:g.x)*(1.-rw.z)));normal=normalize((viewMatrix*vec4(rn,0.)).xyz);}')}}
 else if(/^Bark/.test(k)){m=new T.MeshLambertMaterial({map:old.map,color:k=='Bark_NormalTree'?0x93806c:0xb9aea4,bumpMap:old.map,bumpScale:5})}
 else return old
@@ -155,7 +165,7 @@ let name='dolgun'+(leaf?'yaprak':k=='Rocks'?'tas':'kabuk');m.customProgramCacheK
 // oyunun kendi koyduğu taş ve ağaçlar da aynı görünüme geçer
 function dressRich(list){if(!rich||!worldKit)return;for(let o of list){let k=Object.keys(worldMats).find(k=>worldMats[k]===o.material);if(!k||!(LEAFY[k]||k=='Rocks'||/^Bark/.test(k)))continue;if(LEAFY[k]){if(o.isInstancedMesh)continue;o.geometry=puff({key:k,geo:o.geometry})}o.material=roughMat(k)}}
 class Herd{constructor(part,cap,cast,veil){if(part.key=='Bitki'&&!part.up){part.up=true;let q=part.geo.attributes.normal;for(let i=0;i<q.count;i++){v0.set(q.getX(i)*.3,1,q.getZ(i)*.3).normalize();q.setXYZ(i,v0.x,v0.y,v0.z)}}this.o=new T.InstancedMesh(rich?puff(part):part.geo,rich?roughMat(part.key):worldMat(part.key),cap);this.o.frustumCulled=false;this.o.userData.noCast=!cast;this.o.instanceColor=new T.InstancedBufferAttribute(new Float32Array(cap*3).fill(1),3);this.cap=cap;this.key=part.key;this.n=0;this.veil=veil?veilArray(this.o):null;field.add(this.o)}
-add(mx,a){if(this.n>=this.cap)return-1;this.o.setMatrixAt(this.n,mx);let k=toneOf[this.key];if(this.key=='Bitki'){tc.set(a.ink);pc.set(0x5f9440);this.o.instanceColor.setXYZ(this.n,Math.min(1.9,.35+.65*tc.r/pc.r),Math.min(1.7,.35+.65*tc.g/pc.g),Math.min(3,.35+.65*tc.b/pc.b))}else if(k){tc.set(a.ink);pc.set(rich&&this.key=='Rocks'?0xa3aba2:LAND[0][k[0]]);this.o.instanceColor.setXYZ(this.n,tc.r/pc.r,tc.g/pc.g,tc.b/pc.b)}this.veil?.setX(this.n,a.veil);return this.n++}
+add(mx,a){if(this.n>=this.cap)return-1;this.o.setMatrixAt(this.n,mx);let k=toneOf[this.key];if(this.key=='Bitki'){tc.set(a.ink);pc.set(0x5f9440);this.o.instanceColor.setXYZ(this.n,Math.min(1.9,.35+.65*tc.r/pc.r),Math.min(1.7,.35+.65*tc.g/pc.g),Math.min(3,.35+.65*tc.b/pc.b))}else if(k){tc.set(a.ink);pc.set(rich&&this.key=='Rocks'?0xa3aba2:(rich&&LEAFY[this.key]?LAND[0]:palette())[k[0]]);this.o.instanceColor.setXYZ(this.n,tc.r/pc.r,tc.g/pc.g,tc.b/pc.b)}this.veil?.setX(this.n,a.veil);return this.n++}
 end(){this.o.count=this.n;this.o.visible=this.n>0;this.o.instanceMatrix.needsUpdate=this.o.instanceColor.needsUpdate=true;if(this.veil)this.veil.needsUpdate=true;this.n=0}}
 const herds={},masks=[]
 function herdOf(n,near){let k=n+(near?'+':'');return herds[k]??=(()=>{let tall=TALL[n],l=(near?worldKit[n]:worldKit[n].thin||worldKit[n]).map(m=>new Herd(m,tall?near?70:220:/Grass/.test(n)?(LITE?700:1900)*(rich?1.7:1):rich?700:300,near,near&&tall));if(near&&tall){let b={mesh:l[0].o,more:l.slice(1).map(h=>h.o),list:[]};masks.push(b);l.mask=b}return l})()}
@@ -174,14 +184,16 @@ for(let l of Object.values(herds))for(let h of l)h.end()}
 // --- oyunun yol işlevleri büyük haritada buradan okur
 // Yol beş ayaktır: her ayak üç kamp ve bir boss (sıra dunya/kurt.json'da).
 // Seviye dilimleri: her bölgenin (0: Sv. 1-10, 1: 11-20, 2: 21-30, 3: 31-40) haritadaki yolları. Dilimi büyütüp küçültmek için yolların yerini değiştirmek yeter.
-const BANDS=[[0],[1],[2],[3,4]],zoneOf=n=>BANDS.findIndex(l=>l.includes(n))
+const ALLBANDS=[[[0],[1],[2],[3,4]],[,,,,[0],[1]]]
+let BANDS=ALLBANDS[0];const zoneOf=n=>BANDS.findIndex(l=>l?.includes(n))
 let legs=[],tour=[],leg=0,seenWon=0,wasAt=null
 // Kamplar yolun üstünde değil, kenardaki ormanın içinde açılan toprak alanlardadır; yoldan kısa bir patikayla gidilir.
 // Emre'nin çizdiği her kamp yeri bir av yeridir: orada bir çeşidin iki kampı yan yana durur (0-1 ilk çeşit, 2-3 ikinci, 4-5 üçüncü).
 const GLADE=9.5,SPUR=1.7 // açıklığın yarıçapı, patikanın yarı eni (m)
 function clearCamps(){places=[];let all=[];const roadFar=(x,z)=>{let b=1e9;for(let i=0;i<tour.length;i+=2)b=Math.min(b,Math.hypot(tour[i].x-x,tour[i].z-z));return b}
 const cells=(x,z,r,f)=>{let k=Math.ceil(r/CELL)+1,c=cellAt(x,z);for(let j=-k;j<=k;j++)for(let i=-k;i<=k;i++){let p=c+j*N+i,d=Math.hypot(midX(p)-x,midZ(p)-z);if(p>=0&&p<N*N&&d<=r)f(p,d)}}
-legs.forEach((l,n)=>{l.marks.slice(1,-1).forEach((m,g)=>{for(let k=0;k<2;k++){let best=-1e9,hit=null,pair=l.camps[g*2]
+if(W.camps)W.legs.forEach((l,n)=>{for(let c of l.camps){let hit={...c,x:c.x-ox,z:c.z-oz,side:1,leg:n};if(c.from)hit.from=[c.from[0]-ox,c.from[1]-oz];all.push(hit);legs[n].camps.push(hit)}})
+else legs.forEach((l,n)=>{l.marks.slice(1,-1).forEach((m,g)=>{for(let k=0;k<2;k++){let best=-1e9,hit=null,pair=l.camps[g*2]
 for(let ds=-75;ds<=75;ds+=5)for(let side of [-1,1])for(let off=22;off<=36;off+=3.5){let s=Math.max(34,Math.min(l.road-42,m+ds)),q=l.way.find(q=>q.s>=s),x=q.x+cos(q.h)*side*off,z=q.z+sin(q.h)*side*off,score=-Math.abs(ds)*.12-(off-22)*.25
 if(cellAt(x,z)<0||all.some(c=>c!=pair&&Math.hypot(c.x-x,c.z-z)<34))continue
 if(pair){let d=Math.hypot(pair.x-x,pair.z-z);if(d<27||d>62)continue;score-=Math.abs(d-44)*.3}
@@ -192,6 +204,7 @@ if(!hit)throw new Error('Kampa yer yok '+n+' '+g)
 all.push(hit);l.camps.push(hit)}})})
 // açıklık ve patikanın zemini toprak olur, ağaçlar oradan çekilir
 for(let c of all){cells(c.x,c.z,GLADE+1,(p,d)=>{if(free(p)&&d<GLADE-1.2+wave2(midX(p)/3,midZ(p)/3)*2.4)kind[p]=YOL})
+if(c.from){let n=Math.hypot(c.from[0]-c.x,c.from[1]-c.z);for(let u=0;u<n;u++){let w=sin(u/n*pi)*2.2;cells(c.x+(c.from[0]-c.x)*u/n-sin(c.h)*w,c.z+(c.from[1]-c.z)*u/n+cos(c.h)*w,SPUR,p=>{if(free(p))kind[p]=YOL})}}
 for(let u=0;u<c.off;u+=1){let w=sin(u/c.off*pi)*2.2*(c.k?1:-1),x=c.x-cos(c.h)*c.side*(c.off-u)+sin(c.h)*w,z=c.z-sin(c.h)*c.side*(c.off-u)-cos(c.h)*w;cells(x,z,SPUR,p=>{if(free(p))kind[p]=YOL})}
 places.push(c)}
 for(let l of legs){let e=l.way.at(-1);places.push({x:e.x,z:e.z,boss:1,leg:legs.indexOf(l)})}}
@@ -206,7 +219,7 @@ function layWorld(){let l=legs[leg];way=l.way;ROAD=l.road;CAMPS=l.camps.length;s
 for(let p of places)p.mine=p.leg==leg
 placeFoes()
 if(leg&&!P.x&&!P.z)P.copy(trail[0])
-obstacles=[];let rock=(x,z,i)=>{if(kindAt(x,z)!=SU)obstacles.push({x,z,r:1.22+i%3*.25,id:i*3%5})}
+obstacles=[];let rock=(x,z,i)=>{if(kindAt(x,z)!=SU&&kindAt(x,z)!=LAV)obstacles.push({x,z,r:1.22+i%3*.25,id:W.camps&&i*3%5==4?3:i*3%5})} // 4 mavi taşlı su gözü, kül diyarında olmaz
 for(let i=0;i<14;i++){let s=ROAD*(i+.8)/15,q=along(s),h=heading(s),o=i%3==2?5.2:-5.2,x=q.x+cos(h)*o,z=q.z+sin(h)*o;if(l.camps.every(c=>Math.abs(c.s-s)>6&&Math.hypot(c.x-x,c.z-z)>13))rock(x,z,i)}
 // açıklığın ormana bakan kenarında iki kaya
 l.camps.forEach((c,i)=>{for(let a of [-.95,1.1])rock(c.x+(cos(c.h)*cos(a)-sin(c.h)*sin(a))*c.side*10,c.z+(sin(c.h)*cos(a)+cos(c.h)*sin(a))*c.side*10,i+(a>0?3:0))})}
@@ -218,19 +231,24 @@ if(i<l.length-1)return setLeg(l[i+1]);if(afk)return roadStart()
 if(z+1<area.length&&D.lv<(z+1)*10)toast(area[z+1]+' '+(z+1)*10+'. seviyede')}
 // bölgenin seviyesi dolduysa ve kapısı açıksa sıradaki bölge
 const canMove=()=>D.lv>(D.z+1)*10&&D.open>D.z&&autoGo(D.z+1)
-function moveUp(){let z=D.z+1;if(!canMove())return false;if(z<WORLDZ){let n=BANDS[z][0],far=Math.hypot(legs[n].way[0].x-P.x,legs[n].way[0].z-P.z)>60;if(far&&!afk)return false;setLeg(n);if(far)roadStart();return true}
+function moveUp(){let z=D.z+1;if(!canMove())return false;if(z<WORLDZ&&worldNo(z)==worldNo()){let n=BANDS[z][0],far=Math.hypot(legs[n].way[0].x-P.x,legs[n].way[0].z-P.z)>60;if(far&&!afk)return false;setLeg(n);if(far)roadStart();return true}
 if(!afk)return false;travel(z);return true}
 // her adımda: biten yolun ardından sıradakine geçilir; serbest gezen oyuncu hangi yoldaysa oranın düşmanları çıkar
-let look=0,waited=0,warned=-1
+// kül diyarında kamplar yoldan uzakta: o ayağın en yakın kampına uzaklık
+const campNear=i=>W.camps?Math.min(...legs[i].camps.map(c=>Math.hypot(c.x-P.x,c.z-P.z))):1e9
+let look=0,waited=0,warned=-1,aimAt=-1,pathAt=-1
 function worldTick(d){if(!inWorld()||!W||!legs.length)return;(wasAt??=new V).copy(P)
 if(D.won[D.z]>seenWon){if(loot.length&&(waited+=d)<5)return;waited=0;D.count=0;return nextLeg()}
 if(afk&&!loot.length&&!en.some(e=>dist(e)<7)&&canMove()&&moveUp())return
-if(afk||(look-=d)>0)return;look=.5;let here=project(P).d;if(here<45||en.some(e=>e.b&&dist(e)<20))return
-let best=30,to=-1;for(let i=0;i<legs.length;i++)if(i!=leg){let w=legs[i].way;for(let j=0;j<w.length;j+=3){let m=Math.hypot(w[j].x-P.x,w[j].z-P.z);if(m<best){best=m;to=i}}}
+if(afk||(look-=d)>0)return;look=.5;let here=Math.min(project(P).d,campNear(leg));if(here<45||en.some(e=>e.b&&dist(e)<20))return
+let best=30,to=-1;for(let i=0;i<legs.length;i++)if(i!=leg){let w=legs[i].way;for(let j=0;j<w.length;j+=3){let m=Math.hypot(w[j].x-P.x,w[j].z-P.z);if(m<best){best=m;to=i}}if(W.camps&&campNear(i)<best){best=campNear(i);to=i}}
 if(to<0)return;let z=zoneOf(to);if(z<=D.open&&!lvGap(z))setLeg(to);else if(warned!=to){warned=to;toast(area[z]+' · '+(z>D.open?'Önce '+bosses[z-1]+' yenilmeli':'Sv. '+z*10+' gerekli'))}}
 const edge=(x,z)=>{let u=(x+ox)/CELL+N/2-.5,v=(z+oz)/CELL+N/2-.5,i=Math.floor(u),j=Math.floor(v);if(i<0||j<0||i>=N-1||j>=N-1)return 1;u-=i;v-=j;let p=j*N+i;return (wall[p]*(1-u)+wall[p+1]*u)*(1-v)+(wall[p+N]*(1-u)+wall[p+N+1]*u)*v}
 const lineFree=(a,b)=>{let l=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(l);for(let i=1;i<=n;i++)if(edge(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n)>.5)return false;return true}
 const byRoad=new V,ahead=new V
+// öbür büyük haritaya geçiş: eski arazinin parçaları atılır, yenisi kurulur
+let maps=[],wno=-1
+const useWorld=z=>{let n=worldNo(z);if(n==wno)return;wno=n;W=maps[n];BANDS=ALLBANDS[n];for(let o of tiles.values()){field.remove(o.mesh);o.mesh.geometry.dispose()}tiles.clear();last.x=1e9;wildKey='';gateKey='';wasAt=null;aimAt=pathAt=-1;warned=-1;build();sea?.material.color.set(n?0x150a24:0x2c7f90)}
 {let lay0=layRoute,near0=keepNear,lead0=lead,foes0=placeFoes,fill0=fillRoad,rest0=restSpot,start0=roadStart,go0=go,spot0=gateSpot,wild0=growWild,camp0=pitchCamps,wood0=woodland,rib0=layRibbon
 layRoute=()=>inWorld()?layWorld():lay0()
 // gezinti serbest: yalnız su, dağ ve dünyanın kenarı durdurur
@@ -244,10 +262,11 @@ const follow=(to,p)=>{let c=cellAt(p.x,p.z);if(c<0)return null
 if(to[c]<0){let b=1e9,n=-1;for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++){let e=c+y*N+x;if(!(to[e]>=0))continue;let d=Math.hypot(midX(e)-p.x,midZ(e)-p.z);if(d<b){b=d;n=e}}if(n<0)return null;return byRoad.set(midX(n),0,midZ(n))}
 c=to[c];byRoad.set(midX(c),0,midZ(c));for(let i=0;i<4&&to[c]>=0;i++){c=to[c];ahead.set(midX(c),0,midZ(c));if(!lineFree(p,ahead))break;byRoad.copy(ahead)}return byRoad}
 // yolun dışındaki uzak bir yere (kapı, dokunulan nokta) en kısa yürünür yol
-let aimTo=null,aimAt=-1
+let aimTo=null
 const across=(p,q)=>{let c=cellAt(q.x,q.z);if(c<0||!free(c))return null;if(c!=aimAt){aimAt=c;aimTo=spread([q],true).to}return follow(aimTo,p)}
 lead=(p,q)=>{if(!inWorld())return lead0(p,q);let a=project(p);let b=project(q);if(a.d<7&&b.d<7)return lead0(p,q);if(a.d<5&&b.d>=7&&Math.abs(b.s-a.s)>7&&p!==q&&!(p===P&&q===dest&&!afk))return lead0(p,along(b.s));if(Math.hypot(q.x-p.x,q.z-p.z)<45&&lineFree(p,q))return q
 if(p===P&&q===dest){let r=across(p,q);if(r)return r}
+if(W.camps&&p===P){let r=across(p,q);if(r)return r} // kül diyarında kamplar yoldan uzakta, yan yolların ucunda
 if(a.d<5)return lead0(p,q);return follow(legs[leg].back??=spread(way,true).to,p)||along(a.s)}
 // uzun yolda düşman sıklığı eskisine yakın kalsın: kamp aralarında ikişerli gruplar
 // kamplar: grup birlikte doğar; hepsi ölünce 20-30 saniye sonra birlikte geri gelir
@@ -268,13 +287,14 @@ const face=()=>{if(inWorld())yaw=-heading(Math.min(ROAD,project(P).s+4))}
 roadStart=()=>{if(inWorld()&&legs.length){start0();setLeg(BANDS[D.z][0]);P.copy(trail[0]);pets.forEach((o,i)=>o.position.set(P.x+i-1,0,P.z+1))}else start0();face()}
 const lap0=newLap;newLap=()=>{if(!inWorld())lap0()} // büyük haritada ayak ayak ilerlenir, bak worldTick
 let away1=false
-go=(...a)=>{let from=away1;away1=!!dg;if(openWorld&&!dg&&a[0]<WORLDZ&&W){D.z=a[0];pickLeg()}go0(...a);if(inWorld()&&W){
+go=(...a)=>{let from=away1;away1=!!dg;if(openWorld&&!dg&&a[0]<WORLDZ&&W){useWorld(a[0]);D.z=a[0];pickLeg()}go0(...a);if(inWorld()&&W){
 if(from&&wasAt)P.copy(wasAt);pets.forEach((o,i)=>o.position.set(P.x+i-1,0,P.z+1))}face()}
 {let place0=placeGates,tick0=gateTick;placeGates=()=>{if(!inWorld()||!tour.length)return place0();let w=way;way=tour;try{place0()}finally{way=w}}
 gateTick=d=>{worldTick(d);tick0(d)}}
 // zindan kapısı bölgenin başında, başa dönüş bölgenin son bossunda, geçit haritanın son bossunda
-gateSpot=k=>{if(!inWorld())return spot0(k);if(k=='lv'){let q=legs[BANDS[D.z][0]].way.find(q=>q.s>12),c=cos(q.h)*5.6,s=sin(q.h)*5.6;return kindAt(q.x+c,q.z+s)==SU?new V(q.x-c,0,q.z-s):new V(q.x+c,0,q.z+s)}let e=k=='next'?tour.at(-1):legs[BANDS[D.z].at(-1)].way.at(-1),h=e.h,f=k=='next'?6.3:-1.6,r=k=='next'?0:5.6;return new V(e.x+sin(h)*f+cos(h)*r,0,e.z-cos(h)*f+sin(h)*r)}
-growWild=()=>{if(!inWorld())return wild0();if(wildKey==='dunya')return;wildKey='dunya';for(let o of wild?.list||[]){S.remove(o);o.dispose()}
+gateSpot=k=>{if(!inWorld())return spot0(k);if(k=='next'&&worldNo()){let q=legs[0].way.find(q=>q.s>6),h=q.h;return new V(q.x-cos(h)*6,0,q.z-sin(h)*6)} // 1-40 haritasına dönüş geçidi yolun başında
+if(k=='lv'){let q=legs[BANDS[D.z][0]].way.find(q=>q.s>12),c=cos(q.h)*5.6,s=sin(q.h)*5.6;return kindAt(q.x+c,q.z+s)==SU?new V(q.x-c,0,q.z-s):new V(q.x+c,0,q.z+s)}let e=k=='next'?tour.at(-1):legs[BANDS[D.z].at(-1)].way.at(-1),h=e.h,f=k=='next'?6.3:-1.6,r=k=='next'?0:5.6;return new V(e.x+sin(h)*f+cos(h)*r,0,e.z-cos(h)*f+sin(h)*r)}
+growWild=()=>{if(!inWorld())return wild0();if(wildKey==='dunya'+wno)return;wildKey='dunya'+wno;for(let o of wild?.list||[]){S.remove(o);o.dispose()}
 // boss alanını sancaklar çevreler
 let list=[];for(let l of legs){let e=l.way.at(-1),h=e.h;for(let j=0;j<9;j++){let a=h+(j-4)*.5,x=e.x+sin(a)*9.6,z=e.z-cos(a)*9.6;list.push(j%2?{n:'Banner_1',x,z,s:1.15,r:-a}:{...thing(STONES[j%3],x,z,.95),h:1.5})}}
 wild=worldKit?scatter(list):{list:[],masks:[]};if(worldKit)for(let n in TALL)herdOf(n,true);dressRich(wild.list);wild.masks=wild.masks.concat(masks)}
@@ -306,8 +326,8 @@ sandMat=ribbon.material;ribbon.material=roadMat}
 const made={},landFor=wet=>made[(wet?'islak':'kuru')+rich]??=(rich?richMat:landMat)(wet?wetLand():new T.MeshLambertMaterial,wet?'islak':'kuru')
 let busy=false
 // first: oyun açılırken kendiliğinden (menüleri kapatmaz, inemezse sessizce eski yolda kalır)
-enterWorld=async first=>{if(busy)return;busy=true;try{if(!W){if(!first)toast('Yeni harita açılıyor');let r=await fetch('dunya/kurt.json?v='+PV);if(!r.ok)throw r.status;let w=await r.json(),from=texWait.length;Object.assign(U,{tA:{value:tile('z-orman')},tB:{value:tile('z-toprak')},tC:{value:tile('z-tas')},kA:{value:plainTile('z-orman-k')},kB:{value:plainTile('z-toprak-k')},tR:{value:tile('z-tas-net')},kR:{value:plainTile('z-tas-net-k')},tD:{value:tile('z-yaprak')},kD:{value:plainTile('z-yaprak-k')}});treeSkins();skinTex('p-bitki');skinTex('p-kutuk');await plantTrees();await Promise.all(texWait.slice(from));W=w;build()
-ink=landFor(false);sea=new T.Mesh(new T.PlaneGeometry(320,320).rotateX(-pi/2),new T.MeshLambertMaterial({color:0x2c7f90,transparent:true,opacity:.78}));field.add(sea);S.add(field)}
+enterWorld=async first=>{if(busy)return;busy=true;try{if(!W){if(!first)toast('Yeni harita açılıyor');let w=await Promise.all(['kurt','kul'].map(async f=>{let r=await fetch('dunya/'+f+'.json?v='+PV);if(!r.ok)throw r.status;return r.json()})),from=texWait.length;w[1].camps=true;Object.assign(U,{tA:{value:tile('z-orman')},tB:{value:tile('z-toprak')},tC:{value:tile('z-tas')},kA:{value:plainTile('z-orman-k')},kB:{value:plainTile('z-toprak-k')},tR:{value:tile('z-tas-net')},kR:{value:plainTile('z-tas-net-k')},tD:{value:tile('z-yaprak')},kD:{value:plainTile('z-yaprak-k')}});treeSkins();skinTex('p-bitki');skinTex('p-kutuk');await plantTrees();await Promise.all(texWait.slice(from));maps=w;useWorld(dg?dg.back.z:D.z)
+ink=landFor(false);sea=new T.Mesh(new T.PlaneGeometry(320,320).rotateX(-pi/2),new T.MeshLambertMaterial({color:wno?0x150a24:0x2c7f90,transparent:true,opacity:.78}));field.add(sea);S.add(field)}
 if(first){while(!worldKit)await new Promise(r=>setTimeout(r,50));if(!isOn('world'))return}
 if(dg&&!first)dgLeave();openWorld=true;gateKey='';last.x=1e9;if(!first){if(D.z<WORLDZ)go(D.z)}else if(inWorld()){pickLeg();for(let e of en){remove(e.warn);remove(e)}en=[];for(let a of loot)pickup(a);loot=[];target=dest=null;D.boss=false;D.count=0;P.set(0,0,0);scenery();P.copy(trail[0]);pets.forEach((o,i)=>o.position.set(P.x+i-1,0,P.z+1));yaw=-heading(4);wave();cameraPose()}}
 catch(e){console.error('Büyük harita açılamadı',e);if(!first)toast('Yeni harita açılamadı, bağlantını kontrol edip tekrar dene')}finally{busy=false;worldWait=false}}
@@ -324,7 +344,7 @@ globalThis.worldSpot=q=>{let reach=spread([P],true).far,i0=Math.floor((q.x+ox)/C
 for(let y=-15;y<=15;y++)for(let x=-15;x<=15;x++){let i=i0+x,j=j0+y,d=x*x+y*y;if(i<1||j<1||i>=N-1||j>=N-1||d>=best||d>225)continue;let p=j*N+i;if(free(p)&&wall[p]<.3&&reach[p]<65535){best=d;hit=p}}
 return hit<0?null:best?new V(midX(hit),0,midZ(hit)):q.clone()}
 // oyuncudan q'ya yürünür yol, köşeleri düzleştirilmiş
-let pathTo=null,pathAt=-1
+let pathTo=null
 globalThis.worldPath=q=>{let c=cellAt(q.x,q.z);if(c<0)return null;if(c!=pathAt){pathAt=c;pathTo=spread([q],true).to}
 let from=P,out=[];for(let n=0;n<400;n++){if(lineFree(from,q)){out.push(q);return out}
 let p=cellAt(from.x,from.z),good=null
