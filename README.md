@@ -11,6 +11,8 @@ Hareketler, doğa parçaları ve kamp eşyaları: [Quaternius](https://quaterniu
 
 Büyük haritanın yapraklı zemini, otları, eğreltisi, çam dalları ve kütüğü: [Poly Haven](https://polyhaven.com), CC0 (forest_leaves_02, grass_medium_01, fern_02, pine_sapling_small, dead_tree_trunk, tree_small_02); `dunya/foto.py` ile küçültüldü.
 
+Büyük haritanın çimi kodla kurulur (`cim.js`), zemin dokusu (`tex/z-cim*.webp`) bu oyun için `dunya/cim.py` ile çizildi.
+
 N haritasının resmi (`dunya/harita.webp`): Emre'nin ChatGPT ile çizdirdiği harita, `dunya/harita-ciz.py` ile hazırlandı.
 
 41-60 kül haritası (`dunya/kul.json`, `dunya/kul.webp`): Emre'nin ChatGPT ile çizdirip 40-60 düzenleyicisinden kaydettiği harita (`dunya/kul-cizim.json`), `dunya/hazirla-kul.py` ile hazırlandı.

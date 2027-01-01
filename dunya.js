@@ -3,7 +3,7 @@
 const ORMAN=0,CAYIR=1,SONBAHAR=2,YOL=3,SU=4,DAG=5,KAR=6,KUL=7,LAV=8,KOZ=9,MOR=10
 let worldWait=false,worldRadar=()=>{},enterWorld=()=>{},leaveWorld=()=>{}
 if(R.isWebGLRenderer)(()=>{
-const CH=32,VIEW=LITE?44:64,CASTS=LITE?13:19,GRASS=LITE?16:27,INKS=[[.62,.9,.5],[1.05,1.5,.62],[1.75,1.05,.42],[1,1,.8],[.8,1,.9],[1,1,1],[1,1,1],[.95,.55,.85],[1,1,1],[1,1,1],[1,1,1]]
+const CH=32,VIEW=LITE?44:64,CASTS=LITE?13:19,GRASS=LITE?16:27,INKS=[[.62,.9,.5],[.76,1.02,.54],[1.75,1.05,.42],[1,1,.8],[.8,1,.9],[1,1,1],[1,1,1],[.95,.55,.85],[1,1,1],[1,1,1],[1,1,1]]
 const RADAR=[[38,84,46],[104,146,66],[176,108,48],[206,186,138],[40,96,132],[118,118,122],[214,222,230],[88,62,98],[255,96,20],[34,26,28],[104,48,150]]
 // kabartılı görünüm: GM menüsünden kapatılınca ilk düz hali gelir (karşılaştırma için)
 let rich=true
@@ -86,7 +86,7 @@ float slope=smoothstep(.93,.76,vLN.y),stone=max(lk.g,slope);vec3 tw=abs(vLN);vec
 if(stone>.02){vec2 kq=(tw.x>tw.z&&tw.y<.7?vW.zy:tw.y<.7?vW.xy:lw)/5.;vec4 kn=texture2D(kR,kq);lK=texture2D(tR,kq).rgb;lK=mix(lK,vec3(dot(lK,vec3(.34))),.6)*2.3*vec3(1.06,1.,.9);nK=vec4((kn.rg*2.-1.)*(1.-2.*mod(floor(kq),2.)),kn.b,1.);}
 lA*=ink*1.45;
 // yaprak dökülmüş yerler: ormanda öbek öbek, sonbaharda her yerde
-float lf=ink.r>ink.g*1.25?1.:step(ink.g,1.3)*(sin(lw.x*.13+sin(lw.y*.09)*1.7)*sin(lw.y*.11+sin(lw.x*.07)*2.1)+(rag-.3)*.9)*2.6;lf*=1.-ab;if(!bare&&lf>.02){vec3 lD;vec4 rD=LEAF;lf=smoothstep(.3,.7,clamp(lf,0.,1.)+(rD.b-rA.b)*.5*step(lf,.98));lA=mix(lA,mix(vec3(dot(lD,vec3(.34))),lD,.72)*vec3(1.05,1.02,1.1)*mix(vec3(1.),ink,.35)*1.12,lf);rA=mix(rA,rD,lf);}
+float lf=ink.r>ink.g*1.25?1.:step(ink.g,.96)*(sin(lw.x*.13+sin(lw.y*.09)*1.7)*sin(lw.y*.11+sin(lw.x*.07)*2.1)+(rag-.3)*.9)*2.6-.55*(1.-dark);lf*=1.-ab;if(!bare&&lf>.02){vec3 lD;vec4 rD=LEAF;lf=smoothstep(.3,.7,clamp(lf,0.,1.)+(rD.b-rA.b)*.5*step(lf,.98));lA=mix(lA,mix(vec3(dot(lD,vec3(.34))),lD,.72)*vec3(1.05,1.02,1.1)*mix(vec3(1.),ink,.35)*1.12,lf);rA=mix(rA,rD,lf);}
 vec4 rG=mix(rA,rB,ab);vec3 lc=mix(lA,mix(lB,vec3(dot(lB,vec3(.34))),.28)*1.12,ab);stone=smoothstep(.2,.8,stone+(nK.b-rG.b)*.5*step(.02,stone)*step(stone,.98));lc=mix(lc,lK*vec3(1.05,1.,.95),stone);rG=mix(rG,nK,stone);
 float snow=max(lk.b*(1.-slope*.9),smoothstep(15.,20.,vW.y+rag*6.)*(1.-slope*.8));snow=smoothstep(.25,.75,snow+(.45-rG.b)*.5*step(.02,snow));lc=mix(lc,vec3(.74,.83,.93)*(.86+rag*.3),snow);rG=mix(rG,vec4(rG.rg*.28,.62,mix(rG.a,1.,.7)),snow);
 vec2 lN=rG.rg*1.55*mix(.25,1.,near);float lH=rG.b;lc*=(.84+.7*big)*rG.a;lc*=mix(1.,.55+.75*lH,.75);diffuseColor.rgb=lc*WET;`.replace('WET',wet?'1.02':'1.12').replace('LEAF',LITE?'texture2D(kD,lw/4.8);rD.rg=(rD.rg*2.-1.)*(1.-2.*mod(floor(lw/4.8),2.));rD.a=1.;lD=texture2D(tD,lw/4.8).rgb':'relief(kD,tD,lw*1.45,eye,.4,near,lD)'))
@@ -103,7 +103,7 @@ vec3 lc=mix(lA,lB,lk.r);lc=mix(lc,lK*vec3(1.05,1.,.95),max(lk.g,slope*.8));float
 lc*=.88+.48*texture2D(tC,lw/61.).g;diffuseColor.rgb=lc*TONE;`.replace('TONE',LITE?'.8':'.8'));s.fragmentShader=ashen(s.fragmentShader)}
 m.customProgramCacheKey=()=>'dunya'+key;return m}
 const field=new T.Group;field.visible=false
-let ink=null,sea=null
+let ink=null,sea=null,ashSoil,lawnSoil
 const tiles=new Map
 function tileGeo(cx,cz){let n=rich&&!LITE?32:16,g=new T.BufferGeometry,p=[],q=[],o=[],s=CH/n;for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){let x=cx*CH-ox+i*s,z=cz*CH-oz+j*s;p.push(x,height(x,z),z);let e=rich?.7:2,a=(height(x-e,z)-height(x+e,z))*(rich?1.3:1),b=(height(x,z-e)-height(x,z+e))*(rich?1.3:1),l=Math.hypot(a,2*e,b);q.push(a/l,2*e/l,b/l)
 if(i<n&&j<n){let k=j*(n+1)+i;o.push(k,k+n+1,k+1,k+1,k+n+1,k+n+2)}}
@@ -122,11 +122,13 @@ const PHOTO={Grass_Common_Short:['Grass_P1','Grass_P3'],Grass_Wispy_Short:['Gras
 const LOWS=['Grass_Common_Short','Grass_Wispy_Short','Grass_Common_Short','Fern_1','Bush_Common','Flower_3_Group']
 // kampların, boss alanının ve kapıların çevresi açık kalır
 const open=(x,z,r)=>!globalThis.nodeNear?.(x,z,r)&&Math.hypot(x,z)>10+r&&places.every(q=>Math.hypot(q.x-x,q.z-z)>(q.boss?10:8)+r)
+// çimin üstünde uzun ot, fidan ve eğrelti durmaz; taşlar ile tek tük çalı ve çiçek kalır
+const tidy=(k,b,i)=>lawnOn()&&LUSH[k]&&b<=.985&&(b<.36||i%(b>.968?3:9)!=0)
 function grow(cx,cz){let seed=(cx*73856093^cz*19349663)>>>0,r=()=>((seed=Math.imul(seed^seed>>>15,1|seed)+0x6D2B79F5>>>0)/4294967296),trees=[],low=[],x0=cx*CH-ox,z0=cz*CH-oz
 let clear=(x,z,d)=>[[d,0],[-d,0],[0,d],[0,-d]].every(([a,b])=>{let k=kindAt(x+a,z+b);return k!=YOL&&k!=SU&&k!=LAV}),far=(x,z)=>(gap[cellAt(x,z)]??9)*CELL
 for(let g=5,j=0;j<CH/g;j++)for(let i=0;i<CH/g;i++){let x=x0+(i+.1+r()*.8)*g,z=z0+(j+.1+r()*.8)*g,a=r(),b=r(),s=r(),t=r(),k=kindAt(x,z),f=flora(k);if(k==DAG){if(a<.12)low.push({n:STONES[Math.floor(b*3)],x,z,s:1+s*2,r:t*7,ink:W.camps?0x7d6a78:0xb8bcb8});continue}
 if(!f||a>(g/f.gap)**2*(rich&&k!=CAYIR?.52:1)*(wave2(x/30,z/30)*1.2+.3)||!clear(x,z,3)||far(x,z)<7||!open(x,z,2))continue;let kinds=rich&&worldKit.Mese_1&&!W.camps?GROVE[k]:f.tree,n=kinds[Math.floor(b*kinds.length)],size=TALL[n]*(1+s*.6);trees.push({n,x,z,s:size/modelHigh(n),r:t*7,ink:f.ink,veil:0,position:{x,y:size*.5,z},scale:{y:size},wide:modelWide(n)*size/modelHigh(n)*(NEWTREE[n]?.95:.8)+.3})}
-for(let i=0;i<(rich?LITE?130:320:LITE?80:210);i++){let x=x0+r()*CH,z=z0+r()*CH,b=r(),s=r(),t=r(),k=kindAt(x,z);let f=flora(k);if(!f||!clear(x,z,.8)||far(x,z)<3||f.low<t||globalThis.nodeNear?.(x,z,-.2))continue;if(k==KAR&&b>.2)continue;let n=b>.985?STONES[0]:rich&&b>.968&&worldKit.Cali_1&&far(x,z)>5?'Cali_1':LOWS[Math.floor(b*14)]||LOWS[i%2];if(rich&&n=='Bush_Common'&&worldKit.Cali_1)n='Cali_1';let c=n[0];if(rich&&worldKit.Grass_P1){let q=k!=CAYIR&&!W.camps&&i%(k==KAR?53:31)==7?['Fidan_1']:k!=KAR&&PHOTO[n];if(q){n=q[Math.floor(t*97)%q.length];let v=SIZES[n[0]];low.push({n,x,z,s:v[0]+s*v[1],r:t*7,ink:f.ink});continue}}low.push({n,x,z,s:n=='Cali_1'?(b<.9?.28+s*.4:.6+s*.6):c=='R'?.4+s:c=='B'?.5+s*.4:n=='Fern_1'?.4+s*.3:n[0]=='F'?.35+s*.3:.45+s*.5,r:t*7,ink:c=='R'?W.camps?0x7d6a78:0xa3aba2:f.ink})}
+for(let i=0;i<(rich?LITE?130:320:LITE?80:210);i++){let x=x0+r()*CH,z=z0+r()*CH,b=r(),s=r(),t=r(),k=kindAt(x,z);let f=flora(k);if(!f||!clear(x,z,.8)||far(x,z)<3||f.low<t||globalThis.nodeNear?.(x,z,-.2))continue;if(k==KAR&&b>.2)continue;if(tidy(k,b,i))continue;let n=b>.985?STONES[0]:rich&&b>.968&&worldKit.Cali_1&&far(x,z)>5?'Cali_1':LOWS[Math.floor(b*14)]||LOWS[i%2];if(rich&&n=='Bush_Common'&&worldKit.Cali_1)n='Cali_1';let c=n[0];if(rich&&worldKit.Grass_P1){let q=(k==KAR||!lawnOn())&&k!=CAYIR&&!W.camps&&i%(k==KAR?53:31)==7?['Fidan_1']:k!=KAR&&PHOTO[n];if(q){n=q[Math.floor(t*97)%q.length];let v=SIZES[n[0]];low.push({n,x,z,s:v[0]+s*v[1],r:t*7,ink:f.ink});continue}}low.push({n,x,z,s:n=='Cali_1'?(b<.9?.28+s*.4:.6+s*.6):c=='R'?.4+s:c=='B'?.5+s*.4:n=='Fern_1'?.4+s*.3:n[0]=='F'?.35+s*.3:.45+s*.5,r:t*7,ink:c=='R'?W.camps?0x7d6a78:0xa3aba2:f.ink})}
 // devrilmiş kütükler
 if(rich&&worldKit.Kutuk_1)for(let i=0;i<5;i++){let x=x0+r()*CH,z=z0+r()*CH,s=r(),t=r(),k=kindAt(x,z);if((k==ORMAN||k==SONBAHAR||k==KUL||k==MOR)&&clear(x,z,2)&&far(x,z)>5&&open(x,z,2))low.push({n:'Kutuk_1',x,z,s:1.2+s*.7,r:t*7,ink:0x5f9440})}
 // zemine gömülü gerçek küçük taşlar, öbek öbek
@@ -178,19 +180,22 @@ class Herd{constructor(part,cap,cast,veil){if(part.key=='Bitki'&&!part.up){part.
 add(mx,a){if(this.n>=this.cap)return-1;this.o.setMatrixAt(this.n,mx);let k=toneOf[this.key];if(this.key=='Bitki'){tc.set(a.ink);pc.set(0x5f9440);this.o.instanceColor.setXYZ(this.n,Math.min(1.9,.35+.65*tc.r/pc.r),Math.min(1.7,.35+.65*tc.g/pc.g),Math.min(3,.35+.65*tc.b/pc.b))}else if(k){tc.set(a.ink);pc.set(rich&&this.key=='Rocks'?0xa3aba2:(rich&&LEAFY[this.key]?LAND[0]:palette())[k[0]]);this.o.instanceColor.setXYZ(this.n,tc.r/pc.r,tc.g/pc.g,tc.b/pc.b)}this.veil?.setX(this.n,a.veil);return this.n++}
 end(){this.o.count=this.n;this.o.visible=this.n>0;this.o.instanceMatrix.needsUpdate=this.o.instanceColor.needsUpdate=true;if(this.veil)this.veil.needsUpdate=true;this.n=0}}
 const herds={},masks=[]
+// düzgün çim (cim.js): orman, çayır ve sonbahar toprağında; kül diyarında ve düz görünümde yoktur
+const lawn=makeLawn(U,windU,field),LUSH={[ORMAN]:1,[CAYIR]:1,[SONBAHAR]:1},lawnOn=()=>rich&&!W.camps
 function herdOf(n,near){let k=n+(near?'+':'');return herds[k]??=(()=>{let tall=TALL[n],l=(near?worldKit[n]:worldKit[n].thin||worldKit[n]).map(m=>new Herd(m,tall?near?70:220:/Grass/.test(n)?(LITE?700:1900)*(rich?1.7:1):rich?700:300,near,near&&tall));if(near&&tall){let b={mesh:l[0].o,more:l.slice(1).map(h=>h.o),list:[]};masks.push(b);l.mask=b}return l})()}
 let last={x:1e9,z:0,a:0},shown=0
 const mx=new T.Matrix4,q0=new T.Quaternion,UP=new V(0,1,0),v0=new V,v1=new V
 function stream(){let jump=Math.hypot(P.x-last.x,P.z-last.z),cx=Math.floor((P.x+ox)/CH),cz=Math.floor((P.z+oz)/CH),r=Math.ceil(VIEW/CH)
 for(let [k,o] of tiles)if(Math.hypot((o.cx+.5)*CH-ox-P.x,(o.cz+.5)*CH-oz-P.z)>VIEW+CH*1.6){field.remove(o.mesh);o.mesh.geometry.dispose();tiles.delete(k);bins=null}
 let want=[];for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){let d=Math.hypot(i,j);if(d<=r+.3&&!tiles.has((cx+i)+','+(cz+j)))want.push([d,cx+i,cz+j])}
-if(want.length){want.sort((a,b)=>a[0]-b[0]);for(let [,x,z] of want.slice(0,jump>20?1e9:2)){let mesh=new T.Mesh(tileGeo(x,z),ink);mesh.userData.noCast=mesh.receiveShadow=true;field.add(mesh);tiles.set(x+','+z,{cx:x,cz:z,mesh,...grow(x,z)})}bins=null;jump=9}
+if(want.length){want.sort((a,b)=>a[0]-b[0]);for(let [,x,z] of want.slice(0,jump>20?1e9:2)){let mesh=new T.Mesh(tileGeo(x,z),ink);mesh.userData.noCast=mesh.receiveShadow=true;field.add(mesh);tiles.set(x+','+z,{cx:x,cz:z,mesh,...grow(x,z),lawn:lawnOn()?lawn.sow(mesh,CH,(x,z)=>LUSH[kindAt(x,z)],(x,z,r)=>globalThis.nodeNear?.(x,z,r)?.45:1):[]})}bins=null;jump=9}
 if(jump<2.5&&Math.abs(sin((last.a-yaw)/2))<.06)return;last={x:P.x,z:P.z,a:yaw};shown=0
 let away2=radius*cos(pitch),sx=sin(yaw),sz=cos(yaw),wide=Math.tan(C.fov*pi/360)*C.aspect*1.25,seen=(x,z,m)=>{let a=x-P.x-sx*away2,b=z-P.z-sz*away2,f=-a*sx-b*sz;return f>-m&&Math.abs(a*sz-b*sx)<Math.max(0,f)*wide+m}
 for(let b of masks)b.list.length=0
-for(let o of tiles.values()){for(let a of o.trees){let d=Math.hypot(a.x-P.x,a.z-P.z);if(d>VIEW||!seen(a.x,a.z,9))continue;shown++;mx.compose(v0.set(a.x,rich?dip(a.x,a.z)-.07:-.06,a.z),q0.setFromAxisAngle(UP,a.r),v1.setScalar(a.s));let l=herdOf(a.n,d<CASTS),i=0;for(let h of l)i=h.add(mx,a);if(l.mask&&i>=0)l.mask.list.push([i,a])}
+lawn.begin()
+for(let o of tiles.values()){lawn.add(o.lawn,seen);for(let a of o.trees){let d=Math.hypot(a.x-P.x,a.z-P.z);if(d>VIEW||!seen(a.x,a.z,9))continue;shown++;mx.compose(v0.set(a.x,rich?dip(a.x,a.z)-.07:-.06,a.z),q0.setFromAxisAngle(UP,a.r),v1.setScalar(a.s));let l=herdOf(a.n,d<CASTS),i=0;for(let h of l)i=h.add(mx,a);if(l.mask&&i>=0)l.mask.list.push([i,a])}
 for(let a of o.low){let d=Math.hypot(a.x-P.x,a.z-P.z),big=a.n[0]=='R'&&a.s>1;if(d>(big?VIEW:GRASS)||!seen(a.x,a.z,3))continue;mx.compose(v0.set(a.x,big?height(a.x,a.z)-.3:rich?dip(a.x,a.z)-.02:-.03,a.z),q0.setFromAxisAngle(UP,a.r),v1.setScalar(a.s));for(let h of herdOf(a.n))h.add(mx,a)}}
-for(let l of Object.values(herds))for(let h of l)h.end()}
+for(let l of Object.values(herds))for(let h of l)h.end();lawn.end(lawnOn())}
 // --- oyunun yol işlevleri büyük haritada buradan okur
 // Yol beş ayaktır: her ayak üç kamp ve bir boss (sıra dunya/kurt.json'da).
 // Seviye dilimleri: her bölgenin (0: Sv. 1-10, 1: 11-20, 2: 21-30, 3: 31-40) haritadaki yolları. Dilimi büyütüp küçültmek için yolların yerini değiştirmek yeter.
@@ -258,7 +263,7 @@ const lineFree=(a,b)=>{let l=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(l);for(let 
 const byRoad=new V,ahead=new V
 // öbür büyük haritaya geçiş: eski arazinin parçaları atılır, yenisi kurulur
 let maps=[],wno=-1
-const useWorld=z=>{let n=worldNo(z);if(n==wno)return;wno=n;W=maps[n];BANDS=ALLBANDS[n];for(let o of tiles.values()){field.remove(o.mesh);o.mesh.geometry.dispose()}tiles.clear();last.x=1e9;wildKey='';gateKey='';wasAt=null;aimAt=pathAt=-1;warned=-1;build();sea?.material.color.set(n?0x150a24:0x2c7f90)}
+const useWorld=z=>{let n=worldNo(z);if(n==wno)return;wno=n;W=maps[n];BANDS=ALLBANDS[n];for(let o of tiles.values()){field.remove(o.mesh);o.mesh.geometry.dispose()}tiles.clear();last.x=1e9;wildKey='';gateKey='';wasAt=null;aimAt=pathAt=-1;warned=-1;U.tA.value=(n?ashSoil:lawnSoil)[0];U.kA.value=(n?ashSoil:lawnSoil)[1];build();sea?.material.color.set(n?0x150a24:0x2c7f90)}
 {let lay0=layRoute,near0=keepNear,lead0=lead,foes0=placeFoes,fill0=fillRoad,rest0=restSpot,start0=roadStart,go0=go,spot0=gateSpot,wild0=growWild,camp0=pitchCamps,wood0=woodland,rib0=layRibbon
 layRoute=()=>inWorld()?layWorld():lay0()
 // gezinti serbest: yalnız su, dağ ve dünyanın kenarı durdurur
@@ -340,7 +345,7 @@ sandMat=ribbon.material;ribbon.material=roadMat}
 const made={},landFor=wet=>made[(wet?'islak':'kuru')+rich]??=(rich?richMat:landMat)(wet?wetLand():new T.MeshLambertMaterial,wet?'islak':'kuru')
 let busy=false
 // first: oyun açılırken kendiliğinden (menüleri kapatmaz, inemezse sessizce eski yolda kalır)
-enterWorld=async first=>{if(busy)return;busy=true;try{if(!W){if(!first)toast('Yeni harita açılıyor');let w=await Promise.all(['kurt','kul'].map(async f=>{let r=await fetch('dunya/'+f+'.json?v='+PV);if(!r.ok)throw r.status;return r.json()})),from=texWait.length;w[1].camps=true;Object.assign(U,{tA:{value:tile('z-orman')},tB:{value:tile('z-toprak')},tC:{value:tile('z-tas')},kA:{value:plainTile('z-orman-k')},kB:{value:plainTile('z-toprak-k')},tR:{value:tile('z-tas-net')},kR:{value:plainTile('z-tas-net-k')},tD:{value:tile('z-yaprak')},kD:{value:plainTile('z-yaprak-k')}});treeSkins();skinTex('p-bitki');skinTex('p-kutuk');await plantTrees();await Promise.all(texWait.slice(from));maps=w;useWorld(dg?dg.back.z:D.z)
+enterWorld=async first=>{if(busy)return;busy=true;try{if(!W){if(!first)toast('Yeni harita açılıyor');let w=await Promise.all(['kurt','kul'].map(async f=>{let r=await fetch('dunya/'+f+'.json?v='+PV);if(!r.ok)throw r.status;return r.json()})),from=texWait.length;w[1].camps=true;ashSoil=[tile('z-orman'),plainTile('z-orman-k')];lawnSoil=[tile('z-cim'),plainTile('z-cim-k')];Object.assign(U,{tA:{value:lawnSoil[0]},tB:{value:tile('z-toprak')},tC:{value:tile('z-tas')},kA:{value:lawnSoil[1]},kB:{value:plainTile('z-toprak-k')},tR:{value:tile('z-tas-net')},kR:{value:plainTile('z-tas-net-k')},tD:{value:tile('z-yaprak')},kD:{value:plainTile('z-yaprak-k')}});treeSkins();skinTex('p-bitki');skinTex('p-kutuk');for(let i=0;!worldKit&&i<400;i++)await new Promise(r=>setTimeout(r,50));await plantTrees();await Promise.all(texWait.slice(from));maps=w;useWorld(dg?dg.back.z:D.z)
 ink=landFor(false);sea=new T.Mesh(new T.PlaneGeometry(320,320).rotateX(-pi/2),new T.MeshLambertMaterial({color:wno?0x150a24:0x2c7f90,transparent:true,opacity:.78}));field.add(sea);S.add(field)}
 if(first){while(!worldKit)await new Promise(r=>setTimeout(r,50));if(!isOn('world'))return}
 if(dg&&!first)dgLeave();openWorld=true;gateKey='';last.x=1e9;if(!first){if(D.z<WORLDZ)go(D.z)}else if(inWorld()){pickLeg();for(let e of en){remove(e.warn);remove(e)}en=[];for(let a of loot)pickup(a);loot=[];target=dest=null;D.boss=false;D.count=0;P.set(0,0,0);scenery();P.copy(trail[0]);pets.forEach((o,i)=>o.position.set(P.x+i-1,0,P.z+1));yaw=-heading(4);wave();cameraPose()}}
