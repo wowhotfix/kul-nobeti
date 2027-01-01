@@ -108,7 +108,7 @@ header,section,#workshop,#miningPanel{background:linear-gradient(145deg,#193340f
 #radar{border-radius:50%;background:radial-gradient(#1c4344,#0b1726);border:1px solid #a1bbad50;margin-bottom:4px}
 @media(max-height:510px){#oreField[data-n]{--w:60px}#oreField[data-n] .vein svg{height:33px}#oreField[data-n] .vein span,#oreField[data-n] .vein small{line-height:1.15}#oreField[data-n] .vein{margin-top:16px}}
 
-#classBtn,#dock #mineBtn{display:none}
+#classBtn{display:none}
 #gmBtn{position:fixed;right:max(9px,env(safe-area-inset-right));top:calc(var(--safe) + 300px);width:54px;z-index:5;min-width:44px;min-height:40px}
 
 #compass #next{padding:6px 4px;text-align:center;line-height:1.25}#next i{display:block;font:normal 18px Georgia}#next b{display:block;font-size:11px}#next small{font-size:10px;color:#cfe0e4;line-height:1.35}
@@ -314,3 +314,8 @@ button.hot:not(:disabled){animation:hotBlink 1s ease-in-out infinite;border-colo
 #castBar i{position:absolute;inset:0;transform-origin:0 50%;background:linear-gradient(#fff5,#0000 45%,#0004),color-mix(in srgb,var(--t) 72%,#5a3a10)}#castBar b,#castBar small{position:relative}#castBar small{font-size:11px;color:#fff;font-variant-numeric:tabular-nums}#castBar.cut{border-color:#ff8a7a;justify-content:center}#castBar.cut i{background:#b3261e}
 @media(max-width:700px){#castBar{left:auto;right:max(8px,env(safe-area-inset-right));transform:none;width:calc(100vw - 150px);bottom:calc(var(--bottom,20px) + 112px)}}
 @media(max-height:530px){#castBar{left:50%;right:auto;transform:translateX(-50%);width:240px;bottom:calc(var(--bottom,20px) + 76px)}}
+/* Meslek butonu: bilgisayarda sağdaki menüde, telefonda AFK avın yanında hep açık */
+#dock #mineBtn svg{display:block;position:absolute;left:50%;top:6px;width:31px;height:31px;margin:0 0 0 -15.500px;stroke-width:1.8;filter:drop-shadow(0 1px 2px #000)}#dock #mineBtn:before{display:none}
+#extra #jobBtn{display:none}#jobBtn svg{width:19px;height:19px;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:-5px;margin-right:4px}
+@media(max-width:700px),(max-height:530px){#extra #jobBtn{display:block;min-width:0;padding:4px 9px}#dock #mineBtn{display:none}}
+.jobWhy{margin-top:7px;padding:7px 8px;border-radius:8px;background:#0006;font-size:12px;line-height:1.45}.jobWhy b{display:block;color:#ffe0a0}.jobWhy s{text-decoration:none;color:#8ff0c4}

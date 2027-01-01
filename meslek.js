@@ -158,7 +158,7 @@ if(x[0]=='node'){let n=craftAim()?.node;if(!n)return toast('Yakında yok, biraz 
 let q=spotOfSeller(x[0]);if(!q||P.distanceTo(q.front)>90)toTown();goSeller(x[0])}
 const tip=$('profTip');tip.onclick=nudge
 const buffs=document.createElement('div');buffs.id='elixBar';document.body.append(buffs)
-{let n0=nextHud;nextHud=()=>{n0();tutor();let x=tipNow();tip.hidden=!x;if(x){let h='<b>'+x[1]+'</b><small>'+x[2]+'</small>';if(tip.was!=h)tip.innerHTML=tip.was=h;tip.classList.toggle('calm',x[0]=='gather')}
+{let n0=nextHud;nextHud=()=>{n0();tutor();{let h=D.lv>=CRAFT.open&&!PR().seen;$('mineBtn').classList.toggle('hot',h);$('jobBtn').classList.toggle('hot',h)}let x=tipNow();tip.hidden=!x;if(x){let h='<b>'+x[1]+'</b><small>'+x[2]+'</small>';if(tip.was!=h)tip.innerHTML=tip.was=h;tip.classList.toggle('calm',x[0]=='gather')}
 let b=Object.keys(D.elx).filter(on).map(id=>'<span style="--t:'+BREW[id].ink+'">'+goods[BREW[id].k][1]+Math.ceil(D.elx[id]/60)+' dk</span>').join('');if(buffs.was!==b)buffs.innerHTML=buffs.was=b}}
 // --- dokunma
 {let c0=clickNpc;clickNpc=ray=>{for(let k of ['smith','herb']){let q=spotOfSeller(k);if(q&&P.distanceTo(q.at)<60&&ray.ray.distanceToPoint(new V(q.at.x,1.1,q.at.z))<1.15){goSeller(k);return true}}
@@ -191,12 +191,19 @@ return '<div class="craft" style="--t:'+goods[b.k][2]+'"><i>'+goods[b.k][1]+'</i
 function herbPage(){let p=PR();return '<p class="say">'+(p.q<5?'“Hoş geldin. Önce ekipmanını Tamirciye göster, sonra bana uğra.”':p.q==5?'“Bana '+CRAFT.learnHerb+' '+RAW[herbHere()].n.toLocaleLowerCase('tr')+' getir, can iksirini öğreteyim.”':p.q==7?'“Güzel toplamışsın. Dikkatle izle.”':p.q==8?'“Şimdi sıra sende, ilk iksirini yap.”':'“Öğrendiğin iksiri istediğin yerde yapabilirsin.”')+'</p>'+Object.keys(BREW).map(id=>brewRow(id,true)).join('')+herbBook()}
 const herbBook=()=>'<h2>Bitki defteri</h2>'+Object.keys(RAW).filter(k=>RAW[k].job=='h').map(k=>{let r=RAW[k];return '<div class="herbNote"><b style="color:'+r.ink+'">'+goods[k][1]+' '+r.n+'</b> <i>'+r.latin+'</i><small>'+r.fact+' <a href="'+r.src[1]+'" target="_blank" rel="noopener">Kaynak: '+r.src[0]+'</a></small></div>'}).join('')+'<small>Oyundaki etkiler kurgudur, sağlık önerisi değildir.</small>'
 function jobCard(j){let L=lvOf(j),know=learned(j),name=j=='m'?'Madencilik':'Bitkicilik',cur=gatherOn()&&gatherKind==j,top=L.l>=CRAFTMAX,nx=CRAFT.yieldAt.find(l=>l>L.l)
-return '<div class="jobCard" style="--t:'+(j=='m'?'#ffb35c':'#8fe88a')+'"><b>'+(j=='m'?'⛏ ':'🌿 ')+name+' <u>Sv. '+L.l+'</u></b><em><i style="width:'+(top?100:L.x/L.need*100)+'%"></i></em><small>'+(top?'En yüksek seviye':L.x+' / '+L.need+' tecrübe')+'<br>Bir '+(j=='m'?'damardan':'öbekten')+' '+yieldOf(j)+' parça'+(nx?' · Sv. '+nx+'’te '+(yieldOf(j)+1):'')+'</small>'+(cur?btn('Durdur','craft.stop()'):btn(j=='m'?'AFK maden topla':'AFK bitki topla',"craft.start('"+j+"')",know&&!dg))+(know?'':'<small>'+(D.lv<CRAFT.open?CRAFT.open+'. seviyede açılır':'Önce '+(j=='m'?'Tamircinin':'Bitkicinin')+' görevini bitir')+'</small>')+'</div>'}
+return '<div class="jobCard" style="--t:'+(j=='m'?'#ffb35c':'#8fe88a')+'"><b>'+(j=='m'?'⛏ ':'🌿 ')+name+' <u>Sv. '+L.l+'</u></b><em><i style="width:'+(top?100:L.x/L.need*100)+'%"></i></em><small>'+(top?'En yüksek seviye':L.x+' / '+L.need+' tecrübe')+'<br>Bir '+(j=='m'?'damardan':'öbekten')+' '+yieldOf(j)+' parça'+(nx?' · Sv. '+nx+'’te '+(yieldOf(j)+1):'')+'</small>'+(cur?btn('Durdur','craft.stop()'):btn(j=='m'?'AFK maden topla':'AFK bitki topla',"craft.start('"+j+"')",know&&!dg))+(know?'':whyLocked(j))+'</div>'}
+// kilitli AFK butonunun altında: neden kilitli, hangi adımda ve göreve götüren buton
+function whyLocked(j){let p=PR(),q=p.q,box=(h,b='')=>'<div class="jobWhy"><b>🔒 '+h+'</b>'+b+'</div>'
+if(D.lv<CRAFT.open)return box(CRAFT.open+'. seviyede açılır','Görev o seviyeye gelince kendiliğinden başlar. Şu an Sv. '+D.lv+'.')
+if(dg)return box('Görevi bitmedi','Zindandan çıkınca devam edebilirsin.')
+if(j=='h'&&q<5)return box('Önce madencilik','Bitkicilik görevi, madencilik görevi bitince başlar.')
+let S=j=='m'?[['Bakır topla · '+Math.min(CRAFT.learnOre,rawOf('bakir'))+'/'+CRAFT.learnOre,1],['Köydeki Tamirciden kit al',3],['Ekipmanını tamir et',4]]:[['Bitki topla · '+Math.min(CRAFT.learnHerb,herbCount())+'/'+CRAFT.learnHerb,5],['Köydeki Bitkiciden iksiri öğren',7],['İlk iksirini yap',8]]
+return box('Görevi bitince açılır, bir kez yapılır',S.map(([n,l],i)=>q>l?'<s>✓ '+n+'</s>':(i+1)+'. '+n).join('<br>'))+btn('Göreve git','craft.quest()').replace('<button ','<button class="hot" ')}
 function jobsPage(){let p=PR(),back=p.from&&p.from.map==keyNow(),B=[homeMap()?'buyuk':'can',...Object.keys(BREW)].filter((k,i,l)=>l.indexOf(k)==i)
 return '<div class="jobs">'+jobCard('m')+jobCard('h')+'</div><small>Her parça çantada bir yer kaplar (şu an '+D.stash.length+'/32). Çanta dolunca AFK toplama durur.</small><div class="packActions">'+btn('Köye dön','craft.town()',!dg)+(back?btn('Geldiğin yere git','craft.back()',!dg):'')+'</div>'+(duraBar()?'<h2>Ekipman</h2>'+duraBar()+'<small>'+[0,1].map(g=>KITS[g].n+' '+amount(KITS[g].k)+'/'+CRAFT.kitMax).join(' · ')+' · Kiti köydeki Tamirci yapar</small>':'')+'<h2>İksir yap</h2>'+B.map(id=>brewRow(id)).join('')}
 globalThis.craftPage=i=>i==11?smithPage():i==12?herbPage():jobsPage()
-globalThis.craft={beat:()=>beat()%1,repair,kit:makeKit,brew,learn,drink,start:startGather,stop:()=>{stopGather();menu(13)},sell:sellRaw,town:toTown,back:goBack,raw:rawOf,lv:lvOf,nodes,far,live,key:keyNow,working:()=>job?.work&&!(gatherOn()&&foeClose())?job:null,nudge,learned,broken:isBroken}
-openMine=()=>{};$('mineBtn').onclick=()=>menu(13)
+globalThis.craft={beat:()=>beat()%1,repair,kit:makeKit,brew,learn,drink,start:startGather,stop:()=>{stopGather();menu(13)},sell:sellRaw,town:toTown,back:goBack,raw:rawOf,lv:lvOf,nodes,far,live,key:keyNow,working:()=>job?.work&&!(gatherOn()&&foeClose())?job:null,nudge,quest:()=>{closeMenu();nudge()},learned,broken:isBroken}
+openMine=()=>{};$('mineBtn').onclick=$('jobBtn').onclick=()=>{PR().seen=1;menu(13)}
 // açık Meslekler sayfası AFK toplarken yenilenir
 {let l0=liveMenu,n=0,was='';liveMenu=()=>{l0();if(panel.hidden||tab!=13||!afk||pressing||++n%6)return;let s=D.stash.length+'|'+PR().m+'|'+PR().h;if(s!=was){was=s;menu(13)}}}
 globalThis.gmCraft=i=>{if(i==0){D.lv=10;D.prof=null;D.elx={};closeMenu();return}
