@@ -113,7 +113,7 @@ const DYE={r_hood:0x32295a,p_body:0x2c2450,p_arms:0x2c2450,r_feet:0x3a2418},tint
 if(staff)staff.visible=on;for(let o of extra)o.visible=on
 for(let k in tint){let m=rig.parts[k];m.material=on?tint[k]:m.userData.own}
 if(!on)return
-for(let k in PLATES)if(PLATES[k].o)PLATES[k].o.visible=false;for(let b of Object.values(BLADES))if(b.o)b.o.visible=false;if(scythe)scythe.visible=false;if(mantle)mantle.o.visible=false
+for(let k in PLATES){if(PLATES[k].o)PLATES[k].o.visible=false;if(PLATES[k].kask?.o)PLATES[k].kask.o.visible=false}for(let b of Object.values(BLADES))if(b.o)b.o.visible=false;if(scythe)scythe.visible=false;if(mantle)mantle.o.visible=false
 rig.hand.visible=rig.arm.visible=false
 for(let k in rig.parts)rig.parts[k].visible=k in DYE||/^(skin_head|skin_neck|skin_hand|eyes|hair_brow|hair_beard)$/.test(k)
 for(let k in DYE)if(!tint[k]){let m=rig.parts[k];m.userData.own=m.material;let c=dyeable(new T.MeshStandardMaterial({map:m.material.map,roughness:.85}));tint[k]=c;m.material=c}

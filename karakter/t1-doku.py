@@ -1,7 +1,7 @@
-# T1 zırhının dokuları: python3 -I karakter/t1-doku.py <hazırlık klasörü> <tex klasörü> zirh1b.bin. zirh1b-metal: G pürüz, B metal; lacivert kumaş ve deri metal gibi parlamaz
+# T1 zırhının dokuları: python3 -I karakter/t1-doku.py <hazırlık klasörü> <tex klasörü> zirh1b.bin [zirh1c]. zirh1b-metal: G pürüz, B metal; lacivert kumaş ve deri metal gibi parlamaz
 import sys,numpy as np
 from PIL import Image
-d,o=sys.argv[1:3];rd=lambda f,z:np.asarray(Image.open(f'{d}/{f}.img').convert('RGB').resize((z,z),Image.LANCZOS)).astype(np.float32)/255
+d,o=sys.argv[1:3];ad=sys.argv[4] if len(sys.argv)>4 else 'zirh1b';rd=lambda f,z:np.asarray(Image.open(f'{d}/{f}.img').convert('RGB').resize((z,z),Image.LANCZOS)).astype(np.float32)/255
 ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 c=rd('renk',2048)
 # kasıkta görünmeyen yerleri Tripo metal gibi boyamış, koşarken beyaz parlıyor: o üçgenler lacivert kumaşa boyanır
@@ -16,7 +16,7 @@ print('boyanan üçgen',sec.sum());c=c*(1-yer[...,None])+np.array([.035,.06,.15]
 r,g,b=c[...,0],c[...,1],c[...,2]
 bez=np.maximum(yer,ss(.05,.11,(b-r))*(1-ss(.35,.5,c.max(2))));altin=ss(.2,.42,(r-b)/np.maximum(r,.05))*ss(.3,.5,r)
 c=c*(1+altin[...,None]*np.array([.55,.25,-.35],np.float32));im=Image.fromarray((np.clip(c,0,1)*255).astype(np.uint8))
-im.save(o+'/zirh1b-renk.webp',quality=80,method=6);im.resize((1024,1024),Image.LANCZOS).save(o+'/zirh1b-renk-k.webp',quality=82,method=6)
+im.save(o+'/'+ad+'-renk.webp',quality=80,method=6);im.resize((1024,1024),Image.LANCZOS).save(o+'/'+ad+'-renk-k.webp',quality=82,method=6)
 m=rd('orm',1024);z=np.asarray(Image.fromarray((bez*255).astype(np.uint8)).resize((1024,1024)))/255.
-q=np.stack([0*z,np.maximum(np.clip(m[...,1],.28,1),z*.85),m[...,2]*(1-z)],2);Image.fromarray((q*255).astype(np.uint8)).save(o+'/zirh1b-metal.webp',quality=80,method=6)
-Image.fromarray((rd('norm',1024)*255).astype(np.uint8)).save(o+'/zirh1b-normal.webp',quality=84,method=6);print('kumaş %',bez.mean()*100,'altın %',altin.mean()*100,'metal',m[...,2].mean(),'pürüz',m[...,1].mean())
+q=np.stack([0*z,np.maximum(np.clip(m[...,1],.28,1),z*.85),m[...,2]*(1-z)],2);Image.fromarray((q*255).astype(np.uint8)).save(o+'/'+ad+'-metal.webp',quality=80,method=6)
+Image.fromarray((rd('norm',1024)*255).astype(np.uint8)).save(o+'/'+ad+'-normal.webp',quality=84,method=6);print('kumaş %',bez.mean()*100,'altın %',altin.mean()*100,'metal',m[...,2].mean(),'pürüz',m[...,1].mean())

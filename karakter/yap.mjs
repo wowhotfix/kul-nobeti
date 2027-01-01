@@ -1,12 +1,12 @@
-// Tripo karakterini ya da tam takım zırhı oyunun iskeletine giydirir: node karakter/yap.mjs <govde|t1|t2> <model.glb> <hero.bin> <hazırlık klasörü> <çıktı.bin>  (npm: three meshoptimizer)
+// Tripo karakterini ya da tam takım zırhı oyunun iskeletine giydirir: node karakter/yap.mjs <govde|t1|t1c|t2> <model.glb> <hero.bin> <hazırlık klasörü> <çıktı.bin>  (npm: three meshoptimizer)
 // Modeli küçültür, duruşunu iskelete uydurur, kemik ağırlığı verir, takılıp çıkan parçalara ayırır (gövde: hero.bin'deki skin_* adları, zırh: kask, göğüs, pantolon, eldiven, bot). renk/orm/norm.img hazırlık klasörüne çıkar.
 import fs from 'fs';import {Vector3,Quaternion} from 'three';import {MeshoptSimplifier as MS} from 'meshoptimizer';import {yukle,yumusat} from '../boss/ortak.mjs'
-const [,,KIND,GLB,HERO,OUT,FILE]=process.argv,V=(...a)=>new Vector3(...a),T1=KIND=='t1',T2=KIND!='govde',S=T1?1.86:T2?1.93:1.84 // T2: tam takım zırh, T1: onun lacivert şövalye olanı
+const [,,KIND,GLB,HERO,OUT,FILE]=process.argv,V=(...a)=>new Vector3(...a),T1C=KIND=='t1c',T1=KIND=='t1'||T1C,T2=KIND!='govde',S=T1?1.86:T2?1.93:1.84 // T2: tam takım zırh, T1: onun lacivert şövalye olanı (oyunda T0), T1C: koyu çelik pençe zırhı (oyunda T1)
 const hb=fs.readFileSync(HERO),bones=JSON.parse(hb.subarray(4,4+hb.readUInt32LE(0))).bones,id=n=>bones.findIndex(b=>b[0]==n),at=n=>V(...bones[id(n)][2])
 const M=yukle(GLB,OUT),{P,N,U,I,n}=M,B=bones.length;for(let i=0;i<P.length;i++)P[i]*=S
 const st=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k
 // J: modelin eklemleri (sol taraf), G: iskeletin eklemleri
-const J=T1?{sho:V(.21,1.44,-.02),elb:V(.308,1.232,-.005),wri:V(.43,1.035,.055),hip:V(.12,1.0,0),knee:V(.148,.6,-.01),ank:V(.178,.12,-.05)}:T2?{sho:V(.215,1.45,-.015),elb:V(.395,1.23,.005),wri:V(.535,1.03,.06),hip:V(.125,1.03,0),knee:V(.155,.62,-.01),ank:V(.185,.135,-.06)}:{sho:V(.205,1.43,-.03),elb:V(.327,1.19,-.032),wri:V(.452,.965,.04),hip:V(.115,.96,0),knee:V(.147,.53,-.04),ank:V(.158,.11,-.065)}
+const J=T1C?{sho:V(.225,1.44,-.02),elb:V(.35,1.222,-.005),wri:V(.472,1.032,.055),hip:V(.122,1.0,0),knee:V(.15,.605,-.01),ank:V(.184,.12,-.05)}:T1?{sho:V(.21,1.44,-.02),elb:V(.308,1.232,-.005),wri:V(.43,1.035,.055),hip:V(.12,1.0,0),knee:V(.148,.6,-.01),ank:V(.178,.12,-.05)}:T2?{sho:V(.215,1.45,-.015),elb:V(.395,1.23,.005),wri:V(.535,1.03,.06),hip:V(.125,1.03,0),knee:V(.155,.62,-.01),ank:V(.185,.135,-.06)}:{sho:V(.205,1.43,-.03),elb:V(.327,1.19,-.032),wri:V(.452,.965,.04),hip:V(.115,.96,0),knee:V(.147,.53,-.04),ank:V(.158,.11,-.065)}
 const G={sho:at('upperarm_l'),elb:at('lowerarm_l'),wri:at('hand_l'),hip:at('thigh_l'),knee:at('calf_l'),ank:at('foot_l')}
 G.sho.add(V(.012,.004,.012));G.hip.x+=.016;G.knee.x+=.018;G.ank.add(V(.02,.042,-.004));J.hand=J.wri.clone().add(T1?V(.04,-.2,.06):T2?V(.1,-.19,.055):V(.07,-.165,.02))
 if(T2){G.sho.add(V(.022,.006,0));G.hip.x+=.012;G.knee.x+=.012;G.ank.add(V(.01,.03,0))}
@@ -17,7 +17,7 @@ foot:p=>V(G.ank.x+(p.x-J.ank.x)*.93,p.y*G.ank.y/J.ank.y-.012,G.ank.z+(p.z-J.ank.
 mv.ball=mv.foot
 const away=(p,A,C)=>{let d=C.clone().sub(A),u=Math.min(1,Math.max(0,p.clone().sub(A).dot(d)/d.lengthSq()));return p.distanceTo(A.clone().addScaledVector(d,u))}
 // zırh: omuzluk kolla yarı yarıya, kalça plakası bacakla yarı yarıya oynar; kask bütünüyle kafadadır
-const isHelm=p=>p.y>(T1?1.632-.5*Math.max(0,p.z-.02):1.69-.4*Math.max(0,p.z-.03))&&p.x<(T1?.105:.13),isTas=p=>p.y>.825&&p.y<1.12&&p.x>.06&&(away(p,J.hip,J.knee)>(T1?.098:.112)||p.y>1.05),isPad=p=>p.x>(T1?.112:.14)&&p.y>1.5||p.x>.2&&p.y>1.25&&away(p,J.sho,J.elb)>.105
+const isHelm=p=>p.y>(T1C?1.652-.45*Math.max(0,p.z-.02):T1?1.632-.5*Math.max(0,p.z-.02):1.69-.4*Math.max(0,p.z-.03))&&p.x<(T1&&!T1C?.105:.13),isTas=p=>p.y>(T1C?.775:.825)&&p.y<1.12&&p.x>.06&&(away(p,J.hip,J.knee)>(T1?.098:.112)||p.y>1.05),isPad=p=>p.x>(T1?.112:.14)&&p.y>1.5||p.x>.2&&p.y>1.25&&away(p,J.sho,J.elb)>(T1C?.085:.105)
 function plateWeights(p){let o={},add=(k,v)=>{if(v>1e-4)o[k]=(o[k]||0)+v}
 if(isHelm(p))return{Head:1}
 if(isPad(p)){let k=st(T1?.11:.14,.3,p.x);return{upperarm:.3+.3*k,clavicle:.5-.2*k,spine_03:.2-.1*k}}

@@ -1,7 +1,7 @@
 // T2 dev kılıcı (iki elli), T0 ve T1'in sade kılıçları. Silah takılınca iner, gelene kadar eski kılıç elde kalır.
 // haresiz kılıçlar: size genişlik, boy, kalınlık
 const BLADES={T0:{file:'kilic1b',size:[1.12,1.1,1.12],mat:()=>gildMat(steelMat('kilic1b-renk','kilic1b-metal','kilic1b-normal',1.1),{from:1,to:-.3,wide:.04,mark:[0,.17,.03],nabiz:.5})},
-T1:{file:'kilic1b',size:[1.12,1.1,1.12],mat:()=>gildMat(steelMat('kilic1b-renk','kilic1b-metal','kilic1b-normal',1.1),{from:1,to:-.3,wide:.04,mark:[0,.17,.03],nabiz:.5})}}
+T1:{file:'kilic1c',size:[1.3,1.16,1.2],mat:()=>gildMat(steelMat('kilic1c-renk','kilic1c-metal','kilic1c-normal',1.1),{from:1,to:-.3,wide:.04,mark:[0,.145,.03],nabiz:.4})}}
 // --- T2 dev kılıcı: boy 1 birim, kabza ekseni x=0, geniş yüzü ±Z, kesen kenarı +X yönünde; y=0 sağ elin balçağın altında tuttuğu yer. Isı keskin kenarlarda ince bir hat olarak gezer
 // (eski silah tırpandı; scythe adı kodda "iki elli T2 silahı" anlamında kaldı)
 const SCYTHE={len:2.2,rest:0,strike:0,file:'devkilic',tip:.738} // boy (iskelet ölçüsü); sapta tutulan yer; elden uca uzaklık (boya oran)

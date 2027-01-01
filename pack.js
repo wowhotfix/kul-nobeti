@@ -1,5 +1,5 @@
 // Model paketleri: .bin içinde küçültülmüş ağlar, iskeletler ve hareketler. Kaynak: Quaternius ve KayKit (CC0), bkz. README
-const PV=57
+const PV=58
 async function loadPack(f){let buf
 // inmezse kısa aralarla iki kez daha dener
 for(let n=0;!buf;n++)try{let r=await fetch(f+'?v='+PV);if(!r.ok)throw f+' '+r.status;buf=await r.arrayBuffer()}catch(e){if(n>1)throw e;await new Promise(ok=>setTimeout(ok,1000*(n+1)))}
