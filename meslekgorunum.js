@@ -57,7 +57,7 @@ vec4 q=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*q;if(soft>.5){vec
 fragmentShader:`varying vec3 c;varying float a,tw,soft;void main(){vec2 p=abs(gl_PointCoord*2.-1.);float r=length(p),in_=max(0.,1.-r);
 if(soft>.5){float k=pow(in_,2.)*a;if(k<.01)discard;gl_FragColor=vec4(c*k*.5,k*.16);return;}
 float star=in_*(.05/(p.x*p.y*3.+.05)),core=smoothstep(.3,.05,r),halo=pow(in_,2.)*.6,k=clamp(star+core+halo,0.,1.)*a;if(k<.01)discard;gl_FragColor=vec4(mix(c,vec3(1.,.97,.8),core*.9)*k*1.1,k);}`})
-function showSparks(){let on=D.lv>=CRAFT.open||gm,list=on?[...shown.values()].map(o=>o.n).filter(craft.live):[],key=craft.key()+list.map(n=>n.id).join();if(sparkMat.uniforms.H.value!==R.domElement.height){sparkMat.uniforms.H.value=R.domElement.height;sparkMat.uniforms.least.value=CRAFT.spark.min*R.getPixelRatio()}
+function showSparks(){let on=D.lv>=CRAFT.open||gm,list=on?[...shown.values()].map(o=>o.n).filter(n=>craft.live(n)&&craft.rawOpen(n.k)):[],key=craft.key()+list.map(n=>n.id).join();if(sparkMat.uniforms.H.value!==R.domElement.height){sparkMat.uniforms.H.value=R.domElement.height;sparkMat.uniforms.least.value=CRAFT.spark.min*R.getPixelRatio()}
 if(key===sparkWas)return;sparkWas=key;let N=LITE?Math.ceil(CRAFT.spark.many*.7):CRAFT.spark.many,at=[],s=[],ink=[]
 for(let n of list){let c=new T.Color(RAW[n.k].ink).lerp(new T.Color('#ffd257'),.3),g=n.id*7.13;at.push(n.x,0,n.z);s.push(0,0,0,g%1);ink.push(c.r,c.g,c.b);for(let i=0;i<N;i++){let h=q=>{let v=Math.sin(g+i*12.9898+q*78.233)*43758.5453;return v-Math.floor(v)};at.push(n.x,0,n.z);s.push(h(1)*6.283,(.25+.75*h(2))*(n.job=='m'?.95:.7),.16+.16*h(3),h(4));ink.push(c.r,c.g,c.b)}}
 if(!sparks){sparks=new T.Points(new T.BufferGeometry,sparkMat);sparks.frustumCulled=false;sparks.userData.noCast=true;sparks.renderOrder=3;S.add(sparks)}
@@ -69,7 +69,7 @@ let A=craftAim()
 for(let o of shown.values()){let n=o.n,live=craft.live(n),want=live?1:0,hit=t-(n.hit??-9);o.k=(o.k??want)+(want-(o.k??want))*.14;o.visible=o.k>.03;let shake_=hit<.28&&hit>=0?sin(hit*60)*(.28-hit)*.22:0;o.scale.setScalar(o.full*Math.max(.01,o.k));o.rotation.z=shake_;o.rotation.y=n.turn+shake_*.4}
 // adı: en yakındaki yerin üstünde
 let best=null,m=6.5;for(let o of shown.values())if(o.visible&&craft.live(o.n)&&craft.far(o.n)<m){m=craft.far(o.n);best=o}
-if(!nameTag){nameTag=sign();S.add(nameTag)}nameTag.visible=!!best&&!job?.work;if(best){let R=RAW[best.n.k];nameTag.position.set(best.n.x,best.n.job=='m'?1.9:1.95,best.n.z);nameTag.write(R.n,R.latin||'Maden damarı',R.ink)}
+if(!nameTag){nameTag=sign();S.add(nameTag)}nameTag.visible=!!best&&!job?.work;if(best){let R=RAW[best.n.k];nameTag.position.set(best.n.x,best.n.job=='m'?1.9:1.95,best.n.z);nameTag.write(R.n,craft.rawOpen(best.n.k)?R.latin||'Maden damarı':'🔒 '+craft.rawLock(best.n.k),R.ink)}
 return A}
 strikeFx=n=>{let c=new T.Color(RAW[n.k].ink),m=n.job=='m',q={x:n.x+(P.x-n.x)*.35,y:m?.55:.5,z:n.z+(P.z-n.z)*.35};shake=Math.max(shake,m?.05:0);if(!fxKit)return
 for(let i=0;i<(LITE?8:16);i++){let a=rand()*6.3,v=m?1.6+rand()*2.4:.6+rand();fxKit.dotFx({...q},[sin(a)*v,m?1.5+rand()*2.6:1+rand(),cos(a)*v],m?i%3?[c.r*2,c.g*2,c.b*2]:[2.4,1.7,.7]:i%3?[.25,.6,.15]:[c.r*1.5,c.g*1.5,c.b*1.5],{life:.35+rand()*.4,size:m?.03+rand()*.03:.035+rand()*.03,g:m?9:3,drag:1})}}

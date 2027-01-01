@@ -17,17 +17,18 @@ oreShare:.5,         // yerlerin ne kadarı maden, kalanı bitki
 learnOre:10,learnHerb:12, // öğretici görevde toplanacak miktar
 gift:3}              // mesleklerden önce 10. seviyeyi geçmiş kayıtlara verilen kit
 const CRAFTMAX=60,craftNeed=l=>10+4*l // l. seviyeden sonrakine geçmek için gereken tecrübe (1. kademe parça 1, 2. kademe 2 verir)
+// lv: karakter bu seviyeye gelmeden toplanamaz (yoksa CRAFT.open)
 // map: 0 Sv. 1-40 haritası, 1 Sv. 41-60 haritası (yoksa henüz çıkmaz). share: o haritadaki payı
 const RAW={
 bakir:{n:'Bakır cevheri',job:'m',tier:1,share:[1,.4],ink:'#e08a4f',price:4},
-gumus:{n:'Gümüş cevheri',job:'m',tier:2,share:[0,.6],ink:'#dfe8f2',price:12},
+gumus:{n:'Gümüş cevheri',job:'m',tier:2,lv:40,share:[0,.6],ink:'#dfe8f2',price:12},
 altin:{n:'Altın cevheri',job:'m',tier:3,share:[0,0],ink:'#ffd54a',price:30},      // T0
 titanyum:{n:'Titanyum cevheri',job:'m',tier:4,share:[0,0],ink:'#9fb6c9',price:60}, // T1
 mitril:{n:'Mitril cevheri',job:'m',tier:5,share:[0,0],ink:'#8ff0ff',price:120},    // T2
 kantaron:{n:'Sarı kantaron',latin:'Hypericum perforatum',job:'h',tier:1,share:[1,0],ink:'#ffd94a',price:3,fact:'Geleneksel olarak küçük yaralarda ve hafif deri iltihabında kullanılır.',src:['EMA','https://www.ema.europa.eu/en/documents/herbal-opinion/second-draft-european-union-herbal-monograph-hypericum-perforatum-l-herba-traditional-use-revision-1_en.pdf']},
-yaki:{n:'Yakı otu',latin:'Chamaenerion angustifolium',job:'h',tier:2,share:[0,.5],ink:'#ff6fc0',price:8,fact:'Yangın geçen toprağı ilk kaplayan bitkilerdendir; kül diyarında bu yüzden boldur.',src:['US Forest Service','https://fs.usda.gov/wildflowers/plant-of-the-week/chamerion_angustifolium.shtml']},
-guzelavrat:{n:'Güzelavrat otu',latin:'Atropa belladonna',job:'h',tier:2,share:[0,.25],ink:'#a06bff',price:8,fact:'Zehirlidir: göz bebeğini büyütür, kalbi hızlandırır. Gerçek hayatta uzak dur.',src:['US Forest Service','https://www.fs.usda.gov/wildflowers/ethnobotany/Mind_and_Spirit/belladonna.shtml']},
-atkuyrugu:{n:'Tarla atkuyruğu',latin:'Equisetum arvense',job:'h',tier:2,share:[0,.25],ink:'#7fe08a',price:8,fact:'Geleneksel olarak yüzeysel yaraların bakımında kullanılır.',src:['EMA','https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-equisetum-arvense-l-herba_en.pdf']}}
+yaki:{n:'Yakı otu',latin:'Chamaenerion angustifolium',job:'h',tier:2,lv:40,share:[0,.5],ink:'#ff6fc0',price:8,fact:'Yangın geçen toprağı ilk kaplayan bitkilerdendir; kül diyarında bu yüzden boldur.',src:['US Forest Service','https://fs.usda.gov/wildflowers/plant-of-the-week/chamerion_angustifolium.shtml']},
+guzelavrat:{n:'Güzelavrat otu',latin:'Atropa belladonna',job:'h',tier:2,lv:40,share:[0,.25],ink:'#a06bff',price:8,fact:'Zehirlidir: göz bebeğini büyütür, kalbi hızlandırır. Gerçek hayatta uzak dur.',src:['US Forest Service','https://www.fs.usda.gov/wildflowers/ethnobotany/Mind_and_Spirit/belladonna.shtml']},
+atkuyrugu:{n:'Tarla atkuyruğu',latin:'Equisetum arvense',job:'h',tier:2,lv:40,share:[0,.25],ink:'#7fe08a',price:8,fact:'Geleneksel olarak yüzeysel yaraların bakımında kullanılır.',src:['EMA','https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-equisetum-arvense-l-herba_en.pdf']}}
 // kit: hangi ekipmanı onarır. Madeni henüz çıkmayan gruplar (T0-T2) yıpranmaz
 const KITS=[{k:'kit0',ore:'bakir',n:'Bakır tamir kiti',who:'Common ve Rare',ink:'#e08a4f'},{k:'kit1',ore:'gumus',n:'Gümüş tamir kiti',who:'Epic',ink:'#dfe8f2'},{ore:'altin',who:'Tier 0'},{ore:'titanyum',who:'Tier 1'},{ore:'mitril',who:'Tier 2'}]
 const BREW={
