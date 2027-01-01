@@ -35,3 +35,10 @@ buyuk:{k:'flask2',lv:40,use:{yaki:CRAFT.bigCost},n:'Büyük can iksiri',t:'Canı
 guc:{k:'elx_guc',lv:40,use:{guzelavrat:CRAFT.elixCost},n:'Güç iksiri',ink:'#a06bff',buff:1,t:'20 dakika +%10 saldırı, büyücüde büyü gücü'},
 zirh:{k:'elx_zirh',lv:50,use:{atkuyrugu:CRAFT.elixCost},n:'Zırh iksiri',ink:'#7fe08a',buff:1,t:'20 dakika aldığın hasar %10 azalır'},
 direnc:{k:'elx_direnc',lv:60,use:{guzelavrat:CRAFT.elixCost/2,atkuyrugu:CRAFT.elixCost/2},n:'Direnç iksiri',ink:'#6fd6ff',buff:1,t:'20 dakika kırmızı ve mor alanlardan gelen hasar %25 azalır'}}
+// Meslekler ekranı buradan kurulur. Yeni meslek için buraya bir satır, RAW'a toplayacağı şeyler (job: aynı harf) eklenir; ekran kartını, yolunu ve açılanlarını kendi çizer.
+// done: öğretici görevin kaçıncı adımında AFK toplama açılır. path: meslek seviyesiyle açılanlar; parça sayısı yieldAt'ten kendiliğinden gelir, başka kilit eklemek için {lv,n,d}
+const JOBS={
+m:{n:'Madencilik',icon:'⛏',ink:'#ffb35c',done:5,spot:'damar',from:'damardan',afk:'AFK maden topla',path:[],
+about:'Haritadaki damarlardan cevher çıkarırsın. Tamirci cevherden tamir kiti yapar, kit de dövüşte yıpranan ekipmanını onarır.'},
+h:{n:'Bitkicilik',icon:'🌿',ink:'#8fe88a',done:9,spot:'öbek',from:'öbekten',afk:'AFK bitki topla',path:[],
+about:'Yabani bitkileri toplar, iksire çevirirsin. Can iksirleri dövüşte canını yeniler, diğer iksirler bir süre seni güçlendirir.'}}
