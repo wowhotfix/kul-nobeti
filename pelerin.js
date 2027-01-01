@@ -1,13 +1,13 @@
-// Pelerin: T1 lacivert, T2 yanık siyah; T0'da yoktur. Küçük bir kumaş benzetimi: üst kenarı omuz kemiklerine bağlı,
+// Pelerin: T0 lacivert, T1 kömür grisi, T2 yanık siyah. Küçük bir kumaş benzetimi: üst kenarı omuz kemiklerine bağlı,
 // kalanı sarkar, koşunca arkaya açılır, dönünce geride kalır. Sırtın ve bacakların önüne geçemez.
 // Noktalar karakterin kendi uzayındadır (boy ~1,86), o yüzden ışınlanınca ya da harita değişince savrulmaz.
 const CU=7,CV=12,CR=19 // benzetim sütunu ve satırı, çizilen sütun
-const CAPES={T1:{wide:.2,y:1.49,lift:.05,z:-.175,side:.085,back:.215,drop:1.12},T2:{wide:.225,y:1.505,lift:.09,z:-.195,side:.1,back:.275,drop:1.16}}
+const CAPES={T0:{wide:.2,y:1.49,lift:.05,z:-.175,side:.085,back:.215,drop:1.12},T1:{wide:.2,y:1.49,lift:.05,z:-.175,side:.085,back:.215,drop:1.12},T2:{wide:.225,y:1.505,lift:.09,z:-.195,side:.1,back:.275,drop:1.16}}
 let mantle=null,mantleStill=false
-// dokular çizilir, indirilmez: T1 altın şeritli lacivert, T2 alt ucu yırtık ve kor kenarlı siyah
+// dokular çizilir, indirilmez: T0 altın şeritli lacivert, T1 bakır şeritli kömür, T2 alt ucu yırtık ve kor kenarlı siyah
 function clothTex(set){let c=document.createElement('canvas'),w=c.width=256,h=c.height=512,g=c.getContext('2d'),s=7,rnd=()=>(s=s*16807%2147483647)/2147483647
-if(set=='T1'){g.fillStyle='#1c2848';g.fillRect(0,0,w,h);let f=g.createLinearGradient(0,0,0,h);f.addColorStop(0,'rgba(5,8,22,.45)');f.addColorStop(.35,'rgba(5,8,22,0)');f.addColorStop(1,'rgba(5,8,22,.3)');g.fillStyle=f;g.fillRect(0,0,w,h)
-g.strokeStyle='#a87c30';g.lineWidth=7;g.strokeRect(9,-20,w-18,h+8);g.strokeStyle='rgba(185,138,53,.55)';g.lineWidth=2;g.strokeRect(19,-20,w-38,h-2)}
+if(set!='T2'){let T1=set=='T1';g.fillStyle=T1?'#1b1d26':'#1c2848';g.fillRect(0,0,w,h);let f=g.createLinearGradient(0,0,0,h);f.addColorStop(0,'rgba(5,8,22,.45)');f.addColorStop(.35,'rgba(5,8,22,0)');f.addColorStop(1,'rgba(5,8,22,.3)');g.fillStyle=f;g.fillRect(0,0,w,h)
+g.strokeStyle=T1?'#8f5a26':'#a87c30';g.lineWidth=7;g.strokeRect(9,-20,w-18,h+8);g.strokeStyle='rgba(185,138,53,.55)';g.lineWidth=2;g.strokeRect(19,-20,w-38,h-2)}
 else{let f=g.createLinearGradient(0,0,0,h);f.addColorStop(0,'#1d191b');f.addColorStop(.55,'#2a1c1c');f.addColorStop(1,'#5a1a10');g.fillStyle=f;g.fillRect(0,0,w,h)
 let cut=[[0,h]];for(let x=0;x<=w;x+=12)cut.push([x,h-8-rnd()*62*(x/12%2?1:.25)]);cut.push([w,h]);g.strokeStyle='#c2441a';g.lineWidth=5;g.beginPath();cut.slice(1,-1).forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x,y));g.stroke()
 g.globalCompositeOperation='destination-out';g.beginPath();cut.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x,y));g.fill();g.globalCompositeOperation='source-atop'}

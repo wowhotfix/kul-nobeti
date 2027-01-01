@@ -165,7 +165,7 @@ let hiltL=.3,tipL=1;const handA=new V
 function pathAt(u){strokePose(swingKind,u,trailPose,true);torsoOf(trailPose);hiltA.copy(pH).addScaledVector(trailPose.dir,hiltL);tipA.copy(pH).addScaledVector(trailPose.dir,tipL);rig.root.localToWorld(hiltA);rig.root.localToWorld(tipA);rig.root.localToWorld(handA.copy(pH))}
 function trailPut(h,q,born,pow){if(trailN==TRAIL){tPos.copyWithin(0,6);tMark.copyWithin(0,6);trailN--}let i=trailN++;h.toArray(tPos,i*6);tmpV.copy(q).sub(h).multiplyScalar(OUT).add(q).toArray(tPos,i*6+3);if(i&&pow>0)trailS+=q.distanceTo(trailTip);trailTip.copy(q);tMark[i*6]=tMark[i*6+3]=born;tMark[i*6+1]=tMark[i*6+4]=pow;tMark[i*6+2]=tMark[i*6+5]=trailS}
 let trailS=0;const trailTip=new V
-const EDGE={T0:[1.5,.5,.1],T1:[.42,.68,1.15],T2:[1.7,.16,.06]},edgeInk=()=>rage>0?[1.7,.26,.04]:EDGE[D.gear[0].set]||(D.gear[0].r>1?rgb(inkOf(D.gear[0]),1.1):[.95,.8,.55])
+const EDGE={T0:[.42,.68,1.15],T1:[1.5,.5,.1],T2:[1.7,.16,.06]},edgeInk=()=>rage>0?[1.7,.26,.04]:EDGE[D.gear[0].set]||(D.gear[0].r>1?rgb(inkOf(D.gear[0]),1.1):[.95,.8,.55])
 // normal silah gümüş-beyaz, takım silahı kendi renginde, nara sürerken kor; el alanı olan silahlar (ateş, buz, zehir) için renkler hazır
 const ELEMENT={fire:[1.7,.4,.06],ice:[.4,.95,1.6],poison:[.15,1.3,.45]},trailColor=()=>rage>0?ELEMENT.fire:ELEMENT[D.gear[0].el]||EDGE[D.gear[0].set]||[.95,1,1.12]
 function swingFx(kind,big){if(!rig||D.role||!D.gear[0].v)return

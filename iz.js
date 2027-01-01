@@ -76,7 +76,7 @@ const paint=(w,h,draw)=>{let c=document.createElement('canvas');c.width=w;c.heig
 // önce yumuşak ışıma, sonra keskin çizgi
 const twice=(g,wide,f)=>{for(let [b,ink,k] of [[wide*3,'#777',1.6],[0,'#fff',1]]){g.shadowBlur=b;g.shadowColor=ink;g.strokeStyle=ink;f(k)}}
 // silahın rün rengi: T0 soluk altın, T1 buz mavisi, T2 kor kızılı. light: gerçek ışığın gücü
-const RUNES={T0:{ink:[1.5,.8,.24],hex:0xffb45a,light:2,glow:.75},T1:{ink:[.32,1.05,2.3],hex:0x5ab4ff,light:4.6,glow:.75},T2:{ink:[2.1,.2,.07],hex:0xff3a1c,light:4,glow:1}},PLAIN={ink:[.95,.72,.42],hex:0xffd0a0,light:0,glow:0}
+const RUNES={T0:{ink:[.32,1.05,2.3],hex:0x5ab4ff,light:3,glow:.75},T1:{ink:[1.9,.72,.16],hex:0xff9a3c,light:4.6,glow:.75},T2:{ink:[2.1,.2,.07],hex:0xff3a1c,light:4,glow:1}},PLAIN={ink:[.95,.72,.42],hex:0xffd0a0,light:0,glow:0}
 const wield=()=>!D.role&&D.gear[0]?.v&&RUNES[D.gear[0].set]||PLAIN
 const bladeRunes=()=>bladeRunes.map??=paint(64,512,g=>twice(g,4,k=>{g.lineWidth=5*k;for(let i=0;i<9;i++){g.save();g.translate(32,30+i*56.5);rune(g,i*5+2,5.2);g.restore()}}))
 function engrave(set){let b=BLADES[set]?.o;if(!b||b.userData.runes)return b?.userData.runes;let p=b.geometry.attributes.position,top=0;for(let i=0;i<p.count;i++)top=Math.max(top,p.getY(i));let a=top*.23,z=top*.84,thick=0,wide=9;for(let y=a;y<z;y+=.05){let w=0;for(let i=0;i<p.count;i++)if(Math.abs(p.getY(i)-y)<.03){thick=Math.max(thick,Math.abs(p.getZ(i)));w=Math.max(w,Math.abs(p.getX(i)))}wide=Math.min(wide,w)}

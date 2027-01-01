@@ -31,7 +31,7 @@ if(abs(vRest.x)<.05&&vRest.y>${f(skin[0])}&&vRest.y<${f(skin[1])})altin=0.;
 float yol=mix(${f(from)},${f(to)},fract(emberTime/3.6)/.4),uzak=(vRest.y+vRest.x*.3-yol)/${f(wide)},isilti=exp(-uzak*uzak),arma=smoothstep(${f(mark[2])},${f(mark[2]*.85)},distance(vRest.xy,vec2(${f(mark[0])},${f(mark[1])})))*step(0.,vRest.z);
 totalEmissiveRadiance+=vec3(1.9,1.3,.5)*isilti*(altin+.05)+vec3(1.25,.72,.16)*${f(nabiz)}*altin*arma*pow(.5+.5*sin(emberTime*1.75),1.5);`)}
 m.customProgramCacheKey=()=>'altin'+[from,to,wide,...mark,...skin,nabiz];return m}
-const PLATES={T0:{file:'zirh0.bin',mat:k=>steelMat('zirh0-renk'+k,'zirh0-metal','zirh0-normal',1.1)},
+const PLATES={T0:{file:LITE?'zirh1b-k.bin':'zirh1b.bin',mat:k=>{let m=gildMat(steelMat('zirh1b-renk'+k,'zirh1b-metal','zirh1b-normal',1),{from:2,to:-.2,wide:.075,mark:[0,1.4,.05],nabiz:.5});m.color.setRGB(.95,.97,1.05);return m}},
 T1:{file:LITE?'zirh1b-k.bin':'zirh1b.bin',mat:k=>{let m=gildMat(steelMat('zirh1b-renk'+k,'zirh1b-metal','zirh1b-normal',1),{from:2,to:-.2,wide:.075,mark:[0,1.4,.05],nabiz:.5});m.color.setRGB(.95,.97,1.05);return m}},
 T2:{file:LITE?'zirh2-k.bin':'zirh2.bin',mat:k=>{let m=emberMat('zirh2-renk'+k,'zirh2-kor','zirh2-normal',1,{solo:true});m.envMapIntensity=.85;m.color.setScalar(.6);return m}}}
 // T2 kıvılcımları: zırhtan kopup yükselen birkaç keskin kor. Yerleri ekran kartında hesaplanır, tek çizimdir. Her takılı T2 zırh parçası sayıyı artırır
