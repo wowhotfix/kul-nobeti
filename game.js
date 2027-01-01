@@ -603,7 +603,7 @@ o.previous=petMax(i)
 function changePet(j){let n=D.pack[j]?0:[0,260,720][j];pay(n,()=>{D.petType=j;D.pet=D.pack[j]||1;D.pack[j]=D.pet;rally()})}
 function train(i){if(D.pack[i])pay(petCost(D.pack[i]),()=>{D.pack[i]++;D.pet=D.pack[D.petType];rally()})}
 // petin senin yerine yediği pay. Haritalarda yüksektir; zindanda, kapılı bosslarda ve kulede en çok %30, yoksa 60'ta yaratıklar hiç can götüremiyordu
-const bleeds=()=>!!dg // iksir harcatan yerler: zindan, Ruhlar Kıtası, T0-T2 ve kule bossları
+const bleeds=()=>!!dg||en.some(e=>e.b&&dist(e)<9) // iksir harcatan yerler: zindan, Ruhlar Kıtası, T0-T2, kule ve haritaların bossları
 const petShare=()=>bleeds()?D.ps[2]*.06:Math.min(.85,.25+D.ps[2]*.12)
 function protect(v){
 if(!D.ps[2])return v
@@ -899,7 +899,7 @@ part(w,0x8b1d2a,s*.21,.726,-.3,.56,1.285,.106,soft).rotation.z=s*.14}}
 part(w,0x452e26,0,.8,0,.94,.178,.72,soft)
 glow(w,b?0xffab37:0xbfe8fb,0,1.205,.339,.22,.34,.178,cut)
 if(b)part(w,steel,.51,1.585,1.023,.675,.47,.17,rock)}
-w.b=b;w.tur=tur;w.mini=dgMini(b,camp)||!!tur&&!!slotNow.mini;if(tur)w.look=w.mini?tur.mlook:tur.look;w.hp=w.max=dg?dgHp(w):foeLife(D.z)*(b?7:w.mini?MINI.hp:1);w.cd=b?1.3:1;w.bar=glow(w,0xff4a3d,0,b?2.58:2.02,0,1,.07,.09);if(b){w.scale.setScalar(D.z%3==2?1.96:1.48);ring(w,0xff7528,.94);for(let s of [-1,1])part(w,gold,s*.25,1.66,.3,.23,.77,.23,cone).rotation.z=-s*.4}
+w.b=b;w.tur=tur;w.mini=dgMini(b,camp)||!!tur&&!!slotNow.mini;if(tur)w.look=w.mini?tur.mlook:tur.look;w.hp=w.max=dg?dgHp(w):Math.round(foeLife(D.z)*(b?ZBOSS.hp[0]+(ZBOSS.hp[1]-ZBOSS.hp[0])*bossGrow():w.mini?MINI.hp:1));w.cd=b?1.3:1;w.bar=glow(w,0xff4a3d,0,b?2.58:2.02,0,1,.07,.09);if(b){w.scale.setScalar(D.z%3==2?1.96:1.48);ring(w,0xff7528,.94);for(let s of [-1,1])part(w,gold,s*.25,1.66,.3,.23,.77,.23,cone).rotation.z=-s*.4}
 if(w.mini){w.scale.setScalar(1.3);ring(w,0xff4fd0,.94)}
 en.push(w)}
 function travel(j){if(dg||j==D.z||j>D.open)return;go(j)}
@@ -1006,14 +1006,16 @@ view.onlostpointercapture=view.onpointercancel=e=>contacts.delete(e.pointerId)
 $('packBtn').onclick=()=>{if(!panel.hidden)return;D.hunt=!D.hunt;started=true;combatGear();save();toast(D.hunt?'Petler ava çıktı':'Petler takipte · Saldırı kapalı')}
 $('classBtn').onclick=()=>menu(1)
 // Kapılı bosslar (Ruhlar Kıtası, T0-T2, kule) alan saldırılarının arasında yakındakine düz vuruş da yapar (alan döngüsü başına yaklaşık iki); üst seviyelerde sertliği alan saldırısı taşır. AFK zindanda ve Ruhlar Kıtası'nda üç alandan birine, T0-T2 ve kulede çoğuna yakalanır: iksiri varken yaşar, bitince ölür
-const JAB=.15,caught=()=>room()&&!room().soul?.85:.35
-function jab(e,l,d){e.jab=(e.jab??1)-d;if(e.jab>0||l>2.2||e.cd<.35)return;e.jab=1.4;e.act=0;e.slow=false;if(e.foot)e.foot.lunge=.35;damage(dgHit(JAB/room().hit))}
+// Harita bosslarının canı (yaratığın kaç katı; haritaya yeni gelene düşük, ortasından sonra tam), düz vuruşu (kırmızı alanın payı) ve AFK'nın alana yakalanma ihtimali; minibosslar düz vuruşta yaratık kadar vurur
+const ZBOSS={hp:[7,12],jab:.45,caught:.5},bossGrow=()=>Math.min(1,1.6*bandAt()),bossHard=()=>lvGap()?foeHard():.85+.6*bossGrow()
+const JAB=.15,caught=()=>!dg?ZBOSS.caught:room()&&!room().soul?.85:.35
+function jab(e,l,d){e.jab=(e.jab??1)-d;if(e.jab>0||l>2.2||e.cd<.35)return;e.jab=1.4;e.act=0;e.slow=false;if(e.foot)e.foot.lunge=.35;damage(dg?dgHit(JAB/room().hit):e.b?FOEHIT[D.z]*bossHard()*ZBOSS.jab:FOEBITE[D.z]*foeHard())}
 let areaHit=false // alan saldırısı ve büyü hasarı: direnç iksiri yalnız bunları azaltır
 function mobs(d){
 
 for(let e of en.slice()){let l=dist(e);e.cd-=d;e.flash=(e.flash||0)-d;e.rotation.z=e.flash>.11?.19:0
-if(e.warn){e.warn.scale.setScalar(1+(.85-e.cd)*2.4);if(e.cd<=0){let pos=e.warn.position;e.buyu?hexFx(pos,e):slamFx(pos);if(P.distanceTo(pos)<3.25){areaHit=true;damage(dg?dgHit(.27):FOEHIT[D.z]*foeHard());areaHit=false}remove(e.warn);e.warn=null;e.cd=2.9}}
-else if(l<(e.buyu?HEXB.range:5.2)&&clearShot(P,e.position)&&P.distanceTo(e.home)<(e.buyu?7.5:6)){if(e.b&&room())jab(e,l,d);if((e.b||e.mini)&&l<(e.buyu?HEXB.range:D.z>0?5:3.1)&&e.cd<=0){e.cd=.85;e.warn=ring(S,e.buyu?0xe2b4ff:0xff3d24,1);if(e.buyu)hexStart(e);e.stuck=afk&&bleeds()&&rand()<caught();e.warn.position.copy(D.z>0?P:e.position);e.warn.position.y=.09;let disk=glow(e.warn,e.buyu?0x7a1cff:0xff2100,0,0,0,1,1,1,warnShape);disk.material.transparent=true;disk.material.opacity=.28;disk.material.side=T.DoubleSide}
+if(e.warn){e.warn.scale.setScalar(1+(.85-e.cd)*2.4);if(e.cd<=0){let pos=e.warn.position;e.buyu?hexFx(pos,e):slamFx(pos);if(P.distanceTo(pos)<3.25){areaHit=true;damage(dg?dgHit(.27):FOEHIT[D.z]*(e.b?bossHard():foeHard()));areaHit=false}remove(e.warn);e.warn=null;e.cd=2.9}}
+else if(l<(e.buyu?HEXB.range:5.2)&&clearShot(P,e.position)&&P.distanceTo(e.home)<(e.buyu?7.5:6)){if(dg?e.b&&room():(e.b||e.mini)&&!e.buyu)jab(e,l,d);if((e.b||e.mini)&&l<(e.buyu?HEXB.range:D.z>0?5:3.1)&&e.cd<=0){e.cd=.85;e.warn=ring(S,e.buyu?0xe2b4ff:0xff3d24,1);if(e.buyu)hexStart(e);e.stuck=afk&&bleeds()&&rand()<caught();e.warn.position.copy(D.z>0?P:e.position);e.warn.position.y=.09;let disk=glow(e.warn,e.buyu?0x7a1cff:0xff2100,0,0,0,1,1,1,warnShape);disk.material.transparent=true;disk.material.opacity=.28;disk.material.side=T.DoubleSide}
 else if(l>(e.buyu?HEXB.stay:1.32))walk(e,P,d*(e.b?2.6:Math.min(4,1.6+D.z*.2)));else if(e.cd<=0&&!e.buyu){damage(dg?dgHit(.055):FOEBITE[D.z]*foeHard());e.cd=1.65}}
 else if(e.position.distanceTo(e.home)>.15)walk(e,e.home,d*2);bound(e.position);for(let b of en)if(b!=e&&b.position.distanceTo(e.position)<1)e.position.addScaledVector(e.position.clone().sub(b.position).normalize(),d*1.4)
 e.bar.rotation.y=yaw-e.rotation.y;e.bar.scale.x=e.hp/e.max;e.legs.forEach((o,i)=>o.rotation.x=started&&l<6&&l>1.25?sin(t*12+i*3)*.62:0)}
