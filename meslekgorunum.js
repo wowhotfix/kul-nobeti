@@ -46,6 +46,22 @@ function build(n){let o=group(S,n.x,0,n.z);o.rotation.y=n.turn;let s=n.size;if(n
 else{let a=new T.Mesh(made[n.k]??=PLANT[n.k](),plantMat);o.add(a);o.scale.setScalar(s*1.15);o.body=a}
 for(let m of o.children)m.castShadow=m.receiveShadow=n.job=='m';o.full=o.scale.x;return o}
 let keyWas='',due=0,rimAt=null
+// --- parıltı: toplanabilir her yerden süzülüp yanıp sönen ışıltılar; hepsi tek çizimde, hareket ekran kartında
+let sparks=null,sparkWas=''
+const sparkMat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:{now:sway,H:{value:700},least:{value:9},see:{value:SEE},hi:{value:CRAFT.spark.high},big:{value:CRAFT.spark.size},glow:{value:CRAFT.spark.glow}},
+vertexShader:`uniform float now,H,least,see,hi,big,glow;attribute vec4 s;attribute vec3 ink;varying vec3 c;varying float a,tw,soft;
+void main(){c=ink;float px=H*projectionMatrix[1][1]*.5,far_=1.-smoothstep(see*.9,see*1.1,distance(position.xz,cameraPosition.xz));vec3 p=position;
+if(s.z<=0.){soft=1.;tw=.5+.5*sin(now*2.2+s.w*40.);a=far_*(.5+.3*tw);p.y+=.7;}
+else{soft=0.;float u=fract(s.w+now*s.z),an=s.x+now*.35+u*1.6;p+=vec3(sin(an)*s.y,.2+u*hi,cos(an)*s.y);tw=pow(.5+.5*sin(now*(3.+s.z*9.)+s.w*40.),1.5);a=smoothstep(0.,.1,u)*(1.-smoothstep(.65,1.,u))*(.35+.65*tw)*far_;}
+vec4 q=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*q;if(soft>.5){vec4 d=projectionMatrix*vec4(q.xy,min(-.3,q.z+1.7),1.);gl_Position.z=d.z/d.w*gl_Position.w;}float k=px/max(.1,-q.z);gl_PointSize=soft>.5?clamp(glow*k,least*1.6,H*.4):clamp(big*(.6+fract(s.w*7.)*.8)*(.6+.55*tw)*k,least*(.55+.6*tw),H*.1);}`,
+fragmentShader:`varying vec3 c;varying float a,tw,soft;void main(){vec2 p=abs(gl_PointCoord*2.-1.);float r=length(p),in_=max(0.,1.-r);
+if(soft>.5){float k=pow(in_,2.)*a;if(k<.01)discard;gl_FragColor=vec4(c*k*.5,k*.16);return;}
+float star=in_*(.05/(p.x*p.y*3.+.05)),core=smoothstep(.3,.05,r),halo=pow(in_,2.)*.6,k=clamp(star+core+halo,0.,1.)*a;if(k<.01)discard;gl_FragColor=vec4(mix(c,vec3(1.,.97,.8),core*.9)*k*1.1,k);}`})
+function showSparks(){let on=D.lv>=CRAFT.open||gm,list=on?[...shown.values()].map(o=>o.n).filter(craft.live):[],key=craft.key()+list.map(n=>n.id).join();if(sparkMat.uniforms.H.value!==R.domElement.height){sparkMat.uniforms.H.value=R.domElement.height;sparkMat.uniforms.least.value=CRAFT.spark.min*R.getPixelRatio()}
+if(key===sparkWas)return;sparkWas=key;let N=LITE?Math.ceil(CRAFT.spark.many*.7):CRAFT.spark.many,at=[],s=[],ink=[]
+for(let n of list){let c=new T.Color(RAW[n.k].ink).lerp(new T.Color('#ffd257'),.3),g=n.id*7.13;at.push(n.x,0,n.z);s.push(0,0,0,g%1);ink.push(c.r,c.g,c.b);for(let i=0;i<N;i++){let h=q=>{let v=Math.sin(g+i*12.9898+q*78.233)*43758.5453;return v-Math.floor(v)};at.push(n.x,0,n.z);s.push(h(1)*6.283,(.25+.75*h(2))*(n.job=='m'?.95:.7),.16+.16*h(3),h(4));ink.push(c.r,c.g,c.b)}}
+if(!sparks){sparks=new T.Points(new T.BufferGeometry,sparkMat);sparks.frustumCulled=false;sparks.userData.noCast=true;sparks.renderOrder=3;S.add(sparks)}
+sparks.geometry.dispose();let b=sparks.geometry=new T.BufferGeometry;b.setAttribute('position',new T.Float32BufferAttribute(at,3));b.setAttribute('s',new T.Float32BufferAttribute(s,4));b.setAttribute('ink',new T.Float32BufferAttribute(ink,3));sparks.visible=!!list.length}
 function showNodes(){let k=craft.key();if(k!=keyWas){for(let o of shown.values())o.removeFromParent();shown.clear();keyWas=k}
 if(!k||!worldKit){for(let o of shown.values())o.visible=false;return}
 if(t>due||t<due-1){due=t+.35;let list=D.lv>=CRAFT.open-1||gm?craft.nodes():craft.nodes();for(let n of list){let near=craft.far(n)<SEE;if(near&&!shown.has(n.id)){let o=build(n);o.n=n;shown.set(n.id,o)}else if(!near&&shown.has(n.id)){let o=shown.get(n.id);o.removeFromParent();shown.delete(n.id)}}}
@@ -138,8 +154,8 @@ else{if(u<.3)mix(H0,H1,smooth(u/.3));else if(u<.58){mix(H1,H1,0);let q=sin((u-.3
 solvePose(now,w,1)}}
 const va2=new V,qi=new T.Quaternion
 // --- her karede
-{let p0=cameraPose;cameraPose=()=>{p0();sway.value=t;if(!R.isWebGLRenderer)return;blink.value=.5+.5*sin(t*6.5);let A=showNodes();showTown(A)
+{let p0=cameraPose;cameraPose=()=>{p0();sway.value=t;if(!R.isWebGLRenderer)return;blink.value=.5+.5*sin(t*6.5);let A=showNodes();showSparks();showTown(A)
 let q=A?.node||(A?.seller&&townSpots(craft.key())?.[A.seller]?.at);aim.visible=!!q&&!job?.work&&(D.lv>=CRAFT.open);if(aim.visible){aim.position.set(q.x,0,q.z);let hi=A.seller?3.25:2.45;aim.cone.position.y=hi+.16*sin(t*5);aim.ring.scale.setScalar(1.05+.14*blink.value);aim.ring.position.y=.06;aim.ring.material.opacity=.35+.6*blink.value}
 let o=A?.node&&shown.get(A.node.id);if(rimAt&&rimAt!==o){rimAt.rim.visible=false;rimAt=null}if(o){o.rim??=(()=>{let r=rimOf(o.body);o.add(r);return r})();o.rim.visible=true;rimAt=o}}}
-{let g0=gearPicture;gearPicture=()=>{let l=[...Object.values(boxes),...shown.values(),aim,nameTag].filter(o=>o?.visible);l.forEach(o=>o.visible=false);try{g0()}finally{l.forEach(o=>o.visible=true)}}}
+{let g0=gearPicture;gearPicture=()=>{let l=[...Object.values(boxes),...shown.values(),aim,nameTag,sparks].filter(o=>o?.visible);l.forEach(o=>o.visible=false);try{g0()}finally{l.forEach(o=>o.visible=true)}}}
 })()
