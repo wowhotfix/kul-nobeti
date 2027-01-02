@@ -23,7 +23,8 @@ const ORE='<path d="M3 17L6 9L12 5L18 8L21 16L16 20L7 20Z" fill="#5b5f66"/><path
 const HERB='<path d="M12 22Q11 15 12 9M12 18Q7 18 5 13Q10 13 12 17M12 16Q17 15 19 10Q14 11 12 15" fill="#4f9a4a" stroke="#3f8a44" stroke-width="1.5"/><circle cx="12" cy="5" r="2.200" fill="currentColor"/><circle cx="8.500" cy="7.500" r="2" fill="currentColor"/><circle cx="15.500" cy="7.500" r="2" fill="currentColor"/>'
 const KIT='<path d="M3 9H21V20H3Z" fill="#6b4a2c"/><path d="M8 9V6H16V9" fill="none" stroke="#9a7448" stroke-width="2"/><path d="M3 13H21" stroke="#2c1c10" stroke-width="1.500"/><path d="M9 18L14 12M12.500 10.500L16 14" stroke="currentColor" stroke-width="2.200"/>'
 const VIAL='<path d="M9 2H15V4H14V9Q20 12 19 17Q18 22 12 22Q6 22 5 17Q4 12 10 9V4H9Z" fill="#cfe3ee55" stroke="#d9e6ee" stroke-width="1.200"/><path d="M6.200 15H17.800Q18.500 20.800 12 20.800Q5.500 20.800 6.200 15Z" fill="currentColor"/>'
-for(let k in RAW){let r=RAW[k];goods[k]=[r.n,svg(r.ink,r.job=='m'?ORE:HERB),r.ink,r.job=='m'?'Tamir kiti yapımında kullanılır.':'<i>'+r.latin+'</i> · '+r.fact];KINDPRICE[k]=r.price}
+// cevher ve bitki simgeleri: tex/ham.webp, RAW sırasıyla yan yana 9 kare
+for(let k in RAW){let r=RAW[k];goods[k]=[r.n,(n=>n<9?'<x-i class="ham" style="--n:'+n+'"></x-i>':svg(r.ink,r.job=='m'?ORE:HERB))(Object.keys(RAW).indexOf(k)),r.ink,r.job=='m'?'Tamir kiti yapımında kullanılır.':'<i>'+r.latin+'</i> · '+r.fact];KINDPRICE[k]=r.price}
 for(let g of KITS)if(g.k)goods[g.k]=[g.n,svg(g.ink,KIT),g.ink,g.who+' ekipmanı onarır. Ekipman kırılınca kendiliğinden kullanılır.']
 goods.flask2=['Büyük iksir',svg('#ff3f6e',VIAL),'#ff5f8a','Canın %45’ini yeniler. Dövüş odalarında önce bu içilir.'];KINDPRICE.flask2=10
 for(let b of Object.values(BREW))if(b.buff)goods[b.k]=[b.n,svg(b.ink,VIAL),b.ink,b.t+'.']
