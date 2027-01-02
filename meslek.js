@@ -201,7 +201,7 @@ if(!rawOpen(best.k)){toast(RAW[best.k].n+' · '+rawLock(best.k));return true}
 if(full(best.job)){toast('Çanta dolu, yer aç');return true}
 shopWalk=false;manual();startJob(best);aimRing.visible=false;return true}}
 // --- harita noktaları
-{let g0=gateDots;gateDots=dot=>{g0(dot);let q=townSpots(keyNow());if(q)for(let k in SELLER)dot(q[k].at,1.35,SELLER[k].c);if(D.lv>=CRAFT.open)for(let n of nodes())if(rawOpen(n.k)&&live(n)&&far(n)<(gatherKind?90:55))dot(n,.8,RAW[n.k].ink)}}
+{let g0=gateDots;gateDots=dot=>{g0(dot);let q=townSpots(keyNow());if(q)for(let k in SELLER)dot(q[k].at,1.35,SELLER[k].c)}} // maden ve bitki: haritaisaret.js
 // --- çanta
 globalThis.goodsNote=a=>{let k=a.kind,m=goods[k],acts='';if(k=='flask2')acts=btn(cd[3]>0?'Bekle':'İç',"consume('flask2')",D.h<max()&&cd[3]<=0)
 else if(RAW[k]){let n=bagOf(k);return row(m[0]+' · çantada '+n,m[3],'')+'<div class="packActions">'+btn('Birini sat · '+RAW[k].price+' ◆',"craft.sell('"+k+"',1)")+btn('Hepsini sat · '+RAW[k].price*n+' ◆',"craft.sell('"+k+"',99)")+'</div>'}

@@ -3,7 +3,7 @@
 // Dokununca işaret konur (isaret.js); sağ tık ya da işaretin üstüne dokunmak onu siler.
 let toggleRadar=()=>{}
 (()=>{let box=document.createElement('div'),shut=null;box.id='bigRadar';box.hidden=true
-box.innerHTML='<div role="dialog" aria-label="Mini harita"><header><b></b><button data-x aria-label="Kapat">✕</button></header><div class="view"><canvas width="1400" height="1400"></canvas><div class="zoom"><button data-zoom="1.6" aria-label="Yakınlaştır">+</button><button data-zoom=".625" aria-label="Uzaklaştır">−</button></div></div><footer><span><i style="background:#a7f9ff"></i>Sen</span><span><i style="background:#ffd27a"></i>Kamp</span><span><i style="background:#d884e8"></i>Boss</span><span><i style="background:#fe8166"></i>Düşman</span><button data-go>Hedefe git</button></footer></div>'
+box.innerHTML='<div role="dialog" aria-label="Mini harita"><header><b></b><button data-x aria-label="Kapat">✕</button></header><div class="view"><canvas width="1400" height="1400"></canvas><div class="zoom"><button data-zoom="1.6" aria-label="Yakınlaştır">+</button><button data-zoom=".625" aria-label="Uzaklaştır">−</button></div></div><footer><span><i style="background:#a7f9ff"></i>Sen</span><span><i style="background:#d884e8"></i>Boss</span><span><i style="background:#fe8166"></i>Düşman</span><button data-go>Hedefe git</button></footer></div>'
 document.body.append(box)
 let card=box.firstChild,c=box.querySelector('canvas'),g=c.getContext('2d'),name=box.querySelector('b'),go=box.querySelector('[data-go]')
 // büyük haritanın çizilmiş resmi (dunya/harita-ciz.py); inene kadar düz renkli hâli görünür
@@ -23,14 +23,15 @@ me=[(P.x-x0)*k,(P.z-z0)*k];toMap={x0,z0,k};x0+=vx/k;z0+=vy/k;k*=Z
 // işaretler haritadan daha yavaş büyür ki yakınlaşınca araları açılsın
 let u=Z**.35,at=p=>[(p.x-x0)*k,(p.z-z0)*k],dot=(p,r,ink,rim='#000b',s=u)=>{r*=s;let [x,y]=at(p);g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=ink;g.fill();g.lineWidth=3;g.strokeStyle=rim;g.stroke()},word=(p,s,size=22)=>{let [x,y]=at(p);g.font='700 '+size*u+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#20140a';g.fillText(s,x,y+1)}
 g.setTransform(1.4,0,0,1.4,0,0);g.clearRect(0,0,1000,1000)
-if(big){art=arts[worldNo()];if(!art){art=arts[worldNo()]=new Image;art.onload=()=>{if(!box.hidden)paint()};art.src='dunya/'+['harita','kul'][worldNo()]+'.webp?v='+PV}g.drawImage(art.complete&&art.naturalWidth?art:worldInfo().base,-vx*Z,-vy*Z,1000*Z,1000*Z);for(let p of worldInfo().places)if(!p.mine)dot(p,p.boss?11:8,p.boss?'#9a6aa6':'#b9a789')}
+if(big){art=arts[worldNo()];if(!art){art=arts[worldNo()]=new Image;art.onload=()=>{if(!box.hidden)paint()};art.src='dunya/'+['harita','kul'][worldNo()]+'.webp?v='+PV}g.drawImage(art.complete&&art.naturalWidth?art:worldInfo().base,-vx*Z,-vy*Z,1000*Z,1000*Z);for(let p of worldInfo().places)if(!p.mine)if(p.boss)dot(p,11,'#9a6aa6');else if(mapPins.camp())mapPins.tent(g,at(p),22*u,'#d2bd94')}
 if(!dg){g.lineJoin=g.lineCap='round';for(let [w,ink] of [[big?11*u:Math.max(12,k*4.2+6),'#0009'],[big?6*u:Math.max(7,k*4.2),big?'#fff3c4':'#ecd19a']]){g.lineWidth=w;g.strokeStyle=ink;g.beginPath();for(let q of way)g.lineTo(...at(q));g.stroke()}}
 else{g.beginPath();g.arc(...at({x:0,z:0}),14.6*k,0,7);g.fillStyle='#ffffff14';g.fill()}
 if(!big)for(let o of obstacles)dot(o,o.r*k,'#638785a0','#0000',1)
+mapPins.jobs(g,at,u,big)
 gateDots((p,r,ink)=>dot(p,9,ink))
-if(big&&inWorld()){let q=quest();for(let c of worldInfo().camps()){let on=c.g==q.g;dot(c,on?16:12,on?'#ffd27a':'#d8c7a4');word(c,c.g+1,on?20:16)}
+if(big&&inWorld()){let q=quest();if(mapPins.camp())for(let c of worldInfo().camps()){let on=c.g==q.g;mapPins.tent(g,at(c),(on?46:36)*u,on?'#ffd24a':'#e6d3a8',c.g+1)}
 dot(trail.at(-1),21,'#d884e8',q.boss?'#ffd27a':'#000b');word(trail.at(-1),'B')
-g.font='800 '+21*u+'px system-ui';g.textAlign='center';g.lineWidth=6;g.lineJoin='round';let l=worldInfo().camps();for(let i=0;i<l.length;i+=2){let [x,y]=at({x:(l[i].x+l[i+1].x)/2,z:Math.max(l[i].z,l[i+1].z)}),s=TUR[D.z][l[i].g].n;g.strokeStyle='#000c';g.fillStyle=l[i].g==q.g?'#ffd27a':'#f3e6c8';g.strokeText(s,x,y+34*u);g.fillText(s,x,y+34*u)}}
+g.font='800 '+21*u+'px system-ui';g.textAlign='center';g.lineWidth=6;g.lineJoin='round';let l=mapPins.camp()?worldInfo().camps():[];for(let i=0;i<l.length;i+=2){let [x,y]=at({x:(l[i].x+l[i+1].x)/2,z:Math.max(l[i].z,l[i+1].z)}),s=TUR[D.z][l[i].g].n;g.strokeStyle='#000c';g.fillStyle=l[i].g==q.g?'#ffd27a':'#f3e6c8';g.strokeText(s,x,y+34*u);g.fillText(s,x,y+34*u)}}
 else for(let i=1;i<trail.length;i++){let boss=i==trail.length-1,done=i<=stage();dot(trail[i],boss?21:17,boss?'#d884e8':done?'#8b8f86':'#ffd27a');word(trail[i],boss?'B':done?'✓':i)}
 // her yolun bossunun altında bölgesinin seviyesi
 if(big){g.font='800 '+25*u+'px system-ui';g.textAlign='center';g.lineWidth=7;g.lineJoin='round';for(let b of worldInfo().bosses){let [x,y]=at(b.at),s='Sv. '+levels[b.z];g.strokeStyle='#000c';g.fillStyle=b.z>D.open?'#c9c3b8':zoneInk[b.z];g.strokeText(s,x,y+42*u);g.fillText(s,x,y+42*u)}}

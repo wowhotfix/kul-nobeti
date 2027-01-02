@@ -350,7 +350,7 @@ const ref0=refineGround,blank=document.createElement('canvas');blank.width=blank
 // suya denk gelen yol süsü kalkar
 woodland=theme=>{wood0(theme);if(inWorld())for(let o of land.children.slice())if(edge(o.position.x,o.position.z)>.3||!obstacles.some(q=>q.x==o.position.x&&q.z==o.position.z)&&places.some(c=>!c.boss&&Math.hypot(c.x-o.position.x,c.z-o.position.z)<13))remove(o)}
 }
-worldRadar=(g,dot)=>{g.globalAlpha=.8;g.drawImage(base,-SIZE/2-ox,-SIZE/2-oz,SIZE,SIZE);g.globalAlpha=1;let q=quest();for(let p of places)if(Math.hypot(p.x-P.x,p.z-P.z)<60&&(!p.mine||!p.boss))dot(p,p.mine&&p.g===q?.g?2.2:1.2,p.boss?'#d884e8':p.mine&&p.g===q?.g?'#ffd24a':'#e0c79a')}
+worldRadar=(g,dot)=>{g.globalAlpha=.8;g.drawImage(base,-SIZE/2-ox,-SIZE/2-oz,SIZE,SIZE);g.globalAlpha=1;for(let p of places)if(p.boss&&!p.mine&&Math.hypot(p.x-P.x,p.z-P.z)<60)dot(p,1.2,'#d884e8')} // kamplar: haritaisaret.js
 // dağın yanında kamera dağın içine girmez, üstünden bakar
 {let base0=cameraPose;cameraPose=()=>{base0();if(!inWorld()||!W||!worldKit)return;let y=height(C.position.x,C.position.z)+1.2;if(y>1.3&&C.position.y<y){C.position.y=y;C.lookAt(P.x,.83,P.z);C.updateMatrixWorld()}}}
 let pose0=cameraPose;cameraPose=()=>{pose0();let on=inWorld()&&!!worldKit&&!!W;field.visible=on;ground.visible=!on;if(shots3)shots3.mix.uniforms.reach.value=on?.5:1;if(!on)return

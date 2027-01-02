@@ -11,7 +11,7 @@ strike:2,            // toplama barı bir parça için kaç saniyede dolar
 yieldAt:[1,15,30,45],// bir damar ya da öbek bu meslek seviyelerinde 2, 3, 4, 5 parça verir
 back:[120,190],      // toplanan yer kaç saniyede yeniden dolar
 bite:[2,2.8,2.1,1.7,1.5,1.35], // 10. seviyeden sonra bölge bölge yaratıkların vuruş çarpanı: AFK avda iksir bununla gerekir olur (ölçülüp ayarlandı; haritanın başında üçte biri işler)
-spark:{many:13,size:.42,high:2.1,min:17,glow:2.3}, // maden ve bitkilerin parıltısı: yer başına ışıltı sayısı, boyu (m), yükseldiği yer (m), uzakta en az kaç piksel kalır, dipteki halenin boyu (m)
+spark:{many:7,power:.7,halo:.45,size:.42,high:2.1,min:17,glow:2.3}, // maden ve bitkilerin parıltısı: yer başına ışıltı sayısı, ışıltıların ve dipteki halenin gücü (1 = eskisi), boyu (m), yükseldiği yer (m), uzakta en az kaç piksel kalır, dipteki halenin boyu (m)
 cell:54,             // haritadaki seyreklik (m): küçültünce yerler sıklaşır
 oreShare:.5,         // yerlerin ne kadarı maden, kalanı bitki
 tool:{cost:[1e5,2e5,5e5,1e6,2e6,3e6,4e6,5e6,6e6,7e6], // kazma ve makasın kademe bedelleri (altın); kademe sayısı bu listenin boyudur
