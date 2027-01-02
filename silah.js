@@ -40,11 +40,13 @@ if(old.v&&D.stash.length<32)D.stash.push(old);D.gear[s]=fit}
 blow=null;target=null;styleHero();wearHero()}
 const armMenu=b=>'<h2>Silah · '+arm().n+'</h2><small>Silahla birlikte 2. eli de takar, çıkan eşya çantana gider. Envanterden de değiştirebilirsin.</small><br>'+Object.keys(ARMS).map(k=>b(ARMS[k].n+(k=='asa'?', kitap ve cübbe':k=='yay'?' ve sadak':' ve kalkan'),"gmArm('"+k+"');gmDone()")).join('')
 
+// gardıroptaki bütün eşyalar (gardirop.js)
+const closets=()=>Object.values(D.dolap||{}).flat(),owned=()=>D.gear.concat(D.stash,closets())
 // --- drop seçimi: bundan sonra düşen ve satılan eşya bu sınıfın türünde olur. Seçilmediyse üstündeki silahınkidir
 const jobOf=()=>ARMS[D.drop]?D.drop:D.drop=armType(),jobW=s=>ARMS[jobOf()].wear[s]
 // yükseltme sayılır mı: üstündekiyle aynı tür ya da seçtiğin sınıfın türü. 2. el ancak eldeki silaha uyarsa
 const suits=(a,old,main=armType())=>a.s==3?(a.w||'')==(KINDS[main]?.off||''):sameKind(a,old)||(a.w||'')==(jobW(a.s)||'')
 // seçilen sınıfın silahı hiç yoksa ilk düşen eşya o silah olur
-const wantsArm=()=>{let j=jobOf();return j!='kilic'&&![...D.gear,...D.stash,...Object.values(D.incoming)].some(a=>a?.v&&!a.kind&&a.s==0&&a.w==j)}
-function setJob(k){if(!ARMS[k])return;D.drop=k;selected=-1;bagNotice=ARMS[k].hero+' eşyaları düşecek'+(wantsArm()?'. İlk düşen eşya '+ARMS[k].n.toLocaleLowerCase('tr')+' olacak':'');save();menu(tab==7?7:0)}
+const wantsArm=()=>{let j=jobOf();return j!='kilic'&&![...owned(),...Object.values(D.incoming)].some(a=>a?.v&&!a.kind&&a.s==0&&a.w==j)}
+function setJob(k){if(!ARMS[k])return;D.drop=k;selected=-1;bagNotice=ARMS[k].hero+' eşyaları düşecek'+(wantsArm()?'. İlk düşen eşya '+ARMS[k].n.toLocaleLowerCase('tr')+' olacak':'');save();menu(tab==7||tab==14?tab:0)}
 const jobBar=()=>'<div class="jobPick"><small>Düşen eşya</small>'+Object.keys(ARMS).map(k=>'<button class="'+(jobOf()==k?'on':'')+'" aria-pressed="'+(jobOf()==k)+'" onclick="setJob(\''+k+'\')">'+ARMS[k].hero+'</button>').join('')+'</div>'

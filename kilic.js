@@ -50,7 +50,7 @@ scythe.position.copy(PALM);scythe.position.z-=(SCYTHE.strike+(SCYTHE.rest-SCYTHE
 async function loadBlade(b){b.asked=true;let p=await loadPack(b.file+'.bin'),mat=b.mat();await texReady()
 let o=new T.Mesh(p.geo(p.info.meta[0]),mat);o.visible=false;o.rotation.y=.7;rig.hand.add(o);b.o=o;gearIn()}
 // eski kayıtlardaki T2 kılıcının ve tırpanının adı dev kılıç olur
-for(let a of [...D.gear,...D.stash,...D.spirits.flatMap(x=>x.gear)])if(a?.set=='T2'&&!a.s&&a.title)a.title=a.title.replace(/(Dev )?Kılıcı|Tırpanı/,'Dev Kılıcı')
+for(let a of [...owned(),...D.spirits.flatMap(x=>x.gear)])if(a?.set=='T2'&&!a.s&&a.title)a.title=a.title.replace(/(Dev )?Kılıcı|Tırpanı/,'Dev Kılıcı')
 const swordSet=()=>rig&&!D.role&&armType()=='kilic'&&D.gear[0]?.v?D.gear[0].set:'',holdsScythe=()=>swordSet()=='T2'&&!!scythe
 {let wear0=wearHero,burn0=burnBlade,pose0=poseHero
 wearHero=()=>{wear0();if(scythe)scythe.visible=false;if(!rig||D.role)return
