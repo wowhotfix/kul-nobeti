@@ -91,7 +91,7 @@ header{border:0;border-image:var(--frame);border-radius:8px;background:var(--iro
 @media(max-width:380px){#info .money{gap:4px}#info{font-size:10.5px}}
 .eq.r0{background-image:url(tex/ekipman-r0.webp)}.eq.r1{background-image:url(tex/ekipman-r1.webp)}.eq.r2{background-image:url(tex/ekipman-r2.webp?v=2)}
 .mal{width:1.5em;height:1.5em;background:url(tex/malzeme.webp) calc(var(--n)*20%) 0/600% 100% no-repeat}.cell .mal{width:29px;height:29px}#feed .mal{width:26px;height:26px}#dragGhost .mal{width:38px;height:38px}
-.eq.w{background-size:100% 100%;background-position:0 0}.eq.yay{background-image:url(tex/ekipman-yay.webp)}.eq.asa{background-image:url(tex/ekipman-asa.webp)}.eq.sadak{background-image:url(tex/ekipman-sadak.webp)}.eq.kitap{background-image:url(tex/ekipman-kitap.webp)}.eq.cubbe{background-image:url(tex/ekipman-cubbe.webp)}.eq.baslik{background-image:url(tex/ekipman-baslik.webp)}
+.eq.w{background-size:100% 100%;background-position:0 0}.eq.yay{background-image:url(tex/ekipman-yay.webp)}.eq.asa{background-image:url(tex/ekipman-asa.webp)}.eq.sadak{background-image:url(tex/ekipman-sadak.webp)}.eq.kure{background-image:url(tex/ekipman-kure.webp)}.eq.cubbe{background-image:url(tex/ekipman-cubbe.webp)}.eq.baslik{background-image:url(tex/ekipman-baslik.webp)}
 .eq.T0{background-image:url(tex/ekipman-t0.webp?v=2)}.eq.T1{background-image:url(tex/ekipman-t1.webp?v=2)}.eq.T2{background-image:url(tex/ekipman-t2.webp?v=2)}
 /* satış işareti, sürükleme ve onay penceresi (satis.js) */
 .bagSide{display:inline-flex;align-items:center;gap:10px}#sellMark{min-height:32px;padding:3px 12px;font-size:12px;display:inline-flex;gap:5px;align-items:center}
@@ -158,3 +158,7 @@ body:not(.menuOpen) #dock:not(#x){display:none}
 
 #newVersion{position:fixed;z-index:60;left:50%;top:calc(env(safe-area-inset-top) + 158px);transform:translateX(-50%);padding:11px 18px;border-radius:10px;border:1px solid #d9b25f;background:#141a22f2;color:#f3e2b4;font:600 14px/1.2 inherit;font-family:inherit;white-space:nowrap}
 #bigRadar .pin{display:flex;align-items:center;gap:5px;min-height:38px;padding:3px 9px;margin:0;font-size:12.5px}#bigRadar footer .pin{margin-left:0}#bigRadar footer{gap:4px 9px}#bigRadar footer i{margin-right:4px}#bigRadar .pin img{width:21px;height:21px;margin:0 -2px}#bigRadar .pin s{text-decoration:none;font-weight:700;color:#8ff0b0}#bigRadar .pin.off img,#bigRadar .pin.off span{opacity:.45}#bigRadar .pin.off s{color:#ff9a86}
+
+.cls{display:inline-block;font:600 11px/1.5 system-ui,sans-serif;color:var(--k);border:1px solid color-mix(in srgb,var(--k) 55%,#0000);border-radius:4px;padding:0 5px;background:#0008;vertical-align:1px}
+.clsMark{position:absolute;left:4px;bottom:15px;width:12px;height:12px;color:var(--k);fill:currentColor;filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 1px #000)}
+.cell.other i{opacity:.5}.jobInfo{display:block;margin:-3px 2px 7px;opacity:.85}

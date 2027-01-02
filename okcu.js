@@ -44,13 +44,11 @@ let cap=new T.Mesh(new T.CircleGeometry(.05,14).rotateX(pi/2),dark);cap.position
 for(let i=0;i<7;i++){let a=i*2.4,r=i?.036:0,q=new T.Mesh(arrowG,arrowM);q.scale.setScalar(.72);q.rotation.x=pi/2;q.rotation.z=a;let box=new T.Group;box.add(q);box.position.set(cos(a)*r,-.2+rand()*.03,sin(a)*r);box.rotation.set(sin(a)*.05,0,-cos(a)*.05);q.castShadow=i<3;o.add(box)}
 o.position.set(-.03,1.3,-.235);o.rotation.set(.1,0,.42)
 let all=new T.Group,c=new T.CatmullRomCurve3([[-.1,1.47,-.17],[-.15,1.53,-.03],[-.12,1.47,.115],[.02,1.3,.165],[.14,1.14,.125],[.19,1.08,0],[.12,1.1,-.15],[.03,1.16,-.2]].map(p=>new V(...p))),s=new T.TubeGeometry(c,40,.014,5);let band=new T.Mesh(s,dark);all.add(o,band);all.band=band;quiver=pin('spine_03',all);quiver.band=band}
-// büyü kitabı sol kalçada asılı durur
-function makeBook(){let o=new T.Group,skin=std(0x35204f,.7),gold_=std(0xc08a3c,.35,.75),page=std(0xd9c9a2,.9),b=(m,x,y,z,a,c,d)=>{let q=new T.Mesh(new T.BoxGeometry(a,c,d),m);q.position.set(x,y,z);q.castShadow=true;o.add(q);return q}
-b(page,0,0,0,.034,.2,.145);b(skin,.022,0,0,.01,.22,.165);b(skin,-.022,0,0,.01,.22,.165);b(skin,0,0,-.08,.05,.22,.012)
-for(let y of [-1,1])for(let z of [-1,1])b(gold_,.0285,y*.088,z*.062,.006,.042,.038);b(gold_,0,.03,.083,.054,.03,.006)
-let gem=new T.Mesh(new T.OctahedronGeometry(.026,0),new T.MeshStandardMaterial({color:0x5a1206,emissive:0xff4a12,emissiveIntensity:1.1,roughness:.3,flatShading:true}));gem.scale.x=.5;gem.position.x=.03;o.add(gem);let ring_=new T.Mesh(new T.TorusGeometry(.034,.005,6,18).rotateY(pi/2),gold_);ring_.position.x=.028;o.add(ring_)
-o.position.set(.235,.88,.03);o.rotation.set(.12,0,.12);book=pin('pelvis',o)}
-{let wear0=wearHero;wearHero=()=>{wear0();if(!rig)return;let on=live(),q=wears(3,'sadak')&&!D.role,k=wears(3,'kitap')&&!D.role;if(on&&!bowO){makeBow();if(mood)shade()}if(q&&!quiver){makeQuiver();if(mood)shade()}if(k&&!book){makeBook();if(mood)shade()}
+// küre sol yanda havada asılı durur, çevresinde altın halka döner gibi eğik
+function makeBook(){let o=new T.Group,gold_=std(0xc08a3c,.35,.75),ball=new T.Mesh(new T.SphereGeometry(.085,22,16),new T.MeshStandardMaterial({color:0x3a1a6a,emissive:0x8a3cff,emissiveIntensity:.9,roughness:.15,metalness:.1})),core=new T.Mesh(new T.SphereGeometry(.045,14,10),new T.MeshBasicMaterial({color:0xe6ccff}))
+ball.material.transparent=true;ball.material.opacity=.72;ball.castShadow=true;o.add(core,ball);for(let [x,z] of [[1.2,.2],[1.9,.9]]){let h=new T.Mesh(new T.TorusGeometry(.115,.0065,6,28),gold_);h.rotation.set(x,0,z);o.add(h)}
+o.position.set(.43,1.12,.1);book=pin('spine_03',o)}
+{let wear0=wearHero;wearHero=()=>{wear0();if(!rig)return;let on=live(),q=wears(3,'sadak')&&!D.role,k=wears(3,'kure')&&!D.role;if(on&&!bowO){makeBow();if(mood)shade()}if(q&&!quiver){makeQuiver();if(mood)shade()}if(k&&!book){makeBook();if(mood)shade()}
 if(bowO){bowO.visible=on;if(on){let w=D.gear[0],c=new T.Color(inkOf(w));bowO.gold.color.set(0xc08a3c).lerp(c,w.set?.55:.15);bowO.gold.emissive.copy(c).multiplyScalar(w.set?.16+.1*rankOf(w):0)}}
 if(quiver){quiver.visible=q;let plate=D.gear[VEST]?.set&&!D.gear[VEST].w,cape_=plate;quiver.band.visible=!plate;quiver.children[0].children[0].position.z=plate?-.3:-.235}if(book)book.visible=k}}
 // --- duruşlar. b: kalça x y z, dönüş/eğim/yatış, bel dönüş/eğim/yatış, sol/sağ topuk, sağ ayak yönü. L, R: bileklerin göğse göre yeri (kahramanın yönünde), A: okun yönü, U: yayın yukarısı, RA/RU: boştaki sağ elin yönü

@@ -2,8 +2,7 @@
 // Kayıt: D.dolap={silah türü:[eşyalar]}. Dolaplar ARMS'tan gelir, yeni silah eklenince dolabı kendiliğinden çıkar. Çantadan ayrıdır: satılmaz, yer kaplamaz.
 // Takılar dahil bütün takım birlikte değişir. Yeni sette karşılığı olmayan yuva boş kalır, hiçbir parça başka sete karışmaz.
 const CLOSETMAX=60 // elle konan parçalar için sınır; set değiştirirken uygulanmaz ki hiçbir parça açıkta kalmasın
-const closetOf=k=>(D.dolap??={})[k]??=[],offOf=k=>KINDS[k]?.off||'',wearKind=(k,s)=>ARMS[k].wear[s]||''
-const closetFits=(a,k)=>!!a?.v&&!a.kind&&(a.s==0?armOf(a)==k:a.s==3?(a.w||'')==offOf(k):a.s<3?!a.w||a.w==wearKind(k,a.s):true)
+const closetFits=(a,k)=>!!a?.v&&!a.kind&&clsOf(a)==k
 let closetSel=null // seçili dolap eşyası: [tür, eşya]
 const byWorth=(a,b)=>worth(b)-worth(a)
 // k dolabından giyilecekler: yuva -> eşya. Dolapta hiç yoksa çantadakine bakılır. Takılı silahın dolabından yalnız daha iyiler gelir
@@ -21,7 +20,7 @@ if(!n||!same&&!plan[0]){bagNotice=same?'Dolapta üstündekilerden iyisi yok':clo
 let prev=score(),empty=0
 for(let j of GEARS){let a=plan[j],old=D.gear[j];if(!a&&same)continue
 if(a){let box=closetOf(k),i=box.indexOf(a);if(i>=0)box.splice(i,1);else D.stash.splice(D.stash.indexOf(a),1)}else empty++
-D.gear[j]=a||{s:typeOf(j),v:0,r:0,tier:1};if(old.v)closetOf(cur).push(old)}
+D.gear[j]=a||{s:typeOf(j),v:0,r:0,tier:1};if(old.v)closetOf(clsOf(old)).push(old)}
 blow=null;target=null;selected=chosenSlot=-1;closetSel=null;undoSale=null;$('drop').hidden=true;refill();D.h=Math.min(D.h,max());gearReport(prev);styleHero();save();hud()
 bagNotice=ARMS[k].hero+(same?' dolabından '+n+' parça giyildi':' seti giyildi')+' · Güç '+prev.toLocaleString('tr')+' → '+score().toLocaleString('tr')+(empty?' · '+empty+' yuva boş':'');play('metal',.03,.9,1.1)
 if(at>=0)menu(at)}

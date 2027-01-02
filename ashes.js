@@ -8,7 +8,7 @@ const JEWELBOX=[4,4,8,9,10,10],J0P={0:50,3:45,8:25,4:35,10:35,9:45},J1P={0:60,3:
 // n: ad, hero: senin ve petlerin hasarı, drop: eşya düşme şansı, boss: bosslara hasar (hepsi adım başına, 5 parçada iki adım)
 const TIER={T0:{n:'Kül',ink:'#ffd54a',hero:.1,drop:.15,boss:.1},T1:{n:'Kor',ink:'#ff9a3c',hero:.1,drop:.2,boss:.2},T2:{n:'Alev',ink:'#ff4b4b',hero:.1,drop:.25,boss:.32}},TIERS=['T0','T1','T2']
 const isArmor=s=>T0SET.some(x=>x.s==s),rankOf=a=>TIERS.indexOf(a.set),inkOf=a=>TIER[a.set]?.ink||colors[a.r]
-function setItem(t,s,w){if(arguments.length<3)w=jobW(s);let a=mkItem(3,s,60,1,t),k=KINDS[w];if(k)a.w=w;a.title=(k?TIER[t].n+' Muhafızı '+k.t:isArmor(s)?T0SET.find(x=>x.s==s).n.replace('Kül',TIER[t].n):TIER[t].n+' Muhafızı '+(JEWEL[s]||(t=='T2'&&!s?'Dev Kılıcı':WEAPON[s])))+' ('+t+')';return a}
+function setItem(t,s,k=jobOf()){let a=mkItem(3,s,60,1,t,k);a.title=setTitle(t,s,k);return a}
 const SHOPROWS=[['Set parçaları',T0SET.map(x=>x.s)],['Silah ve 2. el',[0,3]],['Takılar',[4,10,9,8]]],SETLOOT=[...T0SET.map(x=>x.s),0,3] // set bosslarının düşürdükleri
 const t0Item=s=>setItem('T0',s)
 // üst kademe parça alt kademe setine de sayılır, yükseltirken bonus kaybolmaz
@@ -17,15 +17,15 @@ const stepOf=n=>n>=5?2:n>=2?1:0
 const setBest=k=>Math.max(...TIERS.map(t=>TIER[t][k]*stepOf(setCount(D.gear,t))))
 const setPow=()=>setBest('hero'),setBoss=()=>setBest('boss')
 const setHero=()=>1+setPow(),setDrop=()=>setBest('drop')
-function setBonusText(t='T0'){let S=TIER[t],pc=v=>Math.round(v*100),n=setCount(D.gear,t),k=stepOf(n),line=(need,m,on)=>'<div class="'+(on?'on':'')+'">('+need+') Bosslara +%'+pc(S.boss*m)+' hasar · Sen ve petlerin +%'+pc(S.hero*m)+' hasar · +%'+pc(S.drop*m)+' drop</div>'
-return '<div class="setb"><b style="color:'+S.ink+'">'+S.n+' Muhafızı seti · '+n+'/5</b>'+line(2,1,k>0)+line(5,2,k>1)+(t=='T0'?'':'<small>Alt kademenin bonusunun yerine geçer.</small>')+'</div>'}
+function setBonusText(t='T0',c=curCls()||'kilic'){let S=TIER[t],pc=v=>Math.round(v*100),n=c==curCls()?setCount(D.gear,t):0,k=stepOf(n),line=(need,m,on)=>'<div class="'+(on?'on':'')+'">('+need+') Bosslara +%'+pc(S.boss*m)+' hasar · Sen ve petlerin +%'+pc(S.hero*m)+' hasar · +%'+pc(S.drop*m)+' drop</div>'
+return '<div class="setb"><b style="color:'+S.ink+'">'+S.n+' '+CLS[c].who+' seti · '+n+'/5</b>'+line(2,1,k>0)+line(5,2,k>1)+(t=='T0'?'':'<small>Alt kademenin bonusunun yerine geçer.</small>')+'</div>'}
 const canWear=a=>ilv(a)<=D.lv
 function ownsSet(s){return owned().concat(...D.spirits.map(x=>x.gear)).filter(a=>a.set=='T0'&&a.s==s).length}
 
 // fareyle üstüne gelince açıklama
 function tipFor(code){let [k,i]=code.split(':');if('tkp'.includes(k))return infoTip(k,+i)
 let a=k=='v'?t0Item(+i):k=='w'?setItem('T1',+i):k=='x'?setItem('T2',+i):k=='g'?D.gear[i]:k=='d'?closetOf(i.split('.')[0])[i.split('.')[1]]:D.stash[i];if(!a||!a.v)return ''
-return nameOf(a)+'<small>'+slots[a.s]+' · '+(a.w?kindName(a)+' · ':'')+'Sv. '+ilv(a)+'</small><p>'+statText(a).split('　').join('<br>')+'</p>'+(k=='g'?'':'<small>'+diffText(a)+'</small>')+(a.set&&isArmor(a.s)?setBonusText(a.set):'')}
+return nameOf(a)+'<small>'+clsTag(a)+' '+slots[a.s]+' · Sv. '+ilv(a)+'</small><p>'+statText(a).split('　').join('<br>')+'</p>'+(k=='g'?'':'<small>'+diffText(a)+'</small>')+(a.set&&isArmor(a.s)?setBonusText(a.set,clsOf(a)):'')}
 const tipEl=document.getElementById('tip')
 addEventListener('pointermove',e=>{let b=e.pointerType=='mouse'&&e.target.closest?.('[data-tip]');if(!b){tipEl.hidden=true;return}
 if(tipEl.dataset.c!==b.dataset.tip||tipEl.hidden){let h=tipFor(b.dataset.tip);if(!h){tipEl.hidden=true;return}tipEl.innerHTML=h;tipEl.dataset.c=b.dataset.tip;tipEl.hidden=false}
@@ -36,9 +36,9 @@ addEventListener('pointerdown',()=>tipEl.hidden=true,true)
 const shopPrice=(s,up)=>up?T1P[s]||J1P[s]:J0P[s]||T0SET.find(x=>x.s==s).p
 function buySet(s){let p=shopPrice(s);if(D.em<p||D.stash.length>=32)return;D.em-=p;let a=t0Item(s);D.stash.push(a);save();menu(7);celebrate(a.title,'Çantana eklendi')}
 let shopTab=0
-function haveT0(){return T0SET.filter(x=>owned().some(a=>a.set&&a.s==x.s)).length}
-function buyT1(s){let p=shopPrice(s,true),g=GEARS.find(k=>typeOf(k)==s&&D.gear[k].set=='T0'),worn0=g!==undefined,box=[D.stash,...Object.values(D.dolap)].find(l=>l.some(a=>a.set=='T0'&&a.s==s)),j=box?box.findIndex(a=>a.set=='T0'&&a.s==s):-1;if(D.em1<p||haveT0()<5||!worn0&&j<0)return
-D.em1-=p;let a=setItem('T1',s);if(worn0)D.gear[g]=a;else{if(box!==D.stash)asKind(a,box[j].w);box[j]=a}if(worn0&&!s)matchOff();styleHero();save();menu(7);celebrate(a.title,worn0?'Yükseltildi ve üstünde':box===D.stash?'Çantanda yükseltildi':'Dolabında yükseltildi')}
+function haveT0(){return T0SET.filter(x=>owned().some(a=>a.set&&a.s==x.s&&clsOf(a)==jobOf())).length}
+function buyT1(s){let p=shopPrice(s,true),g=GEARS.find(k=>typeOf(k)==s&&D.gear[k].set=='T0'&&clsOf(D.gear[k])==jobOf()),worn0=g!==undefined,box=[D.stash,...Object.values(D.dolap)].find(l=>l.some(a=>a.set=='T0'&&a.s==s&&clsOf(a)==jobOf())),j=box?box.findIndex(a=>a.set=='T0'&&a.s==s&&clsOf(a)==jobOf()):-1;if(D.em1<p||haveT0()<5||!worn0&&j<0)return
+D.em1-=p;let a=setItem('T1',s);if(worn0)D.gear[g]=a;else box[j]=a;if(worn0&&!s)matchOff();styleHero();save();menu(7);celebrate(a.title,worn0?'Yükseltildi ve üstünde':box===D.stash?'Çantanda yükseltildi':'Dolabında yükseltildi')}
 function swapEm(){if(D.em<10)return;D.em-=10;D.em1++;save();menu(7)}
 // Tier 2: Alev Amblemiyle alınır, fazlası fiyatın %75'ine geri satılır
 const t2Back=s=>Math.round(T2P[s]*T2BACK)
@@ -50,13 +50,13 @@ return '<div class="dgHead t0 t2"><img class="shopFace" src="tex/satici.webp" al
 +(left.length?'<h2>Çantandaki Tier 2</h2><small>Fazlasını fiyatının %'+T2BACK*100+'’ine geri satabilir ya da Nöbetçiler sayfasında “Donat” ile ruhlarına takabilirsin.</small>'+left.map(([a,j])=>'<div class="shopRow" style="--c:'+inkOf(a)+'" data-tip="s:'+j+'"><i>'+iconOf(a)+'</i><div><b>'+a.title+'</b><small>'+statText(a)+'</small></div>'+btn(a.lock?'Kilitli':a.gem?'Taşlı':'Sat · '+t2Back(a.s)+' '+logo('em2'),'sellT2('+j+')',!a.lock&&!a.gem)+'</div>').join(''):'')
 +(undoSale?.cur=='em2'?btn('Satışı geri al','restoreSale()'):'')
 +SHOPROWS.map(([h,l])=>'<h2>'+h+'</h2>'+l.map(s=>{let a=setItem('T2',s),n=owned().filter(b=>b.s==s&&b.set=='T2'&&sameKind(a,b)).length
-return '<div class="shopRow" style="--c:'+inkOf(a)+'" data-tip="x:'+s+'"><i>'+iconOf(a)+'</i><div><b>'+a.title+'</b>'+(n?' <small style="display:inline;color:#8ff0c4">✓ sende '+(n>1?n+' tane ':'')+'var</small>':'')+'<small>'+statText(a)+'</small></div>'+btn(T2P[s]+' '+logo('em2'),'buyT2('+s+')',D.em2>=T2P[s]&&D.stash.length<32)+'</div>'}).join('')).join('')+setBonusText('T2')}
+return '<div class="shopRow" style="--c:'+inkOf(a)+'" data-tip="x:'+s+'"><i>'+iconOf(a)+'</i><div><b>'+a.title+'</b>'+' '+clsTag(a)+(n?' <small style="display:inline;color:#8ff0c4">✓ sende '+(n>1?n+' tane ':'')+'var</small>':'')+'<small>'+statText(a)+'</small></div>'+btn(T2P[s]+' '+logo('em2'),'buyT2('+s+')',D.em2>=T2P[s]&&D.stash.length<32)+'</div>'}).join('')).join('')+setBonusText('T2',jobOf())}
 function shopPage(){let up=shopTab==1,tabs='<div class="bagTabs shop3">'+[['em',0],['em1',1],['em2',2]].map(([k,i])=>btn('Tier '+i+' · '+D[k]+' '+logo(k),'shopTab='+i+';menu(7)',shopTab!=i)).join('')+'</div>'
 tabs+=jobBar()
 if(shopTab==2)return tabs+shopT2()
 return tabs+'<div class="dgHead t0 '+(up?'t1':'')+'"><img class="shopFace" src="tex/satici.webp" alt=""><strong>Külbaz</strong><h2 style="justify-content:center">'+logo(up?'em1':'em')+'&nbsp;'+(up?D.em1:D.em)+' '+EM[shopTab]+'</h2><small>'+(up?ROOM.t1.name+' bossundan (1-3) kazanılır. Her parça, aynı parçanın Tier 0’ını yükseltir. Önce tam Tier 0 gerekir ('+haveT0()+'/5).':ROOM.t0.name+' bossundan (1-3) ve Sv. 60 zindanından (5) kazanılır.')+'</small>'+(up?'<br>'+holdBtn('10 '+logo('em')+' → 1 '+logo('em1'),'swapEm()',D.em>=10):'')+'</div>'
-+SHOPROWS.map(([h,l])=>'<h2>'+h+'</h2>'+l.map(s=>{let x={s},a=setItem(up?'T1':'T0',s),n=owned().filter(b=>b.s==s&&rankOf(b)>=rankOf(a)&&sameKind(a,b)).length,own=n>0,base=owned().some(b=>b.s==x.s&&b.set=='T0'),p=shopPrice(s,up)
-return '<div class="shopRow" style="--c:'+inkOf(a)+'" data-tip="'+(up?'w:':'v:')+x.s+'"><i>'+iconOf(a)+'</i><div><b>'+a.title+'</b>'+(own?' <small style="display:inline;color:#8ff0c4">✓ sende '+(n>1?n+' tane ':'')+'var</small>':'')+'<small>'+statText(a)+(up&&!base&&!own?'<br>Tier 0 parçası gerekli':'')+'</small></div>'+btn(p+' '+logo(up?'em1':'em'),(up?'buyT1(':'buySet(')+x.s+')',up?D.em1>=p&&base&&haveT0()>=5:D.em>=p&&D.stash.length<32)+'</div>'}).join('')).join('')+setBonusText(up?'T1':'T0')}
++SHOPROWS.map(([h,l])=>'<h2>'+h+'</h2>'+l.map(s=>{let x={s},a=setItem(up?'T1':'T0',s),n=owned().filter(b=>b.s==s&&rankOf(b)>=rankOf(a)&&sameKind(a,b)).length,own=n>0,base=owned().some(b=>b.s==x.s&&b.set=='T0'&&clsOf(b)==jobOf()),p=shopPrice(s,up)
+return '<div class="shopRow" style="--c:'+inkOf(a)+'" data-tip="'+(up?'w:':'v:')+x.s+'"><i>'+iconOf(a)+'</i><div><b>'+a.title+'</b>'+' '+clsTag(a)+(own?' <small style="display:inline;color:#8ff0c4">✓ sende '+(n>1?n+' tane ':'')+'var</small>':'')+'<small>'+statText(a)+(up&&!base&&!own?'<br>'+CLS[jobOf()].n+' Tier 0 parçası gerekli':'')+'</small></div>'+btn(p+' '+logo(up?'em1':'em'),(up?'buyT1(':'buySet(')+x.s+')',up?D.em1>=p&&base&&haveT0()>=5:D.em>=p&&D.stash.length<32)+'</div>'}).join('')).join('')+setBonusText(up?'T1':'T0',jobOf())}
 let npc=null
 function buildNpc(){npc=group(S,2,0,-2.3);npc.rotation.y=-.25;npc.visible=false // yalnız boss odalarında
 part(npc,0x2c2438,0,.62,0,.92,1.25,.8,cone);part(npc,0x3b2f4d,0,1.12,0,.72,.5,.56,soft);part(npc,0x201a2b,0,1.58,0,.6,.66,.62,cone);part(npc,0x0b0910,0,1.44,.17,.34,.28,.24,soft)
@@ -99,7 +99,7 @@ function slotOk(){return D.slots<5||D.slots==5&&D.tal[6]>0}
 function buySlot(){let p=SLOTP[D.slots];if(D.slots>=6||D.ess<p||!slotOk())return;D.ess-=p;D.slots++;syncGhosts();save();hud();menu(6);celebrate(D.slots+'. yuva açıldı','Kalıcı tecrübe bonusun: '+slotXpText())}
 function ghostFirst(i){let [x]=D.spirits.splice(i,1);D.spirits.unshift(x);syncGhosts();save();menu(6)}
 // çantadaki en iyi parçaları nöbetçiye tak; çıkanlar çantaya döner
-function ghostDress(i){let x=D.spirits[i],n=0;for(let a of D.stash.slice()){if(a.kind||a.w)continue;let k=slotFor(a,x.gear),old=x.gear[k];if(worth(a)<=worth(old))continue;let j=D.stash.indexOf(a);x.gear[k]=a;if(old.v)D.stash[j]=old;else D.stash.splice(j,1);n++}
+function ghostDress(i){let x=D.spirits[i],n=0,own=x.gear.find(a=>a?.v),k0=own?clsOf(own):'kilic';for(let a of D.stash.slice()){if(a.kind||clsOf(a)!=k0)continue;let k=slotFor(a,x.gear),old=x.gear[k];if(worth(a)<=worth(old))continue;let j=D.stash.indexOf(a);x.gear[k]=a;if(old.v)D.stash[j]=old;else D.stash.splice(j,1);n++}
 if(n)celebrate(x.n,n+' parça takıldı');save();menu(6)}
 function burnAsk(){menu(6);document.querySelector('article').innerHTML='<div class="dgHead burn"><strong>🔥 Küllerinden doğ</strong><p>Savaşçın <b>üstündeki eşyalarla</b> yanar ve nöbetçin olur. Sen 1. seviyeden yeni bir savaşçıyla başlarsın.</p><p><b>Kalır:</b> altın, amblem, ruh özü, petler, çantandaki ve gardıroptaki eşyalar, nöbetçiler<br><b>Sıfırlanır:</b> seviye, stat, beceri, seviyeden gelen yetenek puanları, haritalar ve bölge görevleri</p><p><b>Kazanırsın:</b> '+(D.births<5?'1 kalıcı yetenek puanı':D.births==5?'5 kalıcı yetenek puanı':'yeni bir nöbetçi (doğuş puanlarının hepsi alındı)')+'</p><small>Bu geri alınamaz. Doğduktan sonra tecrübe bonusun: <b>+%'+D.slots*100+'</b>, Kül bilgesi yeteneği bunu artırır. Açtığın her yuva +%100 ekler ve hiç sıfırlanmaz.</small><br>'+btn('Vazgeç','menu(6)')+' '+btn('Yan ve doğ','burn()')+'</div>'}
 function burn(){if(D.lv<60||dg)return

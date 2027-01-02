@@ -108,12 +108,11 @@ for(let [x,y,w,h] of put){let gx=(n.w+w)/2+4-Math.abs(n.x+dx-x),gy=(n.h+h)/2-Mat
 dx=Math.max(n.w/2+SIDEFREE(),Math.min(innerWidth-n.w/2-SIDEFREE(),n.x+dx))-n.x;put.push([n.x+dx,n.y+dy-up,n.w,n.h]);dy=Math.round(dy);if(dx!=n.dx||dy!=n.dy){n.dx=dx;n.dy=dy;n.e.style.translate=dx+'px '+dy+'px'}}}
 
 // en iyileri tek tuşla kuşan
-// [eşya, yuva] listesi; çift yuvalara en iyi iki parça gider
-function upgrades(){let sim=D.gear.slice(),list=[];for(let a of D.stash.filter(a=>!a.kind&&canWear(a)).sort((a,b)=>!!a.s-!!b.s||worth(b)-worth(a))){let k=slotFor(a,sim);if(!suits(a,sim[k],armOf(sim[0])))continue;if(worth(a)>worth(sim[k])||k==3&&!sameKind(a,sim[3])&&armOf(sim[0])!=armType()){sim[k]=a;list.push([a,k])}}return list}
-function wearAll(){let list=upgrades();if(!list.length)return;let prev=score()
-for(let [a,k] of list){let j=D.stash.indexOf(a),old=D.gear[k];D.gear[k]=a;if(old.v)D.stash[j]=old;else D.stash.splice(j,1)}
-$('drop').hidden=true;selected=chosenSlot=-1;finishGear(prev);bagNotice=list.length+' eşya kuşanıldı · Güç '+prev+' → '+score();menu(0)}
-function wearBar(){let n=upgrades().length;return '<button class="wearAll" '+(n?'':'disabled')+' onclick="wearAll()">'+(n?'▲ En iyileri kuşan · '+n+' parça':'En iyi parçalar üstünde')+'</button>'}
+// [eşya, yuva] listesi; çift yuvalara en iyi iki parça gider. Karışık takım olmaz, hepsi aynı sınıftandır
+function upgrades(){return bestLoad().l.map((a,j)=>[a,j]).filter(([a,j])=>a&&a!==D.gear[j])}
+function wearAll(){let b=bestLoad(),n=upgrades().length;if(!n)return;let prev=score(),l=b.swap?b.l:b.l.map((a,j)=>a||D.gear[j]);putOn(l)
+$('drop').hidden=true;selected=chosenSlot=-1;finishGear(prev);bagNotice=(b.swap?CLS[b.k].n+' takımına geçtin · ':'')+n+' eşya kuşanıldı · Güç '+prev+' → '+score();menu(0)}
+function wearBar(){let b=bestLoad(),n=upgrades().length;return '<button class="wearAll" '+(n?'':'disabled')+' onclick="wearAll()">'+(n?'▲ '+(b.swap?CLS[b.k].n+' takımına geç':'En iyileri kuşan')+' · '+n+' parça':'En iyi parçalar üstünde')+'</button>'}
 function mainVal(a){let o=itemStats(a);return a.s==0?o.atk:a.s==3?o.block:a.s==4||a.s==9?o.atk:a.s==10?Math.round(o.pet):o.hp}
 
 // ganimet akışı: düşen her şey sağda kart olarak belirir

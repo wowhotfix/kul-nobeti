@@ -15,7 +15,7 @@ o.crit=gearCrit(a)
 let s=a.s,lv=ilv(a),k=gearK(a),b=itemBase(lv)*k
 if(s==0)o.atk=a.v;else if(s==3)o.block=a.v;else if(s==4)o.atk=Math.ceil(a.v*.3);else if(s==9)o.atk=a.v;else if(s==10)o.pet=Math.round(a.v*3)/10;else o.hp=a.v
 if(lv>=30){let more=lv>=40?1:.6;o.atk+=Math.round(b*.12*more);if(s==0||s==3||s==4)o.hp+=b*.8*more;else o.hp+=b*.25*more}
-o.hp=Math.round(o.hp*(1+lv/60));o.block=Math.round(o.block*(1+lv/60))
+let c=clsIn(a);o.atk=Math.round(o.atk*c.atk);o.hp=Math.round(o.hp*(1+lv/60)*c.hp);o.block=Math.round(o.block*(1+lv/60)*c.block)
 if(lv>=60)o.pet+=2*k
 return o}
 function gearSum(key){return D.gear.reduce((n,a)=>n+itemStats(a)[key]*(globalThis.wearK?.(a)??1),0)}
@@ -23,7 +23,7 @@ function statText(a){let o=itemStats(a),n=x=>String(Math.round(x*100)/100).repla
 return [o.atk&&'⚔ '+o.atk,o.hp&&'♥ '+o.hp,o.block&&'⬟ '+o.block+' blok',o.crit&&'✧ %'+n(o.crit)+' kritik',o.pet&&'🐾 %'+n(o.pet)+' pet hasarı'].filter(Boolean).join('　')||'—'}
 // eşyanın toplam güce katkısı: karşılaştırmalar bununla yapılır
 function worth(a){let o=itemStats(a);return Math.round(o.atk*3+o.hp*.15+o.crit+o.block*5+o.pet)}
-function diffText(a,old=worn(a)){let d=worth(a)-worth(old);return d>0?'<u class="up">▲ '+d+' güç</u>':d<0?'<u class="down">▼ '+-d+' güç</u>':'Aynı güç'}
+function diffText(a,old=worn(a)){if(!fits(a))return a.s?'<u class="down">'+notFit(a)+'</u>':'<u class="up">Takarsan '+clsIn(a).n+' takımına geçersin, üstündekiler gardıroba gider</u>';let d=worth(a)-worth(old);return d>0?'<u class="up">▲ '+d+' güç</u>':d<0?'<u class="down">▼ '+-d+' güç</u>':'Aynı güç'}
 
 // Yetenek ağacı: 30. seviyede açılır, 31-60 arası her seviye 1 puan verir (30 puan)
 // İlk beş küllerinden doğuş 1'er, altıncısı 5 puan ekler (10 puan); ikisi birlikte sekiz yeteneğin 40 puanını doldurur
@@ -65,7 +65,7 @@ function totalPage(){let pct=x=>'%'+(Math.round(x*1000)/10).toString().replace('
 let st=[['⚔ Saldırı',power()],['♥ Can',max()],['✧ Kritik',pct(crit())],['⬟ Blok',blockValue()],['➶ Hız','+'+pct(haste()-1)],['✺ Büyü gücü','+'+pct(magic()-1)],['🐾 Pet hasarı',petDamage()],['♛ Boss hasarı','+'+pct((1+D.tal[4]*.1)*(1+setBoss())-1)],[D.lv<60?'✦ Tecrübe':'✦ Drop','+'+pct((D.lv<60?xpMul():dropMul())-1)],['◆ Altın','+'+pct(petBonus()-1)]]
 return statPage()+'<h2>Toplam</h2><div class="stats">'+st.map(x=>'<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('')+'</div><small>Bunlara ek olarak her seviyede can, saldırı, beceri hasarı ve altın kendiliğinden artar.</small>'}
 // ganimet seçimi: kapatılan nadirlik yerden toplanınca satılır (özel adlı görev eşyaları hariç)
-function takeLoot(a){if(a.title||D.pick[a.r]!==false||a.s==0&&a.w&&wantsArm())return collect(a);give(price(a));D.autoSales=(D.autoSales||0)+1;return false}
+function takeLoot(a){if(a.title||D.pick[a.r]!==false||a.s==0&&wantsArm())return collect(a);give(price(a));D.autoSales=(D.autoSales||0)+1;return false}
 function togglePick(r){D.pick[r]=!D.pick[r];save();menu(0)}
 function pickBar(){return '<div class="pick"><small>Topla:</small>'+[0,1,2].map(r=>'<button style="--t:'+colors[r]+'" class="'+(D.pick[r]?'yes':'')+'" onclick="togglePick('+r+')">'+(D.pick[r]?'✓':'✕')+' '+rarity[r]+'</button>').join('')+'</div><small>Kapattığın tür çantaya girmez, sandık ve boss ödülü olsa bile hemen satılır.</small>'}
 
