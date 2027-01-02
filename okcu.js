@@ -153,6 +153,7 @@ e.traverse(o=>{if(!o.isMesh||o==e.bar||o.parent==e.bar||o.isInstancedMesh||o.mat
 if(!best)return null;let o=best.object,host=o
 if(o.isSkinnedMesh&&best.face){let I=o.geometry.attributes.skinIndex,W_=o.geometry.attributes.skinWeight,v=best.face.a,k=0,m=-1;for(let j=0;j<4;j++){let x=W_.getComponent(v,j);if(x>m){m=x;k=I.getComponent(v,j)}}host=o.skeleton.bones[k]||o}
 return{p:best.point.clone(),host}}
+const onGear=o=>{for(let i=0;o&&i<4;i++,o=o.parent)if(/hand|weapon|shield|kalkan|wrist/i.test(o.name||''))return true;return false} // kalkana ve silaha değil ete saplansın
 function stick(q,e,p,dir,host){lean_.copy(dir);if(!q.fall){lean_.x+=rr(-.2,.2);lean_.z+=rr(-.2,.2);lean_.y-=rr(.02,.26)}qF.setFromUnitVectors(Zp,lean_.normalize());qF.multiply(qG.setFromAxisAngle(Zp,q.roll));let depth=rr(...BOW.depth);mA.compose(pA.copy(p).addScaledVector(lean_,depth),qF,one.setScalar(SC()).multiply(pB_.set(FAT,FAT,1)));q.local=mB_.copy(host.matrixWorld).invert().multiply(mA).clone();Object.assign(q,{st:'stuck',host,foe:e,born:t,age:0,amp:rr(.75,1.15),deep:depth})
 let mine=list.filter(a=>a.st=='stuck'&&a.foe==e);if(mine.length>BOW.keep)drop(mine[0])}
 function drop(q){if(!q.world){let i=list.indexOf(q);if(i>=0)list.splice(i,1);return}q.world.decompose(pA,qF,one);Object.assign(q,{st:'drop',p:pA.clone(),q:qF.clone(),v:new V(rr(-.7,.7),rr(.4,1.1),rr(-.7,.7)),spin:rr(-5,5),born:t,foe:null,host:null})}
@@ -160,7 +161,7 @@ const inScene=o=>{for(;o;o=o.parent)if(o==S)return true;return false}
 // --- isabet
 const STUFF_=e=>e.b&&!e.kind?'flesh':F.STUFF[e.kind]||'flesh'
 function struck(q,e,dir){let c=q.c,B=BOW.hit,was=e.hp,falls=fallen.length,skill=q.skill||0,flat=dir.clone().setY(0);if(flat.lengthSq()<.01)flat.set(sin(hero.rotation.y),0,cos(hero.rotation.y));flat.normalize()
-let ent=entry(e,q.to,dir)||entry(e,spotIn(e).clone(),dir)||{p:q.to.clone().addScaledVector(dir,-.25),host:e.rig?.b?.spine_03||e.rig?.skel?.bones[2]||e}
+let ent=entry(e,q.to,dir);if(!ent||onGear(ent.host))for(let k of [[0,0],[-.35,0],[.35,.03]]){let z=entry(e,spotIn(e,k).clone(),dir);if(z&&(!ent||!onGear(z.host))){ent=z;break}}ent||={p:q.to.clone().addScaledVector(dir,-.25),host:e.rig?.b?.spine_03||e.rig?.skel?.bones[2]||e}
 let mat=STUFF_(e),old=[spellQuiet,hitKind,hitSkill,numberFor],sure=skill==6&&e.hp/e.max<BOW.skill[6].low,crit0=crit,pop0=popNumber,hot=false;spellQuiet=true;numberFor=e;if(skill){hitKind='skill';hitSkill=skill}if(sure)crit=()=>1
 popNumber=(p,s,k,kind)=>{if(kind=='crit')hot=true;return pop0(p,s,k,kind)};let big0=numberBig;if(skill==6)numberBig=sure?1.35:1.15
 try{hurt(e,power()*q.power*(skill?skillMul()*magic()*lvMul(skill):1))}finally{[spellQuiet,hitKind,hitSkill,numberFor]=old;crit=crit0;popNumber=pop0;numberBig=big0}
