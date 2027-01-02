@@ -263,7 +263,7 @@ return '<div class="jobs">'+ids.map(jobCard).join('')+'</div><small>'+(hasGhost(
 +(jobView=='m'&&duraBar()?'<h2>Ekipman</h2>'+duraBar()+'<small>'+[0,1].map(g=>KITS[g].n+' '+amount(KITS[g].k)+'/'+CRAFT.kitMax).join(' · ')+' · Kiti köydeki Tamirci yapar</small>':'')
 +(jobView=='h'&&Object.keys(p.know).length?'<h2>İksir yap</h2>'+B.filter(id=>p.know[id]).map(id=>brewRow(id)).join(''):'')+unlocks(jobView)+'</div>'}
 globalThis.craftPage=i=>i==11?smithPage():i==12?herbPage():jobsPage()
-globalThis.craft={toolLv,strikeOf,upTool,bankAll,bankSell,rawOpen,rawLock,beat:()=>beat()%1,repair,kit:makeKit,brew,learn,drink,start:startGather,stop:()=>{stopGather();menu(13)},sell:sellRaw,town:toTown,back:goBack,raw:rawOf,lv:lvOf,nodes,far,live,key:keyNow,working:()=>job?.work&&!job.ghost?job:null,ghostWork:()=>job?.work&&job.ghost&&!foeClose()?job:null,nudge,quest:()=>{closeMenu();nudge()},view:j=>{jobView=j;menu(13)},learned,broken:isBroken}
+globalThis.craft={toolLv,strikeOf,upTool,bankAll,bankSell,rawOpen,rawLock,beat:()=>beat()%1,repair,kit:makeKit,brew,learn,drink,start:startGather,stop:()=>{stopGather();menu(13)},sell:sellRaw,town:toTown,back:goBack,raw:rawOf,lv:lvOf,nodes,far,live,key:keyNow,aim:()=>job?.n,working:()=>job?.work&&!job.ghost?job:null,ghostWork:()=>job?.work&&job.ghost&&!foeClose()?job:null,nudge,quest:()=>{closeMenu();nudge()},view:j=>{jobView=j;menu(13)},learned,broken:isBroken}
 openMine=()=>{};$('mineBtn').onclick=$('jobBtn').onclick=()=>{PR().seen=1;menu(13)}
 // açık Meslekler sayfası AFK toplarken yenilenir
 {let l0=liveMenu,n=0,was='';liveMenu=()=>{l0();if(panel.hidden||tab!=13||!afk||pressing||++n%6)return;let s=D.stash.length+'|'+PR().m+'|'+PR().h;if(s!=was){was=s;menu(13)}}}

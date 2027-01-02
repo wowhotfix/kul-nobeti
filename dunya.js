@@ -203,7 +203,7 @@ end(){this.o.count=this.n;this.o.visible=this.n>0;this.o.instanceMatrix.needsUpd
 const herds={},masks=[]
 // düzgün çim (cim.js): orman, çayır ve sonbahar toprağında; kül diyarında ve düz görünümde yoktur
 const lawn=makeLawn(U,windU,field),LUSH={[ORMAN]:1,[CAYIR]:1,[SONBAHAR]:1},lawnOn=()=>rich&&!W.camps,lush=(x,z)=>{let p=cellAt(x,z),k=p<0?SU:kind[p];if(LUSH[k])return true;if(k!=KAR||!cold)return false;let h=chill(p,midX(p),midZ(p));return h>=0&&h<.45}
-function herdOf(n,near){let k=n+(near?'+':'');return herds[k]??=(()=>{let tall=TALL[n],l=(near?worldKit[n]:worldKit[n].thin||worldKit[n]).map(m=>new Herd(m,tall?near?70:220:/Grass/.test(n)?(LITE?700:1900)*(rich?1.7:1):rich?700:300,near,near&&tall));if(near&&tall){let b={mesh:l[0].o,more:l.slice(1).map(h=>h.o),list:[]};masks.push(b);l.mask=b}return l})()}
+function herdOf(n,near){let k=n+(near?'+':'');return herds[k]??=(()=>{let tall=TALL[n],l=(near?worldKit[n]:worldKit[n].thin||worldKit[n]).map(m=>new Herd(m,tall?near?70:220:/Grass/.test(n)?(LITE?700:1900)*(rich?1.7:1):rich?700:300,near,tall));if(tall){let b={live:true,mesh:l[0].o,more:l.slice(1).map(h=>h.o),list:[]};masks.push(b);l.mask=b}return l})()}
 let last={x:1e9,z:0,a:0},shown=0
 const mx=new T.Matrix4,q0=new T.Quaternion,UP=new V(0,1,0),v0=new V,v1=new V
 function stream(){let jump=Math.hypot(P.x-last.x,P.z-last.z),cx=Math.floor((P.x+ox)/CH),cz=Math.floor((P.z+oz)/CH),r=Math.ceil(VIEW/CH)
@@ -338,7 +338,7 @@ if(k=='lv'){let q=legs[BANDS[D.z][0]].way.find(q=>q.s>12),c=cos(q.h)*5.6,s=sin(q
 growWild=()=>{if(!inWorld())return wild0();if(wildKey==='dunya'+wno)return;wildKey='dunya'+wno;for(let o of wild?.list||[]){S.remove(o);o.dispose()}
 // boss alanını sancaklar çevreler
 let list=[];for(let l of legs){let e=l.way.at(-1),h=e.h;for(let j=0;j<9;j++){let a=h+(j-4)*.5,x=e.x+sin(a)*9.6,z=e.z-cos(a)*9.6;list.push(j%2?{n:'Banner_1',x,z,s:1.15,r:-a}:{...thing(STONES[j%3],x,z,.95),h:1.5})}}ring=list.map(hardOf).filter(Boolean);bins=null
-wild=worldKit?scatter(list):{list:[],masks:[]};if(worldKit)for(let n in TALL)herdOf(n,true);dressRich(wild.list);wild.masks=wild.masks.concat(masks)}
+wild=worldKit?scatter(list):{list:[],masks:[]};if(worldKit)for(let n in TALL)herdOf(n,true);dressRich(wild.list);veilTrees=masks}
 // bu bölgeye ait olmayan kamplar: şimdilik yalnız ateş ve çadır
 layRibbon=tone=>{if(!inWorld()||!tour.length)return rib0(tone);let w=way;way=tour;try{rib0(tone)}finally{way=w}}
 pitchCamps=tone=>{camp0(tone);if(!inWorld())return;land.traverse(o=>o.isMesh&&dressRich([o]));for(let p of places)if(!p.mine){if(p.boss)continue; // orada boss durur (yerinde.js)
