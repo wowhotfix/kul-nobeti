@@ -143,8 +143,8 @@ const SC=()=>rig.root.scale.y*.855,Zp=new V(0,0,1),one=new V,mA=new T.Matrix4,mB
 function put(q){if(list.length>=CAP){let i=list.findIndex(a=>a.st=='ground');list.splice(i<0?0:i,1)}list.push(q);return q}
 const baseOf=e=>{let z=typeof sizeOf=='function'?sizeOf(e):e.size;return z?.high||1.7*e.scale.y}
 // okun hedefi: göğüs çevresi, her atış biraz başka yere
-const spot_=new V,spotIn=(e,a)=>{let h=baseOf(e),r=Math.max(.3,e.size?.side||.35);a??=AIM0;return spot_.set(e.position.x+(e.foot?.x||0)+a[0]*r*cos(hero.rotation.y),h*(e.rig?.41:.55)+a[1]*h,e.position.z+(e.foot?.z||0)-a[0]*r*sin(hero.rotation.y))},AIM0=[0,0]
-const scatter=()=>[rr(-.45,.45),rr(-.11,.15)]
+const spot_=new V,spotIn=(e,a)=>{let h=baseOf(e),r=Math.max(.3,e.size?.side||.35);a??=AIM0;return spot_.set(e.position.x+(e.foot?.x||0)+a[0]*r*cos(hero.rotation.y),h*(e.rig?.41:.34)+a[1]*h,e.position.z+(e.foot?.z||0)-a[0]*r*sin(hero.rotation.y))},AIM0=[0,0]
+let side_=1;const scatter=()=>[(side_=-side_)*rr(.22,.72),rr(-.13,.08)],FAT=1.75,lean_=new V,pB_=new V // oklar iki yana dağılır, hepsi yüze gelmez. FAT: uzaktaki ok oyun kamerasından seçilsin diye kalınlaşır
 // --- okun girdiği yer: düşmanın gerçek ağında ışınla bulunur ve en yakın kemiğe bağlanır
 const ray=new T.Raycaster,hits=[]
 function entry(e,p,dir){let g=e.position,x0=g.x,z0=g.z;if(e.foot){g.x+=e.foot.x;g.z+=e.foot.z}e.updateMatrixWorld(true);try{return entry_(e,p,dir)}finally{g.x=x0;g.z=z0}}
@@ -153,7 +153,7 @@ e.traverse(o=>{if(!o.isMesh||o==e.bar||o.parent==e.bar||o.isInstancedMesh||o.mat
 if(!best)return null;let o=best.object,host=o
 if(o.isSkinnedMesh&&best.face){let I=o.geometry.attributes.skinIndex,W_=o.geometry.attributes.skinWeight,v=best.face.a,k=0,m=-1;for(let j=0;j<4;j++){let x=W_.getComponent(v,j);if(x>m){m=x;k=I.getComponent(v,j)}}host=o.skeleton.bones[k]||o}
 return{p:best.point.clone(),host}}
-function stick(q,e,p,dir,host){qF.setFromUnitVectors(Zp,dir);qF.multiply(qG.setFromAxisAngle(Zp,q.roll));let depth=rr(...BOW.depth);mA.compose(pA.copy(p).addScaledVector(dir,depth),qF,one.setScalar(SC()*.94));q.local=mB_.copy(host.matrixWorld).invert().multiply(mA).clone();Object.assign(q,{st:'stuck',host,foe:e,born:t,age:0,amp:rr(.75,1.15),deep:depth})
+function stick(q,e,p,dir,host){lean_.copy(dir);if(!q.fall){lean_.x+=rr(-.2,.2);lean_.z+=rr(-.2,.2);lean_.y-=rr(.02,.26)}qF.setFromUnitVectors(Zp,lean_.normalize());qF.multiply(qG.setFromAxisAngle(Zp,q.roll));let depth=rr(...BOW.depth);mA.compose(pA.copy(p).addScaledVector(lean_,depth),qF,one.setScalar(SC()).multiply(pB_.set(FAT,FAT,1)));q.local=mB_.copy(host.matrixWorld).invert().multiply(mA).clone();Object.assign(q,{st:'stuck',host,foe:e,born:t,age:0,amp:rr(.75,1.15),deep:depth})
 let mine=list.filter(a=>a.st=='stuck'&&a.foe==e);if(mine.length>BOW.keep)drop(mine[0])}
 function drop(q){if(!q.world){let i=list.indexOf(q);if(i>=0)list.splice(i,1);return}q.world.decompose(pA,qF,one);Object.assign(q,{st:'drop',p:pA.clone(),q:qF.clone(),v:new V(rr(-.7,.7),rr(.4,1.1),rr(-.7,.7)),spin:rr(-5,5),born:t,foe:null,host:null})}
 const inScene=o=>{for(;o;o=o.parent)if(o==S)return true;return false}
@@ -246,7 +246,7 @@ if(q.st=='stuck'){if(!inScene(q.host)||q.foe?.visible===false&&en.includes(q.foe
 if(!seen_.has(q.foe)){seen_.add(q.foe);let r=q.host;while(r.parent&&r.parent!=S)r=r.parent;r.updateMatrixWorld(true)}
 q.world??=new T.Matrix4;let a=BOW.quiver;q.world.multiplyMatrices(q.host.matrixWorld,q.local);let v=q.amp*a.deg*D2R*Math.exp(-q.age*a.fade)*Math.cos(q.age*a.hz*2*pi);if(Math.abs(v)>.0005)q.world.multiply(mA.makeRotationFromQuaternion(qG.setFromAxisAngle(Xa,v)))}
 else{q.world??=new T.Matrix4;if(q.st=='drop')qF.copy(q.q);else{qF.setFromUnitVectors(Zp,q.dir);qF.multiply(qG.setFromAxisAngle(Zp,q.roll||0))}pA.copy(q.p);if(q.up)pA.y+=q.up;if(q.st=='ground'){let v=q.amp*6*D2R*Math.exp(-q.age*7)*Math.cos(q.age*82);qF.multiply(qG.setFromAxisAngle(Xa,v));let e=clamp01((BOW.ground-(t-q.born))/.6);pA.y-=(1-ease(e))*.8}
-if(q.st!='stuck')q.world.compose(pA,qF,one.setScalar(s*(q.st=='drop'?clamp01((1.1-(t-q.born))/.25):1)))}
+if(q.st!='stuck')q.world.compose(pA,qF,one.setScalar(s*(q.st=='drop'?clamp01((1.1-(t-q.born))/.25):1)).multiply(pB_.set(FAT,FAT,1)))}
 pool.setMatrixAt(n,q.world);pool.setColorAt(n,q.el!='duz'&&q.st!='fly'?cool.copy(INK.duz).lerp(INK[q.el],Math.exp(-q.age*.9)):INK[q.el]||INK.duz);n++
 if((q.st=='fly'||q.st=='up'||q.st=='miss')&&k<24){let l=Math.min(q.trail=='nefes'?3.2:q.fall||q.st!='fly'?1.6:2.1,Math.max(.01,q.st=='fly'?q.go:9));wake.setMatrixAt(k,mA.compose(pA.addScaledVector(q.dir,-LONG*s*.5),qF,one.set(s*(q.trail=='duz'?1:2.2),s*(q.trail=='duz'?1:2.2),l)));wake.setColorAt(k,cool.copy(TRAIL[q.trail]||TRAIL.duz).multiplyScalar(dim()));k++}}
 pool.count=n;pool.visible=n>0;pool.instanceMatrix.needsUpdate=true;pool.instanceColor.needsUpdate=true;wake.count=k;wake.visible=k>0;if(k){wake.instanceMatrix.needsUpdate=true;wake.instanceColor.needsUpdate=true}}

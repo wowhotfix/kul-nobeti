@@ -7,7 +7,7 @@ power:2.25, // ok başına güç: saniyede 2,65 eder, kılıcın ve asanın düz
 retry:.1, // yürüyüp bırakınca yeniden germeye kadar bekleme
 speed:27,arc:.012, // okun hızı, yolunun tepe yüksekliği (uzaklığın payı)
 keep:4, // bir düşmanda kalan ok sayısı; yenisi gelince en eskisi düşer
-depth:[.13,.24], // etin içine giren boy
+depth:[.07,.14], // etin içine giren boy
 quiver:{deg:7.5,hz:13,fade:6.5}, // saplanan okun titreşimi
 ground:5, // yere saplanan okun kalma süresi
 // isabet [normal, kritik]: itme, gövdenin eğimi, toparlanma, duraksama, kamera
