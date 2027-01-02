@@ -127,6 +127,12 @@ if(on){let R=RAW[job.n.k];castU=Math.min(1,job.at/strikeOf(job.n.job));if(castN!
 else if(castN){let cut=castU>.02&&castU<.97&&craftLive(castN);castN=null;castCut=t+(cut?.5:.15);if(cut){castBar.classList.add('cut');castBar.children[1].textContent='Yarıda kesildi';castBar.children[2].textContent=''}else castU=1}
 {let f=castFlash>t&&castFlash-t<1;castBar.classList.toggle('twin',f);if(f&&castN)castBar.children[1].textContent='×2 '+RAW[castN.k].n;else if(castN)castBar.children[1].textContent=RAW[castN.k].n}
 castBar.hidden=!on&&!(castCut>t&&castCut-t<1);castBar.children[0].style.transform='scaleX('+castU.toFixed(3)+')'}
+// toplanan parça: simgesi ve adediyle yükselir (×1, iki gelirse ×2). n yoksa karakterin üstünde, uçan küre varınca çıkar
+const gains=[];let gainNo=0
+function gainPop(n,k,many){if(document.hidden||!panel.hidden||!shows('xp'))return;let e=gains[gainNo++%4]??=document.body.appendChild(Object.assign(document.createElement('div'),{className:'gain'})),R=RAW[k],wait=n?0:many>1?740:600
+e.style.setProperty('--t',many>1?'#ffe45c':R.ink);e.classList.toggle('twin',many>1);e.innerHTML='<i>'+goods[k][1]+'</i><b>×'+many+'</b>'
+let v=new V(n?n.x:P.x,n?1.5:2.5,n?n.z:P.z).project(C),x=Math.max(50,Math.min(innerWidth-50,(v.x+1)*innerWidth/2)),y=Math.max(innerHeight*.2,Math.min(innerHeight*.7,(1-v.y)*innerHeight/2));e.style.left=x+'px';e.style.top=y+'px'
+e.move?.cancel();e.move=e.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.4)'},{opacity:1,transform:'translate(-50%,-60%) scale('+(many>1?1.35:1.15)+')',offset:.14},{opacity:1,transform:'translate(-50%,-75%) scale(1)',offset:.26},{opacity:1,transform:'translate(-50%,-130%) scale(1)',offset:.75},{opacity:0,transform:'translate(-50%,-175%) scale(.95)'}],{duration:many>1?1500:1250,delay:wait,easing:'ease-out'})}
 const craftLive=n=>n.back<=t
 function gatherPost(d){if(!job?.work)return;let n=job.n;if(gatherOn()&&foeClose())return
 walk(hero,new V(n.x,0,n.z),0);if(job.ghost)walk(ghosts[0],new V(n.x,0,n.z),0);let was=beat();job.at+=d
@@ -135,7 +141,7 @@ if(job.at<strikeOf(n.job)){if(n.job=='m'&&Math.floor(beat()+.42)>Math.floor(was+
 else{if(full(n.job)){toast('Çanta dolu, yer aç');return gatherOn()?stopGather(true):dropJob()}
 let R=RAW[n.k],before=lvOf(n.job).l;let wasBank=bankOn(n.job);// alet kademesi şans verirse parça iki gelir (çantada yer varsa)
 let many=rand()<twinOf(n.job)&&(wasBank||room_()>1)?2:1;for(let i=many;i--;)if(wasBank)putBank(n.k);else D.stash.push({kind:n.k,qty:1});PR()[n.job]=(PR()[n.job]||0)+Math.min(2,R.tier)*many;n.left--;n.hit=t;strikeFx(n);play(n.job=='m'?'metal':'pet',.05,n.job=='m'?.8:.5,n.job=='m'?1.15:1.5)
-if(job.ghost)globalThis.soulGive?.(n,many);float(job.ghost?new V(P.x,1.5,P.z):new V(n.x,.6,n.z),many>1?'×2 '+R.n+'!':'+1 '+R.n,many>1?'#ffe45c':R.ink,many>1?'twin':'xp');if(many>1){strikeFx(n);burst(new V(n.x,0,n.z),0xffd75a,1.3);castFlash=t+.55}let now=lvOf(n.job).l;if(now>before)celebrate((n.job=='m'?'Madencilik':'Bitkicilik')+' · Seviye '+now,!wasBank&&bankOn(n.job)?'Banka açıldı · '+(hasGhost()?'AFK toplama artık durmaz':'Çantan artık dolmaz'):yieldOf(n.job)+' parça / '+(n.job=='m'?'damar':'öbek'));tutor();if(panel.hidden===false&&tab==0)menu(0)}
+if(job.ghost)globalThis.soulGive?.(n,many);gainPop(job.ghost?null:n,n.k,many);if(many>1){strikeFx(n);burst(new V(n.x,0,n.z),0xffd75a,1.3);castFlash=t+.55}let now=lvOf(n.job).l;if(now>before)celebrate((n.job=='m'?'Madencilik':'Bitkicilik')+' · Seviye '+now,!wasBank&&bankOn(n.job)?'Banka açıldı · '+(hasGhost()?'AFK toplama artık durmaz':'Çantan artık dolmaz'):yieldOf(n.job)+' parça / '+(n.job=='m'?'damar':'öbek'));tutor();if(panel.hidden===false&&tab==0)menu(0)}
 if(job&&job.at>=strikeOf(n.job)){job.at=0;job.first=false;if(n.left<1){n.back=t+CRAFT.back[0]+rand()*(CRAFT.back[1]-CRAFT.back[0]);n.left=0;dropJob();save()}}}
 {let u0=update,n0=nearest,l0=lead,lap0=newLap,path=[],seen=-9,pathFor=null
 nearest=()=>gatherOn()?en.filter(e=>!e.b&&dist(e)<4).sort((a,b)=>dist(a)-dist(b))[0]:n0()
