@@ -33,7 +33,7 @@ for(let i=0;i<q.count;i++){a.fromBufferAttribute(q,i);let f=N[i/3|0],m=p.soft?su
 pos.push(a.x,a.y,a.z);nor.push(m.x,m.y,m.z);let s=p.uv??.9
 if(own)uv.push(own.getX(i),own.getY(i));else if(p.along){let t_=p.along=='x'?[f.y*f.y>.5?a.z:a.y,a.x]:[f.x*f.x>.5?a.z:a.x,a.y];uv.push(t_[0]*s+du,t_[1]*s*.5+dv)}else uv.push((Math.abs(f.x)>.6?a.z:a.x)*s+du,(Math.abs(f.y)>.6?a.z:a.y)*s+dv)
 let k=p.col?p.col(a,m):p.c,sh=tone*(p.dark===0?1:.5+.5*step(-.1,p.dark??.9,a.y));k=k.map(x=>x*sh);let h=hash(Math.round(a.x*4),Math.round(a.y*4),Math.round(a.z*4))
-if(p.moss)k=mix(k,MOSS,p.moss*step(.3,.85,m.y+h*.3)*(.55+.45*h));if(o.snow)k=mix(k,SNOWY,step(.3,.6,m.y+(h-.5)*.25));col.push(...k)}}
+if(p.moss)k=mix(k,MOSS,p.moss*step(.3,.85,m.y+h*.3)*(.55+.45*h));if(o.snow)k=mix(k,o.snow>1?SNOWY.map(x=>x*o.snow):SNOWY,step(.3,.6,m.y+(h-.5)*.25));col.push(...k)}}
 let g=new T.BufferGeometry;for(let [k,v,s] of [['position',pos,3],['normal',nor,3],['uv',uv,2],['color',col,3]])g.setAttribute(k,new T.Float32BufferAttribute(v,s));g.computeBoundingSphere();return g}
 // kenarı pahlı taş
 function block(w,h,d,e=.045,chip=.03){let g=new T.BoxGeometry(w,h,d,3,3,3),p=g.attributes.position,half=[w/2,h/2,d/2];for(let i=0;i<p.count;i++){let v=[p.getX(i),p.getY(i),p.getZ(i)],inn=v.map((x,j)=>{let m=half[j]-e,u=x/half[j];return Math.abs(u)>.9?Math.sign(u)*m:Math.sign(u)*m*.5}),out=v.map((x,j)=>Math.abs(x/half[j])>.9?Math.sign(x):0),l=Math.hypot(...out)||1;p.setXYZ(i,...inn.map((x,j)=>x+out[j]/l*e*(l>1?1.25:1)))}return chip?chipped(g,chip):g}
@@ -43,6 +43,7 @@ function wedge(r0,r1,a,wide,d,chip=.03){let r=(r0+r1)/2,g=block(2*r*Math.tan(wid
 function boulder(r,x,y,z,s=[1,1,1],seed=1){let g=new T.IcosahedronGeometry(1,4),p=g.attributes.position;for(let i=0;i<p.count;i++){let a=p.getX(i),b=p.getY(i),c=p.getZ(i),f=1+.16*Math.sin(a*2.7+seed)*Math.sin(b*3.1+seed*2)+.1*Math.sin(c*5.3+seed*3+a*3)+.05*Math.sin(b*9+seed)*Math.sin(a*8+c*7);
 let q=Math.max(Math.abs(a),Math.abs(b),Math.abs(c));f*=.82+.25/Math.max(.72,q*1.1)*.7;p.setXYZ(i,a*f*r*s[0]+x,b*f*r*s[1]+y,c*f*r*s[2]+z)}return g}
 const tube=(a,b,r0,r1=r0,n=6)=>{let u=new V(...a),w=new V(...b),d=w.clone().sub(u),l=d.length();return new T.CylinderGeometry(r1,r0,l,n,1).applyQuaternion(new T.Quaternion().setFromUnitVectors(new V(0,1,0),d.normalize())).translate((u.x+w.x)/2,(u.y+w.y)/2,(u.z+w.z)/2)}
+globalThis.kapiKit={weld,tube,block,put,mat,lin,mix} // lamba.js aynı kurucuyu kullanır
 const mesh=(o,g,k)=>{let m=new T.Mesh(g,mat(k));m.castShadow=m.receiveShadow=true;o.add(m);return m}
 // --- kapının içi: dönen derin girdap. k ortadan kenara 0-1; bakış yönüne göre kat kat kayar, içi derin görünür
 const clock_={value:0}

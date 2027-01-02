@@ -1,7 +1,7 @@
 // Perde: kamera ile şövalye ya da hedefi arasına giren ağaç, taş, lamba ve kamp eşyası 150 ms'de %20 opaklığa iner, aradan çıkınca geri gelir.
 // Saydamlık noktalı elemeyle yapılır: nesne derinliğe yazmayı sürdürür, sıralama ve ek çizim gerekmez, gölgesi yerinde kalır.
 const VEIL={low:.2,time:.15}
-let veilPosts=null // gece.js'teki sokak lambaları, scatter'ın verdiği biçimde
+let veilPosts=null // lamba.js'teki yol ateşleri: her çeşit için scatter'ın verdiği biçimde bir kayıt
 const veilOn=!!R.isWebGLRenderer
 // kopyalı nesnelerde (InstancedMesh) kopya başına nitelik, tek nesnelerde malzeme değeri kullanılır
 function veilPatch(m,own={value:0}){if(!veilOn||m.isShaderMaterial||m.userData.veiled)return m
@@ -28,7 +28,7 @@ cameraPose=()=>{pose0();let d=Math.max(0,t-seen);seen=t;let step=Math.min(1,d/VE
 let foe=target&&en.includes(target)?target:en.length?nearest():null
 eyes=[P,foe&&dist(foe)<9?foe.position:null].filter(Boolean).map(p=>{let x=C.position.x-p.x,z=C.position.z-p.z,len=Math.hypot(x,z)||1;return{x:p.x,z:p.z,ux:x/len,uz:z/len,len,y:.35,rise:(C.position.y-.35)/len}})
 const move=(k,on)=>on?Math.min(1-VEIL.low,k+step):Math.max(0,k-step)
-for(let b of veilPosts?[...screens,veilPosts]:screens){let ball=b.mesh.boundingSphere,near=!ball||dg||ball.center.distanceTo(P)-ball.radius<radius+9;if(!near&&!b.busy)continue
+for(let b of veilPosts?[...screens,...veilPosts]:screens){let ball=b.mesh.boundingSphere,near=!ball||dg||ball.center.distanceTo(P)-ball.radius<radius+9;if(!near&&!b.busy)continue
 b.busy=false
 for(let [i,a] of b.list){let k=a.veil||0,to=move(k,near&&covers(a.position.x,a.position.z,a.wide||1.6,a.position.y+a.scale.y*.5));if(to>0)b.busy=true;if(to!==k){a.veil=to;for(let o of b.more?[b.mesh,...b.more]:[b.mesh])(veilArray(o).setX(i,to),o.userData.veil.needsUpdate=true)}}}
 for(let o of land.children){if(o.isInstancedMesh||!o.visible)continue;let k=o.userData.veil?.own.value||0,s=veilSize(o),to=move(k,s.h>.9&&covers(o.position.x,o.position.z,s.r+.3,s.h));if(to!==k)veilGroup(o,to)}

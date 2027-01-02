@@ -86,7 +86,7 @@ let A=find([...near(-1),...near(1)],1.7),B=find([...near(1),...near(-1)],1.7)
 if(!A||!B)return towns[key]=null
 let face=p=>{let q=at(Math.max(0,p.s),0);return Math.atan2(q.x-p.x,q.z-p.z)},seller=p=>({at:p,turn:face(p),front:new V(p.x+sin(face(p))*1.55,0,p.z+cos(face(p))*1.55)})
 let houses=[];if(big)for(let s=-9;s<34&&houses.length<6;s+=3)for(let side of [-1,1])for(let o of [11,13,15,17]){if(houses.length>5)break;let p=at(s,o*side);if(ok(p,3.1,1)){p.r=3.1;p.s=s;p.turn=face(p)+(r_()-.5)*.3;used.push(p);houses.push(p);break}}
-let lamps3=[];if(big)for(let [s,o] of [[1,3.1],[1,-3.1],[9,3.1],[9,-3.1],[18,3.1],[18,-3.1],[26,-3.1],[26,3.1]]){let p=at(s,o);if(ok(p,.3))lamps3.push(p)}
+let lamps3=[];if(big)for(let [s,o] of [[1,3.1],[1,-3.1],[9,3.1],[9,-3.1],[18,3.1],[18,-3.1],[26,-3.1],[26,3.1]]){let p=at(s,o);if(ok(p,.3)&&!torch.some(l=>Math.hypot(l.x-p.x,l.z-p.z)<3)){p.kind=s==1||s==18?'mangal':'mesale';lamps3.push(p)}}
 let well=big?find([[-4,6],[-4,-6],[-7,5],[-7,-5],[15,-7],[20,7],[24,-7],[24,7]],1.1):null,z={smith:seller(A),herb:seller(B),houses,lamps:lamps3,well,mid:at(3,0),key}
 z.clear=[...houses.map(p=>({x:p.x,z:p.z,r:5})),...[A,B].map(p=>({x:p.x,z:p.z,r:3.6})),...(well?[{x:well.x,z:well.z,r:2}]:[])]
 z.hard=[...houses.map(p=>({x:p.x,z:p.z,r:2.55})),...[z.smith,z.herb].map(v=>({x:v.at.x-sin(v.turn)*1.5,z:v.at.z-cos(v.turn)*1.5,r:1.2})),...(well?[{x:well.x,z:well.z,r:.85}]:[])]
@@ -109,7 +109,7 @@ let frame_=[B(.86,.1,.2,1.05,1.05,D2+.06),B(.86,.1,.2,1.05,1.86,D2+.06),B(.1,.9,
 return[[joined(wood.concat(frame_)),skin('p-kabuk',0xa08468)],[joined(wall),skin('z-toprak',0xf3dfbb)],[joined(stone),skin('z-tas-net',0xb9b3a8)],[joined(roof),skin('z-yaprak',0xd8a765)],[new T.PlaneGeometry(.72,.74).translate(1.05,1.45,D2+.035),new T.MeshBasicMaterial({color:0xffb648})]]})()}
 function house(p,o,i){let a=group(o,p.x,0,p.z);a.rotation.y=p.turn;a.scale.setScalar(.92+i%3*.07);for(let [g,m] of houseKit()){let q=new T.Mesh(g,m);q.castShadow=q.receiveShadow=!m.isMeshBasicMaterial;a.add(q)}
 if(i%2){prop('Barrel',a,1.9,0,2.25,1,.4);prop('Crate_Wooden',a,2.5,0,1.5,.8,.2)}else prop('Crate_Wooden',a,1.7,0,2.3,.85,.6)}
-function lantern(p,o){let a=group(o,p.x,0,p.z);part(a,0x4b3320,0,1.05,0,.12,2.1,.12,soft);part(a,0x4b3320,.18,2.05,0,.5,.08,.08);part(a,0x2c2a2e,.36,1.72,0,.22,.05,.22);glow(a,0xffc05a,.36,1.86,0,.16,.24,.16,rock);part(a,0x2c2a2e,.36,2.01,0,.24,.06,.24)}
+function lantern(p,o){globalThis.standLamp?.(o,p,p.kind)}
 function wellAt(p,o){let a=group(o,p.x,0,p.z),g=joined(Array.from({length:10},(_,i)=>chipped(new T.BoxGeometry(.5,.72,.3,1,2,1),.06).translate(0,.34,.75).rotateY(i*.628)));let m=new T.Mesh(g,houseKit()[2][1]);m.castShadow=true;a.add(m);glow(a,0x1d4657,0,.45,0,1.2,.02,1.2,roundGem);for(let s of [-1,1])part(a,0x4b3320,s*.8,1,0,.13,2,.13);part(a,0x4b3320,0,1.75,0,1.7,.1,.1);let r=part(a,0x7a5632,0,2.15,.33,2.1,.09,.85);r.rotation.x=.6;r=part(a,0x7a5632,0,2.15,-.33,2.1,.09,.85);r.rotation.x=-.6}
 function person(k,v,o){let a=group(o,v.at.x,0,v.at.z);a.rotation.y=v.turn;a.tag=sign();a.tag.position.y=2.55;a.add(a.tag);a.k=k;a.dressed=false;return a}
 // gövde ve tezgâh, modeller inince giydirilir
