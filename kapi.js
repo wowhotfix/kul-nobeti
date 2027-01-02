@@ -85,6 +85,7 @@ line(){let l=[[a,0],[a,y0*.5]];for(let i=0;i<=10;i++)l.push(at(1,i/10));for(let 
 function archStones(G,a,y0,r,c,d,wide,n){let list=[],h=y0/3
 for(let s of [-1,1]){for(let i=0;i<3;i++){let w=wide+(i%2?-.05:.07);list.push({g:put(block(w,h-.02,d+(i%2?0:.06)),s*(a+w/2),h*(i+.5),0),c,moss:.6})}
 for(let i=0;i<n;i++){let u=(i+.5)/n*G.end,g=wedge(r,r+wide*(i%2?1:1.1),pi/2-u,G.end/n,d+(i%2?.05:0));if(s<0)g=g.scale(-1,1,1);g.translate(-s*(r-a),y0,0);if(s<0){let p=g.attributes.position;g.index.array.reverse()}list.push({g,c,moss:.5})}}return list}
+Object.assign(kapiKit,{gothic,archStones}) // kalinti.js
 const GREY=lin(0x8b8a90),DARKS=lin(0x6a6870),WARM=lin(0xa39580),COLD=lin(0x7f8796),OAK=lin(0x7a5234),IRON=lin(0x3c3e46),GOLD=lin(0xc08a3a)
 const KIND={
 // zindan: kayaya gömülü mahzen, iki kanatlı kapı

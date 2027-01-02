@@ -82,7 +82,7 @@ for(let k in kinds){let g=model(k),q=kinds[k];q.m=[[g.solid,mat('wood')],[g.glow
 veilPosts=Object.values(kinds).map(q=>q.v)
 if(rows.length){let g=new T.InstancedBufferGeometry;g.index=flamePlane.index;g.attributes.position=flamePlane.attributes.position;g.attributes.uv=flamePlane.attributes.uv;g.setAttribute('at',new T.InstancedBufferAttribute(new Float32Array(rows.length*4),4));g.setAttribute('ice',new T.InstancedBufferAttribute(new Float32Array(rows.length),1));fires=new T.Mesh(g,fireMat);fires.frustumCulled=false;S.add(fires)
 let n=rows.reduce((a,p)=>a+model(p.kind).spark,0);g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('seed',new T.BufferAttribute(new Float32Array(n*4),4));dots=new T.Points(g,sparkMat);dots.frustumCulled=false;S.add(dots)}
-return list.map(p=>{let g=model(p.kind),v=new V(...g.head).applyAxisAngle(new V(0,1,0),p.turn);v.x+=p.x;v.z+=p.z;v.ice=+g.ice;v.lift=g.lift;v.big=/mangal/.test(p.kind)?g.ice?.32:1.25:g.ice?.75:1;return v})},
+return list.map(p=>{let g=model(p.kind),v=new V(...g.head).applyAxisAngle(new V(0,1,0),p.turn);v.x+=p.x;v.z+=p.z;v.ice=+g.ice;v.lift=g.lift;v.big=/mangal/.test(p.kind)?g.ice?.32:1.25:g.ice?g.lift<0?.7:.38:1;return v})},
 hide(){drop();rows=[]},
 // her karede: on gecenin koyuluğu. Yalnız yakındaki direkler dizilir
 tick(on){if(!fires)return;sparkMat.uniforms.size.value=R.domElement.height*.05;emberMat.color.setScalar(.6+on)
@@ -96,7 +96,8 @@ for(let j=0;j<g.spark;j++){let h=n=>{let s=sin((d+1)*n)*43758.5;return s-Math.fl
 for(let k in kinds)for(let o of kinds[k].m){o.count=kinds[k].i;o.visible=o.count>0;o.instanceMatrix.needsUpdate=o.userData.veil.needsUpdate=true;if(o.count)o.computeBoundingSphere()}
 fires.geometry.instanceCount=f;dots.geometry.setDrawRange(0,d);for(let q of [at.at,at.ice,da.position,da.seed])q.needsUpdate=true}}
 // tek başına duran ateş (köy): kendi modeli ve alevi olan grup
-const steadyMat=new T.MeshBasicMaterial({vertexColors:true})
+const steadyMat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
+Object.assign(kapiKit,{limb,wood,metal,stones,chain,dragon,eyes,rune,knot,steadyMat}) // kalinti.js
 globalThis.standLamp=(o,p,k,s=1,flame=true)=>{let a=group(o,p.x,0,p.z),g=model(k);a.scale.setScalar(s);a.rotation.y=p.turn||0;let m=new T.Mesh(g.solid,mat('wood'));m.castShadow=m.receiveShadow=true;a.add(m,new T.Mesh(g.glow,steadyMat));if(flame)flameAt(a,g.fire[0],g.fire[1],g.fire[2],g.size);return a}
 // başlangıçtaki ve odalardaki dört küp meşale de aynı kaba meşaleye döner; alevlerini light.js koyar
 for(let o of S.children.slice())if(o.isMesh&&o.geometry?.type=='BoxGeometry'&&lamps.some(l=>{let h=l.userData.home||l.position;return Math.abs(o.position.x-h.x)<.01&&Math.abs(o.position.z-h.z)<.01&&o.position.y<1.5}))o.removeFromParent()
