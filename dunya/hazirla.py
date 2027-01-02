@@ -6,6 +6,10 @@ LEGS=5 # bölge 5 ayaktır: her ayakta 3 kamp, sonunda bir boss; bir ayağın bo
 g=bytearray()
 for k,n in re.findall(r'([A-H])([0-9a-z]+)',d['g']): g+=bytes([ord(k)-65])*int(n,36)
 assert len(g)==N*N
+def np36(n):
+    o=''
+    while n:o='0123456789abcdefghijklmnopqrstuvwxyz'[n%36]+o;n//=36
+    return o
 COST=[4,2.6,3.4,1,0,0,3.4,3.4]
 # kenardan uzak dur: su ve dağa yakın kare pahalıdır
 def away(bad,most):
@@ -63,8 +67,12 @@ def order(b,c):
     return o
 # ilk ayak başlangıca yakın olsun: başa dönüş de sayılır
 size=lambda o:sum(dist[a,b] for a,b in zip(o,o[1:]))+.6*dist[o[-1],o[0]]
-best=None
-for tour in range(30):
+# yerler önceki haritadakiyle aynıysa sıra değişmez: kampların seviyesi ve görevleri yerinde kalır. Baştan aramak için sona "yeniden" yaz
+try:
+    was=json.load(open('dunya/kurt.json'));same=was['places']==[[p['x'],p['z'],1 if p.get('boss') else 0] for p in d['places']] and len(sys.argv)<3
+except OSError:same=False
+best=(0,['start']+[k for l in was['legs'] for k in l['route']]) if same else None
+for tour in range(0 if same else 30):
     b=boss[:];c=camp[:];R.shuffle(b);R.shuffle(c);now=size(order(b,c));T=300
     while T>1:
         l=c if R.random()<.8 else b;i,j=R.sample(range(len(l)),2);l[i],l[j]=l[j],l[i];n=size(order(b,c))
@@ -99,4 +107,16 @@ for g0 in range(LEGS):
     near=min([math.dist(a,b) for i,a in enumerate(way) for b in way[i+15:]] or [99])
     bends=[abs(math.atan2(math.sin(q),math.cos(q))) for q in [math.atan2(c[1]-b[1],c[0]-b[0])-math.atan2(b[1]-a[1],b[0]-a[0]) for a,b,c in zip(way,way[1:],way[2:])]]
     print('ayak',g0+1,stops,'yol',round(S[-1]),'m, duraklar',legs[-1]['marks'],'kollar arası en az',round(near,1),'yolda engel',sum(not COST[g[cell({'x':x,'z':z})]] for x,z in way),'en dar',min(wall[cell({'x':x,'z':z})] for x,z in way)*CELL,'en keskin dönüş',round(2/max(bends),1))
-json.dump({'n':N,'cell':CELL,'g':d['g'],'places':[[p['x'],p['z'],1 if p.get('boss') else 0] for p in d['places']],'legs':legs},open('dunya/kurt.json','w'),separators=(',',':'))
+# yolun geçtiği yer en az 10 metre açık kalır: dar geçitte kenardaki su ve dağ kareleri toprağa döner
+fix=0
+for l in legs:
+    for x,z in l['way']:
+        c,r=int(x/CELL+N/2),int(z/CELL+N/2)
+        for y in range(-3,4):
+            for u in range(-3,4):
+                e=(r+y)*N+c+u
+                if u*u+y*y<=8 and not COST[g[e]]:g[e]=3;fix+=1
+print('genişletilen kare',fix)
+import itertools
+flat=''.join(chr(65+k)+np36(len(list(v))) for k,v in itertools.groupby(g))
+json.dump({'n':N,'cell':CELL,'g':flat,'places':[[p['x'],p['z'],1 if p.get('boss') else 0] for p in d['places']],'legs':legs},open('dunya/kurt.json','w'),separators=(',',':'))

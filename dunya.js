@@ -209,9 +209,10 @@ function clearCamps(){places=[];let all=[];const roadFar=(x,z)=>{let b=1e9;for(l
 const cells=(x,z,r,f)=>{let k=Math.ceil(r/CELL)+1,c=cellAt(x,z);for(let j=-k;j<=k;j++)for(let i=-k;i<=k;i++){let p=c+j*N+i,d=Math.hypot(midX(p)-x,midZ(p)-z);if(p>=0&&p<N*N&&d<=r)f(p,d)}}
 if(W.camps)W.legs.forEach((l,n)=>{for(let c of l.camps){let hit={...c,x:c.x-ox,z:c.z-oz,side:1,leg:n};if(c.from)hit.from=[c.from[0]-ox,c.from[1]-oz];all.push(hit);legs[n].camps.push(hit)}})
 else legs.forEach((l,n)=>{l.marks.slice(1,-1).forEach((m,g)=>{for(let k=0;k<2;k++){let best=-1e9,hit=null,pair=l.camps[g*2]
-for(let ds=-75;ds<=75;ds+=5)for(let side of [-1,1])for(let off=22;off<=36;off+=3.5){let s=Math.max(34,Math.min(l.road-42,m+ds)),q=l.way.find(q=>q.s>=s),x=q.x+cos(q.h)*side*off,z=q.z+sin(q.h)*side*off,score=-Math.abs(ds)*.12-(off-22)*.25
+// iyi yer çıkmazsa (göl, dağ kenarı) ikinci turda daha uzağa bakılır
+for(let wide=0;wide<2&&best<-30;wide++)for(let ds=-75-wide*45;ds<=75+wide*45;ds+=5)for(let side of [-1,1])for(let off=22;off<=36;off+=3.5){let s=Math.max(34,Math.min(l.road-42,m+ds)),q=l.way.find(q=>q.s>=s),x=q.x+cos(q.h)*side*off,z=q.z+sin(q.h)*side*off,score=-Math.abs(ds)*.12-(off-22)*.25
 if(cellAt(x,z)<0||all.some(c=>c!=pair&&Math.hypot(c.x-x,c.z-z)<34))continue
-if(pair){let d=Math.hypot(pair.x-x,pair.z-z);if(d<27||d>62)continue;score-=Math.abs(d-44)*.3}
+if(pair){let d=Math.hypot(pair.x-x,pair.z-z);if(d<27||d>62+wide*28)continue;score-=Math.abs(d-44)*.3}
 let bad=0,tree=0;cells(x,z,GLADE+2.5,p=>{if(!free(p)||kind[p]==YOL)bad++;else if(kind[p]!=CAYIR)tree++});if(bad)score-=40+bad*4
 for(let u=3;u<off;u+=2)if(!free(cellAt(q.x+cos(q.h)*side*u,q.z+sin(q.h)*side*u)))score-=60
 score+=tree*.12;if(score<=best||roadFar(x,z)<16)continue;best=score;hit={x,z,s,side,h:q.h,off,leg:n,g,k,score}}

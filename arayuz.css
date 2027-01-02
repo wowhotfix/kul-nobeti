@@ -70,7 +70,7 @@ header{border:0;border-image:var(--frame);border-radius:8px;background:var(--iro
 #compass{gap:6px}#compass button{background:var(--iron)}
 #compass #navigate{position:relative;padding:0 0 3px;background:none;border-image:none;box-shadow:none;text-shadow:0 0 3px #000,0 1px 2px #000}
 #radar{width:82%;margin:8px auto 9px;border:0;background:radial-gradient(#2b3a34,#0d1114 78%)}
-#navigate:before{content:'';position:absolute;left:0;right:0;top:0;aspect-ratio:279/294;background:url(tex/mini-harita.webp) center/100% 100% no-repeat;pointer-events:none}
+#navigate:before{content:'';position:absolute;left:0;right:0;top:0;aspect-ratio:279/294;background:url(tex/mini-harita.webp?2) center/100% 100% no-repeat;pointer-events:none}
 #tasks{display:flex;align-items:center;gap:4px}#tasks:before{width:28px;height:28px;flex:none}#compass #tasks{color:#ffdf9c;padding:4px 5px;font-size:10.5px}
 #extra button{border-radius:7px}
 @media(max-height:630px){#navigate:before{display:none}#compass #navigate{padding:4px;border-image:var(--frame);background:var(--iron)}}
