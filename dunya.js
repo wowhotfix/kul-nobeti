@@ -16,6 +16,18 @@ function wave2(x,y){let i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j;u=u*u*(3-2*u
 function away(test){let d=new Float32Array(N*N),b=1.414;for(let k=0;k<N*N;k++)d[k]=test(k)?0:1e4
 for(let j=0;j<N;j++)for(let i=0;i<N;i++){let k=j*N+i,m=d[k];if(i)m=Math.min(m,d[k-1]+1);if(j){m=Math.min(m,d[k-N]+1);if(i)m=Math.min(m,d[k-N-1]+b);if(i<N-1)m=Math.min(m,d[k-N+1]+b)}d[k]=m}
 for(let j=N-1;j>=0;j--)for(let i=N-1;i>=0;i--){let k=j*N+i,m=d[k];if(i<N-1)m=Math.min(m,d[k+1]+1);if(j<N-1){m=Math.min(m,d[k+N]+1);if(i<N-1)m=Math.min(m,d[k+N+1]+b);if(i)m=Math.min(m,d[k+N-1]+b)}d[k]=m}return d}
+// çim ile karın yürünerek birbirine geçtiği yerler: sınıra uzaklık (metre; kar tarafında artı, çim tarafında eksi). Araya dağ ya da göl giren yer sayılmaz
+const MELT=30;let cold=null
+function coldFront(){cold=null;if(W.camps)return;let c=new Float32Array(N*N).fill(99),q=[],snow=p=>land0[p]==KAR,ok=p=>free(p)&&land0[p]!=YOL
+for(let p=N;p<N*N-N;p++)if(ok(p))for(let e of [p+1,p+N])if(ok(e)&&snow(p)!=snow(e))for(let o of [p,e])if(c[o]==99){c[o]=CELL/2;q.push(o)}
+if(!q.length)return
+// kareler arası gerçek uzaklığa yakın olsun diye çapraz adım 1,4 sayılır; kuyruk küçük olduğundan yeniden gezmek ucuzdur
+for(let a=0;a<q.length;a++){let p=q[a];if(c[p]>MELT)continue;for(let [e,d] of [[p-1,1],[p+1,1],[p-N,1],[p+N,1],[p-N-1,1.4],[p-N+1,1.4],[p+N-1,1.4],[p+N+1,1.4]])if(ok(e)&&snow(e)==snow(p)&&c[e]>c[p]+d*CELL+.01){c[e]=c[p]+d*CELL;q.push(e)}}
+cold=c;for(let p=0;p<N*N;p++)if(!snow(p))c[p]=-c[p]}
+// karın payı: 0 çim, 1 kar; geçiş dışında tam değer
+const chill=(p,x,z)=>{let s=cold?.[p]??99;return Math.abs(s)>MELT?-1:Math.min(1,Math.max(0,.5+s/MELT*.5+((wave2(x/5,z/5)-.5)*.35+(wave2(x/1.7+9,z/1.7)-.5)*.2)*Math.min(1,(MELT-Math.abs(s))/9)))}
+// geçişte ağaç ve otun türü: sınıra yaklaştıkça karlı çam ile yeşil ağaç karışır
+const mixed=(k,x,z)=>{if(!cold||k>SONBAHAR&&k!=KAR)return k;let c=cellAt(x,z),h=chill(c,midX(c),midZ(c));if(h<0)return k;let n=Math.abs(sin(x*12.9898+z*78.233)*43758.5453)%1;return k==KAR?(h<.5&&n<.3?ORMAN:k):h>.3&&n<h*.9?KAR:k}
 const free=p=>kind[p]!=SU&&kind[p]!=DAG&&kind[p]!=LAV
 // plandan arazi: yükseklik, yürünmez yerler, zemin boyası, yola dönüş okları
 function build(){N=W.n;CELL=W.cell;SIZE=N*CELL;[ox,oz]=W.legs[0].way[0];kind=new Uint8Array(N*N);let at=0;for(let [,k,n] of W.g.matchAll(/([A-K])([0-9a-z]+)/g)){n=parseInt(n,36);kind.fill(k.charCodeAt()-65,at,at+=n)}
@@ -26,6 +38,7 @@ land0=kind.slice();for(let n=0;n<14;n++){let o=land0.slice();for(let p=N;p<N*N-N
 let rock=away(p=>kind[p]!=DAG),deep=away(p=>kind[p]!=SU),shore=away(p=>kind[p]==SU),M=N+1;high=new Float32Array(M*M)
 for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){let p=Math.min(N-1,j)*N+Math.min(N-1,i),h=0;if(kind[p]==SU)h=-Math.min(2.6,.5+deep[p]*.35);else if(kind[p]==DAG)h=Math.min(34,rock[p]**1.12*1.5)*(.5+wave2(i/7,j/7)*.75);high[j*M+i]=h}
 for(let r=0;r<2;r++){let o=high.slice();for(let j=1;j<N;j++)for(let i=1;i<N;i++){let p=j*M+i;if(o[p])high[p]=(o[p]*2+o[p-1]+o[p+1]+o[p-M]+o[p+M])/6}}
+coldFront()
 // yürünmez yerlerin yumuşatılmış alanı: kenara gelen kayarak ilerler
 wall=new Float32Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++){let a=0,n=0;for(let y=-1;y<2;y++)for(let x=-1;x<2;x++)if(i+x>=0&&j+y>=0&&i+x<N&&j+y<N){a+=!free((j+y)*N+i+x);n++}else{a++;n++}wall[j*N+i]=a/n}
 // yola uzaklık
@@ -51,9 +64,17 @@ float vein=abs(sin(lw.x*.55+2.3*sin(lw.y*.37)+rag*2.)+sin(lw.y*.61+2.1*sin(lw.x*
 lc=mix(lc,lc*vec3(.34,.26,.27),nw.g);lc=mix(lc,lc*vec3(1.05,.5,1.75),nw.b);lc=mix(lc,vec3(.02,.008,.006),nw.r);
 lglow=nw.r*mix(vec3(.55,.03,.005),vec3(1.9,.42,.04),flow*flow*(.5+rag))+(1.-nw.r)*crack*(nw.g*vec3(1.1,.1,.014)+nw.b*vec3(.3,.045,.62))*(.75+.25*sin(now*1.4+lw.x*.2));}`}
 const ashen=f=>f.replace('vec3 ink=texture2D(tInk,lq).rgb*2.;',ASH.pick).replace('diffuseColor.rgb=lc*',ASH.paint+'diffuseColor.rgb=lc*').replace('smoothstep(15.,20.,vW.y','(1.-dark)*smoothstep(15.,20.,vW.y').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=lglow;').replace('uniform float span;','uniform float span,dark,now;')
-function paint(shore){let a=new Uint8Array(N*N*4),b=new Uint8Array(N*N*4)
+function paint(shore){let bank=W.camps?null:away(p=>kind[p]==KAR)
+let a=new Uint8Array(N*N*4),b=new Uint8Array(N*N*4)
 for(let p=0;p<N*N;p++){let k=kind[p],l=land0[p],c=INKS[l],i=p*4,sand=k!=DAG&&shore[p]<4
 a[i]=sand?235:k==YOL?200:l==SONBAHAR?90:l==KUL?70:0;a[i+1]=k==DAG?255:l==KUL?120:0;a[i+2]=l==KAR&&k!=YOL?255:0;a[i+3]=k==YOL?255:0
+// karın altı topraktır: kar bitince önce toprak çıkar, araya yeşil çizgi girmez. Açık toprağa kenardan kar taşar, içeride öbek öbek seyrelir
+let drift=0;if(!W.camps&&l==KAR){if(k==KAR)a[i]=200;else if(k==YOL){let q=Math.min(1,Math.abs(cold?.[p]??99)/MELT),n=(wave2(midX(p)/4.3+7,midZ(p)/4.3)-.5)*.75+(wave2(midX(p)/1.9,midZ(p)/1.9+5)-.5)*.3;drift=Math.min(1,Math.max(0,Math.max(.27-.1*q,.95-.22*q-bank[p]*(.14+.1*q))+n));a[i+2]=255*drift}}
+// dağın eteği yanındaki zemini sürdürür: karlı tarafta kar, yolda toprak; arada parlak yeşil şerit kalmaz
+if(k==DAG&&!W.camps){let l=[p-1,p+1,p-N,p+N,p-N-1,p-N+1,p+N-1,p+N+1].map(e=>kind[e]);if(l.includes(KAR))a[i+2]=255;if(l.includes(KAR)||l.includes(YOL))a[i]=200}
+let f=k==DAG||k==SU?-1:chill(p,midX(p),midZ(p))
+if(f>=0){let g=l==KAR?INKS[ORMAN]:c,e=INKS[KAR],u=Math.min(1,f*1.5);c=[0,1,2].map(n=>g[n]*(1-u)+[1.02,.93,.78][n]*u*.55+e[n]*u*.45) // çim sınıra yaklaştıkça solar
+let w=Math.min(1,Math.max(0,(f-.28)/.5));if(k==YOL)a[i+2]=255*(l==KAR?drift*Math.min(1,w*1.6):w*(.45+wave2(midX(p)/4.3+7,midZ(p)/4.3)*.7));else{a[i+2]=255*w;if(!sand)a[i]=Math.max(l==SONBAHAR?90:0,200*Math.min(1,Math.max(0,(f-.1)/.32)))}} // arada çıplak, kırağılı toprak
 b[i]=c[0]*127;b[i+1]=c[1]*127;b[i+2]=c[2]*127;b[i+3]=255
 if(W.camps){a[i]=sand&&k!=LAV?120:k==YOL?200:60;a[i+1]=k==DAG?255:40;a[i+2]=k==KOZ?255:0;b[i+2]=k==MOR?255:0;b[i+3]=k==LAV?255:0}}
 let mk=d=>{let x=new T.DataTexture(d,N,N);x.magFilter=x.minFilter=T.LinearFilter;x.needsUpdate=true;return x};U.tMix.value?.dispose();U.tInk.value?.dispose();U.dark.value=+!!W.camps;U.tMix.value=mk(a);U.tInk.value=mk(b);U.off.value.set(ox,oz);U.span.value=SIZE}
@@ -126,9 +147,9 @@ const open=(x,z,r)=>!globalThis.nodeNear?.(x,z,r)&&Math.hypot(x,z)>10+r&&places.
 const tidy=(k,b,i)=>lawnOn()&&LUSH[k]&&b<=.985&&(b<.36||i%(b>.968?3:9)!=0)
 function grow(cx,cz){let seed=(cx*73856093^cz*19349663)>>>0,r=()=>((seed=Math.imul(seed^seed>>>15,1|seed)+0x6D2B79F5>>>0)/4294967296),trees=[],low=[],x0=cx*CH-ox,z0=cz*CH-oz
 let clear=(x,z,d)=>[[d,0],[-d,0],[0,d],[0,-d]].every(([a,b])=>{let k=kindAt(x+a,z+b);return k!=YOL&&k!=SU&&k!=LAV}),far=(x,z)=>(gap[cellAt(x,z)]??9)*CELL
-for(let g=5,j=0;j<CH/g;j++)for(let i=0;i<CH/g;i++){let x=x0+(i+.1+r()*.8)*g,z=z0+(j+.1+r()*.8)*g,a=r(),b=r(),s=r(),t=r(),k=kindAt(x,z),f=flora(k);if(k==DAG){if(a<.12)low.push({n:STONES[Math.floor(b*3)],x,z,s:1+s*2,r:t*7,ink:W.camps?0x7d6a78:0xb8bcb8});continue}
+for(let g=5,j=0;j<CH/g;j++)for(let i=0;i<CH/g;i++){let x=x0+(i+.1+r()*.8)*g,z=z0+(j+.1+r()*.8)*g,a=r(),b=r(),s=r(),t=r(),k=mixed(kindAt(x,z),x,z),f=flora(k);if(k==DAG){if(a<.12)low.push({n:STONES[Math.floor(b*3)],x,z,s:1+s*2,r:t*7,ink:W.camps?0x7d6a78:0xb8bcb8});continue}
 if(!f||a>(g/f.gap)**2*(rich&&k!=CAYIR?.52:1)*(wave2(x/30,z/30)*1.2+.3)||!clear(x,z,3)||far(x,z)<7||!open(x,z,2))continue;let kinds=rich&&worldKit.Mese_1&&!W.camps?GROVE[k]:f.tree,n=kinds[Math.floor(b*kinds.length)],size=TALL[n]*(1+s*.6);trees.push({n,x,z,s:size/modelHigh(n),r:t*7,ink:f.ink,veil:0,position:{x,y:size*.5,z},scale:{y:size},wide:modelWide(n)*size/modelHigh(n)*(NEWTREE[n]?.95:.8)+.3})}
-for(let i=0;i<(rich?LITE?130:320:LITE?80:210);i++){let x=x0+r()*CH,z=z0+r()*CH,b=r(),s=r(),t=r(),k=kindAt(x,z);let f=flora(k);if(!f||!clear(x,z,.8)||far(x,z)<3||f.low<t||globalThis.nodeNear?.(x,z,-.2))continue;if(k==KAR&&b>.2)continue;if(tidy(k,b,i))continue;let n=b>.985?STONES[0]:rich&&b>.968&&worldKit.Cali_1&&far(x,z)>5?'Cali_1':LOWS[Math.floor(b*14)]||LOWS[i%2];if(rich&&n=='Bush_Common'&&worldKit.Cali_1)n='Cali_1';let c=n[0];if(rich&&worldKit.Grass_P1){let q=(k==KAR||!lawnOn())&&k!=CAYIR&&!W.camps&&i%(k==KAR?53:31)==7?['Fidan_1']:k!=KAR&&PHOTO[n];if(q){n=q[Math.floor(t*97)%q.length];let v=SIZES[n[0]];low.push({n,x,z,s:v[0]+s*v[1],r:t*7,ink:f.ink});continue}}low.push({n,x,z,s:n=='Cali_1'?(b<.9?.28+s*.4:.6+s*.6):c=='R'?.4+s:c=='B'?.5+s*.4:n=='Fern_1'?.4+s*.3:n[0]=='F'?.35+s*.3:.45+s*.5,r:t*7,ink:c=='R'?W.camps?0x7d6a78:0xa3aba2:f.ink})}
+for(let i=0;i<(rich?LITE?130:320:LITE?80:210);i++){let x=x0+r()*CH,z=z0+r()*CH,b=r(),s=r(),t=r(),k=mixed(kindAt(x,z),x,z);let f=flora(k);if(!f||!clear(x,z,.8)||far(x,z)<3||f.low<t||globalThis.nodeNear?.(x,z,-.2))continue;if(k==KAR&&b>.2)continue;if(tidy(k,b,i))continue;let n=b>.985?STONES[0]:rich&&b>.968&&worldKit.Cali_1&&far(x,z)>5?'Cali_1':LOWS[Math.floor(b*14)]||LOWS[i%2];if(rich&&n=='Bush_Common'&&worldKit.Cali_1)n='Cali_1';let c=n[0];if(rich&&worldKit.Grass_P1){let q=(k==KAR||!lawnOn())&&k!=CAYIR&&!W.camps&&i%(k==KAR?53:31)==7?['Fidan_1']:k!=KAR&&PHOTO[n];if(q){n=q[Math.floor(t*97)%q.length];let v=SIZES[n[0]];low.push({n,x,z,s:v[0]+s*v[1],r:t*7,ink:f.ink});continue}}low.push({n,x,z,s:n=='Cali_1'?(b<.9?.28+s*.4:.6+s*.6):c=='R'?.4+s:c=='B'?.5+s*.4:n=='Fern_1'?.4+s*.3:n[0]=='F'?.35+s*.3:.45+s*.5,r:t*7,ink:c=='R'?W.camps?0x7d6a78:0xa3aba2:f.ink})}
 // devrilmiş kütükler
 if(rich&&worldKit.Kutuk_1)for(let i=0;i<5;i++){let x=x0+r()*CH,z=z0+r()*CH,s=r(),t=r(),k=kindAt(x,z);if((k==ORMAN||k==SONBAHAR||k==KUL||k==MOR)&&clear(x,z,2)&&far(x,z)>5&&open(x,z,2))low.push({n:'Kutuk_1',x,z,s:1.2+s*.7,r:t*7,ink:0x5f9440})}
 // zemine gömülü gerçek küçük taşlar, öbek öbek
@@ -181,14 +202,14 @@ add(mx,a){if(this.n>=this.cap)return-1;this.o.setMatrixAt(this.n,mx);let k=toneO
 end(){this.o.count=this.n;this.o.visible=this.n>0;this.o.instanceMatrix.needsUpdate=this.o.instanceColor.needsUpdate=true;if(this.veil)this.veil.needsUpdate=true;this.n=0}}
 const herds={},masks=[]
 // düzgün çim (cim.js): orman, çayır ve sonbahar toprağında; kül diyarında ve düz görünümde yoktur
-const lawn=makeLawn(U,windU,field),LUSH={[ORMAN]:1,[CAYIR]:1,[SONBAHAR]:1},lawnOn=()=>rich&&!W.camps
+const lawn=makeLawn(U,windU,field),LUSH={[ORMAN]:1,[CAYIR]:1,[SONBAHAR]:1},lawnOn=()=>rich&&!W.camps,lush=(x,z)=>{let p=cellAt(x,z),k=p<0?SU:kind[p];if(LUSH[k])return true;if(k!=KAR||!cold)return false;let h=chill(p,midX(p),midZ(p));return h>=0&&h<.45}
 function herdOf(n,near){let k=n+(near?'+':'');return herds[k]??=(()=>{let tall=TALL[n],l=(near?worldKit[n]:worldKit[n].thin||worldKit[n]).map(m=>new Herd(m,tall?near?70:220:/Grass/.test(n)?(LITE?700:1900)*(rich?1.7:1):rich?700:300,near,near&&tall));if(near&&tall){let b={mesh:l[0].o,more:l.slice(1).map(h=>h.o),list:[]};masks.push(b);l.mask=b}return l})()}
 let last={x:1e9,z:0,a:0},shown=0
 const mx=new T.Matrix4,q0=new T.Quaternion,UP=new V(0,1,0),v0=new V,v1=new V
 function stream(){let jump=Math.hypot(P.x-last.x,P.z-last.z),cx=Math.floor((P.x+ox)/CH),cz=Math.floor((P.z+oz)/CH),r=Math.ceil(VIEW/CH)
 for(let [k,o] of tiles)if(Math.hypot((o.cx+.5)*CH-ox-P.x,(o.cz+.5)*CH-oz-P.z)>VIEW+CH*1.6){field.remove(o.mesh);o.mesh.geometry.dispose();tiles.delete(k);bins=null}
 let want=[];for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){let d=Math.hypot(i,j);if(d<=r+.3&&!tiles.has((cx+i)+','+(cz+j)))want.push([d,cx+i,cz+j])}
-if(want.length){want.sort((a,b)=>a[0]-b[0]);for(let [,x,z] of want.slice(0,jump>20?1e9:2)){let mesh=new T.Mesh(tileGeo(x,z),ink);mesh.userData.noCast=mesh.receiveShadow=true;field.add(mesh);tiles.set(x+','+z,{cx:x,cz:z,mesh,...grow(x,z),lawn:lawnOn()?lawn.sow(mesh,CH,(x,z)=>LUSH[kindAt(x,z)],(x,z,r)=>globalThis.nodeNear?.(x,z,r)?.45:1):[]})}bins=null;jump=9}
+if(want.length){want.sort((a,b)=>a[0]-b[0]);for(let [,x,z] of want.slice(0,jump>20?1e9:2)){let mesh=new T.Mesh(tileGeo(x,z),ink);mesh.userData.noCast=mesh.receiveShadow=true;field.add(mesh);tiles.set(x+','+z,{cx:x,cz:z,mesh,...grow(x,z),lawn:lawnOn()?lawn.sow(mesh,CH,lush,(x,z,r)=>globalThis.nodeNear?.(x,z,r)?.45:1):[]})}bins=null;jump=9}
 if(jump<2.5&&Math.abs(sin((last.a-yaw)/2))<.06)return;last={x:P.x,z:P.z,a:yaw};shown=0
 let away2=radius*cos(pitch),sx=sin(yaw),sz=cos(yaw),wide=Math.tan(C.fov*pi/360)*C.aspect*1.25,seen=(x,z,m)=>{let a=x-P.x-sx*away2,b=z-P.z-sz*away2,f=-a*sx-b*sz;return f>-m&&Math.abs(a*sz-b*sx)<Math.max(0,f)*wide+m}
 for(let b of masks)b.list.length=0
