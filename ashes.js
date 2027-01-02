@@ -90,8 +90,8 @@ o.sword=group(o,-.52,1,.26);let b=part(o.sword,0xffffff,0,.62,0,.12,1.25,.07);b.
 function ghostUpdate(d){if(!ghosts.length)return
 let list=ghostOn(),foe=nearest()
 ghosts.forEach((o,i)=>{o.cd-=d;let ang=hero.rotation.y+pi+(i-(ghosts.length-1)/2)*.62,fight=foe&&en.includes(foe)&&dist(foe)<7.5&&clearShot(P,foe.position)
-let a2=i/ghosts.length*2*pi+t*.25,aim=fight?foe.position.clone().add(new V(sin(a2)*1.45,0,cos(a2)*1.45)):P.clone().add(new V(sin(ang)*2.3,0,cos(ang)*2.3))
-if(o.position.distanceTo(P)>12)o.position.copy(P);if(o.position.distanceTo(aim)>.2)walk(o,aim,d*7.5*Math.max(1,stride()/1.3));bound(o.position);o.position.y=.12+.09*sin(t*3+i)
+let a2=i/ghosts.length*2*pi+t*.25,aim=globalThis.ghostSpot?.(o)||(fight?foe.position.clone().add(new V(sin(a2)*1.45,0,cos(a2)*1.45)):P.clone().add(new V(sin(ang)*2.3,0,cos(ang)*2.3)))
+if(o.position.distanceTo(P)>12)o.position.copy(P);if(Math.hypot(o.position.x-aim.x,o.position.z-aim.z)>.2)walk(o,aim,d*7.5*Math.max(1,stride()/1.3));bound(o.position);o.position.y=.12+.09*sin(t*3+i)
 o.sword.rotation.x=o.cd>1?1.6:.5
 if(!fight)o.echo=0;else if(o.position.distanceTo(foe.position)<2.1&&o.cd<=0){o.cd=1.3;walk(o,foe.position,0);ghostStrike(o,i,list[i],foe);foe=nearest()}})}
 function slotOk(){return D.slots<5||D.slots==5&&D.tal[6]>0}

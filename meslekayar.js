@@ -18,6 +18,8 @@ tool:{cost:[1e5,2e5,5e5,1e6,2e6,3e6,4e6,5e6,6e6,7e6], // kazma ve makasın kadem
 speed:.05,twin:.1},    // her kademe toplama hızını ve bir parçanın iki gelme şansını bu kadar artırır
 bank:45,bankBy:'job', // banka hangi seviyede açılır; 'job' mesleğin kendi seviyesi, 'char' karakter seviyesi
 learnOre:10,learnHerb:12, // öğretici görevde toplanacak miktar
+ghost:1,              // AFK toplama için gereken aktif nöbetçi sayısı; toplamayı o yapar
+stand:3.2,            // AFK toplarken karakterin damara uzaklığı
 gift:3}              // mesleklerden önce 10. seviyeyi geçmiş kayıtlara verilen kit
 const CRAFTMAX=60,craftNeed=l=>10+4*l // l. seviyeden sonrakine geçmek için gereken tecrübe (1. kademe parça 1, 2. kademe 2 verir)
 // lv: karakter bu seviyeye gelmeden toplanamaz (yoksa CRAFT.open)
@@ -41,7 +43,7 @@ guc:{k:'elx_guc',lv:40,use:{guzelavrat:CRAFT.elixCost},n:'Güç iksiri',ink:'#a0
 zirh:{k:'elx_zirh',lv:50,use:{atkuyrugu:CRAFT.elixCost},n:'Zırh iksiri',ink:'#7fe08a',buff:1,t:'20 dakika aldığın hasar %10 azalır'},
 direnc:{k:'elx_direnc',lv:60,use:{guzelavrat:CRAFT.elixCost/2,atkuyrugu:CRAFT.elixCost/2},n:'Direnç iksiri',ink:'#6fd6ff',buff:1,t:'20 dakika kırmızı ve mor alanlardan gelen hasar %25 azalır'}}
 // Meslekler ekranı buradan kurulur. Yeni meslek için buraya bir satır, RAW'a toplayacağı şeyler (job: aynı harf) eklenir; ekran kartını, yolunu ve açılanlarını kendi çizer.
-// tool: geliştirilen aletin adı. done: öğretici görevin kaçıncı adımında AFK toplama açılır. path: meslek seviyesiyle açılanlar; parça sayısı yieldAt'ten kendiliğinden gelir, başka kilit eklemek için {lv,n,d}
+// tool: geliştirilen aletin adı. done: öğretici görevin kaçıncı adımında meslek öğrenilmiş sayılır (AFK toplama ayrıca CRAFT.ghost kadar nöbetçi ister). path: meslek seviyesiyle açılanlar; parça sayısı yieldAt'ten kendiliğinden gelir, başka kilit eklemek için {lv,n,d}
 const JOBS={
 m:{n:'Madencilik',icon:'⛏',ink:'#ffb35c',done:5,spot:'damar',from:'damardan',afk:'AFK maden topla',tool:'Kazma',path:[],
 about:'Haritadaki damarlardan cevher çıkarırsın. Tamirci cevherden tamir kiti yapar, kit de dövüşte yıpranan ekipmanını onarır.'},

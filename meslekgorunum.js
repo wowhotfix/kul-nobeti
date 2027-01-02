@@ -66,12 +66,12 @@ function showNodes(){let k=craft.key();if(k!=keyWas){for(let o of shown.values()
 if(!k||!worldKit){for(let o of shown.values())o.visible=false;return}
 if(t>due||t<due-1){due=t+.35;let list=D.lv>=CRAFT.open-1||gm?craft.nodes():craft.nodes();for(let n of list){let near=craft.far(n)<SEE;if(near&&!shown.has(n.id)){let o=build(n);o.n=n;shown.set(n.id,o)}else if(!near&&shown.has(n.id)){let o=shown.get(n.id);o.removeFromParent();shown.delete(n.id)}}}
 let A=craftAim()
-for(let o of shown.values()){let n=o.n,live=craft.live(n),want=live?1:0,hit=t-(n.hit??-9);o.k=(o.k??want)+(want-(o.k??want))*.14;o.visible=o.k>.03;let shake_=hit<.28&&hit>=0?sin(hit*60)*(.28-hit)*.22:0;o.scale.setScalar(o.full*Math.max(.01,o.k));o.rotation.z=shake_;o.rotation.y=n.turn+shake_*.4}
+for(let o of shown.values()){let n=o.n,live=craft.live(n),want=live?1:0,hit=t-(n.hit??-9);o.k=(o.k??want)+(want-(o.k??want))*.14;o.visible=o.k>.03;let shake_=hit<.28&&hit>=0?sin(hit*60)*(.28-hit)*.22:0;let pull=globalThis.soulPull?.(n)||0;if(pull)shake_+=sin(t*47)*.011*pull;o.scale.setScalar(o.full*Math.max(.01,o.k));o.rotation.z=shake_;o.rotation.y=n.turn+shake_*.4}
 // adı: en yakındaki yerin üstünde
 let best=null,m=6.5;for(let o of shown.values())if(o.visible&&craft.live(o.n)&&craft.far(o.n)<m){m=craft.far(o.n);best=o}
 if(!nameTag){nameTag=sign();S.add(nameTag)}nameTag.visible=!!best&&!job?.work;if(best){let R=RAW[best.n.k];nameTag.position.set(best.n.x,best.n.job=='m'?1.9:1.95,best.n.z);nameTag.write(R.n,craft.rawOpen(best.n.k)?R.latin||'Maden damarı':'🔒 '+craft.rawLock(best.n.k),R.ink)}
 return A}
-strikeFx=n=>{let c=new T.Color(RAW[n.k].ink),m=n.job=='m',q={x:n.x+(P.x-n.x)*.35,y:m?.55:.5,z:n.z+(P.z-n.z)*.35};shake=Math.max(shake,m?.05:0);if(!fxKit)return
+strikeFx=n=>{let w=job?.ghost&&ghosts[0]?ghosts[0].position:P,c=new T.Color(RAW[n.k].ink),m=n.job=='m',q={x:n.x+(w.x-n.x)*.35,y:m?.55:.5,z:n.z+(w.z-n.z)*.35};if(w==P)shake=Math.max(shake,m?.05:0);if(!fxKit)return
 for(let i=0;i<(LITE?8:16);i++){let a=rand()*6.3,v=m?1.6+rand()*2.4:.6+rand();fxKit.dotFx({...q},[sin(a)*v,m?1.5+rand()*2.6:1+rand(),cos(a)*v],m?i%3?[c.r*2,c.g*2,c.b*2]:[2.4,1.7,.7]:i%3?[.25,.6,.15]:[c.r*1.5,c.g*1.5,c.b*1.5],{life:.35+rand()*.4,size:m?.03+rand()*.03:.035+rand()*.03,g:m?9:3,drag:1})}}
 // --- köy
 // Yerler yolun başından ölçülür; yürünmeyen ya da geçide yakın aday elenir
@@ -136,32 +136,77 @@ const H2=mk([-.02,-.46,-.02,-6,6,0,-10,10,-2,.12,-.44,.32,0,56,-14],[-.26,-.2,.2
 const now=mk([...M0.n.slice(0,15)],[0,0,0],[0,1,0],[0,0,1],FP.slice(),0)
 function mix(a,b,k){for(let i=0;i<21;i++)now.n[i]=a.n[i]+(b.n[i]-a.n[i])*k;for(let i=0;i<6;i++)now.feet[i]=a.feet[i]+(b.feet[i]-a.feet[i])*k;now.hand.lerpVectors(a.hand,b.hand,k);now.dir.lerpVectors(a.dir,b.dir,k).normalize();now.edge.lerpVectors(a.edge,b.edge,k).normalize();now.off=a.off+(b.off-a.off)*k}
 let tool=null,sickle=null,w=0,kind='m',wasT=0,hid=[]
-function makeTool(){tool=new T.Group;let wood=0x6e4526,iron=0x8b939c;let s=part(tool,wood,0,0,.1,.036,.036,.74,soft);part(tool,0x3a2617,0,0,.43,.06,.085,.075,rock)
+function makeTool(hand=rig.b.hand_r){let tool=new T.Group,sickle;let wood=0x6e4526,iron=0x8b939c;let s=part(tool,wood,0,0,.1,.036,.036,.74,soft);part(tool,0x3a2617,0,0,.43,.06,.085,.075,rock)
 // iki yana kıvrılan kazma başı; y ekseni vuruş yönü
 let head=new T.Shape;head.moveTo(0,.035);head.quadraticCurveTo(.17,.03,.31,-.09);head.quadraticCurveTo(.16,-.035,0,-.035);head.quadraticCurveTo(-.16,-.035,-.31,-.09);head.quadraticCurveTo(-.17,.03,0,.035)
-let g=new T.ExtrudeGeometry(head,{depth:.045,bevelEnabled:false}).translate(0,0,-.0225).rotateY(pi/2).rotateX(pi/2);let m=new T.Mesh(g,new T.MeshStandardMaterial({color:iron,roughness:.4,metalness:.55}));m.position.z=.45;m.castShadow=true;tool.add(m);rig.b.hand_r.add(tool);tool.position.set(.034,-.095,.02)
+let g=new T.ExtrudeGeometry(head,{depth:.045,bevelEnabled:false}).translate(0,0,-.0225).rotateY(pi/2).rotateX(pi/2);let m=new T.Mesh(g,new T.MeshStandardMaterial({color:iron,roughness:.4,metalness:.55}));m.position.z=.45;m.castShadow=true;tool.add(m);hand.add(tool);tool.position.set(.034,-.095,.02)
 // makas: çapraz iki kanat, her kesişte açılıp kapanır
 sickle=new T.Group;sickle.half=[1,-1].map(d=>{let h=new T.Group;h.position.z=.1;let sh=new T.Shape;sh.moveTo(-.016*d,-.02);sh.lineTo(.02*d,-.01);sh.quadraticCurveTo(.03*d,.12,.002*d,.24);sh.lineTo(-.008*d,.1);let b=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.009,bevelEnabled:false}).rotateX(pi/2).translate(0,d*.005+.004,0),new T.MeshStandardMaterial({color:iron,roughness:.35,metalness:.55,side:T.DoubleSide}));
 let arm_=part(h,wood,-.022*d,d*.005,-.06,.02,.02,.1,soft);arm_.rotation.y=.35*d;let ring=new T.Mesh(new T.TorusGeometry(.034,.009,6,14),arm_.material);ring.rotation.x=pi/2;ring.scale.y=1.3;ring.position.set(-.045*d,d*.005,-.135);b.castShadow=true;h.add(b,ring);h.blade=b.material;sickle.add(h);return h});part(sickle,0xd8b25a,0,.006,.1,.022,.03,.022,rock);sickle.iron=sickle.half.map(h=>h.blade);tool.iron=[m.material];
-rig.b.hand_r.add(sickle);sickle.position.set(.034,-.095,.02);sickle.rotation.z=.95;sickle.scale.setScalar(1.55)}
+hand.add(sickle);sickle.position.set(.034,-.095,.02);sickle.rotation.z=.95;sickle.scale.setScalar(1.55);return[tool,sickle]}
+// aletin demiri kademe rengini alır
+function tint(T_,k){let l=craft.toolLv(k);if(T_.step===l)return;T_.step=l;let c=TOOLINK[Math.ceil((l+1)/2)-1]??TOOLINK.at(-1);for(let m of T_.iron){m.color.set(c);m.emissive?.set(c);m.emissiveIntensity=l>7?.45:l>1?.12:0}}
+// evreye (u) göre duruşu now'a yazar; makas uzanırken açık, keserken üç kez kırpar
+function phase(kind,u,sickle){if(kind=='h'){let a=u>.3&&u<.6?.1+.3*Math.abs(Math.cos((u-.3)*31.4)):.3;sickle.half[0].rotation.y=-a;sickle.half[1].rotation.y=a}
+if(kind=='m'){if(u<.42)mix(M0,M1,smooth(u/.42));else if(u<.58)mix(M1,M2,((u-.42)/.16)**2.2);else if(u<.68)mix(M2,M2,0);else mix(M2,M0,smooth((u-.68)/.32))
+torsoOf(now);va2.copy(pH).addScaledVector(now.dir,now.off).sub(pC).applyQuaternion(qi.copy(qCh).invert());now.n[9]=va2.x;now.n[10]=va2.y;now.n[11]=va2.z}
+else{if(u<.3)mix(H0,H1,smooth(u/.3));else if(u<.58){mix(H1,H1,0);let q=sin((u-.3)*48);now.hand.x+=q*.035;now.hand.z+=q*.02}else if(u<.76)mix(H1,H2,smooth((u-.58)/.18));else mix(H2,H0,smooth((u-.76)/.24))}}
 const smooth=k=>{k=Math.min(1,Math.max(0,k));return k*k*(3-2*k)}
 {let p0=poseHero;poseHero=m=>{p0(m);if(!rig||D.role||!worldKit)return;let j=craft.working(),dt=Math.min(.1,Math.max(0,t-wasT));wasT=t;if(j)kind=j.n.job;w+=((j?1:0)-w)*(1-Math.exp(-dt*(j?11:18)));if(w<.02){if(hid.length){for(let [o,v] of hid)o.visible=v;hid=[];tool.visible=sickle.visible=false;wearHero()}w=j?w:0;if(!j)return}
-if(!tool)makeTool()
+if(!tool)[tool,sickle]=makeTool()
 // eldeki silah ve kalkan toplarken görünmez
 for(let o of [...rig.b.hand_r.children,...(rig.arm.parent==rig.b.lowerarm_l?[rig.arm]:[])])if(!o.isBone&&o!=tool&&o!=sickle&&o.visible){if(!hid.some(h=>h[0]==o))hid.push([o,true]);o.visible=false}
 let seen_=w>.35;tool.visible=seen_&&kind=='m';sickle.visible=seen_&&kind=='h'
-if(seen_){let T_=kind=='m'?tool:sickle,l=craft.toolLv(kind);if(T_.step!==l){T_.step=l;let c=TOOLINK[Math.ceil((l+1)/2)-1]??TOOLINK.at(-1);for(let m of T_.iron){m.color.set(c);m.emissive?.set(c);m.emissiveIntensity=l>7?.45:l>1?.12:0}}}
+if(seen_)tint(kind=='m'?tool:sickle,kind)
 let u=j?craft.beat():0
-// makas ağzı: uzanırken açık, keserken üç kez kırpar
-if(kind=='h'){let a=u>.3&&u<.6?.1+.3*Math.abs(Math.cos((u-.3)*31.4)):.3;sickle.half[0].rotation.y=-a;sickle.half[1].rotation.y=a}
-if(kind=='m'){if(u<.42)mix(M0,M1,smooth(u/.42));else if(u<.58)mix(M1,M2,((u-.42)/.16)**2.2);else if(u<.68)mix(M2,M2,0);else mix(M2,M0,smooth((u-.68)/.32))
-torsoOf(now);va2.copy(pH).addScaledVector(now.dir,now.off).sub(pC).applyQuaternion(qi.copy(qCh).invert());now.n[9]=va2.x;now.n[10]=va2.y;now.n[11]=va2.z}
-else{if(u<.3)mix(H0,H1,smooth(u/.3));else if(u<.58){mix(H1,H1,0);let q=sin((u-.3)*48);now.hand.x+=q*.035;now.hand.z+=q*.02}else if(u<.76)mix(H1,H2,smooth((u-.58)/.18));else mix(H2,H0,smooth((u-.76)/.24))}
-solvePose(now,w,1)}}
+phase(kind,u,sickle);solvePose(now,w,1)}}
+// --- AFK: toplamayı nöbetçi yapar. Madende ruh ellerini uzatıp büyü yapar, kazma damarın başında kendi uçup vurur; bitkide makası kendisi tutar.
+// Kopan parçalar sarmal çizerek ellerinin arasındaki küreye emilir, küre bar doldukça büyür, bar dolunca karaktere uçar.
+const CA=mk([0,0,-.05,0,-8,0,0,-12,0,.24,.2,.36,0,8,-20],[-.24,.2,.36],[.25,.9,.35],[0,.3,1],FP,0),CB=mk([0,-.03,.06,0,10,0,0,12,0,.15,-.04,.5,0,8,-20],[-.15,-.04,.5],[.3,.4,.85],[0,.3,1],FP,0)
+const SH=LITE?14:26,gifts=[],hA=new V,hB=new V,sA=new V,dm=new T.Object3D;let fx=null,fxW=0,fxN=null,fxFrom=null
+function makeFx(){fx=group(S);let c=document.createElement('canvas');c.width=c.height=64;let x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.25,'#ffffffb0');g.addColorStop(1,'#fff0');x.fillStyle=g;x.fillRect(0,0,64,64);fx.tex=new T.CanvasTexture(c)
+fx.ink=new T.MeshBasicMaterial({toneMapped:false});fx.sh=new T.InstancedMesh(new T.OctahedronGeometry(1),fx.ink,SH);fx.sh.frustumCulled=false;fx.sh.userData.noCast=true;fx.add(fx.sh)
+fx.orb=orbOf();fx.pick=makeTool(fx)[0];fx.children.find(o=>o.half).visible=false;fx.pick.scale.setScalar(1.9);fx.pick.children[0].material=new T.MeshStandardMaterial({color:0x8a6cff,emissive:0x5a3cff,emissiveIntensity:.9,roughness:.5})}
+function orbOf(){let o=group(fx);o.core=new T.Mesh(roundGem,new T.MeshBasicMaterial({toneMapped:false}));o.halo=new T.Sprite(new T.SpriteMaterial({map:fx.tex,transparent:true,depthWrite:false,toneMapped:false}));o.add(o.halo,o.core);o.set=(c,size,a=1)=>{o.visible=size>.01;o.core.scale.setScalar(size);o.core.material.color.copy(c).lerp(WHITE,.2).multiplyScalar(1.5);o.halo.scale.setScalar(size*5.5+.1);o.halo.material.color.copy(c).lerp(SOUL,.15).multiplyScalar(1.4);o.halo.material.opacity=.75*a};return o}
+const WHITE=new T.Color(1,1,1),SOUL=new T.Color(.62,.5,1.6),inkC=new T.Color,kOf=(i,q)=>{let v=Math.sin(i*12.9898+q*78.233)*43758.5453;return v-Math.floor(v)}
+// bar doldu: küre ruhtan ayrılıp karaktere uçar (iki katı gelirse iki küre)
+globalThis.soulGive=(n,many)=>{if(!fx||!fxFrom)return;for(let i=0;i<many;i++){let o=orbOf();gifts.push({o,c:new T.Color(many>1?'#ffe45c':RAW[n.k].ink),a:fxFrom.clone(),at:-i*.16,side:i?-.7:.7})}}
+{let g0=ghostUpdate;ghostUpdate=d=>{g0(d);let j=craft.ghostWork();ghosts.forEach((o,i)=>{if(!o.rig)return;let on=j&&!i;o.gw=(o.gw||0)+((on?1:0)-(o.gw||0))*(1-Math.exp(-d*(on?9:14)));let show=o.gw>.35
+if(on){walk(o,new V(j.n.x,0,j.n.z),0);o.gk=j.n.job;o.gu=craft.beat()}if(o.tool)o.tool.visible=!show
+if(!o.kit){if(!on)return;let [a,b]=makeTool(o.rig.b.hand_r);a.removeFromParent();o.kit=b}
+o.kit.visible=show&&o.gk=='h';if(o.gw<.02)return
+if(o.kit.visible)tint(o.kit,'h')
+let mine=rig;rig=o.rig;try{
+if(o.gk=='h'){phase('h',o.gu,o.kit);now.n[1]+=.42;now.hand.y-=.08} // ruh çömelmez, süzülerek eğilir
+else{let u=o.gu;u<.42?mix(CB,CA,smooth(u/.42)):u<.56?mix(CA,CB,smooth((u-.42)/.14)):mix(CB,CB,0);now.hand.y+=.02*sin(t*5);now.n[10]-=.02*sin(t*5)}
+solvePose(now,o.gw,1)}finally{rig=mine}
+o.position.y+=(o.gk=='m'?.12+.05*sin(t*2.1):-.42)*o.gw})
+soulFx(d,j)}}
+function soulFx(d,j){if(!fx){if(!j||!soulMat||!worldKit)return;makeFx()}
+fxW+=((j?1:0)-fxW)*(1-Math.exp(-d*(j?6:10)));if(j)fxN=j.n;fx.visible=fxW>.02||gifts.length>0;if(!fx.visible)return
+let n=fxN,m=n.job=='m',g=ghosts[0];if(g?.rig){g.updateMatrixWorld(true);g.rig.b.hand_r.getWorldPosition(hA);g.rig.b.hand_l.getWorldPosition(hB);if(m){hA.add(hB).multiplyScalar(.5)}else hA.copy(hB);hA.x+=sin(g.rotation.y)*.16;hA.z+=Math.cos(g.rotation.y)*.16;if(!m)hA.y+=.12;fxFrom??=new V;fxFrom.copy(hA)}
+if(!fxFrom)return
+let u=j?craft.beat():0,bar=j?j.at/craft.strikeOf(n.job):0;inkC.set(RAW[n.k].ink)
+// küre
+let pulse=1+.1*sin(t*14);fx.orb.position.copy(fxFrom);fx.orb.set(inkC,(.05+.17*bar)*pulse*fxW*(m?1:.75))
+// emilen parçalar: her biri damardan kopar, sarmalla küreye girer
+fx.ink.color.copy(inkC).lerp(WHITE,.18).multiplyScalar(1.45);let dir=Math.atan2(fxFrom.x-n.x,fxFrom.z-n.z)
+for(let i=0;i<SH;i++){let sp=.55+.35*kOf(i,1),q=(t*sp+kOf(i,2))%1,e=q*q*(1.6-.6*q),a=kOf(i,3)*6.28,rr=(m?.75:.35)*kOf(i,4);sA.set(n.x+sin(a)*rr,m?.35+.55*kOf(i,5):.5+.4*kOf(i,5),n.z+cos(a)*rr).lerp(fxFrom,e)
+let w=sin(pi*Math.min(1,q*1.1))*.42,an=q*9+a;sA.x+=sin(dir+pi/2)*Math.cos(an)*w;sA.z+=Math.cos(dir+pi/2)*Math.cos(an)*w;sA.y+=sin(an)*w*.7+sin(pi*q)*.25
+dm.position.copy(sA);dm.rotation.set(t*5+i,t*4+i*2,0);let z=(m?.07:.045)*(.6+.8*kOf(i,6))*Math.min(1,q*7)*(1-e*.75)*fxW;dm.scale.set(z,z*(m?1.5:.35),z);dm.updateMatrix();fx.sh.setMatrixAt(i,dm.matrix)}
+fx.sh.instanceMatrix.needsUpdate=true;fx.sh.visible=fxW>.02
+// uçan kazma: kalkar, hızla iner, vurduğu yerde bir an kalır
+let k=fx.pick;k.visible=m&&fxW>.05;if(k.visible){tint(k,'m');let up=-1.25,hit=.12,r_=u<.42?hit+(up-hit)*smooth(u/.42):u<.58?up+(hit-up)*((u-.42)/.16)**2.2:hit,a=Math.atan2(P.x-n.x,P.z-n.z)-1.2
+k.position.set(n.x+sin(a)*1.3,1.02+.16*smooth(u<.42?u/.42:u<.58?1-(u-.42)/.16:0)+.03*sin(t*3),n.z+Math.cos(a)*1.3);k.rotation.order='YXZ';k.rotation.set(r_,a+pi,.1*sin(t*2.3)*(u<.42?1:0));k.scale.setScalar(1.9*fxW)}
+// karaktere uçan küreler
+for(let i=gifts.length;i--;){let q=gifts[i];q.at+=d;let v=Math.min(1,Math.max(0,q.at/.62)),e=v*v*(3-2*v);sA.set(P.x,1.25,P.z);q.o.position.lerpVectors(q.a,sA,e);q.o.position.y+=sin(pi*e)*.9;let b=sin(pi*e)*q.side*.6,h=Math.atan2(P.x-q.a.x,P.z-q.a.z)+pi/2;q.o.position.x+=sin(h)*b;q.o.position.z+=Math.cos(h)*b;q.o.set(q.c,q.at<0?0:.2*(1-.55*e),1)
+if(v>=1){fxKit&&Array.from({length:LITE?4:9},()=>{let a=rand()*6.3;fxKit.dotFx({x:P.x,y:1.2,z:P.z},[sin(a)*1.4,.6+rand()*1.3,Math.cos(a)*1.4],[q.c.r*2,q.c.g*2,q.c.b*2],{life:.3+rand()*.25,size:.03+rand()*.02,g:3,drag:2})});q.o.removeFromParent();q.o.core.material.dispose();q.o.halo.material.dispose();gifts.splice(i,1)}}}
+// damar emilirken titrer ve küreye doğru hafifçe çekilir
+globalThis.soulPull=n=>fx&&n===fxN?fxW*(.25+.75*(craft.ghostWork()?craft.beat()<.6?1:.5:0)):0
 const va2=new V,qi=new T.Quaternion
 // --- her karede
 {let p0=cameraPose;cameraPose=()=>{p0();sway.value=t;if(!R.isWebGLRenderer)return;blink.value=.5+.5*sin(t*6.5);let A=showNodes();showSparks();showTown(A)
 let q=A?.node||(A?.seller&&townSpots(craft.key())?.[A.seller]?.at);aim.visible=!!q&&!job?.work&&(D.lv>=CRAFT.open);if(aim.visible){aim.position.set(q.x,0,q.z);let hi=A.seller?3.25:2.45;aim.cone.position.y=hi+.16*sin(t*5);aim.ring.scale.setScalar(1.05+.14*blink.value);aim.ring.position.y=.06;aim.ring.material.opacity=.35+.6*blink.value}
 let o=A?.node&&shown.get(A.node.id);if(rimAt&&rimAt!==o){rimAt.rim.visible=false;rimAt=null}if(o){o.rim??=(()=>{let r=rimOf(o.body);o.add(r);return r})();o.rim.visible=true;rimAt=o}}}
-{let g0=gearPicture;gearPicture=()=>{let l=[...Object.values(boxes),...shown.values(),aim,nameTag,sparks].filter(o=>o?.visible);l.forEach(o=>o.visible=false);try{g0()}finally{l.forEach(o=>o.visible=true)}}}
+{let g0=gearPicture;gearPicture=()=>{let l=[...Object.values(boxes),...shown.values(),aim,nameTag,sparks,fx].filter(o=>o?.visible);l.forEach(o=>o.visible=false);try{g0()}finally{l.forEach(o=>o.visible=true)}}}
 })()
