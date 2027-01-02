@@ -211,7 +211,7 @@ function shootAt(e,{power:n,skill=0,el='duz',trail=el,speed=1}={}){let at=muzzle
 put({st:'fly',from:at,p:at.clone(),to,e,off,age:0,len:far,go:0,power:n,skill,el,trail,speed:BOW.speed*speed,roll:rand()*6,dir:to.clone().sub(at).normalize(),ember:0});say('fly',rr(.95,1.08),skill==2?.7:1,.02)
 // kirişten çıkış: yayın önünde kısa hava çizgisi
 let dr=to.clone().sub(at).normalize();F.flat(F.STREAK,at.clone().addScaledVector(dr,.25),mul(el=='kor'?[1.3,.4,.05]:el=='ayaz'?[.25,.8,1.3]:[.5,.48,.42],dim()),{face:0,from:.35,to:.75,life:.09,ax:[dr.x,dr.y,dr.z],ay:[0,.07,0],full:true})}
-function launch(){bow.on=false;bow.after=0;let sk=bow.skill,Q=BOW.skill[sk];bow.skill=0;bow.e=pick(bow.e);let e=bow.e;hush('draw',.02)
+function launch(){bow.on=false;bow.after=0;let sk=bow.skill,Q=BOW.skill[sk];bow.skill=0;bow.e=pick(bow.e);let e=bow.e;engage(e);hush('draw',.02)
 if(!sk){say('shot');return shootAt(e,{power:BOW.power})}
 if(sk==2){bow.queue={e,left:Q.shots-1,wait:Q.gap/speedy()};say('shot',1.12,.85);return shootAt(e,{power:Q.power,skill:2})}
 if(sk==4){say('shot',.94,1.1);spellHush('charge',.03);spellSay('cast',1.15,.6);return shootAt(e,{power:Q.power,skill:4,el:'kor'})}

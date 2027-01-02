@@ -132,7 +132,7 @@ function begin_(w){if(!near(w))w=near(nearest())?nearest():null;if(!w||!still()|
 walk(hero,w.position,0);copy(from,now);Object.assign(cast,{on:true,left:SPELL.charge,e:w,seed:rand()*6,ember:0,spell:null,form:0,slow:1,sk:0});SPELL.el='fire';cast.say=sayAs?sayAs[0]:'charge';spellSay(cast.say,speedy()*(sayAs?sayAs[1]:1));cd[0]=SPELL.every/speedy();tapAt=-9;combatTime=t}
 const midOf=e=>new V(e.position.x+(e.foot?.x||0),(e.b?1.35:.85)*Math.max(1,e.scale.y*.85),e.position.z+(e.foot?.z||0))
 function launch(){cast.on=false;cast.after=0;if(!near(cast.e))cast.e=near(nearest())?nearest():null;hero.updateMatrixWorld(true);tipOf(cast.tip)
-let e=cast.e,to=e?midOf(e):cast.tip.clone().add(new V(sin(hero.rotation.y),0,cos(hero.rotation.y)).multiplyScalar(5)),dir=to.clone().sub(cast.tip).normalize()
+let e=cast.e;engage(e);let to=e?midOf(e):cast.tip.clone().add(new V(sin(hero.rotation.y),0,cos(hero.rotation.y)).multiplyScalar(5)),dir=to.clone().sub(cast.tip).normalize()
 if(cast.spell){let s=cast.spell;cast.spell=null;cast.sk=0;spellHush(cast.say,.03);return s(e,to,dir)}
 bolts.push({at:cast.tip.clone(),e,to,dir,age:0,gone:0,seed:rand()*9,wisp:0,ember:0});spellFx?.cast(cast.tip,dir);spellHush(cast.say,.03);spellSay('cast');spellSay('fly')}
 // top hedefi izler; hedef yolda ölürse son yerine kadar gider

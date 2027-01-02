@@ -89,12 +89,12 @@ m(0,1.02,0,.72,.7,.5,soft);m(0,1.62,0,.5,.54,.5,soft);m(0,1.94,-.03,.12,.3,.5,ro
 for(let s of [-1,1]){m(s*.46,1.28,0,.4,.34,.46,rock);glow(o,0xfff0c0,s*.1,1.64,.25,.08,.05,.03)}
 o.sword=group(o,-.52,1,.26);let b=part(o.sword,0xffffff,0,.62,0,.12,1.25,.07);b.material=ghostMat;ghosts.push(o)}}
 function ghostUpdate(d){if(!ghosts.length)return
-let list=ghostOn(),foe=nearest()
-ghosts.forEach((o,i)=>{o.cd-=d;let ang=hero.rotation.y+pi+(i-(ghosts.length-1)/2)*.62,fight=foe&&en.includes(foe)&&dist(foe)<7.5&&clearShot(P,foe.position)
+let list=ghostOn(),shot=preyNow(),foe=shot||nearest()
+ghosts.forEach((o,i)=>{o.cd-=d;let ang=hero.rotation.y+pi+(i-(ghosts.length-1)/2)*.62,fight=foe&&en.includes(foe)&&(shot||dist(foe)<7.5)&&clearShot(P,foe.position)
 let a2=i/ghosts.length*2*pi+t*.25,aim=globalThis.ghostSpot?.(o)||(fight?foe.position.clone().add(new V(sin(a2)*1.45,0,cos(a2)*1.45)):P.clone().add(new V(sin(ang)*2.3,0,cos(ang)*2.3)))
-if(o.position.distanceTo(P)>12)o.position.copy(P);if(Math.hypot(o.position.x-aim.x,o.position.z-aim.z)>.2)walk(o,aim,d*7.5*Math.max(1,stride()/1.3));bound(o.position);o.position.y=.12+.09*sin(t*3+i)
+if(o.position.distanceTo(P)>(shot?18:12))o.position.copy(P);if(Math.hypot(o.position.x-aim.x,o.position.z-aim.z)>.2)walk(o,aim,d*7.5*Math.max(1,stride()/1.3));bound(o.position);o.position.y=.12+.09*sin(t*3+i)
 o.sword.rotation.x=o.cd>1?1.6:.5
-if(!fight)o.echo=0;else if(o.position.distanceTo(foe.position)<2.1&&o.cd<=0){o.cd=1.3;walk(o,foe.position,0);ghostStrike(o,i,list[i],foe);foe=nearest()}})}
+if(!fight)o.echo=0;else if(o.position.distanceTo(foe.position)<2.1&&o.cd<=0){o.cd=1.3;walk(o,foe.position,0);ghostStrike(o,i,list[i],foe);if(!en.includes(foe)){shot=null;foe=nearest()}else if(!shot)foe=nearest()}})}
 function slotOk(){return D.slots<5||D.slots==5&&D.tal[6]>0}
 function buySlot(){let p=SLOTP[D.slots];if(D.slots>=6||D.ess<p||!slotOk())return;D.ess-=p;D.slots++;syncGhosts();save();hud();menu(6);celebrate(D.slots+'. yuva açıldı','Kalıcı tecrübe bonusun: '+slotXpText())}
 function ghostFirst(i){let [x]=D.spirits.splice(i,1);D.spirits.unshift(x);syncGhosts();save();menu(6)}

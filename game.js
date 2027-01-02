@@ -623,13 +623,13 @@ function packLead(d){if(d<=0)return;let top=globalThis.riding?.()?18:14,x=packAt
 if(v>40)x=z=0;else if(v>top){x*=top/v;z*=top/v} // ışınlanma sayılmaz, atılma sınırlanır
 packAt=P.clone();packV.x+=(x-packV.x)*k;packV.z+=(z-packV.z)*k
 packFace=packFace===null?hero.rotation.y:packFace+petTurn(packFace,hero.rotation.y)*(1-Math.exp(-d*5))}
-// follow: hedef yeri şövalyeyle birlikte gidiyor, look: yerindeyken baktığı düşman
+// follow: 1 hedef yeri şövalyeyle birlikte gidiyor, 2 düşmanın çevresinde, 0 ganimete koşuyor; look: yerindeyken baktığı düşman
 function trot(o,aim,d,top,follow,look){if(d<=0)return
-let m=o.trot??={x:0,z:0,rest:false},l=Math.hypot(aim.x-o.position.x,aim.z-o.position.z),hv=follow?Math.hypot(packV.x,packV.z):0
+let m=o.trot??={x:0,z:0,rest:false},l=Math.hypot(aim.x-o.position.x,aim.z-o.position.z),hv=follow==1?Math.hypot(packV.x,packV.z):0
 top*=1+Math.min(.35,Math.max(0,l-2.5)*.1) // geride kalan hızlanıp yetişir
 m.rest=follow&&(look||o.position.distanceTo(P)>.9)&&hv<(look?.35:1.6)&&l<(look?m.rest?.5:.2:m.rest?1.8:1.3) // şövalye durunca olduğu yerde durur, bir adım için geri dönmez
 let q=bend(o.position,lead(o.position,aim)),x=q.x-o.position.x,z=q.z-o.position.z,n=Math.hypot(x,z)||1,s=m.rest?0:Math.min(top,Math.max(follow?0:2,l*PACK.pull))
-x=x/n*s;z=z/n*s;if(follow&&!m.rest){x+=packV.x;z+=packV.z}
+x=x/n*s;z=z/n*s;if(follow==1&&!m.rest){x+=packV.x;z+=packV.z}
 let v=Math.hypot(x,z),most=Math.max(top,hv*1.1);if(v>most){x*=most/v;z*=most/v;v=most}
 // yönü tutmuyorsa önce döner, sonra hızlanır; yan yan kaymaz
 let near=look&&l<.7,to=near?Math.atan2(look.x-o.position.x,look.z-o.position.z):m.rest?packFace:v>.5?Math.atan2(x,z):o.rotation.y,a=petTurn(o.rotation.y,to)
@@ -638,9 +638,11 @@ o.rotation.y+=Math.max(-PACK.spin*d,Math.min(PACK.spin*d,a*(1-Math.exp(-d*PACK.t
 let k=1-Math.exp(-d*PACK.ease*(m.rest?2:1));m.x+=(x-m.x)*k;m.z+=(z-m.z)*k
 o.position.x+=m.x*d;o.position.z+=m.z*d;m.go=Math.hypot(m.x,m.z)}
 function companions(d){packLead(d)
-let enemy=nearest(),carrier=team.find(i=>pets[i].hp>0)
+let shot=preyNow(),enemy=shot||nearest(),carrier=team.find(i=>pets[i].hp>0)
 // av sırasında petler hedefe değil şövalyeye göre yer tutar: iki yanında, üçüncüsü arkasında, hedefle arasında değil
-let fight=D.hunt&&enemy&&dist(enemy)<7&&clearShot(P,enemy.position),face=fight?Math.atan2(enemy.position.x-P.x,enemy.position.z-P.z):0
+let fight=D.hunt&&enemy&&(shot||dist(enemy)<7)&&clearShot(P,enemy.position),face=fight?Math.atan2(enemy.position.x-P.x,enemy.position.z-P.z):0
+// uzaktan vurulan düşman şövalyeye gelene kadar petler onun çevresine dalar; yanaşınca eski yerlerine döner
+let size=enemy?Math.max(1,enemy.scale.x):1,raid=fight&&shot&&dist(enemy)>PETBITE*size
 for(let [index,i] of team.entries()){
 let o=pets[i];o.cd-=d
 if(o.hp<=0){o.rest-=d;if(o.rest>0)continue;o.hp=petMax(i);o.position.copy(P);o.visible=true}
@@ -648,12 +650,12 @@ if(regen<=0)o.hp=Math.min(petMax(i),o.hp+d*petMax(i)*.08)
 let a=i===carrier?loot[0]:null,rode=globalThis.riding?.(),ang=packFace+pi+(index-(team.length-1)/2+(rode&&team.length%2?.62:0))*1.45,off=rode?2.5:1.34 // atın ayağına dolaşmaz
 let hunt=fight&&en.includes(enemy)
 let turn=petSide(o,index,face),beside=face+turn
-let aim=a?a.position: hunt?P.clone().add(new V(sin(beside)*PETGAP,0,cos(beside)*PETGAP)):P.clone().add(new V(sin(ang)*off,0,cos(ang)*off))
-if(!a&&o.position.distanceTo(P)>15){o.position.copy(aim);o.trot=null}trot(o,aim,d,(7+D.pack[i]*.23)*stride(),!a,hunt?enemy.position:null);bound(o.position);let moving=o.trot?.go>.3
+let round=face+pi+[1.15,-1.15,pi][index],aim=a?a.position: hunt&&raid?enemy.position.clone().add(new V(sin(round)*1.2*size,0,cos(round)*1.2*size)): hunt?P.clone().add(new V(sin(beside)*PETGAP,0,cos(beside)*PETGAP)):P.clone().add(new V(sin(ang)*off,0,cos(ang)*off))
+if(!a&&o.position.distanceTo(P)>15){o.position.copy(aim);o.trot=null}trot(o,aim,d,(7+D.pack[i]*.23)*stride(),a?0:hunt&&raid?2:1,hunt?enemy.position:null);bound(o.position);let moving=o.trot?.go>.3
 o.bar.scale.x=o.hp/petMax(i);o.bar.rotation.y=yaw-o.rotation.y
 o.legs.forEach((l,k)=>l.rotation.x=moving?sin(t*14+k*3)*.36:0)
 if(a&&a.age>.32&&a.position.distanceTo(o.position)<1){pickup(a,o);loot.shift();save()}
-else if(hunt&&dist(enemy)<PETBITE*Math.max(1,enemy.scale.x)&&o.position.distanceTo(aim)<.7&&o.cd<=0){
+else if(hunt&&en.includes(enemy)&&(raid?o.position.distanceTo(enemy.position)<1.9*size:dist(enemy)<PETBITE*size&&o.position.distanceTo(aim)<.7)&&o.cd<=0){
 o.cd=1.35-D.ps[1]*.07
 if(i==2)D.h=Math.min(max(),D.h+(max()*.008+D.pack[i]*.6)*HEALK*healTal())
 hurt(enemy,strike(i),true);enemy=nearest()
@@ -915,7 +917,7 @@ return a.i?takeLoot(a.i):false}
 function pickup(a,o=pet){let kept=storeLoot(a);float(o.position,'+'+a.money+' ◆','#ffd15f');feedLoot(a,kept);if(kept)lootCard(a.i);remove(a)}
 const skillWait=()=>{if(!D.role)cd[0]=Math.max(0,cd[0])+beatNow().skill/haste()}
 const beatNow=()=>HIT.beat[holdsScythe()?'scythe':swordSet()=='T1'?'long':'sword']
-function hurt(e,n,petHit=false){if(!en.includes(e)||!clearShot(P,e.position))return;lastHit=t;if(!petHit)combatTime=t;let big=rand()<crit();n=petHit=='e'?Math.round(n):Math.round(n*(petHit?1:HEROK*setHero())*(big?1.8:1)*foeMul(e,!petHit)*(!petHit&&rage>0?rageMul():1)/(petHit=='e'?1:foeTough()));if(!petHit)for(let o of ghosts)o.echo+=n;float(e.position,n,petHit==='g'||petHit==='e'?'#c9b0ff':petHit?'#6ff0d2':big?'#ffd23f':hitKind=='skill'?'#ff9f45':'#ffffff',petHit?'pet':big?'crit':hitKind);e.hp-=n;e.flash=.24
+function hurt(e,n,petHit=false){if(!en.includes(e)||!clearShot(P,e.position))return;lastHit=t;e.mad=2;if(!petHit){combatTime=t;if(!preyNow())engage(e)}let big=rand()<crit();n=petHit=='e'?Math.round(n):Math.round(n*(petHit?1:HEROK*setHero())*(big?1.8:1)*foeMul(e,!petHit)*(!petHit&&rage>0?rageMul():1)/(petHit=='e'?1:foeTough()));if(!petHit)for(let o of ghosts)o.echo+=n;float(e.position,n,petHit==='g'||petHit==='e'?'#c9b0ff':petHit?'#6ff0d2':big?'#ffd23f':hitKind=='skill'?'#ff9f45':'#ffffff',petHit?'pet':big?'crit':hitKind);e.hp-=n;e.flash=.24
 if(e.hp>0)return
 let a=group();a.position.copy(e.position);let prize=e.b&&(dg?(D.won[D.z]+1)%PRIZE===0:D.won[D.z]%PRIZE+bossWins()>=PRIZE)
 a.i=dg?dgLoot(e):prize||rand()<(e.b?.95:drop[0]*roadPay()*(e.mini?MINI.item:1))*dropMul()*slotRate()?item(e.b,prize):null;a.money=(7+D.z*6+Math.floor(rand()*6))*(e.b?dg?6:10*bossWorth():e.mini&&!dg?MINI.pay:1);a.money=Math.round(a.money*(t-combatTime<3?1.3:1)*income[D.mode]*petBonus()*roadPay());a.extra=!dg&&(TUR[D.z]?e.b||e.mini||rand()<HUNTDROP:e.camp===0)?'fang':rand()<.18?'food':null;a.age=0;a.flask=potDrop(e);if(a.flask){glow(a,0xeb3546,.32,.24,0,.34,.38,.34,rock);glow(a,gold,.32,.49,0,.16,.18,.16)}
@@ -928,7 +930,7 @@ if(dg&&!dg.done)Object.assign(dg.run,{count:D.count,boss:D.boss})
 if(!en.length||D.boss)wave();if(dg?!en.length&&!D.boss&&D.count:!inWorld()&&!e.b&&!D.boss&&LANDENDS.includes(D.count)){toast('Kamp temizlendi · '+campName(stage())+' kampına ilerle')}
 save()}
 function damage(n){lastHit=t;if(dash>0||spin>.19)return;let v=Math.max(1,Math.round((n-blockValue())*(1-D.st[2]*.015)));v=Math.round(protect(v));if(!v)return;D.h-=v;regen=2;shake=.08;float(P,'−'+v.toLocaleString('tr'),'#ff2d2d','hurt')
-if(D.h<=0){D.h=max();P.copy(dg?new V:restSpot());for(let e of en){remove(e.warn);e.warn=null;e.position.copy(e.home);if(!dg)e.hp=e.max}dest=target=null;retreat=!dg&&lvGap()>0;if(!dg&&afk&&(D.boss||inWorld()&&quest().boss))bossLost++;toast(dgDeath())}}
+if(D.h<=0){D.h=max();P.copy(dg?new V:restSpot());for(let e of en){remove(e.warn);e.warn=null;e.position.copy(e.home);e.mad=0;if(!dg)e.hp=e.max}dest=target=null;retreat=!dg&&lvGap()>0;if(!dg&&afk&&(D.boss||inWorld()&&quest().boss))bossLost++;toast(dgDeath())}}
 // AFK'da kırmızı alandan dışarı kaçan yön; alan yoksa sıfır
 function flee(){for(let e of en)if(e.warn&&!e.stuck&&P.distanceTo(e.warn.position)<3.6){let v=P.clone().sub(e.warn.position);v.y=0;if(v.length()<.1)v.set(1,0,0);return v.normalize()}return new V()}
 function vector(){return afk?flee():new V(joy[0]+(keys.KeyD||0)-(keys.KeyA||0),0,joy[1]+(keys.KeyS||0)-(keys.KeyW||0)).applyAxisAngle(new V(0,1,0),yaw)}
@@ -1010,12 +1012,23 @@ const ZBOSS={hp:[7,12],jab:.45,caught:.5},bossGrow=()=>Math.min(1,1.6*bandAt()),
 const JAB=.15,caught=()=>!dg?ZBOSS.caught:room()&&!room().soul?.85:.35
 function jab(e,l,d){e.jab=(e.jab??1)-d;if(e.jab>0||l>2.2||e.cd<.35)return;e.jab=1.4;e.act=0;e.slow=false;if(e.foot)e.foot.lunge=.35;damage(dg?dgHit(JAB/room().hit):e.b?FOEHIT[D.z]*bossHard()*ZBOSS.jab:FOEBITE[D.z]*foeHard())}
 let areaHit=false // alan saldırısı ve büyü hasarı: direnç iksiri yalnız bunları azaltır
+// Agro: yaratık seni bu uzaklıktan görür. Seviye eşitse elindeki silahın menzili kadar, sen yüksekse kısalır, düşükse uzar.
+// Yaratığın seviyesi haritanın aralığıdır (Kurt Geçidi 1-10); aralığın içindeyken eşit sayılır. Vurulan yaratık uzaklığa bakmadan gelir.
+const AGRO={least:5.2,up:.55,min:1.8,down:.9,max:16,hit:22,see:5,run:3.6} // en kısa eşit mesafe, seviye başına kısalma ve alt sınır, seviye başına uzama ve üst sınır, evinden ayrılma payı (vurulan, gören), koşu hızı
+const foeLevel=()=>Math.max(D.z*10+(D.z?0:1),Math.min((D.z+1)*10,D.lv)),agroBase=()=>Math.max(AGRO.least,arm().far?range():0)
+function agroOf(e){let b=Math.max(agroBase(),e.buyu?HEXB.range:0);if(dg||e.b)return b;let k=D.lv-foeLevel();return k>0?Math.max(AGRO.min,b-k*AGRO.up):Math.min(AGRO.max,b-k*AGRO.down)}
+// e.mad: 0 sakin, 1 gördü, 2 vuruldu. Evinden çok uzaklaşırsan vazgeçip döner
+function agro(e,l){let far=P.distanceTo(e.home),see=agroOf(e);if(!started)return false;if(e.mad&&far>(e.mad>1?AGRO.hit:see+AGRO.see))e.mad=0;if(!e.mad&&l<see&&far<see+1.5&&clearShot(P,e.position))e.mad=1;return !!e.mad}
+// uzaktan vurduğun düşman: petler ve nöbetçiler ona koşar
+let prey=null,preyAt=-9
+function engage(e){if(e){prey=e;preyAt=t}}
+const preyNow=()=>arm().far&&prey&&t-preyAt<5&&en.includes(prey)&&dist(prey)<17?prey:null
 function mobs(d){
 
 for(let e of en.slice()){let l=dist(e);e.cd-=d;e.flash=(e.flash||0)-d;e.rotation.z=e.flash>.11?.19:0
 if(e.warn){e.warn.scale.setScalar(1+(.85-e.cd)*2.4);if(e.cd<=0){let pos=e.warn.position;e.buyu?hexFx(pos,e):slamFx(pos);if(P.distanceTo(pos)<3.25){areaHit=true;damage(dg?dgHit(.27):FOEHIT[D.z]*(e.b?bossHard():foeHard()));areaHit=false}remove(e.warn);e.warn=null;e.cd=2.9}}
-else if(l<(e.buyu?HEXB.range:5.2)&&clearShot(P,e.position)&&P.distanceTo(e.home)<(e.buyu?7.5:6)){if(dg?e.b&&room():(e.b||e.mini)&&!e.buyu)jab(e,l,d);if((e.b||e.mini)&&l<(e.buyu?HEXB.range:D.z>0?5:3.1)&&e.cd<=0){e.cd=.85;e.warn=ring(S,e.buyu?0xe2b4ff:0xff3d24,1);if(e.buyu)hexStart(e);e.stuck=afk&&bleeds()&&rand()<caught();e.warn.position.copy(D.z>0?P:e.position);e.warn.position.y=.09;let disk=glow(e.warn,e.buyu?0x7a1cff:0xff2100,0,0,0,1,1,1,warnShape);disk.material.transparent=true;disk.material.opacity=.28;disk.material.side=T.DoubleSide}
-else if(l>(e.buyu?HEXB.stay:1.32))walk(e,P,d*(e.b?2.6:Math.min(4,1.6+D.z*.2)));else if(e.cd<=0&&!e.buyu){damage(dg?dgHit(.055):FOEBITE[D.z]*foeHard());e.cd=1.65}}
+else if(agro(e,l)){let open=clearShot(P,e.position);if(dg?e.b&&room():(e.b||e.mini)&&!e.buyu)jab(e,l,d);if((e.b||e.mini)&&l<(e.buyu?HEXB.range:D.z>0?5:3.1)&&e.cd<=0&&open){e.cd=.85;e.warn=ring(S,e.buyu?0xe2b4ff:0xff3d24,1);if(e.buyu)hexStart(e);e.stuck=afk&&bleeds()&&rand()<caught();e.warn.position.copy(D.z>0?P:e.position);e.warn.position.y=.09;let disk=glow(e.warn,e.buyu?0x7a1cff:0xff2100,0,0,0,1,1,1,warnShape);disk.material.transparent=true;disk.material.opacity=.28;disk.material.side=T.DoubleSide}
+else if(l>(e.buyu&&open?HEXB.stay:1.32))walk(e,P,d*(l>2.8?Math.max(AGRO.run,Math.min(4,1.6+D.z*.2)):e.b?2.6:Math.min(4,1.6+D.z*.2)));else if(e.cd<=0&&!e.buyu){damage(dg?dgHit(.055):FOEBITE[D.z]*foeHard());e.cd=1.65}}
 else if(e.position.distanceTo(e.home)>.15)walk(e,e.home,d*2);bound(e.position);for(let b of en)if(b!=e&&b.position.distanceTo(e.position)<1)e.position.addScaledVector(e.position.clone().sub(b.position).normalize(),d*1.4)
 e.bar.rotation.y=yaw-e.rotation.y;e.bar.scale.x=e.hp/e.max;e.legs.forEach((o,i)=>o.rotation.x=started&&l<6&&l>1.25?sin(t*12+i*3)*.62:0)}
 }

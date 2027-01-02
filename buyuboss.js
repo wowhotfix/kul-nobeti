@@ -21,7 +21,7 @@ let b=rand()*6.283;F.dotFx(new V(e.warn.position.x+cos(b)*3,.1,e.warn.position.z
 F.lightUp(p,HEXB.hex,5*(1-e.cd/.85),.12,null,p.y)}
 if(e.falls&&e.cd<.55&&!e.meteor){e.meteor=true;let o=orb(p,.3);orbs.push({o,e,from:p.clone(),to:e.warn.position.clone(),warn:e.warn});spellSay('cast',.85)}}
 else{e.meteor=false
-if(!e.shot&&e.cd<HEXB.at&&e.cd>HEXB.at-.5&&l<HEXB.range+1&&clearShot(P,e.position)&&P.distanceTo(e.home)<8){e.shot=true;e.anim='bolt';e.act=0;e.slow=false;e.loose=HEXB.aim}
+if(!e.shot&&e.cd<HEXB.at&&e.cd>HEXB.at-.5&&l<HEXB.range+1&&clearShot(P,e.position)&&(e.mad||P.distanceTo(e.home)<8)){e.shot=true;e.anim='bolt';e.act=0;e.slow=false;e.loose=HEXB.aim}
 if(e.loose>0&&(e.loose-=d)<=0){let v=new V(P.x,1,P.z).sub(p).normalize(),o=orb(p,.17);orbs.push({o,e,v,left:1.3});spellSay('cast',1.1,.8);F?.lightUp(p,HEXB.hex,7,.2,null,p.y);F?.flat(F.RAYS,p,HEXB.pale.map(x=>x*.5),{face:1,from:.3,to:.8,life:.13,ax:[1,0,rand()*6],ay:[0,1,0]})}}}
 let mobs0=mobs;mobs=d=>{mobs0(d);for(let e of en)if(e.buyu&&e.rig&&started)castTick(e,d)
 for(let b of orbs.slice()){let o=b.o;if(!en.includes(b.e)){lose(b);continue}
