@@ -109,7 +109,7 @@ dx=Math.max(n.w/2+SIDEFREE(),Math.min(innerWidth-n.w/2-SIDEFREE(),n.x+dx))-n.x;p
 
 // en iyileri tek tuşla kuşan
 // [eşya, yuva] listesi; çift yuvalara en iyi iki parça gider
-function upgrades(){let sim=D.gear.slice(),list=[];for(let a of D.stash.filter(a=>!a.kind&&canWear(a)).sort((a,b)=>worth(b)-worth(a))){let k=slotFor(a,sim);if(a.w!=(sim[k].v||k!=3?sim[k].w:KINDS[armType()]?.off))continue;if(worth(a)>worth(sim[k])){sim[k]=a;list.push([a,k])}}return list}
+function upgrades(){let sim=D.gear.slice(),list=[];for(let a of D.stash.filter(a=>!a.kind&&canWear(a)).sort((a,b)=>!!a.s-!!b.s||worth(b)-worth(a))){let k=slotFor(a,sim);if(!suits(a,sim[k],armOf(sim[0])))continue;if(worth(a)>worth(sim[k])||k==3&&!sameKind(a,sim[3])&&armOf(sim[0])!=armType()){sim[k]=a;list.push([a,k])}}return list}
 function wearAll(){let list=upgrades();if(!list.length)return;let prev=score()
 for(let [a,k] of list){let j=D.stash.indexOf(a),old=D.gear[k];D.gear[k]=a;if(old.v)D.stash[j]=old;else D.stash.splice(j,1)}
 $('drop').hidden=true;selected=chosenSlot=-1;finishGear(prev);bagNotice=list.length+' eşya kuşanıldı · Güç '+prev+' → '+score();menu(0)}

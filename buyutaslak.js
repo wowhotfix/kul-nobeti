@@ -1,10 +1,12 @@
-// Büyücünün seçilen beş büyüsü: Meteor, Buz Mızrağı, Ayaz Çemberi, Yıldırım, Mezar. Şimdilik yalnız GM menüsünden denenir; hasar sayıları gösterim içindir, denge sonra ayarlanır.
+// Büyücünün beş becerisi: Buz Mızrağı, Yıldırım, Ayaz Çemberi, Mezar, Meteor. Güçleri ve sıraları buyuayar.js'te (SPELL.skill); buradaki vuruş sayıları yalnız payı belirler.
 // Ortak parçalar: buz kristali ve kaya havuzu (tek çizim), şimşek şeridi (tek çizim), yer lekeleri, düşmanı saran buz kabuğu.
 ;(()=>{if(!spellFx||!fxKit)return
-const F=fxKit,rr=F.rr,mul=(a,k)=>a.map(x=>x*k),spin=()=>rand()*6.283,UP=new V(0,1,0),look=()=>spellLook(),dimK=()=>F.calm()?HIT.calm.line:1,few=n=>LITE?Math.ceil(n*.6):n
+const F=fxKit,rr=F.rr,mul=(a,k)=>a.map(x=>x*k),spin=()=>rand()*6.283,UP=new V(0,1,0),look=()=>now_?SPELL.looks[now_.el]:spellLook(),dimK=()=>F.calm()?HIT.calm.line:1,few=n=>LITE?Math.ceil(n*.6):n
 const flatP=(p,y=0)=>new V(p.x,y,p.z),sideOf=d=>new V(d.z,0,-d.x)
 // --- zamanlayıcı: later bir kez, run süresi boyunca her karede çalışır
-const jobs=[];const later=(s,fn)=>jobs.push({at:t+s,fn}),run=(s,fn,end)=>jobs.push({from:t,len:s,fn,end})
+// now_: süren büyü {el, skill, k: güç çarpanı}. Gecikmeli işler kendi büyüsünü hatırlar, araya ateş topu girse de rengi ve gücü değişmez
+let now_=null;const within=(c,fn)=>{let was=now_;now_=c;try{return fn()}finally{now_=was}}
+const jobs=[];jobs.push=function(j){j.of=now_;return Array.prototype.push.call(this,j)};const later=(s,fn)=>jobs.push({at:t+s,fn}),run=(s,fn,end)=>jobs.push({from:t,len:s,fn,end})
 // güneşin ve göğün o anki rengi: duman, buz ve kırağı bununla aydınlanır
 const keyC={value:new V},ambC={value:new V}
 // --- katı parçalar: her birinin yeri, yönü, boyu ve ömrü vardır
@@ -56,10 +58,11 @@ g.instanceCount=n;o.visible=n>0;if(n)for(let k in A)A[k].needsUpdate=true}};shee
 const boom=sheet('patlama',8,8,1,.8/7,LITE?14:30),wake=sheet('kuyruk',8,4,2,.72/5.2,2,-.9),blaze=sheet('yer-ates',8,4,1,.25/2.2,LITE?10:22),loadSheets=()=>sheets.forEach(s=>s.load())
 function sheetTick(d){let night=shots3?.mix?.uniforms.night?.value??0,k=sun.intensity*.30;keyC.value.set(sun.color.r,sun.color.g,sun.color.b).multiplyScalar(k);ambC.value.set(sky.color.r,sky.color.g,sky.color.b).multiplyScalar(sky.intensity*.28);for(let s of sheets)s.tick(d)}
 // --- yerde gerçek çukur: zemin malzemesi bu alanlarda çizilmez, içi ayrı ağdır. a: x, z, yön; b: yarı en, yarı boy, tür (0 kapalı, 1 oval, 2 dikdörtgen), kenar pürüzü
-const holeU={hA:{value:[0,1].map(()=>new T.Vector4)},hB:{value:[0,1].map(()=>new T.Vector4)}},cutDone=new WeakSet
-function cutGround(){for(let o of [ground,ribbon]){let m=o?.material;if(!m||cutDone.has(m)||!m.isMaterial)continue;cutDone.add(m);let f0=m.onBeforeCompile,key0=m.customProgramCacheKey();m.onBeforeCompile=(s,r)=>{f0.call(m,s,r);Object.assign(s.uniforms,holeU);if(!/tN;/.test(s.fragmentShader)){s.fragmentShader=NOISE+'\n'+s.fragmentShader;s.uniforms.tN={value:noiseTex}}
+const holeU={hA:{value:[0,1].map(()=>new T.Vector4)},hB:{value:[0,1].map(()=>new T.Vector4)}},cutDone=new WeakSet;globalThis.HOLES=holeU // cim.js de okur: çukurun içinde çim bitmez
+function cutGround(){for(let m of [ground?.material,ribbon?.material,...globalThis.landNow?.()||[]]){if(!m||cutDone.has(m)||!m.isMaterial)continue;cutDone.add(m);let wide=m.transparent?2.2:1; // deniz zeminin altında kalır: çukurdan su görünmesin diye daha geniş kesilir
+let f0=m.onBeforeCompile,key0=m.customProgramCacheKey();m.onBeforeCompile=(s,r)=>{f0.call(m,s,r);Object.assign(s.uniforms,holeU);if(!/tN;/.test(s.fragmentShader)){s.fragmentShader=NOISE+'\n'+s.fragmentShader;s.uniforms.tN={value:noiseTex}}
 s.vertexShader='varying vec3 cutP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ncutP=(modelMatrix*vec4(position,1.)).xyz;')
-let at=s.fragmentShader.lastIndexOf('void main');s.fragmentShader=s.fragmentShader.slice(0,at)+'uniform vec4 hA[2],hB[2];varying vec3 cutP;\n'+s.fragmentShader.slice(at).replace('{',`{for(int i=0;i<2;i++){if(hB[i].z<.5)continue;vec2 v=cutP.xz-hA[i].xy,q=abs(vec2(v.x*hA[i].w-v.y*hA[i].z,v.x*hA[i].z+v.y*hA[i].w))/max(hB[i].xy,vec2(.001));float n=(ns(cutP.xz*5.)-.5)*hB[i].w;if((hB[i].z<1.5?length(q):max(q.x,q.y))+n<1.)discard;}`)};m.customProgramCacheKey=()=>key0+'cukur';m.needsUpdate=true}}
+let at=s.fragmentShader.lastIndexOf('void main');s.fragmentShader=s.fragmentShader.slice(0,at)+'uniform vec4 hA[2],hB[2];varying vec3 cutP;\n'+s.fragmentShader.slice(at).replace('{',`{for(int i=0;i<2;i++){if(hB[i].z<.5)continue;vec2 v=cutP.xz-hA[i].xy,q=abs(vec2(v.x*hA[i].w-v.y*hA[i].z,v.x*hA[i].z+v.y*hA[i].w))/max(hB[i].xy*${wide.toFixed(1)},vec2(.001));float n=(ns(cutP.xz*5.)-.5)*hB[i].w;if((hB[i].z<1.5?length(q):max(q.x,q.y))+n<1.)discard;}`)};m.customProgramCacheKey=()=>key0+'cukur'+wide;m.needsUpdate=true}}
 function hole(i,p,turn,w,l,kind,rough=0){holeU.hA.value[i].set(p.x,p.z,sin(turn),cos(turn));holeU.hB.value[i].set(w,l,kind,rough)}
 // toprak: çukurun duvarı, kraterin içi ve mezar tümseği aynı malzemeyi kullanır
 function soilMat(o={}){let u={burn:{value:0},ember:{value:0},deep:{value:0},tN:{value:noiseTex},now:F.u0.now},m=new T.MeshStandardMaterial({color:0xffffff,roughness:1,...o});m.userData.u=u;m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader='varying vec3 lp,wp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlp=position;wp=(modelMatrix*vec4(position,1.)).xyz;\n#ifdef USE_INSTANCING\nwp=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;\n#endif')
@@ -103,16 +106,16 @@ function coatMat(){let m=new T.MeshBasicMaterial({transparent:true,toneMapped:fa
 s.fragmentShader='uniform float k;varying vec3 ep,bp;'+NOISE+s.fragmentShader.replace('#include <opaque_fragment>',`vec3 N=normalize(cross(dFdx(ep),dFdy(ep))),v=normalize(-ep);float f=pow(1.-abs(dot(N,v)),1.6),n=ns(vec2(bp.x*4.+bp.z*3.,bp.y*4.))*.6+ns(vec2(bp.z*11.+bp.x*8.,bp.y*12.))*.4,s=pow(max(dot(reflect(-normalize(vec3(-.35,.8,.45)),N),v),0.),14.),c=1.-smoothstep(0.,.05,abs(n-.52));if(n>k*1.3)discard;gl_FragColor=vec4(vec3(.05,.24,.48)*(.5+.6*N.y)+vec3(.35,.72,.95)*f*.8+vec3(.5,.8,.95)*c*.4+vec3(1.,1.15,1.25)*s*.8,.6+.35*f);
 #include <colorspace_fragment>
 #define opaque_done`)};m.customProgramCacheKey=()=>'buyubuz';return m}
-function freeze(e,life){let old=coats.find(c=>c.e==e);if(old){old.end=Math.max(old.end,t+life);return old}let m=coatMat(),list=[],all=[];e.traverse(o=>{if(o.isMesh&&o.visible&&!o.isInstancedMesh&&(o.material.isMeshStandardMaterial||o.material.isMeshLambertMaterial)&&!o.material.transparent&&o.geometry.attributes.normal)all.push(o)})
+function freeze(e,life){if(now_?.skill){if(e.b||e.mini){let c={};later(life,()=>{if(en.includes(e))c.crack?.()});return c}e.iced=t+life}let old=coats.find(c=>c.e==e);if(old){old.end=Math.max(old.end,t+life);return old}let m=coatMat(),list=[],all=[];e.traverse(o=>{if(o.isMesh&&o.visible&&!o.isInstancedMesh&&(o.material.isMeshStandardMaterial||o.material.isMeshLambertMaterial)&&!o.material.transparent&&o.geometry.attributes.normal)all.push(o)})
 for(let o of all.slice(0,LITE?4:9)){let q;if(o.isSkinnedMesh){q=new T.SkinnedMesh(o.geometry,m);q.bind(o.skeleton,o.bindMatrix)}else q=new T.Mesh(o.geometry,m);q.position.copy(o.position);q.quaternion.copy(o.quaternion);q.scale.copy(o.scale);q.frustumCulled=false;q.castShadow=false;o.parent.add(q);let s=o.getWorldScale(new V);m.userData.u.w.value=.022/Math.max(.01,(s.x+s.y+s.z)/3);list.push(q)}
-let c={e,m,list,born:t,end:t+life};coats.push(c);return c}
+let c={e,m,list,born:t,end:t+life,of:now_};coats.push(c);return c}
 function thaw(c){for(let q of c.list)q.removeFromParent();c.m.dispose();coats.splice(coats.indexOf(c),1)}
-function coatTick(){for(let c of coats.slice()){c.m.userData.u.k.value=ease(clamp01((t-c.born)/.16));if(t>c.end||!en.includes(c.e)){thaw(c);if(en.includes(c.e))c.crack?.()}}}
+function coatTick(){for(let c of coats.slice()){c.m.userData.u.k.value=ease(clamp01((t-c.born)/.16));if(t>c.end||!en.includes(c.e)){thaw(c);if(en.includes(c.e)){if(c.of?.skill)c.e.iced=0;within(c.of,()=>c.crack?.())}}}}
 globalThis.iceBits={get shards(){return shards},get chips(){return chips},get mist(){return mist},get crystals(){return crystals},get decal(){return decal},freeze,thaw:e=>{let c=coats.find(c=>c.e==e);if(c)thaw(c)},load:()=>loadSheets()} // okcu.js de kullanır
 {let h0=globalThis.foeHeld;globalThis.foeHeld=e=>coats.some(c=>c.e==e)||h0?.(e)}
 // --- hasar ve tepki
 let hitNo=0
-function strike(e,dmg,dir,{a=.85,hold=.05,push=.5,deg=16,time=.2}={}){if(!en.includes(e))return;let was=[spellQuiet,hitKind,numberFor];spellQuiet=true;hitKind='skill';numberFor=e;try{hurt(e,power()*dmg)}finally{[spellQuiet,hitKind,numberFor]=was}
+function strike(e,dmg,dir,{a=.85,hold=.05,push=.5,deg=16,time=.2}={}){if(!en.includes(e))return;let was=[spellQuiet,hitKind,numberFor,hitSkill],i=now_?.skill||0;spellQuiet=true;hitKind='skill';numberFor=e;if(i)hitSkill=i;try{hurt(e,power()*dmg*(i?now_.k*skillMul()*magic()*lvMul(i):1))}finally{[spellQuiet,hitKind,numberFor,hitSkill]=was}
 if(!en.includes(e))return;F.kick(e,dir,a,F.holdFor(hold));if(e.kick)Object.assign(e.kick,{lv:1,time,push:e.b?0:push,deg:e.b?deg*.3:deg,x:dir.x,z:dir.z,side:0,shown:true,pale:true})}
 const bodyOf=e=>new V(e.position.x+(e.foot?.x||0),.85*Math.max(1,e.scale.y*.85),e.position.z+(e.foot?.z||0)),inside=(p,r)=>en.filter(e=>Math.hypot(e.position.x-p.x,e.position.z-p.z)<r)
 const away=(e,p)=>{let v=new V(e.position.x-p.x,0,e.position.z-p.z);return v.lengthSq()<.02?new V(sin(hero.rotation.y),0,cos(hero.rotation.y)):v.normalize()}
@@ -193,7 +196,7 @@ function castGrave(e,to){spellSay('pit');loadSheets();cutGround();let my=++grave
 for(let o of [pit,mound,stone]){o.visible=false;o.position.set(c.x,0,c.z);o.rotation.set(0,turn,0)}stone.rotation.set(0,0,0);hole(1,c,0,0,0,0)
 // yarık büyücüden düşmana koşar
 let p0=flatP(P).addScaledVector(fw,.9),far=p0.distanceTo(c);for(let i=0;i<7;i++)later(i/7*lead,()=>{let q=p0.clone().lerp(c,(i+.5)/7);F.crackFx(q,[.32,.2,.08],.62,1);clods(q,3,.055,1.3,3,.2,.2);if(i%2)puffs(q,1,1,.4,.45)});quake(.16,.3)
-later(lead,()=>{let has=e&&en.includes(e),q={e,y:0,rx:0,mode:'fall',at:t,bar:e?.bar};if(has)buried.push(q);quake(.36,.3);puffs(c,7,2,2.1);clods(c,18,.1,2.6,5.2);chips(c.clone().setY(.1),26,SOIL,3.4,5,.045)
+later(lead,()=>{let has=e&&en.includes(e),q={e,y:0,rx:0,mode:'fall',at:t,bar:e?.bar,big:has&&(e.b||e.mini)};if(has)buried.push(q);quake(.36,.3);puffs(c,7,2,2.1);clods(c,18,.1,2.6,5.2);chips(c.clone().setY(.1),26,SOIL,3.4,5,.045)
 pit.visible=true
 // açılış: uzun bir yarık yana doğru ayrılır
 run(open,k=>{if(!mine())return;let u=ease(k);hole(1,c,turn,W*(.12+.88*u),L*(.6+.4*Math.min(1,u*1.6)),2,.16);pit.scale.set(W*(.12+.88*u),PITD,L*(.6+.4*Math.min(1,u*1.6)))})
@@ -203,7 +206,7 @@ later(.62,()=>{puffs(c,3,1.5,.8,.5);quake(.14,.16)})
 // üstü kapanır: toprak dolar, tümsek kabarır
 let fill=1.25;run(.5,k=>{},()=>0);later(fill,()=>{if(!mine())return;spellSay('fill');clods(c,16,.12,.8,2.6,.6,.95);mound.visible=true;run(.42,k=>{if(!mine())return;let u=ease(k);mound.position.y=-PITD*.9*(1-u);mound.scale.set(W*(.95+.22*u),1,L*(.95+.17*u));mound.scale.y=.6*(.35+.65*u)},()=>{if(!mine())return;mound.position.y=0;hole(1,c,0,0,0,0);pit.visible=false;puffs(c,6,1.7,1.5,.6);quake(.3,.22);chips(c.clone().setY(.3),16,SOIL,2.4,3.6,.045)
 let falls=fallen.length;if(has){q.mode='under';strike(e,4.4,fw,{push:0,deg:0,time:.05,hold:.02})}
-let dead=has&&!en.includes(e);if(dead){if(fallen.length>falls){let f=fallen.at(-1);f.box.visible=false;f.age=1.6}buried.splice(buried.indexOf(q),1)}
+let dead=has&&!en.includes(e);if(dead){if(fallen.length>falls){let f=fallen.at(-1);f.box.visible=false;f.age=1.6}let i=buried.indexOf(q);if(i>=0)buried.splice(i,1)}
 // mezar taşı: yalnız ölende dikilir
 if(dead){let at=rim(-1.28,0),yaw0=Math.atan2(C.position.x-c.x,C.position.z-c.z);later(.28,()=>{if(!mine())return;stone.visible=true;stone.rotation.set(-.05,yaw0,.045);run(.2,k=>{stone.position.set(at.x,-1+1.32*(1-(1-k)**3),at.z)},()=>{spellSay('stone');puffs(at,3,1,.7,.55);clods(at,7,.07,1.5,2.8,.25,.2);quake(.2,.16)})})
 later(4.6,()=>{if(!mine())return;run(.9,k=>{mound.scale.y=.6*(1-ease(k))+.01;stone.position.y=.32-1.6*ease(k)},()=>{if(mine())mound.visible=stone.visible=false})})}
@@ -213,7 +216,7 @@ spellSay('climb');let shake=0;run(.45,(k,d)=>{mound.scale.y=.6*(1+.14*sin(t*34)*
 later(.62,()=>{clods(c,10,.09,1.6,3.4,.4,.4);puffs(c,3,1.2,1,.5)});later(1.05,()=>run(.7,k=>{if(mine()){mound.scale.y=.6*(1-ease(k))+.01;mound.scale.x=W*1.17*(1+.2*k)}},()=>{if(mine())mound.visible=false}))})})})})})}
 // gömülen düşmanın görüntüsü: düşüş, toprağın altı, tırmanış. Kollar tırmanırken yukarı uzanır
 const armQ=new T.Quaternion,armX=new V(1,0,0),lift=(b,x,z)=>{if(b)b.quaternion.premultiply(armQ.setFromAxisAngle(armX,x)).premultiply(tw.setFromAxisAngle(N_.set(0,0,1),z))}
-function buryTick(){for(let i=buried.length;i--;){let q=buried[i],e=q.e,a=t-q.at;if(!en.includes(e)){buried.splice(i,1);continue}let y=0,b=e.rig?.b,arms=0,wave=0,show=true
+function buryTick(){for(let i=buried.length;i--;){let q=buried[i],e=q.e,a=t-q.at;if(!en.includes(e)){buried.splice(i,1);continue}if(q.big){let k=q.mode=='fall'?ease(clamp01((a-.1)/.42)):q.mode=='under'?1:1-ease(clamp01(a/.5));e.position.y=-.62*e.scale.y*k;if(q.mode=='climb'&&a>.5){e.position.y=0;buried.splice(i,1)}continue}e.iced=Math.max(e.iced||0,t+.12);let y=0,b=e.rig?.b,arms=0,wave=0,show=true
 if(q.mode=='fall'){let k=clamp01((a-.1)/.42);y=-2.05*k*k;arms=Math.min(1,a/.16);wave=sin(t*26)*.35;e.rotation.z=.32*k}
 else if(q.mode=='under'){y=-2.6;show=false}
 else{let k=a<.3?.52*ease(a/.3):a<.62?.52+.03*sin((a-.3)*20):.52+.48*ease(clamp01((a-.62)/.42));y=-1.55*(1-k)+(a>.62?.16*sin(clamp01((a-.62)/.42)*pi):0);arms=a<.95?1:Math.max(0,1-(a-.95)/.2);wave=sin(t*19)*.3*(a<1?1:0);e.rotation.z=.12*sin(t*15)*(1-k);if(a>1.2){e.position.y=0;e.bar.visible=true;buried.splice(i,1);continue}}
@@ -227,11 +230,14 @@ yildirim:{n:'Elektrik · Yıldırım',el:'bolt',slow:.8,go:castBolt,foes:[[5,0]]
 mezar:{n:'Toprak · Mezar',el:'earth',slow:.85,go:castGrave,foes:[[4.6,0]]}}
 globalThis.draftStage=k=>{loadSheets();globalThis.spellBank?.();cutGround();let q=DR[k],a=hero.rotation.y;dummySet('savasci',q.foes.length);en.forEach((e,i)=>{let [f,s]=q.foes[i];e.position.set(P.x+sin(a)*f+cos(a)*s,0,P.z+cos(a)*f-sin(a)*s);let y=Math.atan2(P.x-e.position.x,P.z-e.position.z);e.rotation.y=y;e.home.copy(e.position);e.spot=[e.position.x,e.position.z,y];if(e.was)e.was.copy(e.position)});target=null}
 globalThis.draftGo=k=>{let q=DR[k];target=en[0]||target;cd[0]=0;let ok=draftCast(q.el,k,q.slow,q.go);target=null;return ok}
-globalThis.draftShow=k=>{if(!isMage())gmArm('asa');draftStage(k);draftNow=k;draftAt=t+.8}
+// gerçek beceri: hedef düşene kadar büyünün altından yürüyüp çıkmasın diye kısa süre yerinde tutulur
+globalThis.spellCast=(i,S_)=>{let q=DR[S_.k],c={el:q.el,skill:i,k:(i==7?(D.lv>=50?SKX.x:SKX[7]):S_.power)/S_.raw};return draftCast(q.el,S_.k,q.slow,(e,to,dir)=>within(c,()=>{if(S_.buff)rage=S_.buff;if(e&&!e.b&&!e.mini&&i!=5)e.iced=Math.max(e.iced||0,t+(i==7?.8:.35));q.go(e,to,dir)
+if(S_.near)later(.32,()=>{let m=e||{position:to};for(let o of inside(m.position,S_.near))if(o!=e)strike(o,S_.raw/2,away(o,m.position),{push:.3,deg:12})})}))}
+let ready=false;globalThis.draftShow=k=>{if(!isMage())gmArm('asa');draftStage(k);draftNow=k;draftAt=t+.8}
 let draftNow='',draftAt=0
 const wipe=()=>{for(let c of coats.slice())thaw(c);jobs.length=arcs.length=0;for(let p of [ice,rocks])p.list.length=0;for(let q of decals)q.end=0;meteor.visible=crater.visible=pit.visible=mound.visible=stone.visible=false;for(let n of ['fall','ground','nova','boltLead','boltTail','pit','fill','climb'])spellHush(n,.1);buried.length=0;graveNo++;sunk.length=0;for(let q of sheets)q.list.length=0;for(let i of [0,1])hole(i,P,0,0,0,0);draftNow=''}
-fxMore.push(d=>{if(draftNow){if(!dummies||!isMage())draftNow='';else if(t>draftAt&&!cast.on&&cd[0]<=0){draftGo(draftNow);draftAt=t+4.2}}
-for(let j of jobs.slice()){if(j.fn&&j.at!==undefined){if(t>=j.at){jobs.splice(jobs.indexOf(j),1);j.fn()}continue}let a=t-j.from,k=Math.min(1,a/j.len);j.fn(k,d,a);if(k>=1||j.stop){let i=jobs.indexOf(j);if(i>=0)jobs.splice(i,1);if(!j.stop)j.end?.()}}
+fxMore.push(d=>{if(isMage()&&!D.role){if(!ready&&sound){ready=true;loadSheets();spellBank?.()}cutGround()}if(draftNow){if(!dummies||!isMage())draftNow='';else if(t>draftAt&&!cast.on&&cd[0]<=0){draftGo(draftNow);draftAt=t+4.2}}
+for(let j of jobs.slice())within(j.of,()=>{if(j.fn&&j.at!==undefined){if(t>=j.at){jobs.splice(jobs.indexOf(j),1);j.fn()}return}let a=t-j.from,k=Math.min(1,a/j.len);j.fn(k,d,a);if(k>=1||j.stop){let i=jobs.indexOf(j);if(i>=0)jobs.splice(i,1);if(!j.stop)j.end?.()}})
 sunkTick();buryTick();sheetTick(d);ice.tick(d);rocks.tick(d);arcTick();decalTick();coatTick()})
 let go0=go;go=(...a)=>{wipe();return go0(...a)}
 })()

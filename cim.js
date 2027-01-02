@@ -11,7 +11,7 @@ for(let [e,h] of bent?[[-1,0],[1,0],[-.72,.55],[.72,.55],[0,1]]:[[-1,0],[1,0],[0
 bent?ix.push(b,b+1,b+2,b+2,b+1,b+3,b+2,b+3,b+4):ix.push(b,b+1,b+2)}
 g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('leaf',new T.Float32BufferAttribute(q,3));g.setAttribute('normal',new T.Float32BufferAttribute(p.map((_,i)=>i%3==1?1:0),3));g.setIndex(ix)
 return g}
-const mat=new T.MeshLambertMaterial({side:T.DoubleSide});mat.onBeforeCompile=s=>{Object.assign(s.uniforms,{tMix:U.tMix,tInk:U.tInk,tC:U.tC,off:U.off,span:U.span,wind,at})
+const mat=new T.MeshLambertMaterial({side:T.DoubleSide});mat.onBeforeCompile=s=>{Object.assign(s.uniforms,{tMix:U.tMix,tInk:U.tInk,tC:U.tC,off:U.off,span:U.span,wind,at},HOLES)
 s.vertexShader='attribute vec3 leaf;attribute vec4 high,spot;uniform sampler2D tMix,tInk;uniform vec2 off;uniform float span,wind;uniform vec3 at;varying vec3 vInk;varying float vUp;varying vec2 vAt;\n'+s.vertexShader.replace('#include <begin_vertex>',`
 // aynı yama yan yana gelince belli olmasın: köşe numarasına göre aynalanır ve döner
 vec2 q=position.xz;if(mod(spot.w,2.)>.5)q.x=1.-q.x;if(mod(spot.w,4.)>1.5)q.y=1.-q.y;if(spot.w>3.5)q=q.yx;
@@ -22,8 +22,8 @@ float y=mix(mix(high.x,high.y,q.x),mix(high.z,high.w,q.x),q.y),a=leaf.x+spot.w;v
 bend+=vec2(sin(wind*1.6+w.x*.8+w.y*.5),cos(wind*1.3+w.y*.9))*.16*tall*position.y*position.y;
 vec3 transformed=vec3(w.x,y-.012,w.y);transformed.xz+=way*leaf.y*step(.01,k)+bend;transformed.y+=tall*position.y;
 vInk=ink*(.9+.24*r2)*mix(vec3(1.),vec3(1.16,1.05,.8),step(.93,fract(leaf.z*71.)));vUp=position.y;vAt=w;`)
-s.fragmentShader='uniform sampler2D tC;varying vec3 vInk;varying float vUp;varying vec2 vAt;\n'+s.fragmentShader.replace('normal *= faceDirection;','').replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;',''))
-.replace('#include <map_fragment>','diffuseColor.rgb=vec3(.122,.183,.046)*vInk*1.45*(.42+.95*vUp)*(.84+.7*texture2D(tC,vAt/61.).g);')}
+s.fragmentShader='uniform vec4 hA[2],hB[2];uniform sampler2D tC;varying vec3 vInk;varying float vUp;varying vec2 vAt;\n'+s.fragmentShader.replace('normal *= faceDirection;','').replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;',''))
+.replace('#include <map_fragment>','for(int i=0;i<2;i++){if(hB[i].z<.5)continue;vec2 v=vAt-hA[i].xy,c=abs(vec2(v.x*hA[i].w-v.y*hA[i].z,v.x*hA[i].z+v.y*hA[i].w))/max(hB[i].xy*1.06,vec2(.001));if((hB[i].z<1.5?length(c):max(c.x,c.y))<1.)discard;}diffuseColor.rgb=vec3(.122,.183,.046)*vInk*1.45*(.42+.95*vUp)*(.84+.7*texture2D(tC,vAt/61.).g);')}
 mat.customProgramCacheKey=()=>'cim'
 function make(){let set=(n,bent,wide,cap)=>{let g=patch(n,bent,wide),buf=k=>{let a=new T.InstancedBufferAttribute(new Float32Array(cap*4),4);a.setUsage(T.DynamicDrawUsage);g.setAttribute(k,a);return a},high=buf('high'),spot=buf('spot'),o=new T.Mesh(g,mat);o.frustumCulled=false;o.receiveShadow=true;o.userData.noCast=o.userData.lawn=true;field.add(o);return{o,g,high,spot,cap,n:0}}
 sets=LITE?[set(LAWN.blades[0],false,.022,90),set(LAWN.blades[1],false,.034,160)]:[set(LAWN.blades[0],true,.0115,520),set(LAWN.blades[1],false,.022,1700)]}

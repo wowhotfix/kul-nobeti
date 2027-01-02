@@ -65,7 +65,7 @@ function totalPage(){let pct=x=>'%'+(Math.round(x*1000)/10).toString().replace('
 let st=[['⚔ Saldırı',power()],['♥ Can',max()],['✧ Kritik',pct(crit())],['⬟ Blok',blockValue()],['➶ Hız','+'+pct(haste()-1)],['✺ Büyü gücü','+'+pct(magic()-1)],['🐾 Pet hasarı',petDamage()],['♛ Boss hasarı','+'+pct((1+D.tal[4]*.1)*(1+setBoss())-1)],[D.lv<60?'✦ Tecrübe':'✦ Drop','+'+pct((D.lv<60?xpMul():dropMul())-1)],['◆ Altın','+'+pct(petBonus()-1)]]
 return statPage()+'<h2>Toplam</h2><div class="stats">'+st.map(x=>'<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('')+'</div><small>Bunlara ek olarak her seviyede can, saldırı, beceri hasarı ve altın kendiliğinden artar.</small>'}
 // ganimet seçimi: kapatılan nadirlik yerden toplanınca satılır (özel adlı görev eşyaları hariç)
-function takeLoot(a){if(a.title||D.pick[a.r]!==false)return collect(a);give(price(a));D.autoSales=(D.autoSales||0)+1;return false}
+function takeLoot(a){if(a.title||D.pick[a.r]!==false||a.s==0&&a.w&&wantsArm())return collect(a);give(price(a));D.autoSales=(D.autoSales||0)+1;return false}
 function togglePick(r){D.pick[r]=!D.pick[r];save();menu(0)}
 function pickBar(){return '<div class="pick"><small>Topla:</small>'+[0,1,2].map(r=>'<button style="--t:'+colors[r]+'" class="'+(D.pick[r]?'yes':'')+'" onclick="togglePick('+r+')">'+(D.pick[r]?'✓':'✕')+' '+rarity[r]+'</button>').join('')+'</div><small>Kapattığın tür çantaya girmez, sandık ve boss ödülü olsa bile hemen satılır.</small>'}
 

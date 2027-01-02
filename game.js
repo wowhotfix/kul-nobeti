@@ -245,7 +245,7 @@ function openBag(){chosenSlot=-1;bagView(0)}
 function packTile(a,j){
 if(!a)return '<span class="cell empty"></span>'
 let meta=goods[a.kind],label=meta?meta[0]:a.title||kindName(a),icon=meta?meta[1]:iconOf(a),c=meta?meta[2]:inkOf(a)
-return '<button class="cell '+(selected===j?'lit ':'')+(chosenSlot>=0?!meta&&a.s===typeOf(chosenSlot)?'fits':'dim':'')+'" style="--t:'+c+'" aria-label="'+label+'"'+(meta?'':' data-tip="s:'+j+'"')+' data-i="'+j+'" onclick="bagView(0,'+j+')"><i>'+icon+'</i><small>'+label+'</small><b>'+(meta?'×'+a.qty:'+'+mainVal(a))+'</b>'+(a.lock||a.title?'<u>⚑</u>':!meta&&canWear(a)&&sameKind(a,worn(a))&&worth(a)>worth(worn(a))?'<u>↑</u>':'')+'</button>'}
+return '<button class="cell '+(selected===j?'lit ':'')+(chosenSlot>=0?!meta&&a.s===typeOf(chosenSlot)?'fits':'dim':'')+'" style="--t:'+c+'" aria-label="'+label+'"'+(meta?'':' data-tip="s:'+j+'"')+' data-i="'+j+'" onclick="bagView(0,'+j+')"><i>'+icon+'</i><small>'+label+'</small><b>'+(meta?'×'+a.qty:'+'+mainVal(a))+'</b>'+(a.lock||a.title?'<u>⚑</u>':!meta&&canWear(a)&&suits(a,worn(a))&&worth(a)>worth(worn(a))?'<u>↑</u>':'')+'</button>'}
 function details(j){
 let a=D.stash[j]
 if(!a)return chosenSlot>=0?slotDetails(chosenSlot):'<small>Bir yuva ya da eşya seç. Yeşil ok, üstündekinden güçlü demektir.<br>'+bagHint()+'</small>'
@@ -271,7 +271,7 @@ function inventory(){
 let n=D.stash.length,weak=D.stash.filter(weaker).length
 let notice='<div class="packNote">'+bagNotice+'</div>' // boşken de yer tutar, çanta kaymaz
 let waiting=Object.keys(D.pending).map(k=>goods[k][0]+' ×'+D.pending[k]).concat(Object.values(D.incoming).map(a=>kindName(a)+' +'+a.v)).join(', ')
-return charSheet()+wearBar()+notice+'<h2 class="split">Çanta <span class="bagSide"><b>'+n+'/32</b><button id="sellMark" onclick="sellMark()">'+logo('g')+' Sat</button></span></h2><div class="bagGrid">'+Array.from({length:32},(_,i)=>packTile(D.stash[i],i)).join('')+'</div><div class="inspect">'+details(selected)+'</div><div class="packActions">'+(undoSale?btn('Geri al','restoreSale()'):btn('Zayıfları sat · '+weak,'sellAll()',weak>0))+btn('Sırala','sortLoot()')+'</div>'+pickBar()+purse()+'<small>Çanta dolunca her tür için en güçlü yeni yükseltme bekler. Diğer yeni ekipmanlar satılır.'+(waiting?'<br>Bekleyen · '+waiting:'')+(D.autoSales?'<br>Otomatik satılan · '+D.autoSales:'')+'</small>'}
+return charSheet()+jobBar()+wearBar()+notice+'<h2 class="split">Çanta <span class="bagSide"><b>'+n+'/32</b><button id="sellMark" onclick="sellMark()">'+logo('g')+' Sat</button></span></h2><div class="bagGrid">'+Array.from({length:32},(_,i)=>packTile(D.stash[i],i)).join('')+'</div><div class="inspect">'+details(selected)+'</div><div class="packActions">'+(undoSale?btn('Geri al','restoreSale()'):btn('Zayıfları sat · '+weak,'sellAll()',weak>0))+btn('Sırala','sortLoot()')+'</div>'+pickBar()+purse()+'<small>Çanta dolunca her tür için en güçlü yeni yükseltme bekler. Diğer yeni ekipmanlar satılır.'+(waiting?'<br>Bekleyen · '+waiting:'')+(D.autoSales?'<br>Otomatik satılan · '+D.autoSales:'')+'</small>'}
 function sortLoot(){D.stash.sort((a,b)=>(a.kind?-1:a.s)-(b.kind?-1:b.s)||(a.kind?a.kind.localeCompare(b.kind):(b.v||0)-(a.v||0)));bagView(0);save()}
 
 const campNames=['Bozkurt','Yol kesen','Buzkurdu','Kara muhafız']
@@ -812,19 +812,19 @@ function exp(n){if(D.lv>=60){D.xp=0;return}xpSeen(n);D.xp+=n;let from=D.lv;while
 function mapTier(z){return Math.min(6,z+1)}
 const itemBase=lv=>3+.6*lv+.0065*lv*lv // eşya değeri seviyeyle artar
 function itemLv(){return Math.min(D.lv,dg?60:(D.z+1)*10)}
-function mkItem(r,slot,lv=itemLv(),spread=.97+rand()*.06,set){let a={lv,tier:Math.ceil(lv/10),r,s:slot};if(set)a.set=set;a.v=Math.ceil(itemBase(lv)*spread*gearK(a)*WT[slot]);return a}
+function mkItem(r,slot,lv=itemLv(),spread=.97+rand()*.06,set){let a={lv,tier:Math.ceil(lv/10),r,s:slot};if(set)a.set=set;else{let w=jobW(slot);if(w)a.w=w}a.v=Math.ceil(itemBase(lv)*spread*gearK(a)*WT[slot]);return a}
 // eski kayıttaki eşyaları yeni kademe çarpanlarına bir kez uyarla (gk: kayıttaki çarpan sürümü)
 if(D.gk!=3){for(let a of [...D.gear,...D.stash,...Object.values(D.incoming),...D.spirits.flatMap(x=>x.gear)]){if(!a||a.kind||!a.v)continue
 if(a.set)a.v=mkItem(3,a.s,60,1,a.set).v;else if(a.r<3)a.v=Math.max(1,Math.round(a.v*gearK(a)/({1:[1.3,1.4,1.5],2:[1.55,1.66,1.78]}[D.gk]||[1,1.39,1.78])[a.r]))}D.gk=3}
 for(let a of [...D.gear,...D.stash,...Object.values(D.incoming),...D.spirits.flatMap(x=>x.gear)])if(a?.set)a.title=setItem(a.set,a.s,a.w).title
 function openSlots(){return D.lv>=10?GEARS:[0,1,2,3,5,6,7,8]} // takı 10. seviyeden sonra
 const slotRate=()=>openSlots().length/(D.lv>=10?8:7) // yuva arttıkça eşya da artar; yuva başına düşme hızı aynı kalır
-function weakSlot(){return openSlots().map(i=>[i,D.gear[i].v/WT[typeOf(i)]]).sort((a,b)=>a[1]-b[1]).map(x=>typeOf(x[0]))[0]}
+function weakSlot(){if(wantsArm())return 0;return openSlots().map(i=>[i,D.gear[i].v/WT[typeOf(i)]]).sort((a,b)=>a[1]-b[1]).map(x=>typeOf(x[0]))[0]}
 // 1-40 haritası Common ve Rare, 40-60 haritası Rare ve Epic verir. Zindanda kapısından girilen harita sayılır
 const highMap=(z=D.z)=>(dg?dg.back.z:z)>=ASHZ,epicHere=(z=D.z)=>highMap(z)&&!(dg&&dg.run.lvl<40)
 function item(b,prize=false){
 let x=rand(),top=epicHere()?2:1,r=prize?top:b?(x<.01?top:x<.2?1:0):x<.002?top:x<.05?1:0,open=openSlots();if(!r&&highMap())r=1
-return mkItem(r,prize?weakSlot():typeOf(open[Math.floor(rand()*open.length)]))}
+return mkItem(r,prize||wantsArm()?weakSlot():typeOf(open[Math.floor(rand()*open.length)]))}
 
 function kennel(){return '<h2>Aktif petler　'+team.length+'/'+(1+D.ps[0])+'</h2><div class="supplies"><span>⚔ '+petDamage()+' hasar</span><span>◆ +%'+Math.round((petBonus()-1)*100)+'</span></div>'+petNames.map((name,i)=>{
 let lv=D.pack[i],price=[0,260,720][i]

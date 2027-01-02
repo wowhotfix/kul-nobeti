@@ -9,6 +9,8 @@ speed:9.9, // topun hızı (m/sn): düşman 5,6 metredeyken yolu asa ucundan 0,3
 power:2.65, // atış başına güç: savaşçının düz vuruşunun saniyelik tek hedef hasarına (2,65) eşittir, vuruş ayarları değişirse birlikte bakılmalı
 retry:.12, // yürüyüp iptal edince yeniden şarja kadar bekleme
 test:5.6, // GM kuklasının uzaklığı
+// beceriler: k: büyü (buyutaslak.js), power: toplam güç, raw: büyünün çizimdeki vuruşlarının toplamı, near: yanındakilere yarısının vurduğu uzaklık, buff: hasar artışı (sn), rest: atıştan sonra beklenen süre
+skill:{2:{k:'mizrak',power:2.4,raw:4.8,rest:.75},4:{k:'yildirim',power:1.5,raw:5,near:2.3,rest:.6},5:{k:'ayaz',power:1.2,raw:3.5,buff:8,rest:.7},6:{k:'mezar',power:2.6,raw:4.4,rest:.75},7:{k:'meteor',raw:7.5,rest:.9}},
 ribbon:{n:3,from:.8,to:.2,turn:1.7,sweep:2.5,wide:.105,wait:.055}, // alev şeritleri: sayı, başladığı ve toplandığı yarıçap, topladığı tur, yay boyu (radyan), yarı genişlik, birbirinden gecikme
 core:{r:.155,born:.3,squeeze:.08,tight:.76}, // top: yarıçap, büyümeye başladığı an (T'den önce), sıkışma süresi, sıkışınca kalan boy
 cast:{flash:.62,flashLife:.1,ring:.72,ringLife:.24,sparks:12,recoil:.15,back:.42}, // fırlatma parlaması ve halkası, geri tepme, duruşa dönüş

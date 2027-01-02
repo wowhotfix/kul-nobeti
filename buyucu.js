@@ -126,28 +126,34 @@ castPose();lockFeet(now,dt,m||gait>.35||busy);if(w>.01)solvePose(now,w,1);carryK
 // --- atış. Şarj sırasında kahraman yerinden oynarsa iptal olur
 const speedy=()=>Math.max(1,haste()),still=()=>!vector().length()&&!dest&&dash<=0&&spin<=0
 let sayAs=null // taslak büyünün şarj sesi ve hızı
-function cancel(){if(!cast.on)return;cast.on=false;cast.after=9;cd[0]=SPELL.retry;spellHush(cast.say)}
+function cancel(){if(!cast.on)return;cast.on=false;if(cast.sk)cd[cast.sk]=.25;cast.sk=0;cast.after=9;cd[0]=SPELL.retry;spellHush(cast.say)}
 const near=e=>e&&en.includes(e)&&dist(e)<SPELL.range&&clearShot(P,e.position)
 function begin_(w){if(!near(w))w=near(nearest())?nearest():null;if(!w||!still()||cd[0]>0||cast.on||!panel.hidden&&!afk||!live())return
-walk(hero,w.position,0);copy(from,now);Object.assign(cast,{on:true,left:SPELL.charge,e:w,seed:rand()*6,ember:0,spell:null,form:0,slow:1});SPELL.el='fire';cast.say=sayAs?sayAs[0]:'charge';spellSay(cast.say,speedy()*(sayAs?sayAs[1]:1));cd[0]=SPELL.every/speedy();tapAt=-9;combatTime=t}
+walk(hero,w.position,0);copy(from,now);Object.assign(cast,{on:true,left:SPELL.charge,e:w,seed:rand()*6,ember:0,spell:null,form:0,slow:1,sk:0});SPELL.el='fire';cast.say=sayAs?sayAs[0]:'charge';spellSay(cast.say,speedy()*(sayAs?sayAs[1]:1));cd[0]=SPELL.every/speedy();tapAt=-9;combatTime=t}
 const midOf=e=>new V(e.position.x+(e.foot?.x||0),(e.b?1.35:.85)*Math.max(1,e.scale.y*.85),e.position.z+(e.foot?.z||0))
 function launch(){cast.on=false;cast.after=0;if(!near(cast.e))cast.e=near(nearest())?nearest():null;hero.updateMatrixWorld(true);tipOf(cast.tip)
 let e=cast.e,to=e?midOf(e):cast.tip.clone().add(new V(sin(hero.rotation.y),0,cos(hero.rotation.y)).multiplyScalar(5)),dir=to.clone().sub(cast.tip).normalize()
-if(cast.spell){let s=cast.spell;cast.spell=null;spellHush(cast.say,.03);return s(e,to,dir)}
+if(cast.spell){let s=cast.spell;cast.spell=null;cast.sk=0;spellHush(cast.say,.03);return s(e,to,dir)}
 bolts.push({at:cast.tip.clone(),e,to,dir,age:0,gone:0,seed:rand()*9,wisp:0,ember:0});spellFx?.cast(cast.tip,dir);spellHush(cast.say,.03);spellSay('cast');spellSay('fly')}
 // top hedefi izler; hedef yolda ölürse son yerine kadar gider
 function fly(d){for(let b of bolts.slice()){b.age+=d;if(b.e&&en.includes(b.e))b.to=midOf(b.e);let v=b.to.clone().sub(b.at),l=v.length(),go=SPELL.speed*d;if(l>1e-4)b.dir.copy(v.divideScalar(l))
 if(l>go+.25){b.at.addScaledVector(b.dir,go);b.gone+=go;continue}
 bolts.splice(bolts.indexOf(b),1);if(b.e&&en.includes(b.e)){spellHit(b)}}}
 {let update0=update,go0=go,attack0=attack,ult0=ultimate,afk0=afkPick,burn0=burnBlade
-update=d=>{if(!live()){if(cast.on||bolts.length){cast.on=false;bolts.length=0}return update0(d)}
+update=d=>{if(!live()){cast.want=0;if(cast.on||bolts.length){cast.on=false;bolts.length=0}return update0(d)}
 let x=P.x,z=P.z,fire=false;if(cast.on){if(!still())cancel();else{cast.left-=d*speedy()*cast.slow;if(cast.left<=d*.5){cast.left=0;fire=true}if(near(cast.e))walk(hero,cast.e.position,0)}}else if(cast.after<9)cast.after+=d*(ACTS[cast.form]?1:speedy()) // büyülerin etkisi gerçek saniyeyle işler, hareket de onu izler
-fly(d);update0(d);if(cast.on&&Math.hypot(P.x-x,P.z-z)>.012)return cancel();if(fire&&cast.on)launch()}
-go=(...a)=>{cast.on=false;cast.after=9;bolts.length=0;spellFx?.rest();return go0(...a)}
-// savaşçının becerileri büyücüde kapalı; Atıl ve İksir ortak
-attack=i=>{if(!isMage())return attack0(i);if(i==1||i==3){if(i==1&&cd[1]<=0)cancel();return attack0(i)}if(i){if(!afk)toast('Büyücünün bu becerisi henüz hazır değil');return}begin_(target||nearest())}
-ultimate=()=>{if(!isMage())return ult0();if(!afk)toast('Büyücünün bu becerisi henüz hazır değil')}
-afkPick=()=>isMage()?0:afk0()
+fly(d);update0(d);if(cast.on&&Math.hypot(P.x-x,P.z-z)>.012)return cancel();if(fire&&cast.on)launch()
+if(cast.want&&!cast.on&&cd[0]<=.02){let i=cast.want;cast.want=0;attack(i)}}
+go=(...a)=>{cast.on=false;cast.want=cast.sk=0;cast.after=9;bolts.length=0;spellFx?.rest();return go0(...a)}
+// beceri: süren ateş topunun şarjını keser, süren büyüyü bekler
+const conjure=i=>{if(!panel.hidden&&!afk||dash>0||spin>0||cd[i]>0)return;if(i!=7&&!open_(i)){if(!afk)toast(SK[i].n+' '+SK[i].lv+'. seviyede açılır');return}
+if(cast.on&&cast.sk||!cast.on&&cast.form&&cd[0]>.1){if(!afk)cast.want=i;return}if(!near(target)&&!near(nearest())){if(!afk)toast('Yakında hedef yok');return}if(!still()){if(!afk)toast('Büyü yapmak için dur');return}
+if(cast.on)cancel();let Q=SPELL.skill[i],c0=cd[0];cd[0]=0;if(!spellCast(i,Q)){cd[0]=c0;return}
+cast.sk=i;cd[i]=cdOf(i);cd[0]=SPELL.charge/cast.slow/speedy()+Q.rest;started=true}
+attack=i=>{if(!isMage())return attack0(i);if(i==1||i==3){if(i==1&&cd[1]<=0)cancel();return attack0(i)}if(i)return conjure(i);begin_(target||nearest())}
+ultimate=()=>{if(!isMage())return ult0();if(!panel.hidden&&!afk)return;if(D.lv<30){toast('Meteor 30. seviyede açılır');return}if(cd[7]>0){toast('Meteor hazır değil · '+Math.ceil(cd[7])+' sn');return}conjure(7)}
+// AFK: Ayaz Çemberi'ni düşman dibine girince, Mezar'ı dolu canlıya ve bossa kullanır
+afkPick=()=>{if(!isMage())return afk0();let w=nearest();return gm&&!dummySkill?0:D.bar.find(i=>i>1&&open_(i)&&!cd[i]&&w&&(i!=5||rage<1&&(w.b||dist(w)<3.9))&&(i!=6||w.b||w.mini||w.hp/w.max>.4)&&(i==4||i==5||!(w.iced>t)))||0}
 burnBlade=s=>{burn0(s);if(!live()||!staff)return;bladeFire.visible=bladeSparks.visible=bladeGlow.visible=false;let l=spellFx?.tipLight,k=l?l.k:0;bladeLight.decay=1.7;bladeLight.color.setHex(spellLook().hex);bladeLight.position.copy(l?l.at:P);if(k){bladeLight.position.x+=(P.x-l.at.x)*.12;bladeLight.position.z+=(P.z-l.at.z)*.12}bladeLight.intensity=LITE?0:k
 // telefonda gerçek ışık yok: cübbe ve yüz ateşin rengine ısınır
 if(LITE){let h=Math.min(1.4,k/SPELL.light.charge)*SPELL.light.face,c=spellLook().edge;for(let m of [robeMat,robe.plain,...Object.values(tint)])m.emissive.setRGB(c[0]*h*.045,c[1]*h*.05,c[2]*h*.05);for(let n of ['skin_head','hair_beard']){let m=rig.parts[n].material;m.emissive.setRGB(.2*h,.065*h,.01*h)}}

@@ -8,8 +8,8 @@ const JEWELBOX=[4,4,8,9,10,10],J0P={0:50,3:45,8:25,4:35,10:35,9:45},J1P={0:60,3:
 // n: ad, hero: senin ve petlerin hasarı, drop: eşya düşme şansı, boss: bosslara hasar (hepsi adım başına, 5 parçada iki adım)
 const TIER={T0:{n:'Kül',ink:'#ffd54a',hero:.1,drop:.15,boss:.1},T1:{n:'Kor',ink:'#ff9a3c',hero:.1,drop:.2,boss:.2},T2:{n:'Alev',ink:'#ff4b4b',hero:.1,drop:.25,boss:.32}},TIERS=['T0','T1','T2']
 const isArmor=s=>T0SET.some(x=>x.s==s),rankOf=a=>TIERS.indexOf(a.set),inkOf=a=>TIER[a.set]?.ink||colors[a.r]
-function setItem(t,s,w){let a=mkItem(3,s,60,1,t),k=KINDS[w];if(k)a.w=w;a.title=(k?TIER[t].n+' Muhafızı '+k.t:isArmor(s)?T0SET.find(x=>x.s==s).n.replace('Kül',TIER[t].n):TIER[t].n+' Muhafızı '+(JEWEL[s]||(t=='T2'&&!s?'Dev Kılıcı':WEAPON[s])))+' ('+t+')';return a}
-const SHOPROWS=[['Set parçaları',T0SET.map(x=>x.s)],['Kılıç ve kalkan',[0,3]],['Takılar',[4,10,9,8]]],SETLOOT=[...T0SET.map(x=>x.s),0,3] // set bosslarının düşürdükleri
+function setItem(t,s,w){if(arguments.length<3)w=jobW(s);let a=mkItem(3,s,60,1,t),k=KINDS[w];if(k)a.w=w;a.title=(k?TIER[t].n+' Muhafızı '+k.t:isArmor(s)?T0SET.find(x=>x.s==s).n.replace('Kül',TIER[t].n):TIER[t].n+' Muhafızı '+(JEWEL[s]||(t=='T2'&&!s?'Dev Kılıcı':WEAPON[s])))+' ('+t+')';return a}
+const SHOPROWS=[['Set parçaları',T0SET.map(x=>x.s)],['Silah ve 2. el',[0,3]],['Takılar',[4,10,9,8]]],SETLOOT=[...T0SET.map(x=>x.s),0,3] // set bosslarının düşürdükleri
 const t0Item=s=>setItem('T0',s)
 // üst kademe parça alt kademe setine de sayılır, yükseltirken bonus kaybolmaz
 function setCount(gear=D.gear,t='T0'){return gear.filter(a=>a.set&&isArmor(a.s)&&rankOf(a)>=TIERS.indexOf(t)).length}
@@ -38,7 +38,7 @@ function buySet(s){let p=shopPrice(s);if(D.em<p||D.stash.length>=32)return;D.em-
 let shopTab=0
 function haveT0(){return T0SET.filter(x=>D.gear.concat(D.stash).some(a=>a.set&&a.s==x.s)).length}
 function buyT1(s){let p=shopPrice(s,true),g=GEARS.find(k=>typeOf(k)==s&&D.gear[k].set=='T0'),worn0=g!==undefined,j=D.stash.findIndex(a=>a.set=='T0'&&a.s==s);if(D.em1<p||haveT0()<5||!worn0&&j<0)return
-D.em1-=p;let a=setItem('T1',s);if(worn0)D.gear[g]=a;else D.stash[j]=a;styleHero();save();menu(7);celebrate(a.title,worn0?'Yükseltildi ve üstünde':'Çantanda yükseltildi')}
+D.em1-=p;let a=setItem('T1',s);if(worn0)D.gear[g]=a;else D.stash[j]=a;if(worn0&&!s)matchOff();styleHero();save();menu(7);celebrate(a.title,worn0?'Yükseltildi ve üstünde':'Çantanda yükseltildi')}
 function swapEm(){if(D.em<10)return;D.em-=10;D.em1++;save();menu(7)}
 // Tier 2: Alev Amblemiyle alınır, fazlası fiyatın %75'ine geri satılır
 const t2Back=s=>Math.round(T2P[s]*T2BACK)
@@ -49,12 +49,13 @@ function shopT2(){let left=D.stash.map((a,j)=>[a,j]).filter(([a])=>a.set=='T2')
 return '<div class="dgHead t0 t2"><img class="shopFace" src="tex/satici.webp" alt=""><strong>Külbaz</strong><h2 style="justify-content:center">'+logo('em2')+'&nbsp;'+D.em2+' '+EM[2]+'</h2><small>'+ROOM.t2.name+', '+ROOM.t2w.name+' ve '+ROOM.t2j.name+' bosslarından kesiş başına 1 kazanılır.</small></div>'
 +(left.length?'<h2>Çantandaki Tier 2</h2><small>Fazlasını fiyatının %'+T2BACK*100+'’ine geri satabilir ya da Nöbetçiler sayfasında “Donat” ile ruhlarına takabilirsin.</small>'+left.map(([a,j])=>'<div class="shopRow" style="--c:'+inkOf(a)+'" data-tip="s:'+j+'"><i>'+iconOf(a)+'</i><div><b>'+a.title+'</b><small>'+statText(a)+'</small></div>'+btn(a.lock?'Kilitli':a.gem?'Taşlı':'Sat · '+t2Back(a.s)+' '+logo('em2'),'sellT2('+j+')',!a.lock&&!a.gem)+'</div>').join(''):'')
 +(undoSale?.cur=='em2'?btn('Satışı geri al','restoreSale()'):'')
-+SHOPROWS.map(([h,l])=>'<h2>'+h+'</h2>'+l.map(s=>{let a=setItem('T2',s),n=D.gear.concat(D.stash).filter(b=>b.s==s&&b.set=='T2').length
++SHOPROWS.map(([h,l])=>'<h2>'+h+'</h2>'+l.map(s=>{let a=setItem('T2',s),n=D.gear.concat(D.stash).filter(b=>b.s==s&&b.set=='T2'&&sameKind(a,b)).length
 return '<div class="shopRow" style="--c:'+inkOf(a)+'" data-tip="x:'+s+'"><i>'+iconOf(a)+'</i><div><b>'+a.title+'</b>'+(n?' <small style="display:inline;color:#8ff0c4">✓ sende '+(n>1?n+' tane ':'')+'var</small>':'')+'<small>'+statText(a)+'</small></div>'+btn(T2P[s]+' '+logo('em2'),'buyT2('+s+')',D.em2>=T2P[s]&&D.stash.length<32)+'</div>'}).join('')).join('')+setBonusText('T2')}
 function shopPage(){let up=shopTab==1,tabs='<div class="bagTabs shop3">'+[['em',0],['em1',1],['em2',2]].map(([k,i])=>btn('Tier '+i+' · '+D[k]+' '+logo(k),'shopTab='+i+';menu(7)',shopTab!=i)).join('')+'</div>'
+tabs+=jobBar()
 if(shopTab==2)return tabs+shopT2()
 return tabs+'<div class="dgHead t0 '+(up?'t1':'')+'"><img class="shopFace" src="tex/satici.webp" alt=""><strong>Külbaz</strong><h2 style="justify-content:center">'+logo(up?'em1':'em')+'&nbsp;'+(up?D.em1:D.em)+' '+EM[shopTab]+'</h2><small>'+(up?ROOM.t1.name+' bossundan (1-3) kazanılır. Her parça, aynı parçanın Tier 0’ını yükseltir. Önce tam Tier 0 gerekir ('+haveT0()+'/5).':ROOM.t0.name+' bossundan (1-3) ve Sv. 60 zindanından (5) kazanılır.')+'</small>'+(up?'<br>'+holdBtn('10 '+logo('em')+' → 1 '+logo('em1'),'swapEm()',D.em>=10):'')+'</div>'
-+SHOPROWS.map(([h,l])=>'<h2>'+h+'</h2>'+l.map(s=>{let x={s},a=setItem(up?'T1':'T0',s),n=D.gear.concat(D.stash).filter(b=>b.s==s&&rankOf(b)>=rankOf(a)).length,own=n>0,base=D.gear.concat(D.stash).some(b=>b.s==x.s&&b.set=='T0'),p=shopPrice(s,up)
++SHOPROWS.map(([h,l])=>'<h2>'+h+'</h2>'+l.map(s=>{let x={s},a=setItem(up?'T1':'T0',s),n=D.gear.concat(D.stash).filter(b=>b.s==s&&rankOf(b)>=rankOf(a)&&sameKind(a,b)).length,own=n>0,base=D.gear.concat(D.stash).some(b=>b.s==x.s&&b.set=='T0'),p=shopPrice(s,up)
 return '<div class="shopRow" style="--c:'+inkOf(a)+'" data-tip="'+(up?'w:':'v:')+x.s+'"><i>'+iconOf(a)+'</i><div><b>'+a.title+'</b>'+(own?' <small style="display:inline;color:#8ff0c4">✓ sende '+(n>1?n+' tane ':'')+'var</small>':'')+'<small>'+statText(a)+(up&&!base&&!own?'<br>Tier 0 parçası gerekli':'')+'</small></div>'+btn(p+' '+logo(up?'em1':'em'),(up?'buyT1(':'buySet(')+x.s+')',up?D.em1>=p&&base&&haveT0()>=5:D.em>=p&&D.stash.length<32)+'</div>'}).join('')).join('')+setBonusText(up?'T1':'T0')}
 let npc=null
 function buildNpc(){npc=group(S,2,0,-2.3);npc.rotation.y=-.25;npc.visible=false // yalnız boss odalarında
