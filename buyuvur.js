@@ -46,6 +46,7 @@ function burnTick(){for(let b of burns.slice()){let k=(b.end-t)/SPELL.burn.time,
 let u=b.m.userData.u;u.k.value=Math.sqrt(k);u.now.value=t%600;u.dim.value=(F.calm()?HIT.calm.line+.2:1)*(1-.5*spellView(e.position)*Math.max(0,1-(t-b.at)/.25));let far=Math.min(2.2,Math.max(1,C.position.distanceTo(e.position)/5.5));for(let q of b.list){u.w.value=SPELL.burn.wide*(.45+.55*k)*q.userData.w*far}
 if(t>b.next){b.next=t+SPELL.burn.flame*(LITE?1.8:1)/(.25+.75*k);let a=spin(),r=.4*e.scale.x*(e.b?1.5:1),x=e.position.x+(e.foot?.x||0),z=e.position.z+(e.foot?.z||0),p=new V(x+cos(a)*r,b.h*rr(.15,.95),z+sin(a)*r);spellFx.wisps.push({p,v:new V(rr(-.2,.2),rr(.7,1.5),rr(-.2,.2)),dir:new V(rr(-.15,.15),-1,rr(-.15,.15)).normalize(),born:t,life:rr(.26,.44),r:rr(.045,.08)*(.5+.5*k),long:rr(.2,.38)*(.5+.5*k),seed:rand(),hot:.8})
 if(rand()<.5)F.dotFx(p,[rr(-.4,.4),rr(.8,1.8),rr(-.4,.4)],spellLook().mid,{kind:1,life:rr(.4,.7),size:rr(.025,.045),g:-1,drag:1.5})}}}
+globalThis.spellBits={burstAt,ignite,douse:e=>{let b=burns.find(b=>b.e==e);if(b)douse(b)},bank} // okcu.js de kullanır
 // --- ölüm: gövde kararıp kora döner, alttan üste delinerek küle dağılır
 const ashes=[]
 function ashMat(m,u){let c=m.clone();c.userData={};let make=m.onBeforeCompile,key=m.customProgramCacheKey();c.onBeforeCompile=(s,r)=>{make?.call(m,s,r);Object.assign(s.uniforms,u);if(!/tN;/.test(s.fragmentShader))s.fragmentShader=NOISE+'\n'+s.fragmentShader

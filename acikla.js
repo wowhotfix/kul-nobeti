@@ -27,9 +27,9 @@ const STATINFO=[
 function infoTip(k,i){let box=(c,n,sub,body)=>'<b style="color:'+c+'">'+n+'</b> <small>'+sub+'</small>'+body,pt=(a,b)=>'<small>'+a+'</small>'+(b?'<small class="up">'+b+'</small>':'')
 if(k=='t'){let x=TAL[i],o=TALINFO[i],r=D.tal[i],w=o.uyar?.();return box(TBRANCH[x.g][1],x.n,r+'/'+x.m,'<p>'+o.ne+'</p><p><b>Kime yarar?</b> '+o.neden+'</p>'+(w?'<p class="warn">⚠ '+w+'</p>':'')+pt(r?'Şu an: '+x.t(r):'Henüz puan vermedin',r<x.m?(r?'Sonraki puan: ':'İlk puan: ')+x.t(r+1):'')+(o.ruh?'<p class="lore">'+SPIRITINFO+'</p>':''))}
 if(k=='p'){let x=STAT[i],r=D.st[i],f=r=>[MAINST[D.role]==i&&'+%'+r*2+' saldırı',x.t(r)].filter(Boolean).join(' · ');return box(x.c,x.n,r+'/'+SMAX,'<p>'+STATINFO[i]+'</p>'+pt('Şu an: '+f(r),r<SMAX?'Sonraki puan: '+f(r+1):''))}
-if(i==0)return box('#ffe2a6','Vur','','<p>Düz kılıç vuruşu. Basılı tutarsan sürekli vurur.</p>')
+if(i==0)return box('#ffe2a6','Vur','','<p>'+arm().hit+' Basılı tutarsan sürekli vurur.</p>')
 if(i==3)return box('#ffe2a6','İksir','R','<p>Canının %30’unu yeniler. 3 saniyede bir içilir, AFK canın %60’ın (zindanda ve bosslarda %75’in) altına inince kendisi içer. Çantanda azken sık, çokken seyrek düşer; '+POT.many+' olunca harcayana kadar düşmez.</p>')
-let x=SK[i],r=D.sk[i];return box('#ffe2a6',x.n,open_(i)?r+'/'+SKMAX:'🔒 Sv. '+x.lv,'<p>'+x.d+'.</p><p><b>Ne zaman?</b> '+SKINFO[i]+'</p>'+pt((x.cd?'Bekleme: '+pctOf(cdOf(i))+' sn · ':'')+(i==5?'Nara gücü':'Hasar')+' +%'+Math.round(r*SKSTEP*100),r<SKMAX?'Sonraki puan: +%'+Math.round((r+1)*SKSTEP*100):''))}
+let x=SK[i],r=D.sk[i];return box('#ffe2a6',x.n,open_(i)?r+'/'+SKMAX:'🔒 Sv. '+x.lv,'<p>'+x.d+'.</p><p><b>Ne zaman?</b> '+(x.info||SKINFO[i])+'</p>'+pt((x.cd?'Bekleme: '+pctOf(cdOf(i))+' sn · ':'')+(i==5?x.gain||'Nara gücü':'Hasar')+' +%'+Math.round(r*SKSTEP*100),r<SKMAX?'Sonraki puan: +%'+Math.round((r+1)*SKSTEP*100):''))}
 // telefon: karta dokununca açılır, bir sonraki dokunuşta kapanır; +1 ve tuş düğmeleri açmaz
 let tapKind=''
 addEventListener('pointerdown',e=>tapKind=e.pointerType,true)

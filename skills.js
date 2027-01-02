@@ -48,17 +48,17 @@ for(let k=0;k<8;k++){let b=document.createElement('button');if(k==7)b.id='ultima
 b.onpointerdown=e=>{e.preventDefault();started=true;if(k==0){b.setPointerCapture(e.pointerId);manual();hold=true;attack(0)}else if(k<6)attack(D.bar[k-1]);else if(k==6)attack(3);else ultimate()}
 b.onlostpointercapture=()=>{if(!k)hold=false}}
 function barHud(){barBtns.forEach((b,k)=>{let [ico,s,u]=[b.children[0],b.children[1],b.children[3]],id=k==0?0:k<6?D.bar[k-1]:3,left=0,total=1,lock=0,name
-if(k==7){lock=D.lv<30?30:0;name='Fırtına';left=cd[7];total=cdOf(7);s.textContent=left>0?Math.ceil(left):''}
+if(k==7){lock=D.lv<30?30:0;name=skName(7);left=cd[7];total=cdOf(7);s.textContent=left>0?Math.ceil(left):''}
 else{if(k==0)name='Vur';else if(k==6)name='İksir';else{name=SK[id].n;if(!open_(id))lock=SK[id].lv}
 left=k?cd[id]:0;total=k==6?POTCD:k?cdOf(id):1;s.textContent=left>0?left<1?left.toFixed(1):Math.ceil(left):''}
-let art=artAt(k==7?7:id);if(b.art!=art){b.art=art;b.was=0;ico.style.backgroundPositionX=art}
+let art=artAt(k==7?7:id),set=skArt();if(b.art!=art+set){b.art=art+set;b.was=0;ico.className=set.trim();ico.style.backgroundPositionX=art}
 // bekleme bitince altın parıltı; Vur çok sık olduğu için hariç
 if(k&&b.was>0&&left<=0&&!lock)b.classList.add('flash');b.was=lock?0:left
 if(lock)s.textContent='Sv.'+lock;b.setAttribute('aria-label',name);b.dataset.tip='k:'+(k==7?7:id);b.classList.toggle('lock',!!lock);b.classList.toggle('ready',k==7&&!lock&&left<=0);b.classList.toggle('rage',id==5&&k>0&&k<6&&rage>0)
 b.style.setProperty('--cd',lock?0:Math.min(1,left/total)*100+'%');u.textContent=k==6?potAll():'';b.classList.toggle('empty',k==6&&!potAll());b.classList.toggle('low',k==6&&left<=0&&D.h>0&&D.h<max()*.35&&!!potAll())})}
 function assign(id,slot){let from=D.bar.indexOf(id);D.bar[from]=D.bar[slot];D.bar[slot]=id;save();menu(1);barHud()}
 function barPage(){let left=skPoints();return '<h2 class="split">Beceriler <b>'+left+' puan</b></h2>'+[...SKIDS,7].map(id=>{let x=SK[id],at=D.bar.indexOf(id),r=D.sk[id]
-return '<div class="skillRow'+(open_(id)?'':' shut')+'" data-tip="k:'+id+'"><i style="background-position-x:'+artAt(id)+'"></i><div><b>'+x.n+(open_(id)?' <span>'+r+'/'+SKMAX+'</span>':' · 🔒 Sv. '+x.lv)+'</b><small>'+x.d+(x.cd?' · '+String(Math.round(cdOf(id)*10)/10).replace('.',',')+' sn':'')+'</small><small class="gain">'+(id==5?'Nara gücü':'Hasar')+' +%'+Math.round(r*SKSTEP*100)+(r<SKMAX?' · sonraki +%'+Math.round((r+1)*SKSTEP*100):' · en üst seviye')+'</small></div><div class="ctl">'+holdBtn('+1','addSkill('+id+')',left>0&&open_(id)&&r<SKMAX)+'<span class="keys">'+(id==7?'<small>Tuş X</small>':[0,1,2,3,4].map(k=>'<button class="'+(k==at?'on':'')+'" onclick="assign('+id+','+k+')">'+(k+1)+'</button>').join(''))+'</span></div></div>'}).join('')+'<small>Her seviyede 1 beceri puanı gelir, her puan o beceriyi %'+SKSTEP*100+' güçlendirir. 60. seviyede altısı da dolar.</small> '+btn('Beceri puanlarını geri al (ücretsiz)','resetSkills()',left<D.lv)+'<br><small>Rakama basınca beceri o tuşa geçer, oradaki beceriyle yer değiştirir. İksir hep R, Fırtına hep X.</small>'}
+return '<div class="skillRow'+(open_(id)?'':' shut')+'" data-tip="k:'+id+'"><i class="'+skArt()+'" style="background-position-x:'+artAt(id)+'"></i><div><b>'+x.n+(open_(id)?' <span>'+r+'/'+SKMAX+'</span>':' · 🔒 Sv. '+x.lv)+'</b><small>'+x.d+(x.cd?' · '+String(Math.round(cdOf(id)*10)/10).replace('.',',')+' sn':'')+'</small><small class="gain">'+(id==5?x.gain||'Nara gücü':'Hasar')+' +%'+Math.round(r*SKSTEP*100)+(r<SKMAX?' · sonraki +%'+Math.round((r+1)*SKSTEP*100):' · en üst seviye')+'</small></div><div class="ctl">'+holdBtn('+1','addSkill('+id+')',left>0&&open_(id)&&r<SKMAX)+'<span class="keys">'+(id==7?'<small>Tuş X</small>':[0,1,2,3,4].map(k=>'<button class="'+(k==at?'on':'')+'" onclick="assign('+id+','+k+')">'+(k+1)+'</button>').join(''))+'</span></div></div>'}).join('')+'<small>Her seviyede 1 beceri puanı gelir, her puan o beceriyi %'+SKSTEP*100+' güçlendirir. 60. seviyede altısı da dolar.</small> '+btn('Beceri puanlarını geri al (ücretsiz)','resetSkills()',left<D.lv)+'<br><small>Rakama basınca beceri o tuşa geçer, oradaki beceriyle yer değiştirir. İksir hep R, Fırtına hep X.</small>'}
 
 // hasar sayıları: benim vuruşum sağda, petinki solda, yediğim hasar tam üstümde kırmızı
 let lane=0
@@ -109,7 +109,7 @@ dx=Math.max(n.w/2+SIDEFREE(),Math.min(innerWidth-n.w/2-SIDEFREE(),n.x+dx))-n.x;p
 
 // en iyileri tek tuşla kuşan
 // [eşya, yuva] listesi; çift yuvalara en iyi iki parça gider
-function upgrades(){let sim=D.gear.slice(),list=[];for(let a of D.stash.filter(a=>!a.kind&&canWear(a)).sort((a,b)=>worth(b)-worth(a))){let k=slotFor(a,sim);if(worth(a)>worth(sim[k])){sim[k]=a;list.push([a,k])}}return list}
+function upgrades(){let sim=D.gear.slice(),list=[];for(let a of D.stash.filter(a=>!a.kind&&canWear(a)).sort((a,b)=>worth(b)-worth(a))){let k=slotFor(a,sim);if(a.w!=(sim[k].v||k!=3?sim[k].w:KINDS[armType()]?.off))continue;if(worth(a)>worth(sim[k])){sim[k]=a;list.push([a,k])}}return list}
 function wearAll(){let list=upgrades();if(!list.length)return;let prev=score()
 for(let [a,k] of list){let j=D.stash.indexOf(a),old=D.gear[k];D.gear[k]=a;if(old.v)D.stash[j]=old;else D.stash.splice(j,1)}
 $('drop').hidden=true;selected=chosenSlot=-1;finishGear(prev);bagNotice=list.length+' eşya kuşanıldı · Güç '+prev+' → '+score();menu(0)}
@@ -127,7 +127,7 @@ function feed(icon,title,sub,color,big){if(tinyFeed.matches)return feedTiny(icon
 let box=$('feed'),e=document.createElement('div');e.style.setProperty('--t',color);if(big)e.className='big'
 e.innerHTML='<i>'+icon+'</i><div><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>';box.append(e);while(box.children.length>5)box.firstChild.remove();setTimeout(()=>e.remove(),big?4200:3000)}
 function feedLoot(a,kept){if(!panel.hidden)return
-if(a.i)feed(iconOf(a.i),(a.i.title||rarity[a.i.r]+' '+slots[a.i.s]),kept?'Sv. '+ilv(a.i)+' · '+statText(a.i):'Satıldı · +'+(a.i.set=='T2'?t2Back(a.i.s)+' '+EM[2]:price(a.i)+' ◆'),kept?inkOf(a.i):'#8b9aa2',kept&&a.i.r>0)
+if(a.i)feed(iconOf(a.i),(a.i.title||rarity[a.i.r]+' '+kindName(a.i)),kept?'Sv. '+ilv(a.i)+' · '+statText(a.i):'Satıldı · +'+(a.i.set=='T2'?t2Back(a.i.s)+' '+EM[2]:price(a.i)+' ◆'),kept?inkOf(a.i):'#8b9aa2',kept&&a.i.r>0)
 if(a.extra==='fang'){let h=HUNT[D.z];feed('◢',h.item,Math.min(D.qp[D.z],h.need)+' / '+h.need+' · '+h.name,'#ffb45e')}
 else if(a.extra){let m=goods[a.extra];feed(m[1],m[0],'',m[2])}
 if(a.flask)feed(goods.flask[1],'İksir'+(a.flask>1?' ×'+a.flask:''),'',goods.flask[2])}

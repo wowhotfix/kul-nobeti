@@ -1,6 +1,6 @@
 // Vuruş hissi ve beceri patlamaları: kılıç izi, kıvılcım, geri tepme, kısa duraklama, sarsıntı. Hasar ve hız hesapları game.js ile skills.js'te kalır.
 // Bütün parçacıklar tek, bütün düzlemler (yer dalgası, çatlak, kesik, şimşek) tek çizim çağrısıdır; hareketleri ekran kartı hesaplar.
-let fxKit=null,tearFx=()=>{},earthFx=()=>{};const fxMore=[],fxMesh=[] // dalga.js doldurur
+let fxKit=null,tearFx=()=>{},earthFx=()=>{};const fxMore=[],fxMesh=[],fxLast=[] // dalga.js doldurur; fxLast: darbe tepkisi gövdeye işlendikten sonra, çizimden hemen önce
 if(R.isWebGLRenderer){
 const DOTS=LITE?420:900,FLATS=LITE?56:96,few=n=>LITE?Math.ceil(n*.5):n
 const u0={now:{value:0},hero:{value:new V},tN:{value:noiseTex},tC:{value:null},px:{value:1},calm:{value:1},foe:{value:new V(0,-99,0)},foeH:{value:1.5},area:{value:new Array(8).fill(1)}},glsl={transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,toneMapped:false,uniforms:u0}
@@ -351,9 +351,9 @@ if(rage>0&&t>auraAt){auraAt=t+(LITE?.12:.06);let a=rand()*pi*2;dotFx(new V(P.x+s
 unRed();areaTick(d);
 for(let f of fallen)if(f.push&&!(f.wait>0)){if(f.fly<HIT.kill.air){f.fly+=d;f.box.position.y=Math.max(0,sin(f.fly/HIT.kill.air*pi))*HIT.kill.lift}if(f.turn){let r=f.turn*Math.min(1,d*14);f.box.rotation.y+=r;f.turn-=r}let k=Math.exp(-d*6);f.box.position.x+=f.push[0]*d;f.box.position.z+=f.push[1]*d;f.push[0]*=k;f.push[1]*=k}
 for(let f of corpses.slice()){if(f.wait>0){f.wait-=d;continue}f.age+=d;let k=Math.exp(-d*6),o=f.o;o.position.x+=f.push[0]*d;o.position.z+=f.push[1]*d;f.push[0]*=k;f.push[1]*=k;o.rotation.z=f.side*1.5*Math.min(1,f.age/.28)**2;o.position.y=f.age<.28?sin(f.age/.28*pi)*.35+.2:f.age>1?.2-(f.age-1)*1.6:.2;if(f.age>1.6){o.removeFromParent();o.wolf?.r.skel.dispose();corpses.splice(corpses.indexOf(f),1)}}}
-fxKit={pool,kick,holdFor,stagOf,bossDeath,slow:s=>slowFlow=s,waveDim:()=>u0.area.value[waveGroup],areaId:()=>areaNow?.s||0,areaDim:s=>u0.area.value[s],u0,glsl,few,rr,dotFx,flat,spray,onGround,crackFx,ringFx,glowFx,lightUp,quakeCam,stop,heavyBeat,buzz,calm,trailOn,dots,flats,blast,foot,wide:HEAVY,tip:()=>{bladeEnds();return tipW},RINGW,CRACK,STAR,GLOW,STREAK,RAYS,FLAME,nowAt:()=>t-epoch,quakeNow:()=>quakeT=t}
+fxKit={STUFF,turnBy,get corpses(){return corpses},pool,kick,holdFor,stagOf,bossDeath,slow:s=>slowFlow=s,waveDim:()=>u0.area.value[waveGroup],areaId:()=>areaNow?.s||0,areaDim:s=>u0.area.value[s],u0,glsl,few,rr,dotFx,flat,spray,onGround,crackFx,ringFx,glowFx,lightUp,quakeCam,stop,heavyBeat,buzz,calm,trailOn,dots,flats,blast,foot,wide:HEAVY,tip:()=>{bladeEnds();return tipW},RINGW,CRACK,STAR,GLOW,STREAK,RAYS,FLAME,nowAt:()=>t-epoch,quakeNow:()=>quakeT=t}
 {let render0=R.render.bind(R),pic0=gearPicture,still=false,go0=go
 gearPicture=()=>{still=true;let l=[dots.o,flats.o,trailOn,...fxMesh,...corpses.map(f=>f.o)].filter(Boolean),v=l.map(o=>o.visible);l.forEach(o=>o.visible=false);try{pic0()}finally{still=false;l.forEach((o,i)=>o.visible=v[i])}}
 go=(...a)=>{unRed(true);for(let f of corpses){f.o.removeFromParent();f.o.wolf?.r.skel.dispose()}corpses=[];slowFlow=debt=0;trailN=0;seen.length=0;return go0(...a)}
-R.render=(s,c)=>{if(s!==S||still)return render0(s,c);fxTick();let undo=reactions();try{render0(s,c)}finally{for(let f of undo)f()}}}
+R.render=(s,c)=>{if(s!==S||still)return render0(s,c);fxTick();let undo=reactions();for(let f of fxLast)f();try{render0(s,c)}finally{for(let f of undo)f()}}}
 }

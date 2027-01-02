@@ -91,6 +91,7 @@ header{border:0;border-image:var(--frame);border-radius:8px;background:var(--iro
 @media(max-width:380px){#info .money{gap:4px}#info{font-size:10.5px}}
 .eq.r0{background-image:url(tex/ekipman-r0.webp)}.eq.r1{background-image:url(tex/ekipman-r1.webp)}.eq.r2{background-image:url(tex/ekipman-r2.webp?v=2)}
 .mal{width:1.5em;height:1.5em;background:url(tex/malzeme.webp) calc(var(--n)*20%) 0/600% 100% no-repeat}.cell .mal{width:29px;height:29px}#feed .mal{width:26px;height:26px}#dragGhost .mal{width:38px;height:38px}
+.eq.w{background-size:100% 100%;background-position:0 0}.eq.yay{background-image:url(tex/ekipman-yay.webp)}.eq.asa{background-image:url(tex/ekipman-asa.webp)}.eq.sadak{background-image:url(tex/ekipman-sadak.webp)}.eq.kitap{background-image:url(tex/ekipman-kitap.webp)}.eq.cubbe{background-image:url(tex/ekipman-cubbe.webp)}.eq.baslik{background-image:url(tex/ekipman-baslik.webp)}
 .eq.T0{background-image:url(tex/ekipman-t0.webp?v=2)}.eq.T1{background-image:url(tex/ekipman-t1.webp?v=2)}.eq.T2{background-image:url(tex/ekipman-t2.webp?v=2)}
 /* satış işareti, sürükleme ve onay penceresi (satis.js) */
 .bagSide{display:inline-flex;align-items:center;gap:10px}#sellMark{min-height:32px;padding:3px 12px;font-size:12px;display:inline-flex;gap:5px;align-items:center}

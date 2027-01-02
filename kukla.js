@@ -6,7 +6,7 @@ function dummyMenu(b){return classMenu(b)+'<h2>Dövüş denemesi</h2><small>Ölm
 +'<br>'+b('Hız: '+(dummySlow<1?'¼ ağır çekim':'normal'),'dummySlow=dummySlow<1?1:.25;gmMenu()')+b('Vuruş duraksaması: '+(dummyStop?'açık':'kapalı'),"feelSwitch('stop',dummyStop=!dummyStop);gmMenu()")+b('Kılıç izi: '+(dummyTrail?'açık':'kapalı'),"feelSwitch('trail',dummyTrail=!dummyTrail);gmMenu()")+b('Petler: '+(dummyPets?'açık':'gizli'),'dummyPets=!dummyPets;gmMenu()')+b('AFK beceri: '+(dummySkill?'açık':'kapalı'),'dummySkill=!dummySkill;gmMenu()')}
 function clearFoes(){for(let e of en){remove(e.warn);remove(e)}en=[];target=dest=null}
 function dummySet(kind,n=1){if(dg)dgLeave();clearFoes();dummies=kind;dummyLog=[];D.boss=false
-let list=kind=='karma'?['iskelet','kurt','balcik','savasci']:Array(n).fill(kind),boss=DUMMY[kind]?.[1],far=isMage()?SPELL.test:boss?1.9:1.6,face=hero.rotation.y
+let list=kind=='karma'?['iskelet','kurt','balcik','savasci']:Array(n).fill(kind),boss=DUMMY[kind]?.[1],far=arm().far?arm().test:boss?1.9:1.6,face=hero.rotation.y
 list.forEach((k,i)=>{let [name,b,look,size,mini]=DUMMY[k],had=dressFoe,keep=slotNow
 dressFoe=()=>{};slotNow={camp:look?1:0,at:P.clone(),s:0};try{spawn(b,true)}finally{dressFoe=had;slotNow=keep}
 let e=en.at(-1),a=face+(list.length>1?(i-(list.length-1)/2)*.62:0),r=far+(list.length>1?.35:0);e.look=look;e.mini=!!mini;e.dummy=name;dressFoe(e);e.scale.setScalar(size)

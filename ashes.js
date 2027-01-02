@@ -8,7 +8,7 @@ const JEWELBOX=[4,4,8,9,10,10],J0P={0:50,3:45,8:25,4:35,10:35,9:45},J1P={0:60,3:
 // n: ad, hero: senin ve petlerin hasarı, drop: eşya düşme şansı, boss: bosslara hasar (hepsi adım başına, 5 parçada iki adım)
 const TIER={T0:{n:'Kül',ink:'#ffd54a',hero:.1,drop:.15,boss:.1},T1:{n:'Kor',ink:'#ff9a3c',hero:.1,drop:.2,boss:.2},T2:{n:'Alev',ink:'#ff4b4b',hero:.1,drop:.25,boss:.32}},TIERS=['T0','T1','T2']
 const isArmor=s=>T0SET.some(x=>x.s==s),rankOf=a=>TIERS.indexOf(a.set),inkOf=a=>TIER[a.set]?.ink||colors[a.r]
-function setItem(t,s){let a=mkItem(3,s,60,1,t);a.title=(isArmor(s)?T0SET.find(x=>x.s==s).n.replace('Kül',TIER[t].n):TIER[t].n+' Muhafızı '+(JEWEL[s]||(t=='T2'&&!s?'Dev Kılıcı':WEAPON[s])))+' ('+t+')';return a}
+function setItem(t,s,w){let a=mkItem(3,s,60,1,t),k=KINDS[w];if(k)a.w=w;a.title=(k?TIER[t].n+' Muhafızı '+k.t:isArmor(s)?T0SET.find(x=>x.s==s).n.replace('Kül',TIER[t].n):TIER[t].n+' Muhafızı '+(JEWEL[s]||(t=='T2'&&!s?'Dev Kılıcı':WEAPON[s])))+' ('+t+')';return a}
 const SHOPROWS=[['Set parçaları',T0SET.map(x=>x.s)],['Kılıç ve kalkan',[0,3]],['Takılar',[4,10,9,8]]],SETLOOT=[...T0SET.map(x=>x.s),0,3] // set bosslarının düşürdükleri
 const t0Item=s=>setItem('T0',s)
 // üst kademe parça alt kademe setine de sayılır, yükseltirken bonus kaybolmaz
@@ -25,7 +25,7 @@ function ownsSet(s){return D.gear.concat(D.stash,...D.spirits.map(x=>x.gear)).fi
 // fareyle üstüne gelince açıklama
 function tipFor(code){let [k,i]=code.split(':');if('tkp'.includes(k))return infoTip(k,+i)
 let a=k=='v'?t0Item(+i):k=='w'?setItem('T1',+i):k=='x'?setItem('T2',+i):k=='g'?D.gear[i]:D.stash[i];if(!a||!a.v)return ''
-return nameOf(a)+'<small>'+slots[a.s]+' · Sv. '+ilv(a)+'</small><p>'+statText(a).split('　').join('<br>')+'</p>'+(k=='g'?'':'<small>'+diffText(a)+'</small>')+(a.set&&isArmor(a.s)?setBonusText(a.set):'')}
+return nameOf(a)+'<small>'+slots[a.s]+' · '+(a.w?kindName(a)+' · ':'')+'Sv. '+ilv(a)+'</small><p>'+statText(a).split('　').join('<br>')+'</p>'+(k=='g'?'':'<small>'+diffText(a)+'</small>')+(a.set&&isArmor(a.s)?setBonusText(a.set):'')}
 const tipEl=document.getElementById('tip')
 addEventListener('pointermove',e=>{let b=e.pointerType=='mouse'&&e.target.closest?.('[data-tip]');if(!b){tipEl.hidden=true;return}
 if(tipEl.dataset.c!==b.dataset.tip||tipEl.hidden){let h=tipFor(b.dataset.tip);if(!h){tipEl.hidden=true;return}tipEl.innerHTML=h;tipEl.dataset.c=b.dataset.tip;tipEl.hidden=false}
@@ -98,7 +98,7 @@ function slotOk(){return D.slots<5||D.slots==5&&D.tal[6]>0}
 function buySlot(){let p=SLOTP[D.slots];if(D.slots>=6||D.ess<p||!slotOk())return;D.ess-=p;D.slots++;syncGhosts();save();hud();menu(6);celebrate(D.slots+'. yuva açıldı','Kalıcı tecrübe bonusun: '+slotXpText())}
 function ghostFirst(i){let [x]=D.spirits.splice(i,1);D.spirits.unshift(x);syncGhosts();save();menu(6)}
 // çantadaki en iyi parçaları nöbetçiye tak; çıkanlar çantaya döner
-function ghostDress(i){let x=D.spirits[i],n=0;for(let a of D.stash.slice()){if(a.kind)continue;let k=slotFor(a,x.gear),old=x.gear[k];if(worth(a)<=worth(old))continue;let j=D.stash.indexOf(a);x.gear[k]=a;if(old.v)D.stash[j]=old;else D.stash.splice(j,1);n++}
+function ghostDress(i){let x=D.spirits[i],n=0;for(let a of D.stash.slice()){if(a.kind||a.w)continue;let k=slotFor(a,x.gear),old=x.gear[k];if(worth(a)<=worth(old))continue;let j=D.stash.indexOf(a);x.gear[k]=a;if(old.v)D.stash[j]=old;else D.stash.splice(j,1);n++}
 if(n)celebrate(x.n,n+' parça takıldı');save();menu(6)}
 function burnAsk(){menu(6);document.querySelector('article').innerHTML='<div class="dgHead burn"><strong>🔥 Küllerinden doğ</strong><p>Savaşçın <b>üstündeki eşyalarla</b> yanar ve nöbetçin olur. Sen 1. seviyeden yeni bir savaşçıyla başlarsın.</p><p><b>Kalır:</b> altın, amblem, ruh özü, petler, çantandaki eşyalar, nöbetçiler<br><b>Sıfırlanır:</b> seviye, stat, beceri, seviyeden gelen yetenek puanları, haritalar ve bölge görevleri</p><p><b>Kazanırsın:</b> '+(D.births<5?'1 kalıcı yetenek puanı':D.births==5?'5 kalıcı yetenek puanı':'yeni bir nöbetçi (doğuş puanlarının hepsi alındı)')+'</p><small>Bu geri alınamaz. Doğduktan sonra tecrübe bonusun: <b>+%'+D.slots*100+'</b>, Kül bilgesi yeteneği bunu artırır. Açtığın her yuva +%100 ekler ve hiç sıfırlanmaz.</small><br>'+btn('Vazgeç','menu(6)')+' '+btn('Yan ve doğ','burn()')+'</div>'}
 function burn(){if(D.lv<60||dg)return

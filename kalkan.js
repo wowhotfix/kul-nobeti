@@ -6,7 +6,7 @@ T2:{file:'kalkan2.bin',size:1.2,out:.08,up:-.07,mat:k=>{let m=emberMat('kalkan2-
 async function loadWard(w){w.asked=true;let p=await loadPack(w.file),mat=w.mat(LITE?'-k':'');await texReady()
 w.o=new T.Mesh(p.geo(p.info.meta[0]),mat);w.o.visible=false;rig.arm.add(w.o);gearIn()}
 {let wear0=wearHero;wearHero=()=>{wear0();if(!rig||D.role)return
-let s=D.gear[GUARD],set=s?.v&&s.set,mine=WARDS[set];if(mine&&!mine.asked)loadWard(mine).catch(e=>{mine.asked=false;console.warn(set+' kalkanı yüklenemedi',e)})
+let s=D.gear[GUARD],set=s?.v&&!s.w&&s.set,mine=WARDS[set];if(mine&&!mine.asked)loadWard(mine).catch(e=>{mine.asked=false;console.warn(set+' kalkanı yüklenemedi',e)})
 if(rig.ward)rig.ward.visible=!mine?.o
 let k=rig.arm.scale.x;for(let w of Object.values(WARDS))if(w.o){w.o.visible=w==mine;w.o.scale.set(w.size*(w.wide||1)/k,w.size/k,w.size/k);w.o.position.set(0,w.up/k,w.out/k)}}}
 

@@ -33,7 +33,7 @@ for(let [i,l] of [[VEST,['p_body','p_arms','r_body','r_pad','r_pad2']],[HELM,['r
 let m=rig.parts[k].material,a=g[i]||{},plate=/pad|bracer|knee|belt/.test(k);if(!a.v)continue
 m.userData.dye.value.set(inkOf(a)).multiplyScalar(!a.set||plate?1:/legs|arms/.test(k)?.26:/hood/.test(k)?.62:/feet/.test(k)?.62:.85);m.userData.mix.value=a.set?.92:a.r?.38:0;m.metalness=a.set?.3:0;m.roughness=a.set?.42:.75
 m.emissive.set(inkOf(a)).multiplyScalar(a.set&&plate?.04+.05*rankOf(a):0)}
-let w=g[0],s=g[GUARD],wi=w.set?rankOf(w)+3:w.r;rig.hand.visible=!!w.v;rig.arm.visible=!!s.v
+let w=g[0],s=g[GUARD],wi=w.set?rankOf(w)+3:w.r;rig.hand.visible=!!w.v&&armType()=='kilic';rig.arm.visible=!!s.v&&!s.w&&!arm().far
 rig.hand.scale.set(1+.07*wi,.86+.055*wi,1+.07*wi);for(let o of rig.blades)o.material.color.set(w.set?inkOf(w):0xdfeaf5)
 rig.core.visible=w.set||w.r>0||D.up>4;rig.core.material.color.set(D.up>=8?'#ff6332':inkOf(w))
 rig.arm.scale.setScalar(.82+.05*(s.set?rankOf(s)+3:s.r));rig.face.material.color.set(s.v?inkOf(s):'#869cb1').multiplyScalar(.75);rig.gem.material.color.set(s.set?'#fff3c8':'#9fe9ff')

@@ -161,6 +161,7 @@ h2.split{display:flex;justify-content:space-between;align-items:baseline}
 #bar button{position:relative;width:52px;height:52px;min-height:0;padding:0;border:0;border-radius:3px;background:#0b0d11;box-shadow:none;overflow:visible}
 #bar button:first-child,#bar #ultimate{width:60px;height:60px}#bar button:first-child{margin-right:5px}#bar button:nth-child(7){margin-left:5px}
 #bar i,.skillRow>i{background:url(tex/skill-simge.webp) 0 0/800% 100% no-repeat}
+#bar i.yay,.skillRow>i.yay{background-image:url(tex/skill-yay.webp)}
 #bar i{position:absolute;inset:7%;transition:filter .2s}
 #bar button:after{content:'';position:absolute;inset:0;background:url(tex/skill-cerceve.webp) var(--fr) 0/400% 100% no-repeat;pointer-events:none}
 #bar s{position:absolute;inset:7%;display:grid;place-items:center;text-decoration:none;font:bold 18px system-ui;color:#fff;text-shadow:0 0 4px #000,0 1px 3px #000;background:conic-gradient(#0000 calc(100% - var(--cd,0%)),#04070cc4 0)}

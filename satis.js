@@ -26,7 +26,7 @@ let n=a.kind?Math.min(saleN,a.qty):1,gain=saleGain(a,n)
 if(a.kind&&n<a.qty)a.qty-=n;else D.stash.splice(j,1)
 if(a.gem)deposit(gems[a.gem])
 D[a.set=='T2'?'em2':'g']+=gain;undoSale=null;selected=-1;refill()
-bagNotice=(a.kind?n+' '+goods[a.kind][0]:a.title||slots[a.s])+' satıldı · +'+gain.toLocaleString('tr')+' '+(a.set=='T2'?EM[2]:'altın');save();if(!panel.hidden&&tab===0)menu(0)}
+bagNotice=(a.kind?n+' '+goods[a.kind][0]:a.title||kindName(a))+' satıldı · +'+gain.toLocaleString('tr')+' '+(a.set=='T2'?EM[2]:'altın');save();if(!panel.hidden&&tab===0)menu(0)}
 function sellMark(){let a=D.stash[selected];if(a)return askSale(a);bagNotice=touchOnly?'Önce bir kutuya dokun ya da basılı tutup sürükle.':'Önce bir kutuya tıkla ya da kutuyu buraya sürükle.';menu(0)}
 saleBox.addEventListener('click',e=>{if(e.target===saleBox)closeSale()})
 addEventListener('keydown',e=>{if(saleBox.hidden)return;e.stopImmediatePropagation();if(e.code=='Escape')closeSale()},true)

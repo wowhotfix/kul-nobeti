@@ -108,6 +108,7 @@ for(let o of all.slice(0,LITE?4:9)){let q;if(o.isSkinnedMesh){q=new T.SkinnedMes
 let c={e,m,list,born:t,end:t+life};coats.push(c);return c}
 function thaw(c){for(let q of c.list)q.removeFromParent();c.m.dispose();coats.splice(coats.indexOf(c),1)}
 function coatTick(){for(let c of coats.slice()){c.m.userData.u.k.value=ease(clamp01((t-c.born)/.16));if(t>c.end||!en.includes(c.e)){thaw(c);if(en.includes(c.e))c.crack?.()}}}
+globalThis.iceBits={get shards(){return shards},get chips(){return chips},get mist(){return mist},get crystals(){return crystals},get decal(){return decal},freeze,thaw:e=>{let c=coats.find(c=>c.e==e);if(c)thaw(c)},load:()=>loadSheets()} // okcu.js de kullanır
 {let h0=globalThis.foeHeld;globalThis.foeHeld=e=>coats.some(c=>c.e==e)||h0?.(e)}
 // --- hasar ve tepki
 let hitNo=0
@@ -226,7 +227,7 @@ yildirim:{n:'Elektrik · Yıldırım',el:'bolt',slow:.8,go:castBolt,foes:[[5,0]]
 mezar:{n:'Toprak · Mezar',el:'earth',slow:.85,go:castGrave,foes:[[4.6,0]]}}
 globalThis.draftStage=k=>{loadSheets();globalThis.spellBank?.();cutGround();let q=DR[k],a=hero.rotation.y;dummySet('savasci',q.foes.length);en.forEach((e,i)=>{let [f,s]=q.foes[i];e.position.set(P.x+sin(a)*f+cos(a)*s,0,P.z+cos(a)*f-sin(a)*s);let y=Math.atan2(P.x-e.position.x,P.z-e.position.z);e.rotation.y=y;e.home.copy(e.position);e.spot=[e.position.x,e.position.z,y];if(e.was)e.was.copy(e.position)});target=null}
 globalThis.draftGo=k=>{let q=DR[k];target=en[0]||target;cd[0]=0;let ok=draftCast(q.el,k,q.slow,q.go);target=null;return ok}
-globalThis.draftShow=k=>{if(!isMage())setClass('mage');draftStage(k);draftNow=k;draftAt=t+.8}
+globalThis.draftShow=k=>{if(!isMage())gmArm('asa');draftStage(k);draftNow=k;draftAt=t+.8}
 let draftNow='',draftAt=0
 const wipe=()=>{for(let c of coats.slice())thaw(c);jobs.length=arcs.length=0;for(let p of [ice,rocks])p.list.length=0;for(let q of decals)q.end=0;meteor.visible=crater.visible=pit.visible=mound.visible=stone.visible=false;for(let n of ['fall','ground','nova','boltLead','boltTail','pit','fill','climb'])spellHush(n,.1);buried.length=0;graveNo++;sunk.length=0;for(let q of sheets)q.list.length=0;for(let i of [0,1])hole(i,P,0,0,0,0);draftNow=''}
 fxMore.push(d=>{if(draftNow){if(!dummies||!isMage())draftNow='';else if(t>draftAt&&!cast.on&&cd[0]<=0){draftGo(draftNow);draftAt=t+4.2}}

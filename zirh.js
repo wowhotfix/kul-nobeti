@@ -1,6 +1,8 @@
 // T0 bakır, T1 çelik ve T2 lav zırhları. Her takım tek ağdır; takılı parçalarının üçgenleri yan yana dizilir, takım başına tek çizimle gelir.
 // Model ve dokular ancak üstünde o takımdan kıyafet varken indirilir, gelene kadar eski görünüm kalır.
 const PLATE=[[HELM,'helm'],[VEST,'chest'],[PANTS,'pants'],[GLOVES,'gloves'],[BOOTS,'boots']]
+// cübbe giyiliyse gövde zırhı altında kalır, yalnız kask görünür
+const robed=()=>wears(VEST,'cubbe'),plated=(i,n)=>!!D.gear[i]?.v&&!D.gear[i].w&&(n=='helm'||!robed())
 const emberTime={value:0},emberBeat=()=>(.5+.5*Math.sin(emberTime.value*2.4+1.9))**1.6 // T2 ışığının nefesi, çatlaklardaki dalgayla aynı hızda
 // metalin yansıtacağı küçük gökyüzü: üstte soğuk ışık, ufukta kor, altta karanlık. Bir kez hesaplanır
 function forgeSky(){let s=new T.Scene,box=(c,k,x,y,z,a,b,d)=>{let o=new T.Mesh(new T.BoxGeometry(a,b,d),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k),side:T.DoubleSide}));o.position.set(x,y,z);s.add(o)}
@@ -41,7 +43,7 @@ g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('seed',new 
 let o=new T.Points(g,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{emberTime,size:{value:1}},vertexShader:'attribute vec4 seed;uniform float emberTime,size;varying float k;void main(){float a=fract(emberTime*seed.y+seed.x);vec3 p=position*(1.+a*.35);p.y+=a*a*.5+a*.55;p.x+=sin(emberTime*1.7+seed.z+a*5.)*.12*a;p.z+=cos(emberTime*1.3+seed.z*2.+a*4.)*.12*a;k=smoothstep(0.,.08,a)*(1.-a*a)*(.75+.25*sin(emberTime*19.+seed.z*7.));vec4 v=modelViewMatrix*vec4(p,1.);gl_PointSize=max(1.5,size*seed.w*(.4+.6*(1.-a))/-v.z);gl_Position=projectionMatrix*v;}',
 fragmentShader:'varying float k;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(mix(vec3(1.6,.12,.01),vec3(4.5,1.7,.3),k*(1.-d))*k*smoothstep(1.,.35,d),1.);}'}))
 o.frustumCulled=false;o.visible=false;o.raycast=()=>{};S.add(o);return o})()
-function cinderTick(){let n=rig&&!D.role&&rig.root.visible&&PLATES.T2.o&&!isMage()?PLATE.filter(([i])=>D.gear[i]?.v&&D.gear[i].set=='T2').length:0;cinder.visible=n>0;if(!n)return
+function cinderTick(){let n=rig&&!D.role&&rig.root.visible&&PLATES.T2.o?PLATE.filter(([i,n])=>plated(i,n)&&D.gear[i].set=='T2').length:0;cinder.visible=n>0;if(!n)return
 cinder.position.copy(P);cinder.geometry.setDrawRange(0,(LITE?4:8)*n);cinder.material.uniforms.size.value=(globalThis.shots3?.full?.height||R.domElement.height)*.03}
 // geç inen parça takılınca: ışık, gölge ve çanta resmi yenilenir
 function gearIn(){wearHero();if(mood)shade();if($('look')&&!panel.hidden)gearPicture()}
@@ -49,7 +51,7 @@ async function loadPlate(s){s.asked=true;let p=await loadPack(s.file),g=p.geo(p.
 // kask: takımın kaskı ayrı modelse zırhtaki eskisinin yerine kafa kemiğine takılır
 if(s.kask){let q=await loadPack(s.kask.file),h=q.geo(q.info.meta[0]),m=s.kask.mat(LITE?'-k':'');await texReady();h.applyMatrix4(rig.skel.boneInverses[rig.bones.indexOf(rig.b.Head)]);let o=s.kask.o=new T.Mesh(h,m);o.visible=false;o.castShadow=true;rig.b.Head.add(o)}
 s.all=g.index.array;s.parts=p.info.parts;s.on='';s.o=rig.skin(g,mat);s.o.visible=false;gearIn()}
-function wearSet(set,s){let on=PLATE.filter(([i])=>D.gear[i]?.v&&D.gear[i].set==set).map(x=>x[1])
+function wearSet(set,s){let on=PLATE.filter(([i,n])=>plated(i,n)&&D.gear[i].set==set).map(x=>x[1])
 if(on.length&&!s.asked)loadPlate(s).catch(e=>{s.asked=false;console.warn(set+' zırhı yüklenemedi',e)})
 if(!s.o)return[]
 if(s.kask?.o)s.kask.o.visible=on.includes('helm');let body=s.kask?.o?on.filter(n=>n!='helm'):on;s.o.visible=body.length>0;let key=body.join();if(key&&key!=s.on){s.on=key;let l=body.map(n=>s.all.subarray(s.parts[n][0],s.parts[n][0]+s.parts[n][1])),a=new Uint16Array(l.reduce((n,x)=>n+x.length,0)),k=0;for(let x of l){a.set(x,k);k+=x.length}

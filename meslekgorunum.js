@@ -155,7 +155,7 @@ const smooth=k=>{k=Math.min(1,Math.max(0,k));return k*k*(3-2*k)}
 {let p0=poseHero;poseHero=m=>{p0(m);if(!rig||D.role||!worldKit)return;let j=craft.working(),dt=Math.min(.1,Math.max(0,t-wasT));wasT=t;if(j)kind=j.n.job;w+=((j?1:0)-w)*(1-Math.exp(-dt*(j?11:18)));if(w<.02){if(hid.length){for(let [o,v] of hid)o.visible=v;hid=[];tool.visible=sickle.visible=false;wearHero()}w=j?w:0;if(!j)return}
 if(!tool)[tool,sickle]=makeTool()
 // eldeki silah ve kalkan toplarken görünmez
-for(let o of [...rig.b.hand_r.children,...(rig.arm.parent==rig.b.lowerarm_l?[rig.arm]:[])])if(!o.isBone&&o!=tool&&o!=sickle&&o.visible){if(!hid.some(h=>h[0]==o))hid.push([o,true]);o.visible=false}
+for(let o of [...rig.b.hand_r.children,...rig.b.hand_l.children,...(rig.arm.parent==rig.b.lowerarm_l?[rig.arm]:[])])if(!o.isBone&&o!=tool&&o!=sickle&&o.visible){if(!hid.some(h=>h[0]==o))hid.push([o,true]);o.visible=false}
 let seen_=w>.35;tool.visible=seen_&&kind=='m';sickle.visible=seen_&&kind=='h'
 if(seen_)tint(kind=='m'?tool:sickle,kind)
 let u=j?craft.beat():0

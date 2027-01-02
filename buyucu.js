@@ -1,5 +1,5 @@
 // Büyücü sınıfı: cübbe, asa, duruş ve temel saldırı Ateş Topu. Süreler ve renkler buyuayar.js'te, çizim buyu.js'te; savaşçının hiçbir hesabı değişmez.
-// Şimdilik yalnız GM menüsünden seçilir. Asa, silah yuvasındaki eşyanın gücünü kullanır.
+// 1. ele asa takılınca çalışır (silah.js). Cübbe ve başlık ayrı eşyadır, her silahla giyilebilir.
 const cast={on:false,left:0,e:null,after:9,seed:0,tip:new V,ember:0,say:'charge'},bolts=[]
 let spellHit=b=>{spellQuiet=true;try{hurt(b.e,power()*SPELL.power)}finally{spellQuiet=false}} // buyuvur.js isabet efektleriyle sarar
 ;(()=>{const live=()=>!!rig&&isMage()&&!D.role
@@ -109,20 +109,20 @@ p.setXYZ(j*(RC+1)+i,cx+c*rad[k],y,cz+s*rad[k])}let n=j*(RC+1);p.setXYZ(n+RC,p.ge
 warm=false;p.needsUpdate=true;skirt.geometry.computeVertexNormals();let N=skirt.geometry.attributes.normal;for(let j=0;j<RR;j++){let a=j*(RC+1),b=a+RC,x=N.getX(a)+N.getX(b),y=N.getY(a)+N.getY(b),z=N.getZ(a)+N.getZ(b),l=Math.hypot(x,y,z)||1;N.setXYZ(a,x/l,y/l,z/l);N.setXYZ(b,x/l,y/l,z/l)}N.needsUpdate=true}
 // --- kıyafet: iskelet ve yüz ortaktır, savaşçının zırhı, silahı, kalkanı ve pelerini gizlenir
 const DYE={r_hood:0x32295a,p_body:0x2c2450,p_arms:0x2c2450,r_feet:0x3a2418},tint={}
-{let wear0=wearHero;wearHero=()=>{wear0();if(!rig)return;let on=live();if(on&&!staff){makeStaff();makeRobe();if(mood)shade()}
-if(staff)staff.visible=on;for(let o of extra)o.visible=on
-for(let k in tint){let m=rig.parts[k];m.material=on?tint[k]:m.userData.own}
-if(!on)return
-for(let k in PLATES){if(PLATES[k].o)PLATES[k].o.visible=false;if(PLATES[k].kask?.o)PLATES[k].kask.o.visible=false}for(let b of Object.values(BLADES))if(b.o)b.o.visible=false;if(scythe)scythe.visible=false;if(mantle)mantle.o.visible=false
-rig.hand.visible=rig.arm.visible=false
-for(let k in rig.parts)rig.parts[k].visible=k in DYE||/^(skin_head|skin_neck|skin_hand|eyes|hair_brow|hair_beard)$/.test(k)
-for(let k in DYE)if(!tint[k]){let m=rig.parts[k];m.userData.own=m.material;let c=dyeable(new T.MeshStandardMaterial({map:m.material.map,roughness:.85}));tint[k]=c;m.material=c}
-for(let k in tint){let c=tint[k];c.userData.dye.value.set(DYE[k]).multiplyScalar(1.7);c.userData.mix.value=.94;c.metalness=0;c.roughness=.85;c.emissive.set(0)}}}
+{let wear0=wearHero;wearHero=()=>{for(let k in tint)rig.parts[k].material=rig.parts[k].userData.own;wear0();if(!rig)return;let on=live(),robe_=robed()&&!D.role,hood=wears(HELM,'baslik')&&!D.role
+if((on||robe_)&&!staff){makeStaff();makeRobe();if(mood)shade()}
+if(staff)staff.visible=on;for(let o of extra)o.visible=robe_
+let dyed=k=>k=='r_hood'?hood:robe_;for(let k in tint){let m=rig.parts[k];m.material=dyed(k)?tint[k]:m.userData.own}
+if(on)for(let b of Object.values(BLADES))if(b.o)b.o.visible=false;if(on&&scythe)scythe.visible=false
+for(let k in DYE)if(dyed(k)&&!tint[k]){let m=rig.parts[k];m.userData.own=m.material;let c=dyeable(new T.MeshStandardMaterial({map:m.material.map,roughness:.85}));tint[k]=c;m.material=c}
+for(let k in tint){let c=tint[k];c.userData.dye.value.set(DYE[k]).multiplyScalar(1.7);c.userData.mix.value=.94;c.metalness=0;c.roughness=.85;c.emissive.set(0)}
+if(!robe_)return
+for(let k in rig.parts)if(!/^(skin_head|skin_neck|eyes|hair_\w+|r_hood)$/.test(k))rig.parts[k].visible=k in DYE||k=='skin_hand'}}
 // --- her karede duruş
-{let pose0=poseHero;poseHero=m=>{pose0(m);if(!live()||!staff)return;let dt=Math.min(.1,Math.max(0,t-seen));seen=t;if(cast.was=='drop')cast.drop+=dt
+{let pose0=poseHero;poseHero=m=>{pose0(m);if(D.role||!staff)return;let dt=Math.min(.1,Math.max(0,t-seen));seen=t;if(!live()){if(robed())drape(dt);return}if(cast.was=='drop')cast.drop+=dt
 let busy=dash>0||spin>0,want=busy?0:1-clamp01(gait*1.7);w+=(want-w)*(1-Math.exp(-dt*(want<w?22:14)));if(want>.99&&w>.985)w=1
-castPose();lockFeet(now,dt,m||gait>.35||busy);if(w>.01)solvePose(now,w,1);carryK=1-w;carry(carryK);drape(dt)}}
-{let pic0=gearPicture;gearPicture=()=>{if(live()&&staff){w=1;warm=true}pic0();warm=true}}
+castPose();lockFeet(now,dt,m||gait>.35||busy);if(w>.01)solvePose(now,w,1);carryK=1-w;carry(carryK);if(robed())drape(dt)}}
+{let pic0=gearPicture;gearPicture=()=>{if(staff){w=1;warm=true}pic0();warm=true}}
 // --- atış. Şarj sırasında kahraman yerinden oynarsa iptal olur
 const speedy=()=>Math.max(1,haste()),still=()=>!vector().length()&&!dest&&dash<=0&&spin<=0
 let sayAs=null // taslak büyünün şarj sesi ve hızı
@@ -152,12 +152,11 @@ burnBlade=s=>{burn0(s);if(!live()||!staff)return;bladeFire.visible=bladeSparks.v
 // telefonda gerçek ışık yok: cübbe ve yüz ateşin rengine ısınır
 if(LITE){let h=Math.min(1.4,k/SPELL.light.charge)*SPELL.light.face,c=spellLook().edge;for(let m of [robeMat,robe.plain,...Object.values(tint)])m.emissive.setRGB(c[0]*h*.045,c[1]*h*.05,c[2]*h*.05);for(let n of ['skin_head','hair_beard']){let m=rig.parts[n].material;m.emissive.setRGB(.2*h,.065*h,.01*h)}}
 gem.material.emissive.setHex(spellLook().gem||0xff4a12);gem.material.emissiveIntensity=.7+.25*sin(t*2.6)+3*Math.min(1,k/SPELL.light.charge)}}
-fxMore.push(d=>{if(!spellFx)return;if(!live()||!staff){if(cast.shown){cast.shown=false;spellFx.rest();for(let n of ['skin_head','hair_beard'])rig?.parts[n].material.emissive.set(0)}return}cast.shown=true;hero.updateMatrixWorld(true);tipOf(cast.tip)
+fxMore.push(d=>{if(!spellFx)return;if(!live()||!staff){if(spellFx.pops.length+spellFx.wisps.length+spellFx.gobs.length){cast.shown=true;return spellFx.draw(d,{tip:P,left:null,after:99,seed:0,ember:0},[])}if(cast.shown){cast.shown=false;spellFx.rest();for(let n of ['skin_head','hair_beard'])rig?.parts[n].material.emissive.set(0)}return}cast.shown=true;hero.updateMatrixWorld(true);tipOf(cast.tip)
 spellFx.draw(d,{tip:cast.tip,left:cast.on?cast.left:null,after:cast.after,seed:cast.seed,get ember(){return cast.ember},set ember(v){cast.ember=v}},bolts)})
 // GM menüsündeki sınıf seçimi; düğmeleri kukla.js'in menüsünün başındadır
-globalThis.classMenu=b=>'<h2>Sınıf · '+(isMage()?'Büyücü':'Savaşçı')+'</h2>'+b('Savaşçı',"setClass('');gmDone()")+b('Büyücü (deneme)',"setClass('mage');gmDone()")+b('5 yanan düşman (FPS)','spellBurnTest()')+(globalThis.DRAFTS?'<h2>Büyüler (deneme)</h2>'+Object.keys(DRAFTS).map(k=>b(DRAFTS[k].n,"draftShow('"+k+"')")).join(''):'')
+globalThis.classMenu=b=>armMenu(b)+b('5 yanan düşman (FPS)','spellBurnTest()')+(globalThis.DRAFTS?'<h2>Büyüler (deneme)</h2>'+Object.keys(DRAFTS).map(k=>b(DRAFTS[k].n,"draftShow('"+k+"')")).join(''):'')
 // taslak büyü: aynı şarjla başlar, atış anında topun yerine spell çalışır
 const CHARGE={fire:'charge',ice:'iceC',bolt:'boltC',earth:'earthC'}
 globalThis.draftCast=(el,form,slow,spell)=>{sayAs=[CHARGE[el],slow];try{begin_(target||nearest())}finally{sayAs=null}if(cast.on&&!cast.spell)Object.assign(cast,{spell,form,slow}),SPELL.el=el;return cast.on}
-globalThis.setClass=k=>{cast.on=false;bolts.length=0;if(k)D.cls=k;else delete D.cls;styleHero()}
 if(rig)wearHero()})()

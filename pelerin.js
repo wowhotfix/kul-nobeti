@@ -62,7 +62,7 @@ if(steps){for(let i=0;i<steps;i++)stepMantle(m,wind,t-(steps-1-i)/60);m.time=t;m
 drawMantle(m)}
 {let wear0=wearHero,pose0=poseHero,pic0=gearPicture
 wearHero=()=>{wear0();if(!rig)return
-let a=D.gear[VEST],set=!D.role&&a?.v&&CAPES[a.set]&&PLATES[a.set].o?a.set:'';if(!set){if(mantle)mantle.o.visible=false;return}
+let a=D.gear[VEST],set=!D.role&&a?.v&&!a.w&&CAPES[a.set]&&PLATES[a.set].o?a.set:'';if(!set){if(mantle)mantle.o.visible=false;return}
 mantle??=makeMantle();if(mantle.set!=set||!mantle.o.visible)dropMantle(mantle,set);mantle.o.visible=true}
 poseHero=m=>{pose0(m);if(rig&&!D.role)moveMantle(m)}
 gearPicture=()=>{mantleStill=true;try{pic0()}finally{mantleStill=false}}}

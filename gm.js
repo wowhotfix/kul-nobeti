@@ -17,18 +17,18 @@ document.querySelector('article').innerHTML='<small>Burada yaptıkların normal 
 function gmDone(){if(talPoints()<0)D.tal=TAL0();syncPets();rally();D.h=max();styleHero();hud();gmMenu()}
 function gmLevel(n){D.lv=n;D.xp=0;if(statPoints()<0)D.st=ST0();if(skPoints()<0)D.sk={...SK0};gmDone()}
 function gmUp(){if(D.lv<60){closeMenu();started=true;exp(need()-D.xp)}}
-function gmWear(r){D.gear=GEARS.map(j=>r<0?{s:typeOf(j),v:0,r:0,tier:1}:mkItem(r,typeOf(j),D.lv,1));gmDone()}
+function gmWear(r){D.gear=GEARS.map(j=>r<0?{s:typeOf(j),v:0,r:0,tier:1}:asKind(mkItem(r,typeOf(j),D.lv,1),D.gear[j]?.w));gmDone()}
 function gmGo(z){if(dg)dgLeave();D.open=Math.max(D.open,z);const d=danger;danger=()=>0;if(z!=D.z){travel(z)}danger=d;gmDone()}
 function gmDungeon(){if(dg)dgLeave();D.lv=Math.max(DG.lv,D.lv);D.dg.n=0;D.dg.run=null;D.h=max();dgEnter()}
 function gmT1(k='t1'){if(dg)dgLeave();D.lv=60;D[k]=Math.max(1,D[k]||0);syncPets();gmNeed(k);D.h=max();roomEnter(k)}
 function gmGhost2(){gmGhosts();D.spirits.length=2;D.slots=2;syncGhosts();gmDone()}
-function gmWeapon(t){D.lv=60;D.gear=D.gear.map(a=>WEAPON[a.s]?setItem(t,a.s):a);gmDone()}
+function gmWeapon(t){D.lv=60;D.gear=D.gear.map(a=>WEAPON[a.s]?setItem(t,a.s,a.w):a);gmDone()}
 function gmJewel(t){D.lv=60;D.gear=D.gear.map(a=>JEWEL[a.s]?setItem(t,a.s):a);gmDone()}
 // odanın istediği kadar nöbetçi yoksa ekle
 function gmNeed(k){let n=ROOM[k].ghosts||0;if(ghostOn().length>=n)return;let own=D.spirits.slice();gmGhosts();D.spirits=[...own,...D.spirits.filter(x=>!own.includes(x))].slice(0,Math.max(n,own.length));D.slots=Math.max(n,own.length);syncGhosts()}
 function gmT0(){if(dg)dgLeave();D.lv=60;D.t0=Math.max(1,D.t0);syncPets();gmNeed('t0');D.h=max();roomEnter('t0')}
 // 13 yuvanın hepsi
-function gmSet(t='T0'){D.lv=60;D.gear=GEARS.map(j=>setItem(t,typeOf(j)));gmDone()}
+function gmSet(t='T0'){D.lv=60;D.gear=GEARS.map(j=>setItem(t,typeOf(j),D.gear[j]?.w));gmDone()}
 function gmGhosts(){D.slots=6;D.births=Math.max(6,D.births);while(D.spirits.length<6)D.spirits.push({n:'Nöbetçi '+(D.spirits.length+1),gear:[]});for(let x of D.spirits)x.gear=GEARS.map(typeOf).map(s=>T0SET.some(q=>q.s==s)?t0Item(s):mkItem(2,s,60,1));syncGhosts();gmDone()}
 function gmNoGhosts(){D.slots=1;D.births=0;D.spirits=[];syncGhosts();gmDone()}
 function gmFull(){D.lv=60;D.xp=0;D.births=Math.max(6,D.births);D.tal=TAL.map(x=>x.m);D.st=[20,20,20,0,0];for(let i in D.sk)D.sk[i]=SKMAX;D.pack=[60,60,60];gmSet()}
